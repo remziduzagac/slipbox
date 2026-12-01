@@ -478,6 +478,19 @@ describe("keys typing doesn't own go on to the keymaps (KEY-D7)", () => {
     expect(src()).toBe(NOTE.replace("second (para [x]) here", "here"));
   });
 
+  test("ctrl+w q while typing closes the window, and typing in it ends with its change", async () => {
+    const root = makeVault();
+    writeFileSync(join(root, "t.md"), NOTE);
+    const h = await harness({ root, open: "t.md", width: 120, height: 30 });
+    await h.keys("ctrl+w", "v");
+    const right = h.app.view!;
+    await h.keys("g", "g", "i", "x", "ctrl+w", "q");
+    expect(h.app.allViews()).not.toContain(right);
+    expect(right.insert).toBe(false);
+    expect(h.app.vim.inInsert).toBe(false);
+    expect(h.app.vim.lastChange).toEqual(["i", "x", "escape"]);
+  });
+
   test("a command run from the palette that takes the focus away ends typing in the window left, and its change", async () => {
     const root = makeVault();
     writeFileSync(join(root, "t.md"), NOTE);

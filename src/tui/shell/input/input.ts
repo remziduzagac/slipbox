@@ -450,18 +450,18 @@ export class Input {
   /**
    * Typing after a key has acted, and before the next (KEY-D7): whatever moved it — the key, a palette's command run as
    * it closes, a binding run once its pause passed, a reply that jumped. Typing ends in a view the focus left (another
-   * window, a tab, a side pane, the floating editor), as a click ends it, and so does the change `.` repeats. In the
-   * view typed in, a cursor moved or text changed by anything but typing's own keys (`own`) is a move: the insert
-   * starts again there, so `ctrl+u` stops at it, and the popup and a snippet's stops go as a move takes them. Resize
-   * mode, which a window key starts, ends at once: its keys are typing's. An overlay open (the palette, find) waits:
-   * typing goes on when it closes.
+   * window, a tab, a side pane, the floating editor) or that closed, as a click ends it, and so does the change `.`
+   * repeats. In the view typed in, a cursor moved or text changed by anything but typing's own keys (`own`) is a move:
+   * the insert starts again there, so `ctrl+u` stops at it, and the popup and a snippet's stops go as a move takes them.
+   * Resize mode, which a window key starts, ends at once: its keys are typing's. An overlay open (the palette, find)
+   * waits: typing goes on when it closes.
    */
   private settleTyping(own = false): void {
     const app = this.app;
     if (app.overlay) return;
     const was = this.typing;
     const focused = app.region === "content" ? app.view : null;
-    for (const v of app.allViews())
+    for (const v of new Set([...app.allViews(), ...(was ? [was.view] : [])]))
       if (v.insert && v !== focused) {
         stopInsert(app, v);
         endRecord(app, v);
