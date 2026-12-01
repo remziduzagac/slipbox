@@ -224,6 +224,6 @@ a millisecond a screen). A place on a character not drawn has no cell of its own
 what it covers.
 
 **Not chosen:** a map per row kept in the layout, as SOURCE view's `srcMap`: the quickest lookup, but one and a half to
-over five times today's memory and up to about twice the layout time. A lookup on demand, laying the block under the cursor
-out again: no cost in the layout, but up to 9 ms a lookup, and a second path that must lay a block out exactly as the
-note does. A selection drawn by rows and columns, as today: wrong inside a table's cell.
+over five times today's memory and up to about twice the layout time. A lookup on demand, laying the block under the
+cursor out again: no cost in the layout, but up to 9 ms a lookup, and a second path that must lay a block out exactly as
+the note does. A selection drawn by rows and columns, as today: wrong inside a table's cell.

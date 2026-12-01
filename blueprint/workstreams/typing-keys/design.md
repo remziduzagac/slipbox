@@ -240,13 +240,13 @@ the previous one, on the nearest line that has one when its own line has none th
 
 **Selection:** `alt+o` / `alt+i` grow and shrink it by the text's structure (`visual.grow`, EG-D7), its ends taken to
 cells as above; text objects after `v` select by the text (`structure.ts`), and on a cell mapping to nothing select the
-block's whole rows. A selection is drawn and copied by its range in the file (KEY-D14): every visible cell whose place falls
-between its ends, so one between two places in a wrapped table cell or a records table takes in that cell's text
+block's whole rows. A selection is drawn and copied by its range in the file (KEY-D14): every visible cell whose place
+falls between its ends, so one between two places in a wrapped table cell or a records table takes in that cell's text
 alone, not the other columns' text read in between. Copying gives those cells' drawn text, as today: row by row, each
 row's trailing blanks dropped, the rows joined by line breaks. A cell slipbox draws between two selected cells of its
 row (a wikilink's ` › `) is selected with them; a selection with an end on a cell that maps to nothing, and a line-wise
-one (`shift+v`, `ctrl+l`), keep today's rows and columns (proposals, KEY-T6's). `ctrl+d` / `ctrl+u` stay for this
-phase (KEY-D6).
+one (`shift+v`, `ctrl+l`), keep today's rows and columns (proposals, KEY-T6's). `ctrl+d` / `ctrl+u` stay for this phase
+(KEY-D6).
 
 ## MODIFIED design/tui.md § Positions (plans `3.4`, `3.5`, `3.15`)
 

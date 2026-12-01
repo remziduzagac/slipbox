@@ -132,14 +132,14 @@ behaves there as today (KEY-D4). The figures per part are in § Correctness of t
   (`render-table.ts:89`). A table too wide for any grid becomes records, one per row, each repeating the header's cells
   as its labels (`render-table.ts:127`): one place, several cells, and rows whose spans carry other lines than the
   row's own. *code*; *measured*.
-- **Wrapping.** A row's spans are slices of the paragraph's (`src/core/rendering/layout/wrap.ts:86`, `:215`), and a
-  long code line's are cut by `breakHard` (`render-context.ts:47`): each slice moves its start column by where it
-  starts. A space the wrapper drops at a row's edge (`wrap.ts:108`) has no cell at that width: a cursor anchored on one
-  takes the next character after a resize. Two trims cut a span's end, a space before a hidden comment
-  (`render-inline.ts:82`) and a row cut at its width (`rows/finish.ts:92`): its start column stays right and its map
-  runs past its text, unread. `alignHtml` pads a boxed caption's border spans, its first and last
-  (`render-html.ts:31–40`; `render-caption.ts:37`, `:39`), or puts a span of padding before the row (`render-html.ts:48`):
-  the spans it places pass through unchanged, and the prototype needs no change there. *code*.
+- **Wrapping.** A row's spans are slices of the paragraph's (`src/core/rendering/layout/wrap.ts:86`, `:215`), and a long
+  code line's are cut by `breakHard` (`render-context.ts:47`): each slice moves its start column by where it starts. A
+  space the wrapper drops at a row's edge (`wrap.ts:108`) has no cell at that width: a cursor anchored on one takes the
+  next character after a resize. Two trims cut a span's end, a space before a hidden comment (`render-inline.ts:82`) and
+  a row cut at its width (`rows/finish.ts:92`): its start column stays right and its map runs past its text, unread.
+  `alignHtml` pads a boxed caption's border spans, its first and last (`render-html.ts:31–40`; `render-caption.ts:37`,
+  `:39`), or puts a span of padding before the row (`render-html.ts:48`): the spans it places pass through unchanged,
+  and the prototype needs no change there. *code*.
 - **Links and wikilinks, with their hidden targets.** A link's text is its children, placed as any; its address is not
   drawn (`render-inline.ts:249`): nothing to place. One with no text is drawn as its address, which is placed inside
   the link, never searched for in the line. A wikilink's node holds the raw text between its brackets
@@ -410,12 +410,11 @@ traps note:
 
 ## The shapes compared
 
-- **A, a map per row.** The quickest lookup, by index, and the shape SOURCE view's code reads. As built here, with
-  plain arrays, it costs 1.9 to 5.4 times today's memory (a number per cell, 230,000 on the cases note) and up to
-  about twice the layout and resize time; as typed arrays its maps come to 5.5 to 6.4 bytes a cell, 1.5 to 2.8 times today's
-  memory with B's spans. It can't reuse `srcMap` as it is: a rendered row holds several lines (a paragraph's soft
-  breaks), so each number packs a line and a column. And it is built from spans that carry their places: B's work, and
-  more.
+- **A, a map per row.** The quickest lookup, by index, and the shape SOURCE view's code reads. As built here, with plain
+  arrays, it costs 1.9 to 5.4 times today's memory (a number per cell, 230,000 on the cases note) and up to about twice
+  the layout and resize time; as typed arrays its maps come to 5.5 to 6.4 bytes a cell, 1.5 to 2.8 times today's memory
+  with B's spans. It can't reuse `srcMap` as it is: a rendered row holds several lines (a paragraph's soft breaks), so
+  each number packs a line and a column. And it is built from spans that carry their places: B's work, and more.
 - **B, offsets on spans.** At most three fields on a span, the last two only where text isn't as written; the rows
   keep what they have, and a cell's place is read from its row's spans when asked, in microseconds. Its layout cost is
   within the noise on two of the six notes, 0.3 to 4 ms on the others; its memory 0 to 19% more. Its columns are in
