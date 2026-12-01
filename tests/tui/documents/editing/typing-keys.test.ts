@@ -187,6 +187,16 @@ for (const mode of ["source", "lens"] as const) {
       expect(selected()).toBe("first para line one\nfirst para line two\n");
     });
 
+    test("ctrl+l on a selection ending at a line's start takes the lines it covers, not the one it ends at", async () => {
+      const { h, v, to, selected, src } = await typing(mode);
+      to("line one");
+      h.app.views.select(v, { ...v.cur }, false);
+      placeAt(h.app, v, src().indexOf("first para line two"), true);
+      expect(selected()).toBe("line one\n");
+      await h.keys("ctrl+l");
+      expect(selected()).toBe("first para line one\n");
+    });
+
     test("alt+o grows the selection by the text's structure from the cursor's word; alt+i shrinks it back", async () => {
       const { h, to, selected, v } = await typing(mode);
       to("ne one");
@@ -241,6 +251,17 @@ for (const mode of ["source", "lens"] as const) {
       expect(at()).toBe(src().indexOf("y") + 1);
     });
 
+    test("ctrl+enter on an empty list item opens an item below it, the empty one kept, as o does", async () => {
+      const { h, to, src } = await typing(mode, "# T\n\n- one\n- \n");
+      to(src().indexOf("- \n") + 2);
+      await h.keys("ctrl+enter", "x");
+      expect(src()).toBe("# T\n\n- one\n- \n- x\n");
+      await h.keys("escape");
+      to(src().indexOf("- \n") + 2);
+      await h.keys("o", "y");
+      expect(src()).toBe("# T\n\n- one\n- \n- y\n- x\n");
+    });
+
     test("tab / shift+tab and ctrl+] indent the selected lines, ctrl+/ comments them, the selection kept; ctrl+] alone the line", async () => {
       const { h, to, selected, src } = await typing(mode, "# T\n\none\ntwo\nthree\n");
       to("one");
@@ -279,6 +300,13 @@ for (const mode of ["source", "lens"] as const) {
       expect(src()).toBe("# T\n\ntwo\ntwo\nthree\n");
       expect(h.copied.at(-1)).toBe("one\n");
       expect(v.insert).toBe(true);
+    });
+
+    test("ctrl+x on the last line leaves the cursor on the line before, at its column, typing going on there", async () => {
+      const { h, to, src } = await typing(mode, "# T\n\none\ntwo\n");
+      to("wo");
+      await h.keys("ctrl+x", "x");
+      expect(src()).toBe("# T\n\noxne\n");
     });
 
     test("ctrl+f finds, ctrl+r finds and replaces, f3 / shift+f3 the next and previous match, typing going on", async () => {
@@ -472,7 +500,9 @@ describe("keys typing doesn't own go on to the keymaps (KEY-D7)", () => {
       open: "t.md",
       width: 120,
       height: 30,
-      config: (c) => ((c.input.which_key_delay_ms = 40), (c.keys = { "ctrl+t": "window.split_side" } as Config["keys"])),
+      config: (c) => (
+        (c.input.which_key_delay_ms = 40), (c.keys = { "ctrl+t": "window.split_side" } as Config["keys"])
+      ),
     });
     const left = h.app.view!;
     await h.keys("g", "g", "i", "ctrl+t");

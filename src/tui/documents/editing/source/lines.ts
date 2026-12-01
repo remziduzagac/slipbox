@@ -5,7 +5,7 @@ import { indentUnit } from "../../../../core/documents/editing/indent.ts";
 import { type CommentStyle, commentStyle, toggleComments } from "../../../../core/documents/editing/comments.ts";
 import { lineOf, lineText, offsetAt, offsetAtPos, offsetOf, placeAt } from "./position.ts";
 import { cannotEdit, toEditing } from "./policy.ts";
-import { typedSelection } from "./selection.ts";
+import { selectTyped, typedSelection } from "./selection.ts";
 
 /** Tab / shift+tab: indent or outdent the cursor's line a level, as the file indents (25.1): a tab, or its spaces. */
 export function indentLine(app: App, view: View, dir: 1 | -1): void {
@@ -74,13 +74,6 @@ function replaceKeeping(view: View, from: number, length: number, text: string, 
   }
 }
 
-/** The selection made while typing again, from `anchor` to `cursor` (offsets), after its lines changed. */
-function reselect(app: App, view: View, anchor: number, cursor: number): void {
-  placeAt(app, view, anchor, true);
-  app.views.select(view, { ...view.cur }, false);
-  placeAt(app, view, cursor, true);
-}
-
 /**
  * tab / shift+tab and ctrl+] with a selection while typing (KEY-D6): each line it covers in or out a level, as the file
  * indents (blank lines not indented); the selection kept on the same text.
@@ -100,7 +93,7 @@ export function indentSelection(app: App, view: View, dir: 1 | -1): void {
       if (k) replaceKeeping(view, start, k, "", marks);
     }
   }
-  reselect(app, view, marks[0]!, marks[1]!);
+  selectTyped(app, view, marks[0]!, marks[1]!); // the same text selected again
 }
 
 /** ctrl+/ with a selection while typing (KEY-D6): the lines it covers commented, or uncommented when they all are, as
@@ -126,7 +119,7 @@ export function commentSelection(app: App, view: View): void {
     const start = (view.buf.lineStarts()[first + k - 1] ?? 0) + p;
     replaceKeeping(view, start, was.length - p - q, now.slice(p, now.length - q), marks);
   }
-  reselect(app, view, marks[0]!, marks[1]!);
+  selectTyped(app, view, marks[0]!, marks[1]!); // the same text selected again
 }
 
 /** How much of a line's start a level out takes: its first tab, or up to `size` spaces. */

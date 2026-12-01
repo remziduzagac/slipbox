@@ -49,19 +49,16 @@ export function editActions(): Record<string, Run> {
         }),
       ),
     "edit.append_line_end": (a) => withView(a, (v) => E.startInsert(a, v, (w) => E.lineEnd(w, E.offsetOf(a, w)))),
+    // `o` / `O`: typing on a line opened below or above, as ctrl+enter / ctrl+shift+enter open it while typing.
     "edit.open_below": (a) =>
       withView(a, (v) => {
         E.startInsert(a, v, (w) => E.lineEnd(w, E.offsetOf(a, w)));
-        if (v.insert) E.newline(a, v);
+        if (v.insert) E.openLine(a, v, true);
       }),
     "edit.open_above": (a) =>
       withView(a, (v) => {
-        E.startInsert(a, v, (w) => w.buf.lineStarts()[E.lineOf(w, E.offsetOf(a, w)) - 1] ?? 0);
-        if (!v.insert) return;
-        const at = E.offsetOf(a, v);
-        const indent = /^\s*/.exec(E.lineText(v, E.lineOf(v, at)))![0];
-        v.buf.edit(at, 0, indent + v.buf.eol);
-        E.placeAt(a, v, at + indent.length, true);
+        E.startInsert(a, v, (w) => E.lineStart(w, E.offsetOf(a, w)));
+        if (v.insert) E.openLine(a, v, false);
       }),
     // x on an empty line has nothing to take: nothing happens (vim beeps), the register kept.
     "edit.delete_char": (a) =>

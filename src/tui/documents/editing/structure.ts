@@ -286,12 +286,7 @@ export class Structure {
   /** A span selected, in visual mode by characters, the cursor on its last character; while typing, as typing selects,
    *  the cursor after it. */
   private select(view: View, s: Span): void {
-    if (view.insert) {
-      E.placeAt(this.app, view, s.from, true);
-      this.app.views.select(view, { ...view.cur }, false);
-      E.placeAt(this.app, view, s.to, true);
-      return;
-    }
+    if (view.insert) return E.selectTyped(this.app, view, s.from, s.to);
     E.placeAt(this.app, view, s.from);
     view.visual = "char";
     this.app.views.select(view, { ...view.cur }, false);

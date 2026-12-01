@@ -3,7 +3,7 @@
 
 import type { App, View } from "../../../app/runtime/app.ts";
 import { lineEnd, lineOf, lineStart, lineText, offsetOf, placeAt } from "./position.ts";
-import { typedSelection } from "./selection.ts";
+import { selectTyped, typedSelection } from "./selection.ts";
 import { newline } from "./newline.ts";
 
 /** Where the line after the one holding `at` starts; the text's end on the last line. */
@@ -19,12 +19,11 @@ export function selectLine(app: App, view: View): void {
   const at = offsetOf(app, view);
   const r = typedSelection(app, view) ?? [at, at];
   const from = lineStart(view, r[0]);
-  // To the start of the line after the one the selection ends on: a selection of whole lines ends at a line's start,
-  // and that line is the next one taken.
-  const to = nextLineStart(view, r[1]);
-  placeAt(app, view, from, true);
-  app.views.select(view, { ...view.cur }, false);
-  placeAt(app, view, to, true);
+  // A selection ending at a line's start doesn't cover that line (as tab and ctrl+/ count them): it's taken only when
+  // the selection is whole lines already, the next one with each press.
+  const endsAtStart = r[1] > r[0] && r[1] === lineStart(view, r[1]);
+  const to = endsAtStart && r[0] !== from ? r[1] : nextLineStart(view, r[1]);
+  selectTyped(app, view, from, to);
 }
 
 /** The cursor's line with its break (one added on a last line without one), as a desktop editor copies it. */
@@ -52,7 +51,11 @@ export function cutLine(app: App, view: View): void {
   // The last line has no break after it: the one before it goes with it, so no empty line is left behind.
   const cutFrom = to === view.buf.source.length && from > 0 && !view.buf.source.endsWith("\n") ? from - 1 : from;
   view.buf.edit(cutFrom, to - cutFrom, "");
-  const here = lineStart(view, Math.min(cutFrom, view.buf.source.length));
+  // The last line cut from a text ending in a line break: no line takes its place, the one before it has the cursor
+  // (past that break is no line at all).
+  const src = view.buf.source;
+  const after = Math.min(cutFrom, src.length);
+  const here = lineStart(view, after === src.length && after > 0 && src.endsWith("\n") ? after - 1 : after);
   placeAt(app, view, Math.min(here + (at - from), lineEnd(view, here)), true);
 }
 
@@ -65,14 +68,14 @@ export function pasteLine(app: App, view: View, text: string): void {
   placeAt(app, view, at + line.length, true);
 }
 
-/** ctrl+enter / ctrl+shift+enter while typing: a line opened below or above the cursor's, as `o` and `O` open it (its
- *  indent kept, a list going on below), the cursor on it. */
+/** ctrl+enter / ctrl+shift+enter while typing, and `o` / `O`: a line opened below or above the cursor's (its indent
+ *  kept, a list going on below, an empty item too), the cursor on it. */
 export function openLine(app: App, view: View, below: boolean): void {
   view.sel = null;
   const at = offsetOf(app, view);
   if (below) {
     placeAt(app, view, lineEnd(view, at), true);
-    return newline(app, view);
+    return newline(app, view, true);
   }
   const start = lineStart(view, at);
   const indent = /^\s*/.exec(lineText(view, lineOf(view, at)))![0];

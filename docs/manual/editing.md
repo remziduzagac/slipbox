@@ -210,7 +210,7 @@ While you type, the chip reads `INSERT` and most keys put text in. These keys do
 | --- | --- |
 | `enter` | A new line, indented as this one. A list goes on: the same bullet, the next number, an empty task box |
 | `enter` on an empty list item | Ends the list, and the item's marker goes |
-| `ctrl+enter` / `ctrl+shift+enter` | A new line below / above this one, wherever the cursor is on it |
+| `ctrl+enter` / `ctrl+shift+enter` | A new line below / above this one, wherever the cursor is on it. A list goes on |
 | `tab`, `ctrl+]` / `shift+tab` | Indents / outdents the line or selection ([Indentation](#indentation-and-comments)) |
 | `backspace` / `delete` | Deletes the character before / after the cursor. At a line's edge, joins two lines |
 | `alt+backspace` / `alt+delete` | Deletes the word before / after the cursor |

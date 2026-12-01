@@ -14,6 +14,13 @@ export function typedSelection(app: App, view: View): [number, number] | null {
   return [Math.min(at, anchor), Math.max(at, anchor)];
 }
 
+/** A selection made as typing makes one: anchored at `from`, the cursor at `to`, both between characters. */
+export function selectTyped(app: App, view: View, from: number, to: number): void {
+  placeAt(app, view, from, true);
+  app.views.select(view, { ...view.cur }, false);
+  placeAt(app, view, to, true);
+}
+
 /** The selection made while typing taken out of the text (not copied: a paste over it puts what was copied before),
  *  the cursor where it was. False when there's none. */
 export function deleteTypedSelection(app: App, view: View): boolean {

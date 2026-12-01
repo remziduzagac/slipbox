@@ -10,6 +10,6 @@ export { insertText, prevBoundary, nextBoundary } from "./source/text.ts";
 export { newline } from "./source/newline.ts";
 export { backspace, deleteForward, deleteWordBack, deleteToLineStart } from "./source/deleting.ts";
 export { indentLine, commentStyleAt, commentLine, outdentLength, moveLines } from "./source/lines.ts";
-export { typedSelection, deleteTypedSelection } from "./source/selection.ts";
-export { copyLine, selectLine } from "./source/line-actions.ts";
+export { typedSelection, deleteTypedSelection, selectTyped } from "./source/selection.ts";
+export { copyLine, openLine, selectLine } from "./source/line-actions.ts";
 export { insertKey, typingOwns } from "./source/keyboard.ts";

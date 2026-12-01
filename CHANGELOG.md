@@ -44,6 +44,10 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   does what it does while you read, and you go on typing. In a terminal without the kitty keyboard protocol, `ctrl+h`
   deletes the character before the cursor, and so does `ctrl+backspace` where the terminal sends it as `ctrl+h`.
 
+### Fixed
+
+- `o` on an empty list item opens the next item below it. It ended the list, as `enter` there does, and opened no line.
+
 ## [0.6.0] - 2026-11-27
 
 ### Added

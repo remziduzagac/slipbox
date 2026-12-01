@@ -132,19 +132,22 @@ case changes the selection whole; deleting or changing the surrounding marks ask
 one key.
 
 **Typing's keys in detail** (KEY-T1). With nothing selected, `ctrl+c` copies the line with its break and `ctrl+x` cuts
-it (a last line without a break takes the break before it instead); `ctrl+v` then puts that whole line above the
-cursor's, the cursor keeping its character, as desktop editors paste a copied line, and over a selection the text
-alone. `ctrl+l` (`visual.select_line`) selects the line from its start to the next line's, and again the next line too;
-in the read view, and in the editing view's Normal mode until it goes, it starts visual line mode and again goes a row
-down. `tab` / `shift+tab` and `ctrl+]` indent and outdent a selection's lines, a blank line left alone, and `ctrl+/`
-comments them, the same text staying selected. `ctrl+d`, `ctrl+delete` and `alt+delete` at a line's end join the next
-line, as `delete` does. `alt+up` / `alt+down` move as `{` / `}`: past any blank lines, then the paragraph, onto the
-blank line after it. `ctrl+\` and `ctrl+shift+\` match the bracket under the cursor, else the one just before it. A key
-typing passes on leaves typing on, unless it takes the focus from the window, which ends typing there, and `.`'s record
-of it as `esc` would (`.` ends the typing it repeats). A cursor it moves, or text it changes, is a move: the insert
-starts again there and the completion popup closes. Either is settled once the key has acted, wherever it acted from:
-the palette or find's prompt as it closes, a binding once its pause passes. The window keys that resize (`ctrl+w >` …)
-resize a step without resize mode, whose keys are typing's.
+it (a last line without a break takes the break before it instead), the cursor on the line that takes its place, or on
+the line before when none does; `ctrl+v` then puts that whole line above the cursor's, the cursor keeping its character,
+as desktop editors paste a copied line, and over a selection the text alone. `ctrl+l` (`visual.select_line`) selects the
+line from its start to the next line's, and again the next line too; a selection grows to the lines it covers, which
+for one ending at a line's start, as for `tab` and `ctrl+/`, leaves that line out. In the read view, and in the editing
+view's Normal mode until it goes, it starts visual line mode and again goes a row down. `ctrl+enter` and
+`ctrl+shift+enter` open a line as `o` and `O` do (`openLine`): on an empty list item, `enter` ends the list, while they
+keep the item and open the next below it. `tab` / `shift+tab` and `ctrl+]` indent and outdent a selection's lines, a
+blank line left alone, and `ctrl+/` comments them, the same text staying selected. `ctrl+d`, `ctrl+delete` and
+`alt+delete` at a line's end join the next line, as `delete` does. `alt+up` / `alt+down` move as `{` / `}`: past any
+blank lines, then the paragraph, onto the blank line after it. `ctrl+\` and `ctrl+shift+\` match the bracket under the
+cursor, else the one just before it. A key typing passes on leaves typing on, unless it takes the focus from the window,
+which ends typing there, and `.`'s record of it as `esc` would (`.` ends the typing it repeats). A cursor it moves, or
+text it changes, is a move: the insert starts again there and the completion popup closes. Either is settled once the
+key has acted, wherever it acted from: the palette or find's prompt as it closes, a binding once its pause passes. The
+window keys that resize (`ctrl+w >` …) resize a step without resize mode, whose keys are typing's.
 Until KEY-T7, `escape` and `ctrl+[` still go to Normal mode, and `ctrl+c` no longer does.
 
 **Select all** (KEY-D12, KEY-T2): `edit.select_all` selects the whole text, keeping the cursor at its end.

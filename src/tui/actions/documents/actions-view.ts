@@ -113,9 +113,7 @@ export function viewActions(): Record<string, Run> {
       withView(a, async (v) => {
         if (v.insert) return E.selectLine(a, v);
         if (v.visual === "line" && v.sel) return a.run("cursor.down");
-        v.visual = "line";
-        if (v.sel) v.sel.line = true;
-        else a.views.select(v, { ...v.cur }, true);
+        return a.run("visual.line");
       }),
     "visual.swap": (a) =>
       withView(a, (v) => {
