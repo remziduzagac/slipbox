@@ -236,12 +236,11 @@ the cell its place maps to.
 **From a place to its cell:** the cell whose source holds the place, so any place in `&amp;` is the `&` drawn from it.
 A place on a character the read view doesn't draw (a link's brackets and address, `**`, `[[`, an escape's backslash, a
 table's delimiter row) snaps inward: the cursor and a selection's start to the next drawn cell, a selection's end to
-the previous one, on the nearest line that has one when its own line has none that way (KEY-T4; notes.md § The
-mapping's shape).
+the previous one, on the nearest line that has one when its own line has none that way (KEY-D14).
 
 **Selection:** `alt+o` / `alt+i` grow and shrink it by the text's structure (`visual.grow`, EG-D7), its ends taken to
 cells as above; text objects after `v` select by the text (`structure.ts`), and on a cell mapping to nothing select the
-block's whole rows. A selection is drawn and copied by its range in the file: every visible cell whose place falls
+block's whole rows. A selection is drawn and copied by its range in the file (KEY-D14): every visible cell whose place falls
 between its ends, so one between two places in a wrapped table cell or a records table takes in that cell's text
 alone, not the other columns' text read in between. Copying gives those cells' drawn text, as today: row by row, each
 row's trailing blanks dropped, the rows joined by line breaks. A cell slipbox draws between two selected cells of its
@@ -263,7 +262,7 @@ since a row carries its first span's line and a records table's labels carry the
 column in that line (UTF-16 units, as the parse counts them), the offset D98's anchors gain. Cells drawn by slipbox (a
 border, a bullet, an icon, a picture's cells, a link's hidden address) map to nothing.
 
-**The places are carried on spans** (agreed with the maintainer from KEY-T4's research, research/rendered-offsets.md).
+**The places are carried on spans** (KEY-D14, from KEY-T4's research, research/rendered-offsets.md).
 A span keeps its source line (`src`) and gains `at`, the column of its first unit in that line, where its text is the
 line's as written; else `map`, a column per unit (-1 for none), and, where a character's source is longer than one unit
 (an entity), `ends`, the column after it. A column in a line, not an offset in the file, so the block cache's moves by

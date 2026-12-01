@@ -52,8 +52,8 @@ wikilinks, code spans, an escaped table pipe, a callout, a task, a hard break.
   line's text, for KEY-T5 to try.
 - **Recommendation: B**, with the source lines passed to the render, the rows on screen given a map each when drawn,
   and a test that checks every placed character over the reference set. **What it informed:** the maintainer chose B
-  on 2026-12-02, with three more choices (§ Recommendation); the KEY workstream's notes.md § The mapping's shape and
-  design.md § The cursor, § Positions and § The layout IR record them.
+  on 2026-12-02, with three more choices (§ Recommendation); the KEY workstream's KEY-D14, notes.md § The mapping's
+  shape and design.md § The cursor, § Positions and § The layout IR record them.
 
 ## What the parse gives
 

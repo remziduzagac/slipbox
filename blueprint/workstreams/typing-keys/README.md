@@ -18,7 +18,7 @@ built yet.
 - [requirements.md](requirements.md): its goals, what it builds on, its acceptance criteria, its changes to the root's
   requirements.
 - [design.md](design.md): its changes to the root's design, and the keys after it.
-- [decisions.md](decisions.md): KEY-D1 to KEY-D13.
+- [decisions.md](decisions.md): KEY-D1 to KEY-D14.
 - [notes.md](notes.md): how it came up, what was settled in writing the design, and the decisions it reopens.
 - [tasks/](tasks/README.md): the work, a task per file.
 

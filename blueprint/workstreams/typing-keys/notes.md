@@ -69,7 +69,8 @@ maintainer took the recommended answer to each question:
 4. **Front matter** stays in KEY-T5, tried first on the reference set's Notion export. If it can't be placed exactly,
    without searching the line's text, KEY-T5 stops and reports before going further.
 
-design.md § The cursor, § Positions and § The layout IR are written from these, and the shape's **Open** is closed.
+KEY-D14 records choices 1 to 3. design.md § The cursor, § Positions and § The layout IR are written from these, and
+the shape's **Open** is closed.
 Proposed there for KEY-T6 to settle: a cell slipbox draws between two selected cells of its row is selected with them;
 a selection with an end on a cell that maps to nothing, and a line-wise one, keep today's rows and columns.
 
