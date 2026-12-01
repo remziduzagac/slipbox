@@ -647,3 +647,17 @@ dates. Each says what was asked, decided, built and found, and cites the decisio
 - It reopens VV-D3 (the loose file, back as no new kind of place), VV-D4, VV-D7, D142 as VV-D6 amended it,
   constraint `7.5` and D270, each raised with the maintainer and changed in part. Their notes are written when OUT is
   consolidated.
+
+## Typing as in a desktop editor (2026-12-01)
+
+- From 2026-11-29 the keys were gone through row by row with the maintainer, every action beside VS Code's, Neovim's and
+  Emacs's keys, toward two goals: typing as capable as a desktop editor's, and the read view as capable as editing short
+  of changing the text.
+- Most rows ended with the editing view's Normal mode made to behave as typing does. The maintainer proposed dropping
+  modes, the rest in which-key panels; its costs were laid out (typing into the rendered view, the read view's single
+  keys, vim's users), and the maintainer split it in two. The first is a workstream,
+  [KEY](workstreams/typing-keys/README.md), whose notes say how: the lens and SOURCE view type every key, the read view
+  keeps vim's keys and gains counts, `%`, growing and shrinking and text objects, its cursor on the file's characters.
+- It reopens D146, D147, D224, D105, D136, D99, D106, D128, D98, DF-D15 and VB-D1, and D97 and D134 in part, each raised
+  with the
+  maintainer; their notes are written when KEY is consolidated.

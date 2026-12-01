@@ -411,6 +411,16 @@ idea without an outcome is still open. Nothing here is agreed: the decisions are
   (SIS-D1–SIS-D6): the markers dimmed in a role of their own, the text in the render's roles, by the render's parse.
 - The markers in SOURCE view hidden off the cursor's line, as Obsidian's Live Preview hides them. (2026-11-10) Not
   chosen (SIS-D1): it moves the text under the cursor, and READ and the lens are there for that.
+- The editing view without modes: the lens and SOURCE view typing every key as a desktop editor does, vim's keys kept in
+  the read view. (2026-12-01) Chosen (KEY-D1–KEY-D3), the first of two phases; the read view without vim keys, its
+  commands in which-key panels, is the second.
+- Typing straight into the rendered view, the cursor's element un-rendering or edited as it shows. (2026-12-01) Not
+  chosen (KEY-D4): every element mapped for typing, which D134 and D147 turned down; the read view's cursor gets a place
+  in the source for moving and selecting only.
+- The read view left as it is until the second phase, its keys meaning one thing while reading and another while typing.
+  (2026-12-01) Not chosen (KEY-D6).
+- `ctrl` keys on Linux and Windows, `cmd` on a Mac, switched by the system slipbox runs on. (2026-12-01) Not chosen
+  (KEY-D11): over SSH or in a VM, slipbox can't see the keyboard; the `cmd` keys are bound everywhere as extras.
 
 ## Concurrency
 

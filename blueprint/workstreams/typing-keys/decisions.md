@@ -1,0 +1,187 @@
+# Decisions: typing as in a desktop editor, vim keys in the read view only
+
+Settled with the maintainer on 2026-12-01, item by item, each with a recommendation and its alternatives. Each says what
+was chosen, what was offered beside it, and why; the design settles what they leave to it. An entry is never rewritten;
+a dated note goes under it (blueprint/README.md § How things are recorded).
+
+## KEY-D1: Two phases; this is the first (2026-12-01)
+
+**Decision:** The keys change in two phases. This one: the typing keys agreed go in, the editing view loses Normal mode,
+the read view keeps vim's keys and gains what Normal mode had that doesn't edit, and the keys the new typing keys take
+from other actions are settled. The second, a workstream of its own: the which-key panels replacing the `space` leader,
+each with a chord of its own, and the read view without vim keys.
+
+**Why:** The maintainer's call. Grouping some 370 commands into panels is the largest part of the change and the least
+settled; typing doesn't need it. Keeping the read view's vim keys and its modes keeps reading as it is while typing
+changes.
+
+**Not chosen:** the whole change at once: the panels would hold typing back.
+
+## KEY-D2: The lens and SOURCE view type every key (2026-12-01)
+
+**Decision:** The editing view has no Normal or Visual mode. In the lens and SOURCE view every key types, or does what
+typing's keys do (DF-D15, and the keys KEY-D6 adds): moving, selecting with `shift`, deleting, copying, cutting,
+pasting, undoing. `escape` closes what opened while typing (the completion list, find, a snippet's stops); with nothing
+open, it closes the lens, back to the read view. In SOURCE view it never leaves: there is nothing to go back to. A file
+with no rendered view opens in SOURCE view, typing at once, its Read button disabled as today.
+
+**Why:** Most of the table's rows had ended with Normal mode made to behave as typing does. Once typing can do
+everything, Normal mode's own content is single letters, and the editing view is simpler without it.
+
+**Not chosen:** Normal mode kept in the editing view beside the new typing keys: two ways to do each thing, in one view.
+
+## KEY-D3: The read view keeps vim's keys and its modes; an editing key opens the lens and types (2026-12-01)
+
+**Decision:** The read view keeps Normal and Visual mode and the vim keys it has: its moves, `f` and `t`, find, links,
+`space`. `i`, `a`, `shift+i`, `shift+a`, `o` and `shift+o` open the lens (or SOURCE view, with `edit_in = "source"`) and
+start typing at once where they say: before or after the cursor's character, at the line's start or end, on a new line
+below or above. There is no second press: the lens has no Normal mode to show
+first.
+
+**Why:** Reading with vim's keys is what the maintainer and the project's readers have; the second phase replaces them,
+with the panels.
+
+**Not chosen:** the read view without vim keys now: it needs the panels first (KEY-D1).
+
+## KEY-D4: The read view's cursor knows its character in the file (2026-12-01)
+
+**Decision:** Rendered text carries its place in the file, character by character, so the read view's cursor and
+selection have exact source offsets, not only a source line; D98's anchors gain the offset, their line and column kept
+as the fallback. `i` and `a` open the lens
+before or after that character. Where nothing maps — a picture, a diagram, a table's border, a link's hidden address —
+the cursor lands as it does today: the same block, row and column. What is copied stays the text as you see it. The lens
+stays the editor: nothing is typed into the rendered text, and nothing under the cursor un-renders.
+
+**Why:** Counts work on rendered rows, but `%`, text objects and growing the selection act on the file's characters, and
+the maintainer wants them in the read view (KEY-D5). D134 and D147 turned the mapping down for typing into the rendered
+view, the Obsidian way; this builds it for the cursor alone, and editing in the read view may come later with an editor
+built for it.
+
+**Not chosen:** the new keys only in the lens and SOURCE view, the read view getting them with a mapping later: the
+maintainer wants them in the read view now.
+
+## KEY-D5: The read view gains counts, `%`, growing and shrinking, and text objects, on Normal mode's keys (2026-12-01)
+
+**Decision:** A count is digits before a move: `3 j` goes down three rendered rows, `5 w` five words, `2 }` two
+paragraphs. `%` goes to the matching bracket, as do `ctrl+\` and `ctrl+shift+\`. `alt+o` and `alt+i` grow and shrink the
+selection by the text's structure, from the cursor's word. Text objects follow `v`: `v i w`, `v a p`; in Visual mode `i`
+and `a` start one, as in vim, while in Normal mode they open the lens. Where the cursor is on something that maps to no
+character (KEY-D4), a text object takes the whole block (a picture, a diagram, a table) and `%` does nothing.
+
+**Why:** Normal mode's keys for them are what the read view's users know; the second phase revisits every read view key
+anyway.
+
+**Not chosen:** both doing nothing where nothing maps, the status line saying why: selecting a picture or a diagram
+whole is useful.
+
+## KEY-D6: The agreed typing keys go in, and the read view takes their meanings (2026-12-01)
+
+**Decision:** The typing keys agreed row by row from 2026-11-29 go in (design.md § The keys after this workstream), and
+a key means the same in the read view and while typing: where a new typing key takes a key the read view uses for
+something else, the read view's changes too — `ctrl+left` / `ctrl+right` the row's start and end, `ctrl+up` /
+`ctrl+down` the note's top and bottom, `alt+up` / `alt+down` paragraphs, `tab` no longer stepping through links,
+`ctrl+enter` no longer opening a link in a new tab, `ctrl+l` selecting the row, `ctrl+n` no longer making a note,
+`ctrl+r` find and replace, `ctrl+\` the matching bracket. `shift` with a move selects as far as it moves, as agreed for
+every `ctrl` and `alt` arrow, so `ctrl+shift+left` / `ctrl+shift+right` select to the row's ends and `ctrl+shift+up` /
+`ctrl+shift+down` to the note's, in both views. Each action keeps another way (design.md). One exception for
+this phase: the read view keeps `ctrl+d` / `ctrl+u` for half a page, while typing they delete to the line's end and
+start; half a page is `alt+pagedown` / `alt+pageup` in every view.
+
+**Why:** The lens moves between reading and typing all the time, so a key meaning one thing in each would trip every
+switch. `ctrl+d` / `ctrl+u` are what vim's readers scroll with, and the second phase gives half a page its final keys.
+
+**Not chosen:** the read view left as it is until the second phase: reading untouched, but those keys doing two things
+across a lens's every opening.
+
+## KEY-D7: While typing, a key typing doesn't use goes on to the normal keys (2026-12-01)
+
+**Decision:** Typing owns printable characters and its own keys (DF-D15 and KEY-D6's); every other key goes on to the
+normal keymap, as it would in the read view. So `ctrl+w` opens the window keys and `ctrl+t` the tab keys while typing,
+the F-keys act, and `ctrl+q`, `ctrl+shift+f`, `ctrl+tab` and the rest reach their commands. The read view's letter keys
+(`z =`, `] s`, `*`, `q`) type; their commands are in the palette, or a key away in the read view (`escape` from the
+lens, `ctrl+k` from SOURCE view). So every command the editing view reaches today is still reached from it. `ctrl+w` no
+longer deletes the word before the cursor while typing
+(`alt+backspace` does). `ctrl+o` stays Back until the panels, so it goes back while typing too.
+
+**Why:** Without Normal mode, a chord the typing code drops would be gone from the editing view.
+
+**Not chosen:** `ctrl+w` deleting the word before, as today: SOURCE view would then reach the window keys only from the
+palette.
+
+## KEY-D8: `ctrl+k` is no prefix in this phase; it switches the view everywhere (2026-12-01)
+
+**Decision:** `ctrl+k` keeps switching between SOURCE view and the rendered view, in every view, typing included. Its
+chords as VS Code's prefix (`ctrl+k ctrl+i` and the like) come with the panels. What's under the cursor is `shift+k` in
+the read view and the palette while typing.
+
+**Why:** It keeps today's key and uses no new one; the panels will choose the chords together.
+
+**Not chosen:** a new key now (`ctrl+k v`, a function key, `ctrl+o` or `ctrl+b`): each either doesn't reach every
+terminal or takes a chord the panels need.
+
+## KEY-D9: The `space` commands while typing: the palette, until the panels (2026-12-01)
+
+**Decision:** `space` types in the lens and SOURCE view. From the lens, `escape` goes back to the read view, where
+`space` works: the same presses as today's `escape` then `space`. From SOURCE view the commands are in the palette
+(`f1`, `ctrl+shift+p`), or `ctrl+k` goes to the read view and back.
+
+**Why:** The panels are made for this, in the second phase; a chord now would be learned twice.
+
+**Not chosen:** `ctrl+o` opening the `space` popup while typing: it's Back, and the panels need it, and VS Code's users
+expect it to open a file. `alt+space` is the window menu on GNOME and Windows, and a non-breaking space on a Mac.
+
+## KEY-D10: Normal mode's editing keys without a typing key are palette commands (2026-12-01)
+
+**Decision:** Joining lines, reflowing and unwrapping paragraphs, toggling case, deleting or changing the surrounding
+marks, moving the line up or down, and growing, shrinking or resetting the lens are commands without keys while typing,
+run from the palette. Toggling case changes the whole selection when there is one; the surrounding marks' commands ask
+for the mark after they're picked. Surrounding is typing a mark over a selection (#304). Repeating the last change
+(`.`), replacing a character (`r`), substituting (`s`, `shift+s`), registers and counts while editing go with Normal
+mode. Multiple cursors and folding while editing are new features, left for after this workstream.
+
+**Why:** VS Code has no keys for joining on Linux or for changing case either; a key for each would be chosen twice, now
+and with the panels. `alt+=` / `alt+-` for the lens's size reach slipbox only where Option sends alt on a Mac, and not
+under Zellij; `ctrl+=` / `ctrl+-` are the terminals' own font size.
+
+**Not chosen:** `alt+q` for reflow, Emacs's and VS Code's Rewrap's key: it needs Option sending alt on a Mac, and the
+panels may regroup it.
+
+## KEY-D11: Every agreed `ctrl` key has a `cmd` version (2026-12-01)
+
+**Decision:** Each `ctrl` key agreed is also bound with `cmd` in its place (`cmd+s` saves as `ctrl+s` does, `cmd+z`
+undoes), on every system, beside it, for the terminals that pass Cmd on through the newer keyboard protocol. Where a Mac
+terminal sends a `ctrl` key for a Cmd key (`ctrl+a`, `ctrl+e` for Cmd with the arrows), that `ctrl` key keeps the Mac
+meaning (D128).
+
+**Why:** Terminals speaking the newer keyboard protocol (kitty, Ghostty, WezTerm, iTerm2 and Alacritty among them) can
+report Cmd for a key they don't keep themselves; the common Mac terminals keep `cmd+c`, `cmd+v`, `cmd+t` and `cmd+w`, so
+`ctrl` stays the key that always works and `cmd` is an extra.
+Bound on every system, it works over SSH from a Mac too, where slipbox can't see the keyboard.
+
+**Not chosen:** `ctrl` on Linux and Windows and `cmd` on a Mac, switched by the system slipbox runs on: in a Linux
+machine or VM reached from a Mac, slipbox sees Linux.
+
+## KEY-D12: Select all: `cmd+a`, the palette, and `ctrl+a` behind a keyboard setting (2026-12-01)
+
+**Decision:** Select all is `cmd+a` where the terminal passes it on, the palette, and `ctrl+home` then `shift+ctrl+end`.
+`ctrl+a` selects all too when a setting says the keyboard isn't a Mac's. The setting starts from the system slipbox runs
+on (a Mac's keyboard on macOS) and is set by hand where that's wrong: a Linux machine or VM reached from a Mac. On a
+Mac's keyboard `ctrl+a` stays the line's start (D128).
+
+**Why:** Many Mac terminals send Cmd+Left as `ctrl+a`, so `ctrl+a` can't select all everywhere; on a Linux or Windows
+keyboard it's the key everyone expects.
+
+**Not chosen:** `ctrl+shift+a`: it arrives only with the newer keyboard protocol, and GNOME Terminal is thought to take
+it for its own select all (unchecked).
+
+## KEY-D13: The order: the typing keys and the read view's mapping first, Normal mode out last (2026-12-01)
+
+**Decision:** Two tracks first, each task shipped on its own: the typing keys and their collisions, the `cmd` keys and
+select all, the palette commands; beside them, the mapping sized, then built, then the read view's new keys. Normal mode
+leaves the editing view last, when everything it does has another home.
+
+**Why:** The mapping is the part least known; typing doesn't wait on it, and nothing goes missing in between: until the
+last task the editing view keeps Normal mode.
+
+**Not chosen:** Normal mode out first, the simpler change: counts and text objects would be gone until the read view has
+them, and stay gone if the mapping stalls.
