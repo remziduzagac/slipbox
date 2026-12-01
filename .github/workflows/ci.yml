@@ -56,7 +56,7 @@ jobs:
       # GR-D11: Bun and the check's tools, at mise.toml's versions, each download checked against mise.lock's sum.
       # mise itself is its newest release a week old, checked against its signed sums; nothing cached, so nothing a
       # pull request saved is restored.
-      - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache: false
           minimum_release_age: 7d
@@ -104,7 +104,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0 # a pull request's merge commit and its base, or a push's history back to the run that passed
-      - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           install_args: bun
           cache: false
@@ -138,7 +138,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0 # what a pull request or a push changed: the tests its change reaches
       # Every tool: the docs check's own tests run typos and lychee.
-      - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache: false
           minimum_release_age: 7d
@@ -196,7 +196,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache: false
           minimum_release_age: 7d
@@ -248,7 +248,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0 # what a pull request or a push changed: the checks its change reaches
-      - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache: false
           minimum_release_age: 7d
@@ -281,7 +281,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache: false
           minimum_release_age: 7d
@@ -303,7 +303,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           install_args: bun
           cache: false
