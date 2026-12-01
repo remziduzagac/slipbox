@@ -35,12 +35,12 @@ export function insertRecord(app: App, view: View, key: string): void {
 }
 
 /** Typing ended by a key it passed on (KEY-D7: focus taken to another window): the change ends there, the key not part
- *  of it, as `esc` ends it. */
+ *  of it, as `esc` ends it — recorded with an `esc`, so `.` ends the typing it repeats. */
 export function endRecord(app: App, view: View): void {
   const s = app.vim;
   if (s.replaying || !s.inInsert) return;
   s.inInsert = false;
-  if (!s.undoing && view.buf.version !== s.seqVersion) s.lastChange = [...s.seq];
+  if (!s.undoing && view.buf.version !== s.seqVersion) s.lastChange = [...s.seq, "escape"];
 }
 
 /** `.`: the last change's keys again. */

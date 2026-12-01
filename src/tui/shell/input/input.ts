@@ -44,6 +44,10 @@ export class Input {
   /** The which-key popup is showing for `pending`. */
   whichKey = false;
   private whichKeyTimer: ReturnType<typeof setTimeout> | null = null;
+  /** The view typed in as the last key left it, and where (`settleTyping`); null while nothing is typed in. */
+  private typing: { view: View; at: number; version: number } | null = null;
+  /** The key being handled is typing's own (a paste while typing too): what it does to the text is typing. */
+  private ownKey = false;
 
   // -------------------------------------------------------------------------------------------
   // Input. Dispatch order (decision 3.11, KEY-D7): a paste → overlay → a pane's filter → typing's own keys (the
@@ -66,6 +70,7 @@ export class Input {
     const iv = this.app.view;
     if (!o && this.app.region === "content" && iv?.insert) {
       // Into the text, its line breaks the note's own (over a selection made while typing); part of the change for `.`.
+      this.ownKey = true;
       deleteTypedSelection(this.app, iv);
       insertText(this.app, iv, text.replace(/\r\n?/g, "\n").replaceAll("\n", iv.buf.eol));
       afterPaste(this.app);
@@ -184,11 +189,14 @@ export class Input {
     if (this.app.reads.busy) await this.app.reads.settled();
     if (seen !== undefined && seen <= this.app.reads.droppedThrough) return;
     this.app.panels.fixRegion();
+    this.settleTyping();
+    this.ownKey = false;
     try {
       await this.dispatchKey(key, at);
     } catch (err) {
       this.app.message("error", (err as Error).message);
     }
+    this.settleTyping(this.ownKey);
     this.app.saving.scheduleAutosave(); // the idle clock starts again at each key
     this.app.session.publishDirty();
     this.app.session.publishState();
@@ -381,6 +389,7 @@ export class Input {
     const iv = this.app.view;
     if (this.app.region === "content" && iv?.insert) {
       if (!this.app.pending.length && typingOwns(key)) {
+        this.ownKey = true;
         if (key === "ctrl+s") return void this.app.run("file.save");
         // Undo and redo as a desktop editor has them (DF-D15): typing goes on after them.
         if (key === "ctrl+z" || key === "ctrl+y")
@@ -401,7 +410,10 @@ export class Input {
         afterSnippetKey(this.app, iv);
         return insertRecord(this.app, iv, key);
       }
-      return this.passedOn(iv, key);
+      // A key typing doesn't own, or the next key of a sequence begun while typing (KEY-D7): the keymaps', as in the
+      // read view (`ctrl+w h`, `ctrl+t n`, `ctrl+q`, the F-keys), with no count or operator around it, and not part of
+      // the change `.` repeats. What it does to typing is settled once it has acted (`settleTyping`).
+      return this.dispatchMapped(key);
     }
     // A command waiting for one character (f, t) in the render; in source vim.ts has it.
     if (this.app.region === "content" && this.app.vim.awaitChar && !editable(iv)) {
@@ -436,20 +448,36 @@ export class Input {
   }
 
   /**
-   * A key typing doesn't own, or the next key of a sequence begun while typing (KEY-D7): the keymaps', as in the read
-   * view — `ctrl+w h`, `ctrl+t n`, `ctrl+q`, the F-keys — with no count or operator around it. It isn't part of the
-   * change `.` repeats. Typing goes on, but where the key took the focus from the view typed in (another window, a
-   * tab, a side pane), where it ends, as a click ends it; a cursor it moved starts the insert again there, as a move
-   * does; and resize mode, which a window key starts, ends at once: its keys are typing's.
+   * Typing after a key has acted, and before the next (KEY-D7): whatever moved it — the key, a palette's command run as
+   * it closes, a binding run once its pause passed, a reply that jumped. Typing ends in a view the focus left (another
+   * window, a tab, a side pane, the floating editor), as a click ends it, and so does the change `.` repeats. In the
+   * view typed in, a cursor moved or text changed by anything but typing's own keys (`own`) is a move: the insert
+   * starts again there, so `ctrl+u` stops at it, and the popup and a snippet's stops go as a move takes them. Resize
+   * mode, which a window key starts, ends at once: its keys are typing's. An overlay open (the palette, find) waits:
+   * typing goes on when it closes.
    */
-  private async passedOn(iv: View, key: string): Promise<void> {
-    const before = offsetOf(this.app, iv);
-    await this.dispatchMapped(key);
-    if (iv.insert && (this.app.view !== iv || this.app.region !== "content")) stopInsert(this.app, iv);
-    if (!iv.insert) return endRecord(this.app, iv);
-    if (this.app.panels.resizeMode) this.app.panels.resizeMode = false;
-    const at = offsetOf(this.app, iv);
-    if (at !== before) iv.insertFrom = at;
+  private settleTyping(own = false): void {
+    const app = this.app;
+    if (app.overlay) return;
+    const was = this.typing;
+    const focused = app.region === "content" ? app.view : null;
+    for (const v of app.allViews())
+      if (v.insert && v !== focused) {
+        stopInsert(app, v);
+        endRecord(app, v);
+      }
+    if (was && !was.view.insert) endRecord(app, was.view);
+    this.typing = null;
+    const v = focused?.insert ? focused : null;
+    if (!v) return;
+    if (app.panels.resizeMode) app.panels.resizeMode = false;
+    const at = offsetOf(app, v);
+    if (!own && was?.view === v && (at !== was.at || v.buf.version !== was.version)) {
+      v.insertFrom = at;
+      afterInsertKey(app, v, "");
+      afterSnippetKey(app, v);
+    }
+    this.typing = { view: v, at, version: v.buf.version };
   }
 
   /** A key through the keymaps: resize mode's, then pending sequences, then the bindings. */
@@ -489,7 +517,10 @@ export class Input {
         this.pendingTimer = setTimeout(() => {
           this.pendingTimer = null;
           this.clearPending();
-          void Promise.resolve(hit.run(hit.spec!)).then(() => this.app.host.requestRender());
+          void Promise.resolve(hit.run(hit.spec!)).then(() => {
+            this.settleTyping();
+            this.app.host.requestRender();
+          });
         }, this.app.config.input.which_key_delay_ms);
       }
       return;

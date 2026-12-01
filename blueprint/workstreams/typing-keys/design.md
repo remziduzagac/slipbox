@@ -140,8 +140,11 @@ down. `tab` / `shift+tab` and `ctrl+]` indent and outdent a selection's lines, a
 comments them, the same text staying selected. `ctrl+d`, `ctrl+delete` and `alt+delete` at a line's end join the next
 line, as `delete` does. `alt+up` / `alt+down` move as `{` / `}`: past any blank lines, then the paragraph, onto the
 blank line after it. `ctrl+\` and `ctrl+shift+\` match the bracket under the cursor, else the one just before it. A key
-typing passes on leaves typing on, unless it takes the focus from the window, which ends typing (and `.`'s record of
-it) there; the window keys that resize (`ctrl+w >` …) resize a step without resize mode, whose keys are typing's.
+typing passes on leaves typing on, unless it takes the focus from the window, which ends typing there, and `.`'s record
+of it as `esc` would (`.` ends the typing it repeats). A cursor it moves, or text it changes, is a move: the insert
+starts again there and the completion popup closes. Either is settled once the key has acted, wherever it acted from:
+the palette or find's prompt as it closes, a binding once its pause passes. The window keys that resize (`ctrl+w >` …)
+resize a step without resize mode, whose keys are typing's.
 Until KEY-T7, `escape` and `ctrl+[` still go to Normal mode, and `ctrl+c` no longer does.
 
 **Select all** (KEY-D12, KEY-T2): `edit.select_all` selects the whole text, keeping the cursor at its end.

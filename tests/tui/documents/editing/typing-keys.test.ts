@@ -3,6 +3,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { offsetOf, placeAt, typedSelection } from "../../../../src/tui/documents/editing/editing.ts";
 import { typingOwns } from "../../../../src/tui/documents/editing/editing.ts";
+import type { Config } from "../../../../src/core/application/config/config.ts";
 import { makeSandbox, makeVault, harness } from "../../../tui-harness.ts";
 
 // The model harness applies the file-local timeout and sandbox policy.
@@ -424,5 +425,76 @@ describe("keys typing doesn't own go on to the keymaps (KEY-D7)", () => {
     expect(h.app.panels.resizeMode).toBe(false);
     await h.keys(">");
     expect(h.app.view!.buf.source).toBe(`>${NOTE}`);
+  });
+
+  // What a key passed on did to typing is settled once it has acted, wherever it acted from.
+  test("a key passed on that moves the cursor closes the popup: enter after it is a line break, nothing accepted", async () => {
+    const { h, src } = await typing("source", "# T\n\nalpha alps alto\n\n");
+    await h.keys("ctrl+f");
+    for (const k of "alps") await h.keys(k);
+    await h.keys("enter", "ctrl+end", "a", "l", "ctrl+n");
+    expect(h.app.completion?.shown.length).toBe(3);
+    await h.keys("f3"); // back to alps
+    expect(h.app.completion).toBeNull();
+    await h.keys("enter");
+    expect(src()).toBe("# T\n\nalpha \nalps alto\nal\n");
+  });
+
+  test("a jump through a prompt (find's enter) starts the insert again where it lands: ctrl+u stops there", async () => {
+    const { h, src, to } = await typing("source");
+    to("(para");
+    await h.keys("right", "left", "z", "z"); // typed after `second `
+    await h.keys("ctrl+f");
+    for (const k of "here") await h.keys(k);
+    await h.keys("enter", "ctrl+u");
+    expect(src()).toBe(NOTE.replace("second (para [x]) here", "here"));
+  });
+
+  test("a command run from the palette that takes the focus away ends typing in the window left, and its change", async () => {
+    const root = makeVault();
+    writeFileSync(join(root, "t.md"), NOTE);
+    const h = await harness({ root, open: "t.md", width: 120, height: 30 });
+    const left = h.app.view!;
+    await h.keys("g", "g", "i", "x", "f1");
+    for (const k of "split side") await h.keys(k === " " ? "space" : k);
+    await h.keys("enter");
+    expect(h.app.view).not.toBe(left);
+    expect(left.insert).toBe(false);
+    expect(h.app.vim.inInsert).toBe(false);
+    expect(h.app.vim.lastChange).toEqual(["i", "x", "escape"]);
+  });
+
+  test("a binding run once its pause passes (a key both a command and a prefix) that takes the focus ends typing there", async () => {
+    const root = makeVault();
+    writeFileSync(join(root, "t.md"), NOTE);
+    const h = await harness({
+      root,
+      open: "t.md",
+      width: 120,
+      height: 30,
+      config: (c) => ((c.input.which_key_delay_ms = 40), (c.keys = { "ctrl+t": "window.split_side" } as Config["keys"])),
+    });
+    const left = h.app.view!;
+    await h.keys("g", "g", "i", "ctrl+t");
+    expect(h.app.pending).toEqual(["ctrl+t"]);
+    await Bun.sleep(120);
+    expect(h.app.view).not.toBe(left);
+    expect(left.insert).toBe(false);
+  });
+
+  test("`.` after typing a key passed on ended repeats the typing and ends it, as esc would have", async () => {
+    const root = makeVault();
+    writeFileSync(join(root, "t.md"), NOTE);
+    const h = await harness({ root, open: "t.md", width: 120, height: 30 });
+    await h.keys("ctrl+w", "v");
+    const right = h.app.view!;
+    await h.keys("g", "g", "i", "a", "b", "c", "ctrl+w", "h");
+    const left = h.app.view!;
+    expect(left).not.toBe(right);
+    h.app.lens.setViewMode(left, "source"); // `.` is SOURCE view's
+    await h.keys("g", "g", ".");
+    expect(left.insert).toBeFalsy();
+    expect(h.app.vim.inInsert).toBe(false);
+    expect(left.buf.source).toBe(`abcabc${NOTE}`);
   });
 });
