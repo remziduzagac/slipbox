@@ -34,4 +34,4 @@ obtained. Research informs the decisions but decides nothing; each file's summar
   with what trust prompt, what it keeps; the code editors open it in place, the vault-shaped apps refused it.
 - [rendered-offsets.md](rendered-offsets.md): which of the read view's cells are drawn from the note's text, what the
   parse says about where it is, and three ways to carry each cell's place, measured on the reference set's biggest
-  notes: offsets on the spans recommended.
+  notes: offsets on the spans, chosen with the maintainer.
