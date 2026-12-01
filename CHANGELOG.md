@@ -41,7 +41,8 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   `ctrl+x` copy and cut the line and `ctrl+v` puts it back above the cursor's line; `ctrl+l` selects the line; `tab`,
   `shift+tab` and `ctrl+/` act on the selected lines; `ctrl+n` and `alt+/` open the completions; `ctrl+p` opens the
   switcher, and the previous completion is `up`; `ctrl+c` no longer stops typing, `esc` does. A key typing doesn't use
-  does what it does while you read, and you go on typing.
+  does what it does while you read, and you go on typing. In a terminal without the kitty keyboard protocol, `ctrl+h`
+  deletes the character before the cursor, and so does `ctrl+backspace` where the terminal sends it as `ctrl+h`.
 
 ## [0.6.0] - 2026-11-27
 

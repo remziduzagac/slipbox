@@ -1271,8 +1271,8 @@ they never reach slipbox. `cmd` keys arrive only if the terminal passes them on.
 
 **Same key, two names.**
 
-- Many terminals send `ctrl+h` as `ctrl+backspace`. In such a terminal, `ctrl+h` does what `ctrl+backspace` does:
-  while you type, it deletes back to the line's start, and in the find row the word before the cursor.
+- A terminal without the kitty keyboard protocol sends `ctrl+h` as `backspace`, and many send `ctrl+backspace` as it
+  too. In such a terminal, each deletes the character before the cursor.
 - `ctrl+/` arrives as `ctrl+_`, so both comment a line.
 - `ctrl+i` arrives as `tab`.
 - A terminal without the kitty keyboard protocol sends `ctrl+j` as a line feed, which slipbox reads as `ctrl+j`.

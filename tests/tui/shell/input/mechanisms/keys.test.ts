@@ -80,8 +80,10 @@ describe("keymap and registry (0.8, 3.12)", () => {
     expect(k("left", "\x1b[1;4D", { meta: true, shift: true })).toBe("alt+shift+left");
     expect(canonKey("shift+alt+left")).toBe("alt+shift+left");
     expect(k("e", "\x1b[101;6u", { ctrl: true, shift: true })).toBe("ctrl+shift+e");
-    expect(k("backspace", "\x08")).toBe("ctrl+backspace");
-    // …the byte many terminals send for ctrl+h: typing's (to the line's start), nothing in the read view (KEY-D6).
+    // ^H: ctrl+h, ctrl+backspace in many terminals and backspace in a few, without the kitty protocol: a backspace,
+    // never a key that deletes back to the line's start while typing.
+    expect(k("backspace", "\x08")).toBe("backspace");
+    expect(k("backspace", "\x1b[127;5u", { ctrl: true })).toBe("ctrl+backspace");
     expect(DEFAULT_KEYS["ctrl+backspace"]).toBeUndefined();
     expect(DEFAULT_KEYS["ctrl+h"]).toBeUndefined();
     expect(DEFAULT_KEYS["ctrl+r"]).toBe("find.replace");
