@@ -42,9 +42,9 @@ isn't on a link, `enter` follows the first link on its row.
 
 | Key | Does |
 | --- | --- |
-| `ctrl+enter` (`space l t`) | Follows the link into a new tab, as a browser's ctrl+click does |
+| `space l t` | Follows the link into a new tab, as a browser's ctrl+click does |
 | `ctrl+w f` (`space l s`) | Follows it into the other window of a split, splitting first |
-| `tab`, `shift+tab` (also `] l` and `[ l`, `space l n` and `space l p`) | Moves to the next or previous link |
+| `] l`, `[ l` (also `space l n`, `space l p`) | Moves to the next or previous link |
 | `ctrl+o` | Goes back to where you were ([History](finding.md#history)) |
 | `space h n` | Goes forward again |
 | `y l` (`space l y`) | Copies the link's target: the full path of the file it reaches, or the link as written |
@@ -102,7 +102,7 @@ background index (see [Backlinks](#backlinks)), and until then the peek says so:
 
 The same peek opens for a backlink from another vault, for another vault's hit in a search widened with `ctrl+a`, and
 for a file of [Elsewhere's](vaults.md#elsewhere) that a link reaches. With the mouse, a click on such a link peeks, and
-`ctrl+click` asks to go there at once. `ctrl+enter` still follows a link of this vault into a new tab.
+`ctrl+click` asks to go there at once. `space l t` still follows a link of this vault into a new tab.
 
 ## The forms a link takes
 

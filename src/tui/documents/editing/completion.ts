@@ -5,7 +5,8 @@
 // In a note, a link's target is slipbox's own to complete (20.13): the files it could reach, by
 // their path as shown (21.9) and their full path; the one picked written as the root's convention writes it
 // (21.5) — a markdown link's path as its path and extension say, a wikilink's (`[[`) by name or path.
-// Anywhere, ctrl+n / ctrl+p with no popup completes a word from the open files' words, no server asked (25.5).
+// ctrl+n / alt+/ with no popup open the list that opens by itself there, or else a word from the open files' words,
+// no server asked (25.5, KEY-D6).
 
 import { pathToFileURL } from "node:url";
 import type { CompletionItem, CompletionList, SignatureHelp, TextEdit } from "vscode-languageserver-protocol";
@@ -30,11 +31,12 @@ export function completionKey(app: App, view: View, key: string): boolean {
   const c = app.completion;
   if (!c || c.view !== view || !c.shown.length) return false;
   switch (key) {
+    // The arrows, and ctrl+n / alt+/ on to the next, back to the first after the last (KEY-D6).
     case "ctrl+n":
+    case "alt+/":
     case "down":
       c.selected = (c.selected + 1) % c.shown.length;
       return true;
-    case "ctrl+p":
     case "up":
       c.selected = (c.selected - 1 + c.shown.length) % c.shown.length;
       return true;
@@ -72,12 +74,12 @@ function dropAsk(): void {
 const WORDS = /[\p{L}\p{N}_$]{2,}/gu;
 
 /**
- * ctrl+n / ctrl+p in insert mode with no popup (25.5), as vim's: the words of the open files that start as the one
- * before the cursor does — this file's first, from the cursor on and around from the top (ctrl+p: back from the
- * cursor, and around from the end), then the other open files', each named. The popup is completion's, its keys
- * too; typing narrows it, and a character no word has closes it.
+ * ctrl+n / alt+/ with no popup where no list opens by itself (25.5, KEY-D6), as vim's ctrl+n: the words of the open
+ * files that start as the one before the cursor does — this file's first, from the cursor on and around from the top,
+ * then the other open files', each named. The popup is completion's, its keys too; typing narrows it, and a character
+ * no word has closes it.
  */
-export function completeWords(app: App, view: View, back: boolean): void {
+function completeWords(app: App, view: View): void {
   // Asked for these: a server's ask waiting on a pause, or its answer on the way, would put its own in their place.
   dropAsk();
   const src = view.buf.source;
@@ -94,7 +96,7 @@ export function completeWords(app: App, view: View, back: boolean): void {
   const here = [...src.matchAll(WORDS)].filter((m) => !(m.index <= from && m.index + m[0].length >= at));
   const after = here.filter((m) => m.index >= at);
   const before = here.filter((m) => m.index < at);
-  for (const m of back ? [...before.reverse(), ...after.reverse()] : [...after, ...before]) add(m[0]);
+  for (const m of [...after, ...before]) add(m[0]);
   for (const b of app.buffers.values()) {
     if (b === view.buf) continue;
     const name = app.displayName(b);
@@ -123,40 +125,8 @@ export function afterInsertKey(app: App, view: View, key: string): void {
   }
   // A link's target in a note (20.13): from just after `](` or `[[` (21.5), narrowed as it's typed.
   if (view.insert && view.buf.kind.group === "note") {
-    const at = offsetOf(app, view);
-    const md = linkTargetStart(view.buf.source, at);
-    const wiki = md === null ? wikiTargetStart(view.buf.source, at) : null;
-    const from = md ?? wiki;
-    const c = app.completion;
-    if (from !== null) {
-      // Slipbox's own list, server or not: an ask its first `[` (or `]`, `(`) made would put the server's in its place.
-      dropAsk();
-      const style: LinkStyle = md !== null ? "markdown" : "wiki";
-      const start = view.buf.source.lastIndexOf("\n", from - 1) + 1;
-      const before = view.buf.source.slice(start, from).trimStart();
-      // The same target's list: on its line, what's before it unchanged but for the indent, as typing into it or an
-      // indent leaves it. Another target, on this line or another, gets its own.
-      const same = c?.lineStart === start && c.before === before;
-      if (c?.links === style && c.view === view && same) {
-        c.from = from;
-        return narrow(app, c);
-      }
-      const made: CompletionState = {
-        view,
-        from,
-        items: [],
-        shown: [],
-        selected: 0,
-        incomplete: false,
-        links: style,
-        lineStart: start,
-        before,
-      };
-      made.items = inOrder(linkItems(app, view, style, (others) => moreLinks(app, made, others)));
-      app.completion = made;
-      return narrow(app, made);
-    }
-    if (c?.links) app.completion = null;
+    if (linkList(app, view)) return;
+    if (app.completion?.links) app.completion = null;
   }
   const s = app.languages.servers;
   if (!s?.isOpen(view.buf.abs) || !view.insert) {
@@ -194,6 +164,60 @@ export function afterInsertKey(app: App, view: View, key: string): void {
   // else a slow answer (signature help's, at `(`) lets the pause pass, and the popup opens after the `(`.
   dropAsk();
   app.completion = null;
+}
+
+/** A link's target list, where the cursor is in one in a note (20.13): made, or the same target's narrowed. False
+ *  where the cursor is in none. */
+function linkList(app: App, view: View): boolean {
+  if (view.buf.kind.group !== "note") return false;
+  const at = offsetOf(app, view);
+  const md = linkTargetStart(view.buf.source, at);
+  const wiki = md === null ? wikiTargetStart(view.buf.source, at) : null;
+  const from = md ?? wiki;
+  if (from === null) return false;
+  const c = app.completion;
+  // Slipbox's own list, server or not: an ask its first `[` (or `]`, `(`) made would put the server's in its place.
+  dropAsk();
+  const style: LinkStyle = md !== null ? "markdown" : "wiki";
+  const start = view.buf.source.lastIndexOf("\n", from - 1) + 1;
+  const before = view.buf.source.slice(start, from).trimStart();
+  // The same target's list: on its line, what's before it unchanged but for the indent, as typing into it or an
+  // indent leaves it. Another target, on this line or another, gets its own.
+  const same = c?.lineStart === start && c.before === before;
+  if (c?.links === style && c.view === view && same) {
+    c.from = from;
+    narrow(app, c);
+    return true;
+  }
+  const made: CompletionState = {
+    view,
+    from,
+    items: [],
+    shown: [],
+    selected: 0,
+    incomplete: false,
+    links: style,
+    lineStart: start,
+    before,
+  };
+  made.items = inOrder(linkItems(app, view, style, (others) => moreLinks(app, made, others)));
+  app.completion = made;
+  narrow(app, made);
+  return true;
+}
+
+/**
+ * ctrl+n / alt+/ while typing with no popup (KEY-D6): the list that opens by itself, opened now — a link's targets in
+ * a note, the language server's in a file one serves — else the open files' words (25.5).
+ */
+export function openSuggestions(app: App, view: View): void {
+  view.sel = null;
+  if (linkList(app, view)) {
+    if (!app.completion?.shown.length) app.message("info", "no file to link to starts so");
+    return;
+  }
+  if (app.languages.servers?.isOpen(view.buf.abs)) return void ask(app, view, null);
+  completeWords(app, view);
 }
 
 /**

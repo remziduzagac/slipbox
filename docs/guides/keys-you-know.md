@@ -37,15 +37,15 @@ shows the whole note as Markdown and types at once.
 | To move | Press |
 | --- | --- |
 | A character, or a row | The arrow keys |
-| A word | `ctrl+left` / `ctrl+right`, or `alt+left` / `alt+right` on a Mac |
-| To the row's start / end | `home` / `end`, or `cmd+left` / `cmd+right` on a Mac |
-| A page | `pageup` / `pagedown` |
-| To the note's top / bottom | `ctrl+home` / `ctrl+end` |
-| A paragraph | `ctrl+up` / `ctrl+down` |
-| A heading | `alt+up` / `alt+down` |
+| A word | `alt+left` / `alt+right` |
+| To the row's start / end | `home` / `end`, `ctrl+left` / `ctrl+right`, or `cmd+left` / `cmd+right` on a Mac |
+| A page / half a page | `pageup` / `pagedown`, `alt+pageup` / `alt+pagedown` |
+| To the note's top / bottom | `ctrl+home` / `ctrl+end`, `ctrl+up` / `ctrl+down` |
+| A paragraph | `alt+up` / `alt+down` |
 | To a line by its number | `ctrl+g` |
+| To the matching bracket, in the lens and SOURCE view | `ctrl+\` |
 
-The arrows, the word keys, `home`, `end` and the page keys move while you type too.
+These keys move the same way while you read and while you type.
 
 A click puts the cursor where you click. The wheel scrolls.
 
@@ -55,7 +55,9 @@ A click puts the cursor where you click. The wheel scrolls.
 | --- | --- |
 | Select | `shift` with a key that moves, or a drag |
 | Select a word / a row | A double-click / a triple-click |
+| Select the row, then the next row too | `ctrl+l` |
 | Copy / cut / paste | `ctrl+c` / `ctrl+x` / `ctrl+v` |
+| Copy / cut the row, with nothing selected | `ctrl+c` / `ctrl+x` |
 | Delete the selection | `backspace` or `delete`, in the lens or SOURCE view |
 | Clear the selection | `esc` |
 
@@ -68,13 +70,18 @@ While you type, these keys work as in any editor:
 | To | Press |
 | --- | --- |
 | Delete | `backspace` / `delete` |
-| Delete the word before the cursor | `ctrl+w` |
+| Delete the word before / after the cursor | `alt+backspace` / `alt+delete` |
+| Delete to the line's start / end | `ctrl+backspace` / `ctrl+delete` |
 | Replace a selection | Type, or paste |
-| Indent / outdent the line | `tab` / `shift+tab` |
+| A new line below / above, from anywhere on this one | `ctrl+enter` / `ctrl+shift+enter` |
+| Indent / outdent the line, or the selected lines | `tab` / `shift+tab` |
 | Comment the line out, or back in | `ctrl+/` |
 | Complete a word | `ctrl+n` |
 | Undo / redo | `ctrl+z` / `ctrl+y` |
 | Save | `ctrl+s` |
+
+Keys that aren't typing's work as they do while you read: `ctrl+p` opens a note, `ctrl+w h` goes to the window on the
+left, `f12` to a definition.
 
 When you're not typing, these work on the note:
 
@@ -82,8 +89,7 @@ When you're not typing, these work on the note:
 | --- | --- |
 | Save | `ctrl+s` |
 | Undo / redo | `ctrl+z` / `ctrl+y` |
-| Move the line up / down | `alt+shift+up` / `alt+shift+down` |
-| Tick a task, or untick it | `ctrl+l`, or a click on its box |
+| Tick a task, or untick it | `space n t`, or a click on its box |
 | See the whole note as Markdown, and back | `ctrl+k` |
 
 A changed note saves itself after 30 seconds without a key pressed.
@@ -93,24 +99,25 @@ A changed note saves itself after 30 seconds without a key pressed.
 | To | Press |
 | --- | --- |
 | Find in this note | `ctrl+f` |
-| Find and replace in this note | `ctrl+h` |
+| Find and replace in this note | `ctrl+r` |
+| The next / previous match | `f3` / `shift+f3` |
 | Find text in every note | `ctrl+shift+f` |
 | Find and replace in every note | `ctrl+shift+h` |
 | Open a note by its name | `ctrl+p` |
-| Run a command by its name | `ctrl+shift+p` |
+| Run a command by its name | `ctrl+shift+p`, `f1` |
 
 ## Links, tabs and windows
 
 | To | Press |
 | --- | --- |
-| Go to the next / previous link | `tab` / `shift+tab` |
+| Go to the next / previous link | `] l` / `[ l` |
 | Follow the link at the cursor | `enter`, or a click |
-| Follow it in a new tab | `ctrl+enter` |
+| Follow it in a new tab | `space l t` |
 | Go back | `ctrl+o` |
-| Make a note / a folder | `ctrl+n` / `ctrl+shift+n` |
+| Make a note / a folder | `space f n` / `ctrl+shift+n` |
 | Go to the next / previous tab | `ctrl+tab` / `ctrl+shift+tab`, or `ctrl+pagedown` / `ctrl+pageup` |
 | Go to tab 1 to 9 | `alt+1` to `alt+9` |
-| Split the window | `ctrl+\` |
+| Split the window | `ctrl+w v` |
 | Close the tab, or the window | `q`, or a click on the tab's `×` |
 | Quit | `ctrl+q` |
 
@@ -120,8 +127,9 @@ A few keys do something else here than in a desktop editor.
 
 - **`ctrl+a` doesn't select everything.** It goes to the row's start, since a Mac terminal sends it for `cmd+left`. To
   select the whole note, press `ctrl+home`, then `ctrl+shift+end`.
-- **`ctrl+w` doesn't close the tab.** It starts the window keys, and while you type it deletes a word. `q` closes.
-- **`alt+up` and `alt+down` move by heading.** `alt+shift+up` and `alt+shift+down` move lines.
+- **`ctrl+w` doesn't close the tab.** It starts the window keys, while you type too. `q` closes.
+- **`ctrl+left` and `ctrl+right` go to the row's ends**, as on a Mac. `alt+left` and `alt+right` move by word.
+- **`tab` doesn't step through links.** While you type it indents; `] l` goes to the next link.
 - **A click ends typing.** The cursor goes where you clicked. Press `i` to type there.
 - **`q` closes, and never quits.** While you type, it's a letter like any other.
 - **Your terminal may take a `ctrl` key first.** zellij, for one, takes `ctrl+p` and `ctrl+o`. Every `ctrl` key has

@@ -79,7 +79,7 @@ describe("vaults in the TUI (17.x)", () => {
   test("following a path link into another vault peeks, at the heading: nothing switches (VV-D7; D50's switch gone)", async () => {
     const { notes, app, n } = await twoVaults();
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     // Looking never moves you: this vault's TUI, its tabs as they were; the note read in a peek, at ## Goals.
     expect(h.app.loc.root).toBe(notes);
     expect(h.app.graph.root).toBe(notes);
@@ -101,7 +101,7 @@ describe("vaults in the TUI (17.x)", () => {
   test("following a path link into another vault, o goes there, at the heading; back returns (17.10, VV-D4)", async () => {
     const { notes, app, n } = await twoVaults();
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab", "enter", "o");
+    await h.keys("]", "l", "enter", "o");
     await answerSwitch(h);
     expect(h.app.floating).toBeNull();
     expect(h.app.loc.root).toBe(app);
@@ -117,7 +117,7 @@ describe("vaults in the TUI (17.x)", () => {
     expect(h.app.loc.root).toBe(notes);
     expect(h.app.view!.buf.rel).toBe("index.md");
     // A path out of the root, without a heading: ctrl+click's command goes there at once, no peek between.
-    await h.keys("tab", "tab");
+    await h.keys("]", "l", "]", "l");
     await h.app.run("link.go");
     await answerSwitch(h);
     expect(h.app.floating).toBeNull();
@@ -128,7 +128,7 @@ describe("vaults in the TUI (17.x)", () => {
   test("a peek's keys (VV-D7): esc closes it where you were; z fills the screen and back; t keeps it as a tab, read-only, marked", async () => {
     const { notes, app, n } = await twoVaults();
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab");
+    await h.keys("]", "l");
     const at = { ...h.app.view!.cur };
     const top = h.app.view!.top;
     await h.keys("enter");
@@ -177,10 +177,10 @@ describe("vaults in the TUI (17.x)", () => {
     const { notes, app } = await twoVaults();
     writeFileSync(join(notes, "to-links.md"), "[links](../app/links.md)\n");
     const h = await harness({ root: notes, open: "to-links.md" });
-    await h.keys("tab", "enter", "t");
+    await h.keys("]", "l", "enter", "t");
     expect(h.app.view!.buf.abs).toBe(join(app, "links.md"));
     expect(h.app.view!.buf.elsewhere?.rel).toBe("links.md");
-    await h.keys("g", "g", "tab", "enter"); // [todo](../notes/todo.md), as links.md's vault reads it
+    await h.keys("g", "g", "]", "l", "enter"); // [todo](../notes/todo.md), as links.md's vault reads it
     expect(h.app.floating).toBeNull();
     expect(h.app.loc.root).toBe(notes);
     expect(h.app.view!.buf.rel).toBe("todo.md");
@@ -200,10 +200,10 @@ describe("vaults in the TUI (17.x)", () => {
     writeFileSync(join(notes, "start.md"), "# Start\n\n[hub](../app/hub.md)\n");
     const h = await harness({ root: notes, open: "start.md" });
     const peeked = () => (h.app.floating?.kind === "peek" ? h.app.view!.buf.abs : null);
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     expect(peeked()).toBe(join(app, "hub.md"));
     // Its own vault's: the peek moves there; ctrl+o comes back, inside the peek, to the link.
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     expect(peeked()).toBe(join(app, "design.md"));
     expect(h.frame()).toContain("ctrl+o back");
     await h.keys("ctrl+o");
@@ -211,13 +211,13 @@ describe("vaults in the TUI (17.x)", () => {
     expect(h.app.loc.root).toBe(notes);
     expect(h.app.linking.linkUnderCursor(h.app.view!)).toBeGreaterThanOrEqual(0);
     // A third vault's: the peek moves there, named by it; back again.
-    await h.keys("tab", "tab", "enter");
+    await h.keys("]", "l", "]", "l", "enter");
     expect(peeked()).toBe(join(third, "far.md"));
     expect(h.frame()).toContain(`tthird${n} › far.md`);
     await h.keys("ctrl+o");
     expect(peeked()).toBe(join(app, "hub.md"));
     // This vault's: the peek closes, and the note opens in the tabs, as usual.
-    await h.keys("shift+tab", "enter");
+    await h.keys("[", "l", "enter");
     expect(h.app.floating).toBeNull();
     expect(h.app.loc.root).toBe(notes);
     expect(h.app.view!.buf.rel).toBe("todo.md");
@@ -258,7 +258,7 @@ describe("vaults in the TUI (17.x)", () => {
       writeFileSync(join(notes, "to-bare.md"), "[b](../bare/b.md)\n");
       h.app.overlays.closeFloating();
       await h.app.run("file.open to-bare.md");
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       expect(h.app.view!.buf.abs).toBe(join(bare, "b.md"));
       expect(h.app.view!.buf.source).toContain(`**Linked from:** tbare${n} has no index here yet — building it`);
       await peekOf(h.app)!.reading;
@@ -299,12 +299,12 @@ describe("vaults in the TUI (17.x)", () => {
     writeFileSync(join(loose, "b.md"), "# B\n\nBee.\n");
     writeFileSync(join(root, "out.md"), `# Out\n\n[a](${join(loose, "a.md")})\n`);
     const h = await harness({ root, open: "out.md" });
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     expect(h.app.floating?.kind).toBe("peek");
     // Named Elsewhere; drawn, a long path is cut from the front (macOS's temporary ones are), the file's name kept.
     expect(h.app.floating!.title).toBe(`Elsewhere › ${join(loose, "a.md")}`);
     expect(h.frame()).toMatch(/Elsewhere › \S*\/a\.md /);
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     expect(h.app.view!.buf.abs).toBe(join(loose, "b.md"));
     await h.keys("t");
     expect(h.app.view!.buf.abs).toBe(join(loose, "b.md"));
@@ -341,7 +341,7 @@ describe("vaults in the TUI (17.x)", () => {
     writeFileSync(join(app, "pic.png"), "\x89PNG\r\n\x1a\n");
     writeFileSync(join(notes, "pic.md"), "# Pic\n\n[the picture](../app/pic.png)\n");
     const h = await harness({ root: notes, open: "pic.md" });
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     expect(h.app.floating).toBeNull();
     expect(h.app.messages.at(-1)!.text).toBe(`attachment ${join(app, "pic.png")} — path copied`);
     expect(h.copied.at(-1)).toBe(join(app, "pic.png"));
@@ -357,7 +357,7 @@ describe("vaults in the TUI (17.x)", () => {
     process.env.HOME = base;
     try {
       const h = await harness({ root: notes, open: "paths.md" });
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       expect(h.app.floating?.kind).toBe("peek");
       expect(h.app.view!.buf.abs).toBe(join(app, "design.md"));
       expect(h.app.view!.curAnchor.anchor.line).toBe(5);
@@ -369,7 +369,7 @@ describe("vaults in the TUI (17.x)", () => {
       await h.app.run("history.back");
       await answerSwitch(h);
       expect(h.app.view!.buf.rel).toBe("paths.md");
-      await h.keys("tab", "tab", "enter");
+      await h.keys("]", "l", "]", "l", "enter");
       expect(h.app.loc.root).toBe(notes);
       expect(h.app.view!.buf.abs).toBe(join(app, "design.md"));
       expect(h.app.view!.curAnchor.anchor.line).toBe(5);

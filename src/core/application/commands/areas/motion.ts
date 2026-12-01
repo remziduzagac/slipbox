@@ -155,6 +155,12 @@ export const MOTION_SPECS: CommandSpec[] = [
   // selection and copy
   { id: "visual.char", title: "Visual mode (characters)", cli: I, desc: "Starts selecting by character as you move" },
   { id: "visual.line", title: "Visual mode (rows)", cli: I, desc: "Starts selecting whole rows as you move" },
+  {
+    id: "visual.select_line",
+    title: "Select the row",
+    cli: I,
+    desc: "Selects the cursor's row (its line in SOURCE view, the lens and while typing); again, the next one too",
+  },
   { id: "visual.swap", title: "Swap selection ends", cli: I, desc: "Jumps to the other end of the selection" },
   // Growing the selection by syntax (EG-D7): a note's Markdown tree, code's grammar.
   {
@@ -188,7 +194,12 @@ export const MOTION_SPECS: CommandSpec[] = [
     cli: I,
     desc: "Copies the selection, or else the cursor row",
   },
-  { id: "copy.selection", title: "Copy selection", cli: I, desc: "Copies the selection, if there is one" },
+  {
+    id: "copy.selection",
+    title: "Copy selection or row",
+    cli: I,
+    desc: "Copies the selection, kept; with none, the cursor's row (its line in SOURCE view and the lens)",
+  },
   { id: "copy.path", title: "Copy note path", cli: "slipbox resolve <note>", desc: "Copies the note's absolute path" },
   {
     id: "copy.ref",

@@ -99,7 +99,7 @@ export const ROOTS: Check[] = [
       await s.status("index.md");
       await s.see("The observatory's public programme");
       // Two deep: the school visits.
-      await s.keys("g", "g", "tab", "tab", "enter");
+      await s.keys("g", "g", "]", "l", "]", "l", "enter");
       await s.see("outreach-school-visits › index.md", 5000);
       await s.keys("o");
       await goInto(s);

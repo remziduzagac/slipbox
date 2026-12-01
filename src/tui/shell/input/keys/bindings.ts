@@ -5,24 +5,38 @@ const MOVES: [id: string, keys: string[], extendKeys: string[]][] = [
   ["cursor.right", ["l", "right"], ["shift+right"]],
   ["cursor.up", ["k", "up"], ["shift+up"]],
   ["cursor.down", ["j", "down"], ["shift+down"]],
-  // alt+← / alt+→ by words too, as macOS's option+arrows — and alt+b / alt+f, what its terminals send for them (meta-b
-  // and meta-f, readline's word back and forward).
-  ["cursor.word_prev", ["b", "ctrl+left", "alt+left", "alt+b"], ["shift+ctrl+left", "shift+alt+left"]],
-  ["cursor.word_next", ["w", "ctrl+right", "alt+right", "alt+f"], ["shift+ctrl+right", "shift+alt+right"]],
+  // alt+← / alt+→ by words, as macOS's option+arrows — and alt+b / alt+f, what its terminals send for them (meta-b
+  // and meta-f, readline's word back and forward). ctrl+← / ctrl+→ are the row's ends, as while typing (KEY-D6).
+  ["cursor.word_prev", ["b", "alt+left", "alt+b"], ["shift+alt+left"]],
+  ["cursor.word_next", ["w", "alt+right", "alt+f"], ["shift+alt+right"]],
   ["cursor.word_end", ["e"], []],
   // macOS's cmd+← / cmd+→ to the line's start and end — and ctrl+a / ctrl+e, what its terminals send for them (the
-  // shell's start and end of line); cmd+↑ / cmd+↓ to the top and bottom, where a terminal reports cmd.
-  ["cursor.line_start", ["0", "home", "cmd+left", "ctrl+a"], ["shift+home", "shift+cmd+left", "shift+ctrl+a"]],
-  ["cursor.line_end", ["$", "end", "cmd+right", "ctrl+e"], ["shift+end", "shift+cmd+right", "shift+ctrl+e"]],
+  // shell's start and end of line); ctrl+← / ctrl+→ beside them, as a desktop editor's home and end (KEY-D6); cmd+↑ /
+  // cmd+↓ to the top and bottom, where a terminal reports cmd, and ctrl+↑ / ctrl+↓ beside them.
+  [
+    "cursor.line_start",
+    ["0", "home", "cmd+left", "ctrl+a", "ctrl+left"],
+    ["shift+home", "shift+cmd+left", "shift+ctrl+a", "shift+ctrl+left"],
+  ],
+  [
+    "cursor.line_end",
+    ["$", "end", "cmd+right", "ctrl+e", "ctrl+right"],
+    ["shift+end", "shift+cmd+right", "shift+ctrl+e", "shift+ctrl+right"],
+  ],
   ["cursor.first_nonblank", ["^"], []],
-  ["cursor.top", ["g g", "ctrl+home", "cmd+up"], ["shift+ctrl+home", "shift+cmd+up"]],
-  ["cursor.bottom", ["shift+g", "ctrl+end", "cmd+down"], ["shift+ctrl+end", "shift+cmd+down"]],
-  ["cursor.heading_prev", ["[ [", "alt+up"], []],
-  ["cursor.heading_next", ["] ]", "alt+down"], []],
-  ["cursor.paragraph_prev", ["{", "ctrl+up"], ["shift+ctrl+up"]],
-  ["cursor.paragraph_next", ["}", "ctrl+down"], ["shift+ctrl+down"]],
-  ["cursor.half_down", ["ctrl+d"], []],
-  ["cursor.half_up", ["ctrl+u"], []],
+  ["cursor.top", ["g g", "ctrl+home", "cmd+up", "ctrl+up"], ["shift+ctrl+home", "shift+cmd+up", "shift+ctrl+up"]],
+  [
+    "cursor.bottom",
+    ["shift+g", "ctrl+end", "cmd+down", "ctrl+down"],
+    ["shift+ctrl+end", "shift+cmd+down", "shift+ctrl+down"],
+  ],
+  ["cursor.heading_prev", ["[ ["], []],
+  ["cursor.heading_next", ["] ]"], []],
+  ["cursor.paragraph_prev", ["{", "alt+up"], ["shift+alt+up"]],
+  ["cursor.paragraph_next", ["}", "alt+down"], ["shift+alt+down"]],
+  // Half a page: alt+page keys in every view (KEY-D6); ctrl+d / ctrl+u while reading, until the second phase.
+  ["cursor.half_down", ["ctrl+d", "alt+pagedown"], []],
+  ["cursor.half_up", ["ctrl+u", "alt+pageup"], []],
   ["cursor.page_down", ["pagedown"], ["shift+pagedown"]],
   ["cursor.page_up", ["pageup"], ["shift+pageup"]],
   ["cursor.screen_top", ["shift+h"], []],
@@ -49,7 +63,10 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "shift+v": "visual.line",
   escape: "app.escape",
   "y y": "copy.smart",
+  // ctrl+c copies the selection, or with none the row (the line while editing), as while typing (KEY-D6); ctrl+l
+  // selects the row, then the next too.
   "ctrl+c": "copy.selection",
+  "ctrl+l": "visual.select_line",
   // Cut and paste, as every editor has them beside ctrl+c (vim's ctrl+v and ctrl+x, block selection and a number less,
   // slipbox hasn't).
   "ctrl+x": "edit.cut",
@@ -57,9 +74,7 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "y p": "copy.path",
   "y r": "copy.ref",
   "y l": "copy.link",
-  // links
-  tab: "link.next",
-  "shift+tab": "link.prev",
+  // links (tab and shift+tab no longer step through them: typing's indent, KEY-D6)
   "] l": "link.next",
   "] s": "spell.next",
   "] t": "type.next",
@@ -80,7 +95,6 @@ export const DEFAULT_KEYS: Record<string, string> = {
   enter: "link.follow",
   "g f": "link.follow",
   "g x": "link.follow",
-  "ctrl+enter": "link.follow_tab",
   "leader l n": "link.next",
   "leader l p": "link.prev",
   "leader l f": "link.follow",
@@ -98,7 +112,6 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "leader h h": "history.list",
   // windows (focus and move are added below, for letters and arrows)
   "ctrl+w v": "window.split_side",
-  "ctrl+\\": "window.split_side",
   "ctrl+w s": "window.split_stacked",
   "ctrl+w w": "window.other",
   "ctrl+w x": "window.swap",
@@ -159,7 +172,9 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "/": "find.open",
   n: "find.next",
   "shift+n": "find.prev",
-  "ctrl+l": "task.toggle",
+  // F3 and shift+F3, as a desktop editor's (KEY-D6).
+  f3: "find.next",
+  "shift+f3": "find.prev",
   "leader n t": "task.toggle",
   // scrolling the cursor's line to the middle, top or bottom (vim's z commands)
   "z z": "scroll.center",
@@ -174,9 +189,6 @@ export const DEFAULT_KEYS: Record<string, string> = {
   // Jump labels (EG-D3): `s` while reading, where it's free; `g w` there and in SOURCE view, where `s` substitutes.
   s: "cursor.jump",
   "g w": "cursor.jump",
-  // moving lines (VS Code's alt+up/down are the heading jumps here; JetBrains' keys, then)
-  "alt+shift+up": "edit.move_line_up",
-  "alt+shift+down": "edit.move_line_down",
   // the change list (vim's)
   "g ;": "change.prev",
   "g ,": "change.next",
@@ -191,9 +203,18 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "leader c r": "lsp.rename",
   "leader c a": "lsp.code_action",
   "leader c f": "lsp.format",
-  // Problems where they are (EG-D5), as LazyVim and Helix step through them.
+  // The same as a desktop editor has them (KEY-D6): F12, shift+F12, F2, ctrl+. and alt+., alt+shift+f.
+  f12: "lsp.definition",
+  "shift+f12": "lsp.references",
+  f2: "lsp.rename",
+  "ctrl+.": "lsp.code_action",
+  "alt+.": "lsp.code_action",
+  "alt+shift+f": "lsp.format",
+  // Problems where they are (EG-D5), as LazyVim and Helix step through them; F8 and shift+F8 as a desktop editor.
   "] d": "problem.next",
   "[ d": "problem.prev",
+  f8: "problem.next",
+  "shift+f8": "problem.prev",
   "leader c d": "problem.show",
   // the lens's size, by hand
   "+": "lens.grow",
@@ -208,7 +229,6 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "shift+o": "edit.open_above",
   u: "edit.undo",
   "ctrl+z": "edit.undo",
-  "ctrl+r": "edit.redo",
   "shift+u": "edit.redo",
   "ctrl+y": "edit.redo",
   "ctrl+s": "file.save",
@@ -220,10 +240,9 @@ export const DEFAULT_KEYS: Record<string, string> = {
   ";": "cursor.find_repeat",
   ",": "cursor.find_repeat back",
   "#": "find.word_prev",
-  // Find (D274): `space /`, as `/` finds in the note.
+  // Find (D274): `space /`, as `/` finds in the note; ctrl+r replaces, as while typing (KEY-D6).
   "leader / /": "find.open",
-  "ctrl+h": "find.replace",
-  "ctrl+backspace": "find.replace", // what many terminals send for ctrl+h (the same byte)
+  "ctrl+r": "find.replace",
   "ctrl+shift+f": "find.vault",
   "leader / g": "find.vault",
   "leader / s": "search.open",
@@ -241,9 +260,12 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "leader / t": "tag.list",
   "leader / d": "type.list",
   "leader / b": "breadcrumb.path",
-  // The palette: `:`, and `ctrl+shift+p` as VS Code has it; no leader key, since it finds nothing (D274).
+  // The palette: `:`, and `ctrl+shift+p` and F1 as VS Code has it; no leader key, since it finds nothing (D274).
   ":": "palette.open",
   "ctrl+shift+p": "palette.open",
+  f1: "palette.open",
+  // A heading of the note, as VS Code's ctrl+shift+o picks a symbol (KEY-D6).
+  "ctrl+shift+o": "outline.pick",
   // ui
   "leader b": "background.open",
   "leader a": "app.about",
@@ -313,13 +335,13 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "leader f shift+y": "file.copy",
   "leader f w": "file.save",
   "leader f shift+w": "file.save_all",
+  "ctrl+shift+s": "file.save_all",
   "leader f r": "file.reload",
   "leader f i": "file.info",
   "leader f s": "file.send",
   "leader f p": "file.send_pick",
   "leader f q": "problems.file",
   "leader f shift+e": "explorer.reveal",
-  "ctrl+n": "file.create",
   "ctrl+shift+n": "folder.create",
   "leader v r": "vault.reindex",
   "leader v l": "vault.links",

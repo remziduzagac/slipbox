@@ -71,7 +71,7 @@ export async function lastMessage(s: Session, needle: string): Promise<string> {
 export const linkHere = (s: Session) => /→ (\S+)/.exec(s.statusLine())?.[1] ?? "";
 
 /**
- * From the top, tab from link to link until the one under the cursor is `target` (as the status line names it). Each
+ * From the top, `] l` from link to link until the one under the cursor is `target` (as the status line names it). Each
  * move is seen on the screen before the link is read: a note's place comes back at a start, the cursor maybe on this
  * very link, and a loaded machine's frame reaches the terminal after slipbox has drawn it — read before it lands, the
  * status line still names the link while the cursor is at the top, and `enter` sent then follows nothing.
@@ -87,8 +87,8 @@ export async function toLink(s: Session, target: string | RegExp): Promise<void>
   if (linkHere(s) && from !== "1:1") await s.until(() => at() !== from, 3000, "g g to move the cursor to the top");
   for (let i = 0; i < 60 && !is(); i++) {
     const before = at();
-    await s.keys("tab");
-    await s.until(() => at() !== before, 3000, "tab to move the cursor to the next link");
+    await s.keys("]", "l");
+    await s.until(() => at() !== before, 3000, "] l to move the cursor to the next link");
   }
   await s.until(is, 1000, `the cursor on the link to ${target}`);
 }

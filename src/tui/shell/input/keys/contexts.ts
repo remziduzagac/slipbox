@@ -29,6 +29,9 @@ export const DEFAULT_SOURCE_KEYS: Record<string, string> = {
   "alt+o": "visual.grow",
   "ctrl+/": "edit.comment_line",
   "ctrl+_": "edit.comment_line",
+  // The matching bracket, as while typing (KEY-D6); the read view gets them with the character mapping (KEY-T6).
+  "ctrl+\\": "cursor.match_bracket",
+  "ctrl+shift+\\": "cursor.match_bracket",
 };
 
 /** Visual mode: these win over the normal keymap; movements extend the selection by themselves. */

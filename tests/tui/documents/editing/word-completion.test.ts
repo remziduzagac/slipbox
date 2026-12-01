@@ -22,7 +22,7 @@ describe("word completion without a server (25.5)", () => {
     return h;
   };
 
-  test("ctrl+n: this file's words from the cursor on, around from the top, then the other open files'; ctrl+p the other way", async () => {
+  test("ctrl+n and alt+/: this file's words from the cursor on, around from the top, then the other open files'", async () => {
     const h = await typing(
       { "w1.md": "alpha zeta alphabet\nmid\nAlpine almond\n", "w2.md": "alder alpha\n" },
       "w1.md",
@@ -34,10 +34,10 @@ describe("word completion without a server (25.5)", () => {
     // Typed in lower case, any case; each word once, the nearest kept; the word being typed not among them.
     expect(shown(h)).toEqual(["Alpine", "almond", "alpha", "alphabet", "alder (w2.md)"]);
     await h.keys("escape");
-    await h.keys("a", "ctrl+p");
-    expect(shown(h)).toEqual(["alphabet", "alpha", "almond", "Alpine", "alder (w2.md)"]);
+    await h.keys("a", "alt+/");
+    expect(shown(h)).toEqual(["Alpine", "almond", "alpha", "alphabet", "alder (w2.md)"]);
     // Its keys are the popup's: ctrl+n moves on, enter puts it in.
-    await h.keys("ctrl+n", "enter");
+    await h.keys("ctrl+n", "ctrl+n", "enter");
     expect(h.app.view!.buf.source).toBe("alpha zeta alphabet\nmid alpha\nAlpine almond\n");
     expect(h.app.completion).toBeNull();
   });

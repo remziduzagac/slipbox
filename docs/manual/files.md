@@ -319,7 +319,7 @@ The naming and refusal rules below apply to these new paths too.
 
 ![An empty new note, its path and new mark in the tab, before its first save](../images/files-new-file.png)
 
-Press `ctrl+n` or `space f n`, or type `:new`. In the explorer, press `n`. slipbox asks for the note's name.
+Press `space f n`, or type `:new`. In the explorer, press `n`. slipbox asks for the note's name.
 
 It makes the note in the folder of the note you are reading. When the explorer has the keys, it makes it in the
 explorer's selected folder instead, or beside the selected file. The question says where: `new note in ideas/`.
@@ -571,7 +571,7 @@ out is refused if a file changed in between.
 | Keys | What they do |
 | --- | --- |
 | `space e` / `space shift+e`, `space f shift+e` | The explorer: open, focus, close / show the file on screen in it |
-| `ctrl+n`, `space f n` / `ctrl+shift+n`, `space d n` | A new note / folder |
+| `space f n` / `ctrl+shift+n`, `space d n` | A new note / folder |
 | `space f m` | Rename or move the file by its path |
 | `space f shift+m` / `space d m` | Move the file / the folder to a folder picked from a tree |
 | `space d r` | Rename the folder |

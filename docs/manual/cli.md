@@ -706,7 +706,7 @@ replacement.
 
 ### `task`
 
-Lists a note's tasks, or ticks one by its line, as `ctrl+l` does in the screen. A task is a `- [ ]` or `- [x]` item,
+Lists a note's tasks, or ticks one by its line, as `space n t` does in the screen. A task is a `- [ ]` or `- [x]` item,
 never one inside code.
 
 ```bash

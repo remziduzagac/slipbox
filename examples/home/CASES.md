@@ -2585,6 +2585,7 @@ A long note: headings, paragraphs, pages to move through; the daily note has the
 - `visual.char` — Visual mode (characters) — `notes/daily/2026-09-22.md`, `notes/projects/kestrel-v2-3.md`
   (catalog.ts)
 - `visual.line` — Visual mode (rows) — `notes/daily/2026-09-22.md`, `notes/projects/kestrel-v2-3.md` (catalog.ts)
+- `visual.select_line` — Select the row — `notes/daily/2026-09-22.md`, `notes/projects/kestrel-v2-3.md` (catalog.ts)
 - `visual.swap` — Swap selection ends — `notes/daily/2026-09-22.md`, `notes/projects/kestrel-v2-3.md` (catalog.ts)
 - `visual.yank` — Copy selection and leave visual mode — `notes/daily/2026-09-22.md`, `notes/projects/kestrel-v2-3.md`
   (catalog.ts)
@@ -2619,7 +2620,7 @@ A long note: headings, paragraphs, pages to move through; the daily note has the
 
 - `copy.smart` — Copy selection or cursor row — `work/kestrel/api/kestrel_api/sync.py`, `notes/daily/2026-09-22.md`
   (catalog.ts)
-- `copy.selection` — Copy selection — `work/kestrel/api/kestrel_api/sync.py`, `notes/daily/2026-09-22.md`
+- `copy.selection` — Copy selection or row — `work/kestrel/api/kestrel_api/sync.py`, `notes/daily/2026-09-22.md`
   (catalog.ts)
 - `copy.path` — Copy note path — `work/kestrel/api/kestrel_api/sync.py`, `notes/daily/2026-09-22.md` (catalog.ts)
 - `copy.ref` — Copy path:line of cursor row — `work/kestrel/api/kestrel_api/sync.py`, `notes/daily/2026-09-22.md`

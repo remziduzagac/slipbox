@@ -202,8 +202,8 @@ export function editActions(): Record<string, Run> {
           return a.message("info", `${a.displayName(v.buf)} has no conflict with the file on disk`);
         a.saving.conflictPrompt(v.buf);
       }),
+    // Typing goes on, as ctrl+s saves while typing: ctrl+shift+s reaches here while typing (KEY-D6).
     "file.save_all": (a) => {
-      for (const v of a.allViews()) if (v.insert) E.stopInsert(a, v);
       // The properties editor's changes too: written into their note (which it saves), the editor kept open.
       const f = a.floating?.kind === "properties" && a.floating.view.buf.dirty ? a.floating : null;
       const dirty = [...(f ? [f.view.buf] : []), ...a.dirtyBuffers().filter((b) => b !== f?.note)];

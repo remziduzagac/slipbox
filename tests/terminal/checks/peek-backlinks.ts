@@ -209,7 +209,7 @@ export const PEEK_BACKLINKS: Check[] = [
     },
     run: async (s) => {
       const index = indexOf(s, s.home);
-      await s.keys("tab", "enter");
+      await s.keys("]", "l", "enter");
       await s.see("~ › loose.md", 5000);
       await s.keys("shift+g");
       await s.see("Linked from: ~ has no index here yet — o goes there, and finds them.", 5000);
@@ -264,7 +264,7 @@ export const PEEK_BACKLINKS: Check[] = [
     run: async (s) => {
       // The old form is no link (21.11): enter says so, and suggests the pointer to the note the name finds — once
       // kestrel is caught up on the thread, which finds it by the name its note declares.
-      await s.keys("tab");
+      await s.keys("]", "l");
       await s.retry(
         () => s.keys("enter"),
         () => s.rowOf("slipbox://kestrel/docs/far.md") >= 0,
@@ -291,12 +291,12 @@ export const PEEK_BACKLINKS: Check[] = [
       },
     },
     run: async (s) => {
-      await s.keys("tab", "enter");
+      await s.keys("]", "l", "enter");
       await s.see("kestrel › docs/by-name.md", 5000);
       await s.keys("shift+g");
       await s.see(/Linked from(:| \()/, SLOW);
       s.expect(!s.text().includes("not worked out"), "the backlinks worked out");
-      await s.keys("g", "g", "tab");
+      await s.keys("g", "g", "]", "l");
       await s.status(/\[\[Far Name\]\] \(resolved/, SLOW);
     },
   },
@@ -315,7 +315,7 @@ export const PEEK_BACKLINKS: Check[] = [
     },
     run: async (s) => {
       const docs = join(s.home, "work", "kestrel", "docs");
-      await s.keys("tab", "enter");
+      await s.keys("]", "l", "enter");
       await s.see("kestrel › docs/points.md", 5000);
       await answered(s);
       await s.keys("escape");
@@ -324,7 +324,7 @@ export const PEEK_BACKLINKS: Check[] = [
       await s.see("kestrel › docs/points.md", 5000);
       await answered(s);
       // Its graph here caught up after the list shows: the hint once it has.
-      await s.keys("g", "g", "tab");
+      await s.keys("g", "g", "]", "l");
       await s.retry(
         () => s.keys("enter"),
         () => s.rowOf("moved to") >= 0,
@@ -347,17 +347,17 @@ export const PEEK_BACKLINKS: Check[] = [
       },
     },
     run: async (s) => {
-      await s.keys("tab", "enter");
+      await s.keys("]", "l", "enter");
       await s.see("kestrel › docs/with-chart.md", 5000);
       await answered(s);
-      await s.keys("g", "g", "tab");
+      await s.keys("g", "g", "]", "l");
       await s.status(/chart\.csv \((broken|unresolved)/, 5000);
       await s.keys("escape");
       s.write("~/work/kestrel/docs/chart.csv", "a,b\n1,2\n");
       await s.keys("enter");
       await s.see("kestrel › docs/with-chart.md", 5000);
       await answered(s);
-      await s.keys("g", "g", "tab");
+      await s.keys("g", "g", "]", "l");
       await s.status(/chart\.csv \(resolved/, SLOW);
     },
   },
@@ -396,7 +396,7 @@ export const PEEK_BACKLINKS: Check[] = [
       },
     },
     run: async (s) => {
-      await s.keys("tab", "enter");
+      await s.keys("]", "l", "enter");
       await s.see("big › d0/n0.md", 5000);
       await s.keys("shift+g");
       await s.see("has no index here yet — building it", 5000);
@@ -428,11 +428,11 @@ export const PEEK_BACKLINKS: Check[] = [
       },
     },
     run: async (s) => {
-      await s.keys("tab", "enter");
+      await s.keys("]", "l", "enter");
       await s.see("big › d0/n0.md", 5000);
       await s.keys("shift+g");
       await s.see("building it", 5000);
-      await s.keys("escape", "tab", "enter");
+      await s.keys("escape", "]", "l", "enter");
       await s.see(TITLE, 5000);
       const started = performance.now();
       await listed(s);
@@ -457,7 +457,7 @@ export const PEEK_BACKLINKS: Check[] = [
       },
     },
     run: async (s) => {
-      await s.keys("tab", "enter");
+      await s.keys("]", "l", "enter");
       await s.see("big › d0/n0.md", 5000);
       await s.keys("shift+g");
       await s.see("building it", 5000);
@@ -559,7 +559,7 @@ export const PEEK_BACKLINKS: Check[] = [
     run: async (s) => {
       const big = join(s.home, "big");
       // big's note kept as a tab, slipbox quit before big's index is built: started again, the tab's catch-up builds it.
-      await s.keys("tab", "enter");
+      await s.keys("]", "l", "enter");
       await s.see("big › d0/n0.md", 5000);
       await s.keys("t");
       await s.see("big: n0.md", 5000);
@@ -593,10 +593,10 @@ export const PEEK_BACKLINKS: Check[] = [
       },
     },
     run: async (s) => {
-      await s.keys("tab", "enter");
+      await s.keys("]", "l", "enter");
       await s.see("kestrel › docs/third.md", 5000);
       await answered(s);
-      await s.keys("g", "g", "tab");
+      await s.keys("g", "g", "]", "l");
       await s.retry(
         () => s.keys("enter"),
         () => s.rowOf("slipbox://product/prd/far-product.md") >= 0,
@@ -634,7 +634,7 @@ export const PEEK_BACKLINKS: Check[] = [
     },
     run: async (s) => {
       s.expect(existsSync(indexOf(s, s.home)), "home's index there");
-      await s.keys("tab", "enter");
+      await s.keys("]", "l", "enter");
       await s.see("~ › loose.md", 5000);
       await answered(s);
       s.expect(!s.text().includes("has no index here yet"), "caught up: its index of this version read");
@@ -823,7 +823,7 @@ export const PEEK_BACKLINKS: Check[] = [
       await inSwitcher(s, "by-name", "by-name.md");
       await s.keys("enter");
       await opened(s, "by-name.md");
-      await s.keys("tab");
+      await s.keys("]", "l");
       await s.retry(
         () => s.keys("enter"),
         () => s.rowOf("slipbox://lantern/far.md") >= 0,

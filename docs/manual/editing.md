@@ -43,14 +43,14 @@ A second Escape closes the lens when it is open.
 | Start typing after the cursor | `a` |
 | Start typing on a new line below | `o` |
 | Move the cursor | The arrow keys, `home`, `end`, `pageup`, `pagedown`, or a click |
-| Move by word | `ctrl+left` / `ctrl+right` |
-| Move by word on a Mac | `alt+left` / `alt+right` (`alt` is option) |
+| Move by word | `alt+left` / `alt+right` (`alt` is option on a Mac) |
+| Move to the line's start / end | `home` / `end`, `ctrl+left` / `ctrl+right` |
 | Delete | `backspace` or `delete` |
 | Start a new line | `enter` (a list goes on with its next item) |
 | Stop typing | `esc` |
 | Save | `ctrl+s` |
 | Undo / redo | `ctrl+z` / `ctrl+y` |
-| Select | `shift` with a key that moves (`ctrl+shift+left` by word), or drag with the mouse |
+| Select | `shift` with a key that moves (`alt+shift+left` by word), or drag with the mouse |
 | Replace the selection | Type, or paste |
 | Delete the selection | `backspace` or `delete` |
 | Copy / cut / paste | `ctrl+c` / `ctrl+x` / `ctrl+v` |
@@ -61,10 +61,10 @@ A few things work differently from a desktop editor:
 - **A click ends typing.** The cursor goes where you clicked. Press `i` to type there.
 - **A drag selects, and ends typing too.** Then `ctrl+x` cuts what it selected, and `ctrl+v` pastes over it. `c` types
   in its place.
-- **`ctrl+c` with nothing selected stops typing**, as `esc` does. With a selection, it copies it.
-- **`ctrl+x` with nothing selected** cuts the cursor's line, when you are not typing.
-- **`ctrl+v`** pastes at the cursor while you type, or over the selection if there is one. When you are not typing, it
-  pastes after the cursor, or over the selection. A copied line goes under the cursor's line.
+- **`ctrl+c` and `ctrl+x` with nothing selected** copy and cut the cursor's line.
+- **`ctrl+v`** pastes at the cursor while you type, or over the selection if there is one. A line copied or cut whole
+  goes in above the cursor's line, as in a desktop editor. When you are not typing, it pastes after the cursor, or over
+  the selection, and a copied line goes under the cursor's line.
 - **Unsaved changes are saved for you** after 30 seconds without a key pressed ([Saving](#saving)).
 
 <a id="source-mode-and-the-lens"></a>
@@ -210,22 +210,36 @@ While you type, the chip reads `INSERT` and most keys put text in. These keys do
 | --- | --- |
 | `enter` | A new line, indented as this one. A list goes on: the same bullet, the next number, an empty task box |
 | `enter` on an empty list item | Ends the list, and the item's marker goes |
-| `tab` / `shift+tab` | Indents / outdents the line a level ([Indentation](#indentation-and-comments)) |
+| `ctrl+enter` / `ctrl+shift+enter` | A new line below / above this one, wherever the cursor is on it |
+| `tab`, `ctrl+]` / `shift+tab` | Indents / outdents the line or selection ([Indentation](#indentation-and-comments)) |
 | `backspace` / `delete` | Deletes the character before / after the cursor. At a line's edge, joins two lines |
-| `ctrl+w` | Deletes the word before the cursor |
-| `ctrl+u` | Deletes what you typed on this line, then the rest of the line before the cursor |
+| `alt+backspace` / `alt+delete` | Deletes the word before / after the cursor |
+| `ctrl+u`, `ctrl+backspace` | Deletes what you typed on this line, then the rest of the line before the cursor |
+| `ctrl+d`, `ctrl+delete` | Deletes to the line's end. At its end, joins the next line |
 | The arrow keys, `home`, `end` | Move |
 | `pageup` / `pagedown` | Move a page up / down, the note scrolling with the cursor. In the lens, as far as its edge |
-| `ctrl+left` / `ctrl+right` | Move by word (also `alt+left` / `alt+right`, and `alt+b` / `alt+f`) |
-| `cmd+left` / `cmd+right` | To the line's start / end (also `ctrl+a` / `ctrl+e`, what a Mac terminal sends) |
-| `cmd+up` / `cmd+down` | To the note's start / end, where the terminal passes `cmd` (also `ctrl+home` / `ctrl+end`) |
+| `alt+pageup` / `alt+pagedown` | Move half a page up / down |
+| `alt+left` / `alt+right` | Move by word (also `alt+b` / `alt+f`) |
+| `ctrl+left` / `ctrl+right` | To the line's start / end (also `cmd+left` / `cmd+right`, and `ctrl+a` / `ctrl+e`) |
+| `ctrl+up` / `ctrl+down` | To the note's start / end (also `ctrl+home` / `ctrl+end`, and `cmd+up` / `cmd+down`) |
+| `alt+up` / `alt+down` | To the previous / next paragraph |
+| `ctrl+\`, `ctrl+shift+\` | To the matching bracket |
 | `shift` with any of these moves | Selects ([below](#selecting-while-you-type)) |
+| `ctrl+l` | Selects the line, and again the next one too |
+| `alt+o` / `alt+i` | Grows the selection by the text's structure / shrinks it back |
 | `ctrl+z` / `ctrl+y` | Undoes / redoes, and you go on typing |
-| `ctrl+v` | Pastes the clipboard |
-| `ctrl+/` | Comments the line out, or back in |
-| `ctrl+n` / `ctrl+p` | Completes the word ([Completion](#completion)) |
-| `ctrl+s` | Saves |
-| `esc`, or `ctrl+c` with nothing selected | Stops typing. The cursor steps back onto the last character typed |
+| `ctrl+c` / `ctrl+x` | Copies / cuts the line, with nothing selected |
+| `ctrl+v` | Pastes the clipboard. A line copied or cut whole goes in above the cursor's line |
+| `ctrl+/` | Comments the line, or the selected lines, out or back in |
+| `ctrl+n`, `alt+/` | Completes ([Completion](#completion)) |
+| `ctrl+f`, `ctrl+r` | Finds, finds and replaces ([Finding](finding.md)); `f3` / `shift+f3` the next / previous match |
+| `ctrl+s`, `ctrl+shift+s` | Saves, saves every changed file |
+| `esc`, `ctrl+[` | Stops typing. The cursor steps back onto the last character typed |
+
+Any other key with `ctrl`, `alt` or `cmd`, and the `f` keys, do what they do while you read, and you go on typing:
+`ctrl+w h` goes to the window on the left, `ctrl+p` opens the switcher, `ctrl+k` shows the note rendered, `f12` goes to
+a definition. Typing stops only when the key takes you to another window. `ctrl+w >` and the other resizing keys resize
+a step, without resize mode.
 
 Your terminal's own paste (`cmd+v`, `ctrl+shift+v`) types the text it pastes.
 
@@ -239,8 +253,9 @@ In code, `enter` goes a level in after an opening bracket, or after Python's or 
 - typing a bracket, a quote or a backtick over a selection puts it around the selection
   ([Surrounding text](#surrounding-text))
 
-**Moving lines.** When you are not typing, `alt+shift+up` / `alt+shift+down` move the cursor's line up or down, past
-the next one. With lines selected with `shift+v`, they move those lines. Each move is one undo step.
+**Moving lines.** **Move line up** and **Move line down**, from the palette, move the cursor's line up or down, past
+the next one. With lines selected with `shift+v`, they move those lines. Each move is one undo step. While you type,
+`ctrl+x` and `ctrl+v` move a line too: cut it, go where it belongs, and paste it above that line.
 
 ### Selecting while you type
 
@@ -250,8 +265,10 @@ the next one. With lines selected with `shift+v`, they move those lines. Each mo
 | --- | --- |
 | `shift+left` and `shift+right` | A character |
 | `shift+up` and `shift+down` | A row |
-| `ctrl+shift+left` and `ctrl+shift+right` | A word |
-| `shift+home` and `shift+end` | To the line's start and end |
+| `alt+shift+left` and `alt+shift+right` | A word |
+| `alt+shift+up` and `alt+shift+down` | A paragraph |
+| `shift+home` and `shift+end`, `ctrl+shift+left` and `ctrl+shift+right` | To the line's start and end |
+| `ctrl+shift+up` and `ctrl+shift+down` | To the note's start and end |
 | `shift+pageup` and `shift+pagedown` | A page |
 
 Then:
@@ -259,8 +276,10 @@ Then:
 | Key | What it does |
 | --- | --- |
 | Typing, `enter` or a paste | Replaces the selection |
-| `backspace`, `delete`, `ctrl+w` or `ctrl+u` | Deletes it |
+| `backspace`, `delete`, or another key that deletes | Deletes it |
 | `ctrl+c` / `ctrl+x` | Copies it / cuts it |
+| `tab` / `shift+tab` | Indents / outdents its lines, and keeps them selected |
+| `ctrl+/` | Comments its lines out, or back in |
 | `left` / `right` | Goes to its start / end |
 | `esc` | Stops typing, and the selection goes with it |
 | Any other key | Lets the selection go, and does what it does |
@@ -272,7 +291,7 @@ What a selection replaces or deletes isn't copied. So `ctrl+v` over it puts what
 | To | When you are not typing | While you type |
 | --- | --- | --- |
 | Undo | `u` or `ctrl+z` | `ctrl+z` |
-| Redo | `ctrl+r`, `ctrl+y` or `shift+u` | `ctrl+y` |
+| Redo | `ctrl+y` or `shift+u` | `ctrl+y` |
 
 While you type, you go on typing after an undo or a redo.
 
@@ -289,7 +308,9 @@ text, so they work on the Markdown.
 
 **Selecting.**
 
-- `shift` with an arrow key extends a selection. So does `ctrl+shift` with one, by word or paragraph.
+- `shift` with an arrow key extends a selection. So does `alt+shift` with one, by word or paragraph, and
+  `ctrl+shift` with one, to the row's or the note's ends.
+- `ctrl+l` selects the cursor's row; again, the next row too.
 - Dragging with the mouse extends a selection too.
 - A double click selects a word, and a triple click the row.
 - `v` and `shift+v` start selecting by character or by whole rows ([The vim keys](#the-vim-keys)).
@@ -303,7 +324,7 @@ In SOURCE view and the lens, a selection made with `shift` or a drag is visual m
 
 While you type, `shift` selects as a desktop editor does ([Selecting while you type](#selecting-while-you-type)).
 
-**Copying.** `ctrl+c` copies the selection. `y y` copies the selection, or the cursor's row when nothing is selected.
+**Copying.** `ctrl+c` and `y y` copy the selection, or the cursor's row when nothing is selected.
 In visual mode, `y` alone copies it. A drag with the mouse, and a double or triple click, copy what they select.
 
 In a rendered note, you copy the text as you see it on the page, not the Markdown under it.
@@ -421,7 +442,8 @@ the new text and `esc`. Then each `.` changes the next match.
 **The register** is one. It holds the text last deleted, changed or yanked. A yank and every delete also go to the
 system clipboard, as in vim with `clipboard=unnamedplus`. `p` puts what the clipboard holds.
 
-**Undo** is `u`, as in vim. Redo is `ctrl+r`, and `shift+u` too.
+**Undo** is `u`, as in vim. Redo is `shift+u` and `ctrl+y`: `ctrl+r` finds and replaces here, as it does while you
+type.
 
 **Visual mode.** Movement extends the selection. Then:
 
@@ -562,8 +584,8 @@ that it knows, a running slipbox keeps a list of the notes you have unsaved. Eve
 
 ## Tasks
 
-Press `ctrl+l` to tick or untick the task at the cursor: `- [ ]` becomes `- [x]`, and back. `space n t` and a click on
-the box do the same.
+Press `space n t` to tick or untick the task at the cursor: `- [ ]` becomes `- [x]`, and back. A click on the box does
+the same.
 
 In a list of tasks inside tasks, it ticks the innermost one, from any of its rows.
 
@@ -579,14 +601,15 @@ From the command line, `slipbox task inbox.md` lists a note's tasks. `slipbox ta
 
 ## Completion
 
-While you type, `ctrl+n` completes the word you are typing from the words in your open files. `ctrl+p` does the same,
-looking backwards.
+While you type, `ctrl+n` or `alt+/` shows the list of completions that shows by itself as you type: in a link's
+target, the files it could reach; in code, the language server's. Anywhere else, it completes the word you are typing
+from the words in your open files.
 
 A list shows under the cursor. While it shows:
 
 | Key | What it does |
 | --- | --- |
-| `ctrl+n` or `down` / `ctrl+p` or `up` | The next / previous item |
+| `down`, `ctrl+n` or `alt+/` / `up` | The next / previous item (`ctrl+n` and `alt+/` go round to the first) |
 | `tab` or `enter` | Puts the chosen one in |
 | `ctrl+e` | Closes the list, still typing |
 | `esc` | Closes the list and stops typing |
@@ -675,7 +698,7 @@ uses.
 
 These all indent by it:
 
-- `tab` and `shift+tab` while typing
+- `tab`, `ctrl+]` and `shift+tab` while typing
 - `>` and `<`
 - a new line after an opening bracket
 

@@ -45,7 +45,7 @@ export const WATCHING: Check[] = [
       await s.see("second desk by the window");
       await s.notSee("third desk, by the door");
       await s.status("• unsaved");
-      await s.keys("ctrl+r");
+      await s.keys("ctrl+y");
       await s.see("third desk, by the door");
       await s.until(() => !s.statusLine().includes("unsaved"), 3000, "back at the file's text: nothing unsaved");
       s.expect(s.read(KENJI).includes("third desk, by the door"), "nothing written: the file is still theirs");

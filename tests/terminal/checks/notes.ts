@@ -59,11 +59,11 @@ export const NOTES: Check[] = [
   },
   {
     area: "links-and-files",
-    name: "notes: ctrl+n makes a note beside this one, typed into; ctrl+shift+n a folder; space f r reads it again",
+    name: "notes: space f n makes a note beside this one, typed into; ctrl+shift+n a folder; space f r reads it again",
     covers: { cases: ["new-note"], commands: ["file.create", "folder.create", "file.reload"] },
     options: { open: "people/kenji-mori.md" },
     run: async (s) => {
-      await s.keys("ctrl+n");
+      await leader(s, "f", "n");
       await s.see("new note in people/");
       await s.type("visitors-2026");
       await s.keys("enter");

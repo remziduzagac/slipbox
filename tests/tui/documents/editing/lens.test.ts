@@ -306,7 +306,7 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
   });
   test("an edit that doesn't type (a line moved, x from the palette) opens it first too; its second press edits", async () => {
     const { h, v, goto } = await setup((c) => (c.editor.edit_in = "live"));
-    for (const edit of [() => h.keys("alt+shift+down"), () => h.app.run("edit.delete_char")]) {
+    for (const edit of [() => h.app.run("edit.move_line_down"), () => h.app.run("edit.delete_char")]) {
       goto("Para 7 with");
       const before = v.buf.source;
       await edit();

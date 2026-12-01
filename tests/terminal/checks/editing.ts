@@ -163,7 +163,7 @@ export const EDITING: Check[] = [
   // --- motions --------------------------------------------------------------------------------
   {
     area: "editing",
-    name: "motions: j k h l, words, row ends, top and bottom, headings, paragraphs, pages",
+    name: "motions: j k h l, words, row ends, top and bottom, headings, paragraphs, pages; the ctrl and alt arrows",
     covers: {
       cases: ["cursor"],
       commands: [
@@ -209,6 +209,8 @@ export const EDITING: Check[] = [
       await moveTo(s, ["b"], (_, c) => c < e1, "b back a word");
       await moveTo(s, ["$"], (_, c) => c > 5, "$ to the row end");
       await moveTo(s, ["^"], (_, c) => c === 1, "^ back to the first non-blank");
+      await moveTo(s, ["ctrl+right"], (_, c) => c > 5, "ctrl+right to the row's end (KEY-D6)");
+      await moveTo(s, ["ctrl+left"], (_, c) => c === 1, "ctrl+left to the row's start");
       await moveTo(s, ["shift+g"], (l) => l > 1100, "G to the bottom");
       await moveTo(s, ["g", "g"], (l) => l === 1, "gg to the top");
       await moveTo(s, ["]", "]"], (l) => l >= 6, "]] to the next heading");
@@ -226,7 +228,15 @@ export const EDITING: Check[] = [
       await moveTo(s, ["pageup"], (l) => l < pd, "pageup");
       await moveTo(s, ["ctrl+end"], (l) => l > 1100, "ctrl+end");
       await moveTo(s, ["ctrl+home"], (l) => l === 1, "ctrl+home");
-      await moveTo(s, ["alt+down"], (l) => l > 1, "alt+down: next heading");
+      // By paragraph, as } and { (KEY-D6): the first stop is the blank row under the title, on its line still.
+      await moveTo(s, ["alt+down", "alt+down"], (l) => l > 1, "alt+down twice: two paragraphs on");
+      const ap = pos(s).line;
+      await moveTo(s, ["alt+up"], (l) => l < ap, "alt+up: back a paragraph");
+      await moveTo(s, ["ctrl+down"], (l) => l > 1100, "ctrl+down: the bottom");
+      await moveTo(s, ["ctrl+up"], (l) => l === 1, "ctrl+up: the top");
+      await moveTo(s, ["alt+pagedown"], (l) => l > 1, "alt+pagedown: half a page down");
+      const hp = pos(s).line;
+      await moveTo(s, ["alt+pageup"], (l) => l < hp, "alt+pageup: half a page up");
     },
   },
   {
@@ -430,7 +440,7 @@ export const EDITING: Check[] = [
   // --- source mode, normal mode, vim's grammar -------------------------------------------------
   {
     area: "editing",
-    name: "source mode: i a I A o O type; esc; u, ctrl+r, U; ctrl+z, ctrl+y; ctrl+s writes",
+    name: "source mode: i a I A o O type; esc; u, ctrl+y, U; ctrl+z, ctrl+y while typing; ctrl+s writes",
     covers: {
       cases: ["source-mode", "editing", "save"],
       commands: [
@@ -473,10 +483,10 @@ export const EDITING: Check[] = [
         (t) => ["[i]", "[a]", "[I]", "[A]", "[o]", "[O]"].every((x) => t.includes(x)),
         "all six inserts saved",
       );
-      // u takes the last insert away, ctrl+r and U bring it back: each seen on the screen.
+      // u takes the last insert away, ctrl+y and U bring it back (ctrl+r finds and replaces: KEY-D6).
       await s.keys("u");
       await s.notSee("[O]");
-      await s.keys("ctrl+r");
+      await s.keys("ctrl+y");
       await s.see("[O]");
       await s.keys("u");
       await s.notSee("[O]");
@@ -586,7 +596,7 @@ export const EDITING: Check[] = [
   },
   {
     area: "editing",
-    name: "vim grammar: counts, F, text objects (iW, vi(), *, cgn and ., insert's ctrl+w and ctrl+u",
+    name: "vim grammar: counts, F, text objects (iW, vi(), *, cgn and ., typing's alt+backspace and ctrl+u",
     covers: {
       cases: ["editing"],
       commands: [
@@ -621,10 +631,10 @@ export const EDITING: Check[] = [
       await s.keys("0", "w", "*", "c", "g", "n");
       await s.type("attempt");
       await s.keys("escape", ".");
-      // A line typed, its last word taken by ctrl+w, the rest by ctrl+u; then 3x.
+      // A line typed, its last word taken by alt+backspace (ctrl+w: the window keys), the rest by ctrl+u; then 3x.
       await s.keys("o");
       await s.type("typo word");
-      await s.keys("ctrl+w"); // typo
+      await s.keys("alt+backspace"); // typo
       await s.type("fixed");
       await s.keys("ctrl+u"); // what was typed on the line
       await s.type("final");
@@ -693,7 +703,7 @@ export const EDITING: Check[] = [
   // --- lines, changes, cut, comments, spelling --------------------------------------------------
   {
     area: "editing",
-    name: "moving lines: alt+shift+down and up, from the render; V's lines together, one undo step",
+    name: "moving lines: from the palette, from the render; V's lines together, one undo step",
     covers: {
       cases: ["editing"],
       commands: ["edit.move_line_down", "edit.move_line_up", "visual.line", "edit.undo", "file.save"],
@@ -703,16 +713,21 @@ export const EDITING: Check[] = [
       await ready(s);
       const before = s.read(SEPT1);
       await findText(s, "Lunch: walk");
-      // From the render, the key opens the lens first (editor.edit_in); again, it moves the line.
-      await s.keys("alt+shift+down");
+      // From the render, the command opens the lens first (editor.edit_in); again, it moves the line. Its keys went:
+      // alt+shift+up and down select by paragraph (KEY-D6, KEY-D10).
+      await s.ex("Move line down");
       await s.status("LENS");
-      await s.keys("alt+shift+down");
+      await s.ex("Move line down");
       const is =
         (...want: string[]) =>
         () =>
           order(s).join(" ") === want.join(" ");
       await s.until(is("Morning", "Afternoon", "Lunch", "Evening", "Tomorrow"), 3000, "Lunch moved below Afternoon");
-      await s.keys("shift+v", "j", "alt+shift+up");
+      await s.keys("shift+v", "j");
+      // From a selection the palette has its lines' range typed ('<,'>); ctrl+w takes it away for a command's name.
+      await s.keys(":", "ctrl+w");
+      await s.type("Move line up");
+      await s.keys("enter");
       await s.until(is("Morning", "Lunch", "Evening", "Afternoon", "Tomorrow"), 3000, "V j: two lines moved up");
       await s.keys("escape", "u");
       await s.until(is("Morning", "Afternoon", "Lunch", "Evening", "Tomorrow"), 3000, "u: the two lines' move undone");
@@ -1236,7 +1251,7 @@ export const EDITING: Check[] = [
   // --- tasks ----------------------------------------------------------------------------------
   {
     area: "editing",
-    name: "tasks: ctrl+l ticks a checkbox in the render and writes it — the innermost of nested ones; in source mode with unsaved changes, in the text",
+    name: "tasks: space n t ticks a checkbox in the render and writes it — the innermost of nested ones; in source mode with unsaved changes, in the text",
     covers: { cases: ["tasks"], commands: ["task.toggle", "view.source", "edit.open_below"] },
     options: at("~/notes/daily/2026-08-21.md"),
     run: async (s) => {
@@ -1244,7 +1259,7 @@ export const EDITING: Check[] = [
       await ready(s);
       const before = s.read(NOTE);
       await findText(s, "Look in the other bag");
-      await s.keys("ctrl+l");
+      await leader(s, "n", "t");
       await s.message("done ✓");
       // Only that one character, of the innermost task: its parents keep theirs.
       const ticked = before.replace("    - [ ] Look in the other bag", "    - [x] Look in the other bag");
@@ -1255,7 +1270,7 @@ export const EDITING: Check[] = [
       await s.type("one more");
       await s.keys("escape");
       await findText(s, "Charger and the adapter");
-      await s.keys("ctrl+l");
+      await leader(s, "n", "t");
       await s.message("done ✓ (unsaved)");
       await s.see("- [x] Charger and the adapter");
       s.expect(s.read(NOTE) === ticked, "the file untouched while unsaved");
@@ -1263,7 +1278,7 @@ export const EDITING: Check[] = [
   },
   {
     area: "editing",
-    name: "tasks: none in a data file — ctrl+l on a `- [ ]` in a YAML string changes nothing",
+    name: "tasks: none in a data file — space n t on a `- [ ]` in a YAML string changes nothing",
     covers: { cases: ["tasks-tags"], commands: ["task.toggle"] },
     options: at("~/work/kestrel/config/base.yaml"),
     run: async (s) => {
@@ -1271,7 +1286,7 @@ export const EDITING: Check[] = [
       await ready(s);
       const before = s.read(FILE);
       await findText(s, "bump tiles");
-      await s.keys("ctrl+l");
+      await leader(s, "n", "t");
       await s.message("no task here");
       s.expect(s.read(FILE) === before, "the file untouched");
       s.expect(!s.statusLine().includes("unsaved"), "nothing changed in the text either");
@@ -1281,12 +1296,12 @@ export const EDITING: Check[] = [
   // --- new notes ------------------------------------------------------------------------------
   {
     area: "editing",
-    name: "create: ctrl+n a note, typed and saved; the explorer's N a folder and n a note in it; :mkdir",
+    name: "create: space f n a note, typed and saved; the explorer's N a folder and n a note in it; :mkdir",
     covers: { cases: ["new-note"], commands: ["file.create", "file.save", "explorer.cycle", "folder.create"] },
     options: { open: HANDBOOK },
     run: async (s) => {
       await ready(s);
-      await s.keys("ctrl+n");
+      await leader(s, "f", "n");
       await s.see("new note in handbook/");
       await s.type("checklist");
       await s.keys("enter");

@@ -5,14 +5,14 @@ import { makeSandbox, harness } from "../../../tui-harness.ts";
 makeSandbox();
 
 describe("what keymap.md and tui.md promise (review: docs against the tests)", () => {
-  test("window and link keys: ctrl+\\ splits side by side; g x follows; space h p / space h n go back and forward", async () => {
+  test("window and link keys: ctrl+w v splits side by side; g x follows; space h p / space h n go back and forward", async () => {
     const h = await harness({ open: "index.md", width: 160 });
-    await h.keys("ctrl+\\");
+    await h.keys("ctrl+w", "v");
     const t = h.app.tab!;
     expect([t.views.length, t.orientation]).toEqual([2, "side"]);
     await h.keys("ctrl+w", "o");
     const from = h.app.view!.buf.rel;
-    await h.keys("tab", "g", "x"); // the first link, followed
+    await h.keys("]", "l", "g", "x"); // the first link, followed
     const to = h.app.view!.buf.rel;
     expect(to).not.toBe(from);
     await h.keys("space", "h", "p");

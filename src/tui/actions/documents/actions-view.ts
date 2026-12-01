@@ -107,6 +107,16 @@ export function viewActions(): Record<string, Run> {
         if (v.sel) v.sel.line = true;
         else a.views.select(v, { ...v.cur }, true);
       }),
+    // ctrl+l (KEY-D6): the row selected (the line where the text is editable; while typing, as typing selects), and
+    // each press the next one too.
+    "visual.select_line": (a) =>
+      withView(a, async (v) => {
+        if (v.insert) return E.selectLine(a, v);
+        if (v.visual === "line" && v.sel) return a.run("cursor.down");
+        v.visual = "line";
+        if (v.sel) v.sel.line = true;
+        else a.views.select(v, { ...v.cur }, true);
+      }),
     "visual.swap": (a) =>
       withView(a, (v) => {
         if (!v.sel) return;

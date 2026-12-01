@@ -77,7 +77,7 @@ test("a peek into a vault whose index is out of date shows the note at once, par
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
     const { roots } = await parsedHere(async () => {
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       expect(h.app.view!.buf.abs).toBe(join(app, "design.md"));
       const f = h.frame();
       expect(f).toContain("Ship, see");
@@ -101,7 +101,7 @@ test("a peek into a vault with no index here builds it on its thread, and shows 
   expect(existsSync(join(cacheDir(loc), "index.json"))).toBe(false);
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     expect(h.frame()).toContain(`papp${n} has no index here yet — building it; they're shown when it's done.`);
     const text = await read(h);
     expect(text).toContain("**Linked from** (1):");
@@ -117,7 +117,7 @@ test("a peek's backlinks from the other vault's code comments are there: their g
   });
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     const text = await read(h);
     expect(text).toContain("[src/main.ts:1](<src/main.ts#L1>)");
   });
@@ -131,7 +131,7 @@ test("a peek whose backlinks' thread can't run says so, and shows the note all t
   };
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     const text = await read(h);
     expect(text).toContain("# Design");
     expect(text).toContain("**Linked from:** not worked out — worker could not run: Error: no threads here.");
@@ -161,7 +161,7 @@ test("the other vault's index can't be written: its notes are parsed here a slic
   try {
     await onlyRootsUnder(base, async () => {
       const h = await harness({ root: notes, open: "index.md" });
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       await read(h);
       const g = vaultGraph(h.app, app)!;
       for (let i = 0; g.pendingCount && i < 1000; i++) await Bun.sleep(5);
@@ -202,7 +202,7 @@ test("the other vault's settings changed since its first peek: its graph here op
   const { base, notes, app } = twoVaults({ "app/old/n.md": "# N\n\n[the design](../design.md)\n" });
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     expect(await read(h)).toContain("[old/n.md:3](<old/n.md#L3>)");
     const first = vaultGraph(h.app, app)!;
     await h.keys("esc");
@@ -231,7 +231,7 @@ test("a folder the other vault follows a link to: its notes among the backlinks,
   forgetProbes(); // asked on neither thread yet
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     expect(await read(h)).toContain("[linked/x.md:3](<linked/x.md#L3>) — the design");
     expect(vaultGraph(h.app, app)!.notes.has("linked/x.md")).toBe(true);
   });
@@ -262,7 +262,7 @@ test("another vault's index with a link it can't say where: the rest of the back
   );
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     const text = await read(h);
     expect(text).toContain("**Linked from** (2):");
     expect(text).toContain("[links.md:1](<links.md#L1>)");
@@ -274,7 +274,7 @@ test("catching the graph here up failing keeps the backlinks its thread worked o
   const { base, notes, app } = twoVaults();
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     await read(h);
     await h.keys("esc");
     writeFileSync(join(app, "plan.md"), "# Plan\n\nAfter [the design](design.md).\n");
@@ -296,7 +296,7 @@ test("the graph here opened again for a changed walk keeps its reach when the va
   const { base, notes, app } = twoVaults();
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     await read(h);
     const reach = vaultGraph(h.app, app)!.reach;
     await h.keys("esc");
@@ -327,7 +327,7 @@ test("a move found by the thread is known to the graph here: its redirects read 
   const { base, notes, app } = twoVaults();
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     await read(h);
     expect(vaultGraph(h.app, app)!.redirects?.follow("links.md")).toBeNull();
     await h.keys("esc");
@@ -368,7 +368,7 @@ test("a third vault a peeked vault's links reach, with no index here: caught up 
   mkdirSync(join(third, ".slipbox"), { recursive: true });
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     await read(h);
     const there = vaultGraph(h.app, app)!.reach!.graphAt(third)!;
     for (let i = 0; there.pendingCount && i < 400; i++) await Bun.sleep(5);
@@ -426,7 +426,7 @@ test("another vault's notes its index lacks, its thread failing, are parsed here
       const g = h.app.reach.graphAt(app, { known: true })!;
       expect(g.pendingCount).toBeGreaterThan(0);
       if (via === "peek") {
-        await h.keys("tab", "enter");
+        await h.keys("]", "l", "enter");
         expect(await read(h)).toContain("**Linked from:** not worked out");
       } else h.app.makeView(h.app.buffer(join(app, "links.md"))!);
       for (let i = 0; g.pendingCount && i < 400; i++) await Bun.sleep(5);
@@ -485,7 +485,7 @@ test("a peek's thread that builds the index of a vault nested in the peeked one 
     const fromLab = () => h.app.graph.backlinks("index.md").some((b) => b.from === join(lab, "n.md"));
     expect(fromLab()).toBe(false);
     const generation = h.app.graph.generation;
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     await read(h);
     expect(h.app.graph.generation).toBeGreaterThan(generation);
     expect(fromLab()).toBe(true);

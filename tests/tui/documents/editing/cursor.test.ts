@@ -35,7 +35,7 @@ describe("cursor movement", () => {
       expect(h.app.view!.cur.col).toBe(end);
     }
   });
-  test("w b e and ctrl+arrows move by word (the desktop editors' keys)", async () => {
+  test("w b e and alt+arrows move by word; ctrl+arrows to the row's ends (KEY-D6)", async () => {
     const h = await harness({ open: "notes/beta.md" });
     const row = rowStarting(h, "Beta links");
     h.app.moveCursor(h.app.view!, { row, col: 0 });
@@ -43,9 +43,13 @@ describe("cursor movement", () => {
     expect(h.app.view!.cur.col).toBe(5); // "links"
     await h.keys("e");
     expect(h.app.view!.cur.col).toBe(9); // end of "links"
-    await h.keys("ctrl+right");
+    await h.keys("alt+right");
     expect(h.app.view!.cur.col).toBe(11); // "to"
-    await h.keys("b", "ctrl+left");
+    await h.keys("ctrl+right");
+    expect(h.app.view!.cur.col).toBe(rowText(h).trimEnd().length - 1); // the row's end
+    await h.keys("ctrl+left");
+    expect(h.app.view!.cur.col).toBe(0);
+    await h.keys("alt+right", "alt+left");
     expect(h.app.view!.cur.col).toBe(0);
     await h.keys("b");
     expect(h.app.view!.cur.row).toBeLessThan(row);
@@ -63,25 +67,30 @@ describe("cursor movement", () => {
     await h.keys("ctrl+home");
     expect(h.app.view!.cur.row).toBe(0);
   });
-  test("headings with [ [ ] ] alt+up alt+down; paragraphs with { } ctrl+up ctrl+down", async () => {
+  test("headings with [ [ ] ]; paragraphs with { } alt+up alt+down; ctrl+up ctrl+down the note's ends (KEY-D6)", async () => {
     const h = await harness({ open: "samples/handbook/operations-handbook.md" });
     const heads = () => h.app.currentLayout(h.app.view!).headings.map((x) => x.line);
     await h.keys("]", "]");
     expect(heads()).toContain(h.app.view!.cur.row);
     const first = h.app.view!.cur.row;
-    await h.keys("alt+down");
+    await h.keys("]", "]");
     expect(h.app.view!.cur.row).toBeGreaterThan(first);
-    await h.keys("alt+up");
+    await h.keys("[", "[");
     expect(h.app.view!.cur.row).toBe(first);
-    await h.keys("}");
+    await h.keys("alt+down");
     expect(rowText(h).trim()).toBe("");
     const p = h.app.view!.cur.row;
-    await h.keys("ctrl+down");
+    await h.keys("g", "g", "]", "]", "}");
+    expect(h.app.view!.cur.row).toBe(p); // alt+down is }
+    await h.keys("alt+down");
     expect(h.app.view!.cur.row).toBeGreaterThan(p);
-    await h.keys("ctrl+up", "{");
+    await h.keys("alt+up", "alt+up");
     expect(h.app.view!.cur.row).toBeLessThan(p);
-    await h.keys("[", "[");
-    expect(heads().includes(h.app.view!.cur.row) || h.app.view!.cur.row === 0).toBe(true);
+    const last = h.app.currentLayout(h.app.view!).lines.length - 1;
+    await h.keys("ctrl+down");
+    expect(h.app.view!.cur.row).toBe(last);
+    await h.keys("ctrl+up");
+    expect(h.app.view!.cur.row).toBe(0);
   });
   test("ctrl+d ctrl+u pagedown pageup move cursor and view together; scrolloff holds", async () => {
     const h = await harness({ open: "samples/handbook/operations-handbook.md", height: 30 });

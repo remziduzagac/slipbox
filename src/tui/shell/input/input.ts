@@ -1,12 +1,19 @@
 // Keys and pastes (docs/manual/keys.md): handled one at a time, in order, through the focused pane's keys → visual
 // mode's → source mode's → the normal keymap; a sequence pending shows the which-key popup.
 
-import { deleteTypedSelection, insertKey, insertText } from "../../documents/editing/editing.ts";
-import { insertRecord, PASTE, put, vimKey, visualKey } from "./vim.ts";
+import {
+  deleteTypedSelection,
+  insertKey,
+  insertText,
+  offsetOf,
+  stopInsert,
+  typingOwns,
+} from "../../documents/editing/editing.ts";
+import { endRecord, insertRecord, PASTE, put, vimKey, visualKey } from "./vim.ts";
 import * as R from "../../documents/search/replacing.ts";
 import type { Keymap } from "../../../core/application/commands/registry.ts";
 import { afterSnippetKey, snippetKey } from "../../documents/editing/snippets.ts";
-import { afterInsertKey, afterPaste, completeWords, completionKey } from "../../documents/editing/completion.ts";
+import { afterInsertKey, afterPaste, completionKey, openSuggestions } from "../../documents/editing/completion.ts";
 import { sanitize } from "../../../core/foundation/text/sanitize.ts";
 import {
   EXPLORER_ACTION_INFO,
@@ -20,7 +27,7 @@ import {
   keyChar,
   prettyKey,
 } from "./keys.ts";
-import type { App } from "../../app/runtime/app.ts";
+import type { App, View } from "../../app/runtime/app.ts";
 import { notBoundHelp } from "../../app/notifications/first-steps.ts";
 import { editable } from "../../documents/editing/editable.ts";
 import { PROBLEM_KEYMAP } from "../../documents/diagnostics/problems/at-cursor.ts";
@@ -39,11 +46,11 @@ export class Input {
   private whichKeyTimer: ReturnType<typeof setTimeout> | null = null;
 
   // -------------------------------------------------------------------------------------------
-  // Input. Dispatch order (decision 3.11): a paste → overlay → a pane's filter → insert (the
-  // completion popup's keys first) → a character awaited (f, t, r) → jump labels (labels.ts) → (in source
-  // and the lens: counts and an operator's motion around the rest, vim.ts) → resize mode → pending sequence → the
-  // focused pane's keys → visual mode's → source mode's → the normal keymap. The which-key popup
-  // shows while a sequence is pending.
+  // Input. Dispatch order (decision 3.11, KEY-D7): a paste → overlay → a pane's filter → typing's own keys (the
+  // completion popup's first; with no sequence pending), a key typing doesn't own going on to resize mode, a pending
+  // sequence and the keymaps → a character awaited (f, t, r) → jump labels (labels.ts) → (in source and the lens:
+  // counts and an operator's motion around the rest, vim.ts) → resize mode → pending sequence → the focused pane's
+  // keys → visual mode's → source mode's → the normal keymap. The which-key popup shows while a sequence is pending.
 
   /**
    * Pasted text (bracketed paste): into the text while typing, after the cursor in normal mode
@@ -370,29 +377,31 @@ export class Input {
       !this.app.pending.length
     )
       return this.app.problems.filterKey(key);
-    // Insert mode: keys are text, except the few that edit or move (editing.ts); save still works.
+    // Typing: keys are text, or typing's own (editing.ts); a key it doesn't own goes on to the keymaps (KEY-D7).
     const iv = this.app.view;
-    if (this.app.region === "content" && iv?.insert && !this.app.pending.length) {
-      if (key === "ctrl+s") return void this.app.run("file.save");
-      // Undo and redo as a desktop editor has them (DF-D15): typing goes on after them.
-      if (key === "ctrl+z" || key === "ctrl+y") return void this.app.run(key === "ctrl+z" ? "edit.undo" : "edit.redo");
-      // The completion popup's keys first (19.16): moving in it, accepting, closing.
-      if (completionKey(this.app, iv, key)) {
-        // ctrl+e closing it is part of the change: `.` closes the popup its replay opens again.
-        if (key === "ctrl+e") insertRecord(this.app, iv, key);
-        return;
+    if (this.app.region === "content" && iv?.insert) {
+      if (!this.app.pending.length && typingOwns(key)) {
+        if (key === "ctrl+s") return void this.app.run("file.save");
+        // Undo and redo as a desktop editor has them (DF-D15): typing goes on after them.
+        if (key === "ctrl+z" || key === "ctrl+y")
+          return void this.app.run(key === "ctrl+z" ? "edit.undo" : "edit.redo");
+        // The completion popup's keys first (19.16): moving in it, accepting, closing.
+        if (completionKey(this.app, iv, key)) {
+          // ctrl+e closing it is part of the change: `.` closes the popup its replay opens again.
+          if (key === "ctrl+e") insertRecord(this.app, iv, key);
+          return;
+        }
+        // None showing: the list that opens by itself, or the open files' words (25.5, KEY-D6). Not a key of the
+        // change: the word accepted is.
+        if (key === "ctrl+n" || key === "alt+/") return openSuggestions(this.app, iv);
+        // A snippet's stops (25.8): tab and shift+tab between them; the first key at one replacing its placeholder.
+        if (snippetKey(this.app, iv, key)) return;
+        await insertKey(this.app, iv, key);
+        afterInsertKey(this.app, iv, key);
+        afterSnippetKey(this.app, iv);
+        return insertRecord(this.app, iv, key);
       }
-      // None showing: a word from the open files' words (25.5). Not a key of the change: the word accepted is.
-      if (key === "ctrl+n" || key === "ctrl+p") {
-        iv.sel = null;
-        return completeWords(this.app, iv, key === "ctrl+p");
-      }
-      // A snippet's stops (25.8): tab and shift+tab between them; the first key at one replacing its placeholder.
-      if (snippetKey(this.app, iv, key)) return;
-      await insertKey(this.app, iv, key);
-      afterInsertKey(this.app, iv, key);
-      afterSnippetKey(this.app, iv);
-      return insertRecord(this.app, iv, key);
+      return this.passedOn(iv, key);
     }
     // A command waiting for one character (f, t) in the render; in source vim.ts has it.
     if (this.app.region === "content" && this.app.vim.awaitChar && !editable(iv)) {
@@ -424,6 +433,23 @@ export class Input {
       s.undoing = false;
       s.inInsert = true;
     }
+  }
+
+  /**
+   * A key typing doesn't own, or the next key of a sequence begun while typing (KEY-D7): the keymaps', as in the read
+   * view — `ctrl+w h`, `ctrl+t n`, `ctrl+q`, the F-keys — with no count or operator around it. It isn't part of the
+   * change `.` repeats. Typing goes on, but where the key took the focus from the view typed in (another window, a
+   * tab, a side pane), where it ends, as a click ends it; a cursor it moved starts the insert again there, as a move
+   * does; and resize mode, which a window key starts, ends at once: its keys are typing's.
+   */
+  private async passedOn(iv: View, key: string): Promise<void> {
+    const before = offsetOf(this.app, iv);
+    await this.dispatchMapped(key);
+    if (iv.insert && (this.app.view !== iv || this.app.region !== "content")) stopInsert(this.app, iv);
+    if (!iv.insert) return endRecord(this.app, iv);
+    if (this.app.panels.resizeMode) this.app.panels.resizeMode = false;
+    const at = offsetOf(this.app, iv);
+    if (at !== before) iv.insertFrom = at;
   }
 
   /** A key through the keymaps: resize mode's, then pending sequences, then the bindings. */

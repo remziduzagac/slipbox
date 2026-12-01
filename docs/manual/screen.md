@@ -105,7 +105,7 @@ counts the rest. Click it for the list of tabs.
 | To | Press |
 | --- | --- |
 | open this note in a new tab | `ctrl+t c`, `space t c`, or `:tabnew` |
-| follow the link under the cursor into a new tab | `ctrl+enter`, `space l t` |
+| follow the link under the cursor into a new tab | `space l t` |
 | go to the next or previous tab | `g t` / `g shift+t`, `ctrl+tab` / `ctrl+shift+tab`, `space t n` / `space t p` |
 | go to tab 1 to 9 | `alt+1` … `alt+9`, `space t 1` … `space t 9` |
 | pick a tab from a list | `ctrl+t t`, `space t t` |
@@ -141,7 +141,7 @@ So the two can show different notes, or two places in the same one.
 
 | To | Press |
 | --- | --- |
-| split side by side | `ctrl+w v`, `space w v`, `ctrl+\`, or `:vs` |
+| split side by side | `ctrl+w v`, `space w v`, or `:vs` |
 | split one above the other | `ctrl+w s`, `space w s`, or `:sp` |
 | go to the other window | `ctrl+w w`, `space w w` |
 | go to the window, or pane, to the left, below, above or right | `ctrl+w h` / `j` / `k` / `l`, or the arrows |

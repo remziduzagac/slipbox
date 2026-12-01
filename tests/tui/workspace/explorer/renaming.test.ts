@@ -216,7 +216,7 @@ describe("vaults in the TUI (17.x)", () => {
   test("a new note named like another is offered a distinct name from its folder; typed again, it's kept (17.5)", async () => {
     const root = makeVault();
     const h = await harness({ root, open: "projects/index.md" });
-    await h.keys("ctrl+n");
+    await h.keys("space", "f", "n");
     for (const c of "alpha") await h.keys(c);
     await h.keys("enter");
     expect(h.app.messages.at(-1)!.text).toContain("a note named alpha is at notes/alpha.md");
@@ -227,7 +227,7 @@ describe("vaults in the TUI (17.x)", () => {
     // Insisting: the same name typed again is made.
     await h.keys("escape"); // the new note opened to be typed into
     await h.app.run("file.open projects/index.md");
-    await h.keys("ctrl+n");
+    await h.keys("space", "f", "n");
     for (const c of "alpha") await h.keys(c);
     await h.keys("enter", "ctrl+u");
     for (const c of "alpha") await h.keys(c);

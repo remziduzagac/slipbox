@@ -36,7 +36,8 @@ export const SHOTS: Shot[] = [
     options: HOME("notes/index.md"),
     take: async (s) => {
       await s.status("index.md");
-      await s.keys("tab", "ctrl+enter");
+      await s.keys("]", "l");
+      await leader(s, "l", "t");
       await s.until(() => (s.screen()[2] ?? "").includes("2 "), 3000, "a second tab");
       await leader(s, "o");
       await s.keys("escape", "]", "]");

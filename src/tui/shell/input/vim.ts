@@ -7,5 +7,5 @@ export { type FindKind, type Range, reverseFind, type VimState, newVimState, tak
 export { linesRange, firstNonBlank, textObject } from "./vim/motions.ts";
 export { apply, indentLines, commentLines, put } from "./vim/edits.ts";
 export { startOperator, finishSearchOp } from "./vim/operators.ts";
-export { recordVisual, PASTE, insertRecord, repeat } from "./vim/replay.ts";
+export { recordVisual, PASTE, insertRecord, endRecord, repeat } from "./vim/replay.ts";
 export { vimKey, visualKey } from "./vim/grammar.ts";

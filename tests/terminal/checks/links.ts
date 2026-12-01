@@ -6,15 +6,17 @@ import { git, lastMessage, linkHere, toLink } from "../support/links.ts";
 export const LINKS: Check[] = [
   {
     area: "links-and-files",
-    name: "links: next and previous, follow, back and forward; alt+arrows move by word, not through history",
+    name: "links: next and previous, follow, back and forward; alt+arrows move by word, not through history; tab steps through none",
     covers: {
       cases: ["links"],
       commands: ["link.next", "link.prev", "link.follow", "history.back", "history.forward", "history.list"],
     },
     run: async (s) => {
-      // tab and shift+tab: from link to link; enter follows the one under the cursor.
-      await s.keys("tab", "tab", "shift+tab");
-      await s.until(() => linkHere(s) === "about-this-vault.md", 3000, "tab, tab, shift+tab: back on the first link");
+      // ] l and [ l: from link to link (tab no longer: typing's indent, KEY-D6); enter follows the one under the cursor.
+      await s.keys("tab");
+      await s.message(/tab is not bound/);
+      await s.keys("]", "l", "]", "l", "[", "l");
+      await s.until(() => linkHere(s) === "about-this-vault.md", 3000, "] l, ] l, [ l: back on the first link");
       await s.keys("enter");
       await opened(s, "about-this-vault.md");
       await s.keys("ctrl+o"); // back
@@ -37,7 +39,7 @@ export const LINKS: Check[] = [
       await moveTo(s, ["alt+left"], (l, c) => l === at.line && c === at.col, "alt+left: back to the start");
       await opened(s, "home.md");
       // space l n and space l p: the next link and back; space l f follows it.
-      await s.keys("tab");
+      await s.keys("]", "l");
       await s.until(() => linkHere(s) !== "", 3000, "the cursor on a link");
       const first = linkHere(s);
       await leader(s, "l", "n");
@@ -67,19 +69,20 @@ export const LINKS: Check[] = [
   },
   {
     area: "links-and-files",
-    name: "links: followed into a split, and into a tab of its own — a data file beside a note, by its extension",
+    name: "links: followed into a split, and into a tab of its own (space l t) — a data file beside a note, by its extension",
     covers: { cases: ["links", "multiple-roots"], commands: ["link.follow_split", "link.follow_tab"] },
     run: async (s) => {
-      await s.keys("tab");
+      await s.keys("]", "l");
       await leader(s, "l", "s");
       await s.until(() => s.text().split("§ ").length - 1 === 2, 3000, "the link open in a split");
       // The split has focus: only it is left.
       await s.keys("ctrl+w", "o");
       await opened(s, "about-this-vault.md");
-      // ctrl+enter: a tab of its own, as a browser's ctrl+click; the tabs name each file with its extension.
+      // space l t: a tab of its own, as a browser's ctrl+click (ctrl+enter no longer: typing's, KEY-D6); the tabs name
+      // each file with its extension.
       await open(s, "pipeline-cookbook");
       await toLink(s, "halley/halley.toml");
-      await s.keys("ctrl+enter");
+      await leader(s, "l", "t");
       await opened(s, "software/halley/halley.toml");
       await s.see(/ 1 pipeline-cookbook\.md × │ 2 halley\.toml × │/);
     },
@@ -253,7 +256,7 @@ export const LINKS: Check[] = [
       await opened(s, "config/base.yaml");
       await s.keys("g", "g");
       for (let i = 0; i < 12; i++) {
-        await s.keys("tab");
+        await s.keys("]", "l");
         s.expect(!linkHere(s).includes("missing.yaml"), "./missing.yaml isn't a link");
       }
       // From a note, into a code file's line and a data file's table: each at its place.

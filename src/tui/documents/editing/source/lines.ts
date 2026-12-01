@@ -3,8 +3,9 @@
 import type { App, View } from "../../../app/runtime/app.ts";
 import { indentUnit } from "../../../../core/documents/editing/indent.ts";
 import { type CommentStyle, commentStyle, toggleComments } from "../../../../core/documents/editing/comments.ts";
-import { lineOf, lineText, offsetAt, offsetOf, placeAt } from "./position.ts";
+import { lineOf, lineText, offsetAt, offsetAtPos, offsetOf, placeAt } from "./position.ts";
 import { cannotEdit, toEditing } from "./policy.ts";
+import { typedSelection } from "./selection.ts";
 
 /** Tab / shift+tab: indent or outdent the cursor's line a level, as the file indents (25.1): a tab, or its spaces. */
 export function indentLine(app: App, view: View, dir: 1 | -1): void {
@@ -49,6 +50,83 @@ export function commentLine(app: App, view: View): void {
   const col = at - start;
   view.buf.edit(start, line.length, next);
   placeAt(app, view, start + Math.min(next.length, col <= head ? col : col < was ? now : col - was + now), true);
+}
+
+/** The lines a selection made while typing covers: a last line it only reaches the start of isn't one of them. */
+function selectedLines(view: View, r: [number, number]): [number, number] {
+  const first = lineOf(view, r[0]);
+  const last = lineOf(view, r[1]);
+  const atStart = r[1] === (view.buf.lineStarts()[last - 1] ?? 0);
+  return [first, last > first && atStart ? last - 1 : last];
+}
+
+/**
+ * Part of the text replaced, and `marks` (offsets) moved with it: those after it by what it added or took, those inside
+ * it to its start or as far into the new text; one at its start stays, before what's put there.
+ */
+function replaceKeeping(view: View, from: number, length: number, text: string, marks: number[]): void {
+  view.buf.edit(from, length, text);
+  const to = from + length;
+  for (let k = 0; k < marks.length; k++) {
+    const x = marks[k]!;
+    if (x <= from) continue;
+    marks[k] = x >= to ? x + text.length - length : from + Math.min(x - from, text.length);
+  }
+}
+
+/** The selection made while typing again, from `anchor` to `cursor` (offsets), after its lines changed. */
+function reselect(app: App, view: View, anchor: number, cursor: number): void {
+  placeAt(app, view, anchor, true);
+  app.views.select(view, { ...view.cur }, false);
+  placeAt(app, view, cursor, true);
+}
+
+/**
+ * tab / shift+tab and ctrl+] with a selection while typing (KEY-D6): each line it covers in or out a level, as the file
+ * indents (blank lines not indented); the selection kept on the same text.
+ */
+export function indentSelection(app: App, view: View, dir: 1 | -1): void {
+  const r = typedSelection(app, view);
+  if (!r || !view.sel) return indentLine(app, view, dir);
+  const marks = [offsetAtPos(app, view, view.sel.anchor), offsetOf(app, view)];
+  const [first, last] = selectedLines(view, r);
+  const indent = view.buf.indent();
+  for (let n = last; n >= first; n--) {
+    const start = view.buf.lineStarts()[n - 1] ?? 0;
+    const text = lineText(view, n);
+    if (dir === 1 && text.trim()) replaceKeeping(view, start, 0, indentUnit(indent), marks);
+    else if (dir === -1) {
+      const k = outdentLength(text, indent.size);
+      if (k) replaceKeeping(view, start, k, "", marks);
+    }
+  }
+  reselect(app, view, marks[0]!, marks[1]!);
+}
+
+/** ctrl+/ with a selection while typing (KEY-D6): the lines it covers commented, or uncommented when they all are, as
+ *  `g c` does them; the selection kept on the same text. */
+export function commentSelection(app: App, view: View): void {
+  const r = typedSelection(app, view);
+  if (!r || !view.sel) return commentLine(app, view);
+  const [first, last] = selectedLines(view, r);
+  const style = commentStyleAt(view, first);
+  if (!style) return app.message("info", `${view.buf.kind.format} has no comments`);
+  const lines = Array.from({ length: last - first + 1 }, (_, k) => lineText(view, first + k));
+  const next = toggleComments(lines, style);
+  if (!next) return;
+  const marks = [offsetAtPos(app, view, view.sel.anchor), offsetOf(app, view)];
+  for (let k = lines.length - 1; k >= 0; k--) {
+    const [was, now] = [lines[k]!, next[k]!];
+    if (was === now) continue;
+    // Only what changed (the marker after the indent, mostly), so a place on the line's own text moves with it.
+    let p = 0;
+    while (p < was.length && p < now.length && was[p] === now[p]) p++;
+    let q = 0;
+    while (q < was.length - p && q < now.length - p && was[was.length - 1 - q] === now[now.length - 1 - q]) q++;
+    const start = (view.buf.lineStarts()[first + k - 1] ?? 0) + p;
+    replaceKeeping(view, start, was.length - p - q, now.slice(p, now.length - q), marks);
+  }
+  reselect(app, view, marks[0]!, marks[1]!);
 }
 
 /** How much of a line's start a level out takes: its first tab, or up to `size` spaces. */

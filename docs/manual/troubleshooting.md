@@ -116,9 +116,10 @@ the arrow and page keys.
 
 Where keys get lost:
 
-- **Older terminals** can't tell `ctrl+shift+f`, `ctrl+shift+h`, `ctrl+shift+p`, `ctrl+shift+n`, `ctrl+tab`,
-  `ctrl+shift+tab`, `ctrl+enter` and `ctrl+backspace` from their plain forms. A terminal that speaks the kitty keyboard
-  protocol tells them apart, as kitty, Ghostty and foot do. Elsewhere, use the other routes.
+- **Older terminals** can't tell `ctrl+shift+f`, `ctrl+shift+h`, `ctrl+shift+p`, `ctrl+shift+n`, `ctrl+shift+o`,
+  `ctrl+shift+s`, `ctrl+tab`, `ctrl+shift+tab`, `ctrl+enter`, `ctrl+shift+enter` and `ctrl+backspace` from their plain
+  forms. A terminal that speaks the kitty keyboard protocol tells them apart, as kitty, Ghostty and foot do. Elsewhere,
+  use the other routes.
 - **macOS** keeps `ctrl+left`, `ctrl+right`, `ctrl+up` and `ctrl+down` for switching desktops and Mission Control.
   Use their other keys, or turn those shortcuts off in System Settings (Keyboard, Keyboard Shortcuts, Mission
   Control).
