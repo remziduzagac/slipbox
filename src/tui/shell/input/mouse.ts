@@ -106,12 +106,16 @@ export class Mouse {
     if (ev.type === "scroll") return this.routing.wheel(ev, g);
     if (ev.type === "down") {
       // A click ends typing (its undo step closes), and a half-typed sequence (space, then the
-      // click) unless it's on the which-key popup's own entries; then does what it does.
+      // click) or a count (5, then the click: not five lines down in the window clicked) unless
+      // it's on the which-key popup's own entries; then does what it does.
       // What the click says is said once: ending typing may say a file doesn't parse, and the click's command the same.
       return this.app.sayingOnce(() => {
         for (const v of this.app.allViews()) if (v.insert) stopInsert(this.app, v);
         const hot = hotAt()?.id ?? null;
-        if (this.app.pending.length && !hot?.startsWith("wk:")) this.app.input.clearPending();
+        if (!hot?.startsWith("wk:")) {
+          if (this.app.pending.length) this.app.input.clearPending();
+          this.app.vim.count = "";
+        }
         return this.down(ev, g, hot);
       });
     }

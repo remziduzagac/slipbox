@@ -7,6 +7,9 @@ import { textObject } from "./motions.ts";
 import { operatorKey } from "./operators.ts";
 import { STRUCTURE_OBJECTS } from "../../../documents/editing/structure.ts";
 import { offsetOfCell, readsByPlace, selectBlock, selectText } from "../../../documents/editing/reading-text.ts";
+/** What a key alone runs, by the keymaps in force (a floating window's own over the note's). */
+export type Binding = (key: string) => string | null | undefined;
+
 function idle(app: App, view: View): boolean {
   const s = app.vim;
   return !s.count && !s.op && !s.awaitChar && !view.insert;
@@ -14,12 +17,19 @@ function idle(app: App, view: View): boolean {
 
 /**
  * Before the keymaps, in a source window in normal mode: counts, an operator's motion, a character
- * for `r`. True when the key was used here. Also records each change's keys, for `.`.
+ * for `r`. True when the key was used here. Also records each change's keys, for `.`. `binding`: what
+ * a key after a count runs (`countKey`'s).
  */
-export async function vimKey(app: App, view: View, key: string, dispatch: () => Promise<void>): Promise<void> {
+export async function vimKey(
+  app: App,
+  view: View,
+  key: string,
+  dispatch: () => Promise<void>,
+  binding: Binding = (k) => app.sourceKeys.lookup(k) ?? app.keymap.lookup(k),
+): Promise<void> {
   const s = app.vim;
   // Keys replayed by `.` are handled, not recorded.
-  if (s.replaying) return handle(app, view, key, dispatch);
+  if (s.replaying) return handle(app, view, key, dispatch, binding);
   const start = idle(app, view) && !app.pending.length;
   if (start) {
     s.seq = [];
@@ -28,14 +38,20 @@ export async function vimKey(app: App, view: View, key: string, dispatch: () => 
     s.undoing = false;
   }
   s.seq.push(key);
-  await handle(app, view, key, dispatch);
+  await handle(app, view, key, dispatch, binding);
   if (view.insert) s.inInsert = true;
   // Back to rest: if the text changed (and it wasn't undo), this was a change to repeat.
   if (idle(app, view) && !app.pending.length && !s.undoing && view.buf.version !== s.seqVersion)
     s.lastChange = [...s.seq];
 }
 
-async function handle(app: App, view: View, key: string, dispatch: () => Promise<void>): Promise<void> {
+async function handle(
+  app: App,
+  view: View,
+  key: string,
+  dispatch: () => Promise<void>,
+  binding: Binding,
+): Promise<void> {
   const s = app.vim;
   if (s.awaitChar) {
     const f = s.awaitChar;
@@ -53,20 +69,8 @@ async function handle(app: App, view: View, key: string, dispatch: () => Promise
   // A motion with a count moves that many times; anything else is the keymaps' (the count stays
   // for the command to read).
   if (s.count && !app.pending.length) {
-    const spec = app.keymap.lookup(key);
-    // (f and t read their count themselves.)
-    // (G with a count is a line number, not repeated: cursor.bottom reads the count itself.)
-    if (
-      spec?.startsWith("cursor.") &&
-      spec !== "cursor.bottom" &&
-      !spec.startsWith("cursor.find_") &&
-      !app.keymap.isPrefix(key) &&
-      !app.sourceKeys.lookup(key)
-    ) {
-      const n = takeCount(app);
-      for (let k = 0; k < n; k++) await app.run(spec);
-      return;
-    }
+    const spec = binding(key);
+    if (countedMove(app, key, spec)) return repeat(app, spec!, takeCount(app));
   }
   await dispatch();
   if (!s.op && !s.awaitChar && !app.pending.length) s.count = "";
@@ -79,11 +83,7 @@ async function handle(app: App, view: View, key: string, dispatch: () => Promise
  * null, at once (a key going on reaches the keymaps in the same turn), and the count stays for the command the key runs
  * to read (`4 g g`).
  */
-export function countKey(
-  app: App,
-  key: string,
-  binding: (key: string) => string | null | undefined,
-): Promise<void> | null {
+export function countKey(app: App, key: string, binding: Binding): Promise<void> | null {
   const s = app.vim;
   if (app.pending.length) return null;
   if (/^[1-9]$/.test(key) || (key === "0" && s.count)) {
@@ -112,9 +112,15 @@ function countedMove(app: App, key: string, spec: string | null | undefined): bo
 /**
  * Before the keymaps, in visual mode: a count (v2j, V3>) and, where the text is editable or the
  * read view's cells have their places, `i` or `a` and a text object, which becomes the selection
- * (viw, vi(, vap).
+ * (viw, vi(, vap). `binding`: what a key after a count runs (`countKey`'s).
  */
-export async function visualKey(app: App, view: View, key: string, dispatch: () => Promise<void>): Promise<void> {
+export async function visualKey(
+  app: App,
+  view: View,
+  key: string,
+  dispatch: () => Promise<void>,
+  binding: Binding = (k) => app.visualKeys.lookup(k) ?? app.keymap.lookup(k),
+): Promise<void> {
   const s = app.vim;
   // A character for f / t (vf.): taken here, as in normal mode; esc cancels it.
   if (s.awaitChar) {
@@ -163,13 +169,9 @@ export async function visualKey(app: App, view: View, key: string, dispatch: () 
     s.visualObject = key;
     return;
   }
-  if (s.count && !app.pending.length && !app.visualKeys.lookup(key)) {
-    const spec = app.keymap.lookup(key);
-    if (countedMove(app, key, spec)) {
-      const n = takeCount(app);
-      for (let k = 0; k < n; k++) await app.run(spec!);
-      return;
-    }
+  if (s.count && !app.pending.length) {
+    const spec = binding(key);
+    if (countedMove(app, key, spec)) return repeat(app, spec!, takeCount(app));
   }
   await dispatch();
   if (!app.pending.length) s.count = "";

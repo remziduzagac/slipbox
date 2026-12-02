@@ -247,11 +247,12 @@ function extendOrMove(a: App, v: View, to: C.Pos, extend: boolean, keepGoal?: bo
   if (extend && v.sel && !v.visual && !v.insert && editable(v)) v.visual = "char";
 }
 
-/** A count typed before gg or G: that source line's first non-blank, as G; in the read view, that line (KEY-D5). */
+/** A count typed before gg or G: that source line's first non-blank, as G; in the read view, that line (KEY-D5). Past
+ *  the note's last line, its last line, as SOURCE view goes. */
 function countedLine(a: App, v: View): C.Pos | null {
   if (!a.vim.count) return null;
   if (editable(v)) return lastLine(a, v, V.takeCount(a));
-  a.placeAtLine(v, Math.min(V.takeCount(a), Math.max(1, v.buf.lineStarts().length)));
+  a.placeAtLine(v, Math.min(V.takeCount(a), lines(v)));
   return { ...v.cur };
 }
 
@@ -261,10 +262,14 @@ function countedLine(a: App, v: View): C.Pos | null {
  * would take the wrong line.)
  */
 function lastLine(a: App, v: View, upTo = Infinity): C.Pos {
-  const starts = v.buf.lineStarts();
-  const n = Math.min(upTo, Math.max(1, starts.length - (v.buf.source.endsWith("\n") ? 1 : 0)));
-  E.placeAt(a, v, (starts[n - 1] ?? 0) + /^\s*/.exec(E.lineText(v, n))![0].length);
+  const n = Math.min(upTo, lines(v));
+  E.placeAt(a, v, (v.buf.lineStarts()[n - 1] ?? 0) + /^\s*/.exec(E.lineText(v, n))![0].length);
   return { ...v.cur };
+}
+
+/** The note's lines, the empty one after a final line break not counted. */
+function lines(v: View): number {
+  return Math.max(1, v.buf.lineStarts().length - (v.buf.source.endsWith("\n") ? 1 : 0));
 }
 
 function lensStep(a: App, step: 1 | -1): void {

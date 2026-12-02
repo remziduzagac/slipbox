@@ -1,15 +1,17 @@
 // The read view's counts, `%`, growing and shrinking the selection, and text objects (KEY-T6, KEY-D5), by the text its
 // cells draw (KEY-D14); a selection drawn and copied by its range in the file.
 import { describe, expect, test } from "bun:test";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Config, DEFAULT_CONFIG } from "../../../../src/core/application/config/config.ts";
 import { stringWidth } from "../../../../src/core/foundation/text/width.ts";
 import { placeOfCell } from "../../../../src/core/rendering/layout/places.ts";
 import { loadMermaid } from "../../../../src/core/rendering/media/diagrams/diagrams.ts";
+import { elsewhereAt } from "../../../../src/core/workspace/vaults/vault.ts";
+import { peekAt } from "../../../../src/tui/documents/navigation/peek/opening.ts";
 import { type Harness, harness, lineText, makeSandbox, makeVault } from "../../../tui-harness.ts";
 
-makeSandbox();
+const sandbox = makeSandbox();
 
 const NOTE = [
   "# Read keys",
@@ -144,6 +146,53 @@ describe("the read view's keys by the text (KEY-T6)", () => {
     expect(h.app.cursorLine(v)).toBe(5);
     await h.keys("1", "0", "shift+g");
     expect(h.app.cursorLine(v)).toBe(10);
+    // Past the last line (the note ends with a line break): its last line, as SOURCE view goes.
+    const last = NOTE.split("\n").length - 1;
+    await h.keys(...String(last), "shift+g");
+    const there = { ...v.cur };
+    await h.keys("9", "9", "9", "shift+g");
+    expect([h.app.cursorLine(v), v.cur]).toEqual([last, there]);
+  });
+  test("a click drops a count typed before it: 5, a click into a SOURCE split, then j goes one line", async () => {
+    const { h } = await open();
+    const reading = h.app.view!;
+    await h.keys("ctrl+w", "v", "space", "n", "v");
+    const source = h.app.view!;
+    expect([source === reading, source.source]).toEqual([false, true]);
+    await h.keys("ctrl+w", "w");
+    expect(h.app.view).toBe(reading);
+    await h.keys("5");
+    h.frame();
+    const pane = h.app.geometry!.panes.find((p) => p.view === source)!;
+    h.app.mouse.handle({ type: "down", x: pane.textX, y: pane.y + 4, button: 0 });
+    h.app.mouse.handle({ type: "up", x: pane.textX, y: pane.y + 4, button: 0 });
+    expect(h.app.view).toBe(source);
+    const line = h.app.cursorLine(source);
+    await h.keys("j");
+    expect([h.app.vim.count, h.app.cursorLine(source)]).toEqual(["", line + 1]);
+  });
+  test("in SOURCE view, a count before a floating window's own key: that key's (a peek's o, bound by the user too)", async () => {
+    const root = makeVault();
+    writeFileSync(join(root, "n.md"), NOTE);
+    const dir = join(sandbox, "peeked-count");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "far.md"), "# Far\n\none\ntwo\nthree\nfour\nfive\n");
+    const config = (c: Config) => {
+      c.ui.sidebar = false;
+      c.keys = { o: "cursor.down" } as Config["keys"];
+    };
+    const h = await harness({ root, open: "n.md", width: 100, height: 50, config });
+    peekAt(h.app, join(dir, "far.md"), elsewhereAt(dir));
+    const end = performance.now() + 10_000;
+    while (!h.frame().includes("five") && performance.now() < end) await Bun.sleep(5);
+    await h.keys("space", "n", "v");
+    const peek = h.app.view!;
+    expect([h.app.floating?.kind, peek.source]).toEqual(["peek", true]);
+    const row = peek.cur.row;
+    await h.keys("3", "o");
+    // The peek's own `o` (go there), not the note's, three times.
+    expect([h.app.floating?.kind === "peek" && h.app.view === peek && peek.cur.row !== row]).toEqual([false]);
+    expect(h.app.vim.count).toBe("");
   });
   test("%, ctrl+\\ and ctrl+shift+\\: to the matching bracket's cell, across lines and inside a link's text", async () => {
     const { h } = await open();
@@ -226,12 +275,22 @@ describe("the read view's keys by the text (KEY-T6)", () => {
   test("alt+o on a cell that maps to nothing: the block's rows (a table's border); alt+i the cursor again", async () => {
     const { h } = await open();
     onText(h, "│ alpha");
+    const border = { ...h.app.view!.cur };
     await h.keys("alt+o");
     expect(selected(h)).toContain("alpha beta");
     expect(selected(h)).toContain("Col A");
     expect(h.app.view!.visual).toBe("line");
     await h.keys("alt+i");
-    expect(h.app.view!.sel).toBeNull();
+    expect([h.app.view!.sel, h.app.view!.cur]).toEqual([null, border]);
+  });
+  test("alt+o on a row between blocks: nothing to grow from, said", async () => {
+    const { h, v } = await open();
+    onText(h, "Second paragraph");
+    const row = v.cur.row - 1;
+    expect(lineText(h.app.currentLayout(v).lines[row]!).trim()).toBe("");
+    h.app.moveCursor(v, { row, col: 0 });
+    await h.keys("alt+o");
+    expect([v.sel, h.app.messages.at(-1)?.text]).toEqual([null, "nothing here to grow a selection from"]);
   });
   test("text objects after v: words, paragraphs, brackets, in a paragraph, a list, a table's cell and code", async () => {
     const { h } = await open();
@@ -333,6 +392,26 @@ describe("a selection by its range in the file (KEY-D14)", () => {
     expect(text).not.toContain("short");
     expect(text).not.toContain("│");
     copiesWhatsShown(h);
+  });
+  test("alt+o from a selection across a wrapped table row's cells, its anchor below its cursor: the row", async () => {
+    const note = "| Name | Notes |\n| --- | --- |\n| alpha beta gamma delta | one two three four five six seven |\n";
+    const { h, v } = await open(note, 36);
+    // From column A's last row to column B's first: in the file's order, though the anchor's row is below.
+    onText(h, "delta");
+    const anchor = { ...v.cur };
+    onText(h, "one");
+    expect(v.cur.row).toBeLessThan(anchor.row);
+    const cursor = { ...v.cur };
+    h.app.moveCursor(v, anchor);
+    h.app.views.select(v, { ...v.cur }, false);
+    v.visual = "char";
+    h.app.moveCursor(v, cursor);
+    expect(selected(h)).toBe("o\ndelta");
+    await h.keys("alt+o");
+    const row = selected(h);
+    expect([row.includes("alpha"), row.includes("seven"), row.includes("Name")]).toEqual([true, true, false]);
+    await h.keys("alt+i");
+    expect(selected(h)).toBe("o\ndelta");
   });
   test("a cell slipbox draws between two selected ones is selected with them (a wikilink's ›)", async () => {
     const { h, v } = await open();

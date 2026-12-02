@@ -433,9 +433,9 @@ export class Input {
     if (this.app.labels.shown) return this.app.labels.key(key);
     // Source mode's normal mode: counts, operators and `.` around the keymaps (vim.ts).
     if (this.app.region === "content" && iv && editable(iv) && !iv.visual && !this.app.panels.resizeMode)
-      return vimKey(this.app, iv, key, () => this.dispatchMapped(key));
+      return vimKey(this.app, iv, key, () => this.dispatchMapped(key), (k) => this.bindingOf(k));
     if (this.app.region === "content" && iv?.visual && !this.app.panels.resizeMode)
-      return visualKey(this.app, iv, key, () => this.dispatchMapped(key));
+      return visualKey(this.app, iv, key, () => this.dispatchMapped(key), (k) => this.bindingOf(k));
     // The read view's counts (KEY-D5): digits before a move, which runs that many times.
     const reading = this.app.region === "content" && iv && !this.app.panels.resizeMode;
     const counted = reading ? countKey(this.app, key, (k) => this.bindingOf(k)) : null;

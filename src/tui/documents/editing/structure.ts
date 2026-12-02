@@ -229,9 +229,10 @@ export class Structure {
     const steps = kept && kept.version === buf.version && same(kept.last, sel) ? kept.stack : [];
     const at = sel?.from ?? (read ? offsetOfCell(this.app, view) : E.offsetOf(this.app, view));
     if (at === null) {
-      if (!selectBlock(this.app, view)) return;
       // `alt+i` from there: the cursor alone again, where it was.
-      this.steps.set(view, { version: buf.version, last: this.selection(view)!, stack: [{ ...view.cur }] });
+      const was = { ...view.cur };
+      if (!selectBlock(this.app, view)) return this.app.message("info", "nothing here to grow a selection from");
+      this.steps.set(view, { version: buf.version, last: this.selection(view)!, stack: [was] });
       return;
     }
     let next = sel ? null : wordAt(source, at);
@@ -286,7 +287,8 @@ export class Structure {
   }
 
   /** The selection's text as offsets — whole lines' in visual line mode, else to after its last character — or null.
-   *  In the read view by its ends' places, or the lines of their rows where an end has none. */
+   *  In the read view by its ends' places, in the file's order as `selectionRange` takes them (in a wrapped table row
+   *  a cell's second row is below the next cell's first), or the lines of their rows where an end has none. */
   private selection(view: View): Span | null {
     if (!view.sel) return null;
     // Typing's (KEY-D6): the cursor between characters, so it ends where the cursor is.
@@ -296,10 +298,12 @@ export class Structure {
     }
     const [s, e] = C.ordered(view.sel.anchor, view.cur);
     if (!editable(view)) {
-      const from = view.visual === "line" ? null : offsetOfCell(this.app, view, s);
-      const end = view.visual === "line" ? null : offsetOfCell(this.app, view, e);
-      if (from !== null && end !== null && from <= end)
+      const a = view.visual === "line" ? null : offsetOfCell(this.app, view, s);
+      const b = view.visual === "line" ? null : offsetOfCell(this.app, view, e);
+      if (a !== null && b !== null) {
+        const [from, end] = a <= b ? [a, b] : [b, a];
         return { from, to: Math.min(E.nextBoundary(view.buf.source, end), view.buf.source.length) };
+      }
       const lines = this.app.currentLayout(view).lines;
       const starts = view.buf.lineStarts();
       const first = starts[(lines[s.row]?.src ?? 1) - 1] ?? 0;

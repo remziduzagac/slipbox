@@ -134,7 +134,7 @@ window's edge. [Reading](reading.md) says more.
 | a word or a link on screen, by its label | | `s` (reading), `g w` |
 
 A number before a move goes that many times: `3 j`, `5 w`, `2 }`. The status bar shows the digits as you type them.
-`0` is the row's start unless a number has begun.
+`0` is the row's start unless a number has begun. A click drops a number typed before it.
 
 `s` (or `g w`) puts a label of one or two letters on every word of two letters or more and every link the windows of the
 tab show. Each Chinese, Japanese or Korean character counts as a word; punctuation, single letters and icons get none.
