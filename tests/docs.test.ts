@@ -28,6 +28,7 @@ import {
   DEFAULT_VISUAL_KEYS,
 } from "../src/tui/shell/input/keys.ts";
 import { MOUSE_HELP } from "../src/tui/shell/input/mouse-help.ts";
+import { typingOwns } from "../src/tui/documents/editing/editing.ts";
 import { placeholderRow } from "../src/tui/shell/terminal/placeholders.ts";
 import { allShots } from "./terminal/shot.ts";
 import legacyAnchors from "./fixtures/documentation/legacy-anchors.json";
@@ -239,13 +240,14 @@ const TYPING_KEYS = new Set(["backspace", "delete", "ctrl+w"]);
 const KEY =
   /^(?:(?:ctrl|alt|shift|cmd)\+)*(?:[a-z0-9/\\?]|left|right|up|down|home|end|page(?:up|down)|tab|enter|esc|backspace|delete)$/;
 
-/** The keys a doc shows in backticks that slipbox hasn't: bound in no mode, and not a key of typing. */
+/** The keys a doc shows in backticks that slipbox hasn't: bound in no mode, and not a key of typing (its chords and
+ *  named keys, as `typingOwns` has them: `alt+backspace`, `shift+tab`; a character only where a mode binds it). */
 function keysUnbound(text: string): string[] {
   const bound = new Set(Object.values(KEY_TABLES).flatMap((table) => Object.keys(table).map(asWritten)));
   return [...prose(text).matchAll(/`([^`\n]+)`/g)]
     .map((m) => m[1]!)
     .filter((k) => k !== "space" && k.split(" ").every((t) => t === "space" || KEY.test(t)))
-    .filter((k) => !bound.has(k) && !TYPING_KEYS.has(k));
+    .filter((k) => !bound.has(k) && !TYPING_KEYS.has(k) && !([...k].length > 1 && typingOwns(k)));
 }
 
 /** The test files that read the docs, the blueprint or the site: the ones `bun run test:docs` runs, as package.json says. */
@@ -531,9 +533,11 @@ describe("the user documentation (DOC)", () => {
     ]);
     expect(blueprintIds("Bun 1.4.2, git 2.42, `ctrl+d`, a 3D chart.\n")).toEqual([]);
     expect(keysLeftOut("")).toContain("DEFAULT_KEYS: space l n");
-    expect(keysUnbound('`ctrl+shift+k` `ctrl+f` `space f f` `backspace` `INSERT` `editor.edit_in = "x"`')).toEqual([
-      "ctrl+shift+k",
-    ]);
+    expect(
+      keysUnbound(
+        '`ctrl+shift+k` `ctrl+f` `space f f` `backspace` `INSERT` `editor.edit_in = "x"` `alt+backspace` `alt+x`',
+      ),
+    ).toEqual(["ctrl+shift+k", "alt+x"]);
     expect(commandsLeftOut("`render`")).toContain("render --width");
   });
   test("no merge's conflict markers left in the Markdown, the samples' own aside", () => {
