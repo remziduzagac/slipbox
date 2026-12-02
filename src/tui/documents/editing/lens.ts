@@ -2,6 +2,7 @@
 // render with the cursor's block as its markdown, in a lens that sizes and pins itself as it moves.
 
 import { offsetOf, placeAt, stopInsert } from "./editing.ts";
+import { offsetOfCell } from "./reading-text.ts";
 import { cellBlocks } from "../../../core/rendering/layout/code/code.ts";
 import {
   type Block,
@@ -13,7 +14,6 @@ import {
   sectionRanges,
 } from "../../../core/rendering/layout/markdown/live.ts";
 import type { Layout } from "../../../core/rendering/layout/ir.ts";
-import { placeOfCell } from "../../../core/rendering/layout/places.ts";
 import { stringWidth } from "../../../core/foundation/text/width.ts";
 import type { NoteBuffer } from "../buffers/buffer.ts";
 import type { App, View } from "../../app/runtime/app.ts";
@@ -415,11 +415,7 @@ export class Lens {
    *  rendered row, its place's, where the cell has one and the text is the parse's; else null (its line is kept). */
   private keptOffset(view: View): number | null {
     const row = this.app.currentLayout(view).lines[view.cur.row];
-    if (row?.srcMap) return offsetOf(this.app, view);
-    const place = view.buf.parseCurrent ? placeOfCell(row, view.cur.col) : null;
-    if (!place) return null;
-    const start = view.buf.lineStarts()[place.line - 1];
-    return start === undefined ? null : Math.min(view.buf.source.length, start + place.column);
+    return row?.srcMap ? offsetOf(this.app, view) : offsetOfCell(this.app, view);
   }
 
   /** The mode the editing keys switch a rendered window to (`[editor] edit_in`), code's document view too (24.8). */

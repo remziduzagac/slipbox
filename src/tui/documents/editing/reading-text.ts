@@ -25,8 +25,10 @@ export function selectsByRange(app: App, view: View): boolean {
   return !view.source && !view.live && !app.isCodeDocument(view.buf);
 }
 
-/** The offset of the character the cell at `pos` draws; null on a cell that maps to nothing. */
+/** The offset of the character the cell at `pos` draws; null on a cell that maps to nothing, or while the layout is of
+ *  an older parse than the text (its places another text's). */
 export function offsetOfCell(app: App, view: View, pos: Pos = view.cur): number | null {
+  if (!view.buf.parseCurrent) return null;
   const place = placeOfCell(app.currentLayout(view).lines[pos.row], pos.col);
   if (!place) return null;
   const start = view.buf.lineStarts()[place.line - 1];
