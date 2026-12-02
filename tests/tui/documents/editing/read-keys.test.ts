@@ -210,6 +210,15 @@ describe("the read view's keys by the text (KEY-T6)", () => {
     await h.keys("%");
     expect(at(h)).toBe(NOTE.indexOf(")](http"));
   });
+  test("a count before %, ctrl+\\ or ctrl+shift+\\: one jump to the match, the count dropped", async () => {
+    const { h } = await open();
+    for (const key of ["%", "ctrl+\\", "ctrl+shift+\\"]) {
+      onText(h, "(round");
+      // Two jumps would come back to the opening bracket.
+      await h.keys("2", key);
+      expect([key, at(h), h.app.vim.count]).toEqual([key, NOTE.indexOf(") and a"), ""]);
+    }
+  });
   test("% from a word: the line's next bracket; one the read view doesn't draw lands on the next drawn cell", async () => {
     const { h } = await open();
     // From "here" the line has no bracket after it: as source mode says.

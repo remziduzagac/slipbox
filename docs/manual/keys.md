@@ -133,7 +133,8 @@ window's edge. [Reading](reading.md) says more.
 | a line by its number | `42 g g`, `42 shift+g` | `ctrl+g`, `space / l`, `:42` |
 | a word or a link on screen, by its label | | `s` (reading), `g w` |
 
-A number before a move goes that many times: `3 j`, `5 w`, `2 }`. The status bar shows the digits as you type them.
+A number before a move goes that many times: `3 j`, `5 w`, `2 }`, but `%` goes to the matching bracket once whatever
+the number. The status bar shows the digits as you type them.
 `0` is the row's start unless a number has begun. A click drops a number typed before it.
 
 `s` (or `g w`) puts a label of one or two letters on every word of two letters or more and every link the windows of the

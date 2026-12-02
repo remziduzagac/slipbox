@@ -35,7 +35,8 @@ digits as you type them, and a click drops them. `0` alone goes to the row's sta
 `%`, `ctrl+\` and `ctrl+shift+\` go to the bracket that matches the one under the cursor, or the next one on its line.
 They go by the note's text, so a bracket inside a link's text finds its pair, across lines too. The cursor lands where
 the match is drawn. A link's own brackets aren't drawn, so from one, the cursor goes to the next character that is. On a
-bullet, a table's border, a picture or a diagram, these keys do nothing.
+bullet, a table's border, a picture or a diagram, these keys do nothing. A number before them is ignored: they go to
+the match once.
 
 | To move | Press |
 | --- | --- |

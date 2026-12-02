@@ -3,7 +3,7 @@ import type { App, View } from "../../../app/runtime/app.ts";
 import * as E from "../../../documents/editing/editing.ts";
 import { keyChar } from "../keys.ts";
 import { takeCount } from "./state.ts";
-import { textObject } from "./motions.ts";
+import { ONCE, textObject } from "./motions.ts";
 import { operatorKey } from "./operators.ts";
 import { STRUCTURE_OBJECTS } from "../../../documents/editing/structure.ts";
 import { offsetOfCell, readsByPlace, selectBlock, selectText } from "../../../documents/editing/reading-text.ts";
@@ -99,12 +99,14 @@ async function repeat(app: App, spec: string, n: number): Promise<void> {
   for (let k = 0; k < n; k++) await app.run(spec);
 }
 
-/** A move a count repeats: not G (a line number), f or t (they read it), or a key that starts a sequence (`g g`). */
+/** A move a count repeats: not G (a line number), f or t (they read it), `%` (one jump: the count dropped), or a key
+ *  that starts a sequence (`g g`). */
 function countedMove(app: App, key: string, spec: string | null | undefined): boolean {
   return (
     !!spec?.startsWith("cursor.") &&
     spec !== "cursor.bottom" &&
     !spec.startsWith("cursor.find_") &&
+    !ONCE.has(spec) &&
     !app.keymap.isPrefix(key)
   );
 }

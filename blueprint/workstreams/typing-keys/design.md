@@ -234,6 +234,8 @@ times, `0` a move when no count has begun; before `g g` or `shift+g`, the note's
 `;` and `,` read it as in SOURCE view. `%`, `ctrl+\` and `ctrl+shift+\` go to the matching bracket by the text
 (`brackets.ts`), from the cursor's place as SOURCE view goes from its offset, and land on the cell the match's place
 maps to (snapped inward, below); on a cell that maps to nothing they do nothing. `ctrl+\` no longer splits, anywhere.
+They are the exception to a count: one before them is ignored, one jump to the match, in SOURCE view and after an
+operator too (`3 %`, `d 3 %`), not vim's line at that percentage of the file.
 These go by a Markdown note's text: a data file's read view keeps its messages pointing to SOURCE view.
 
 **Into the lens and SOURCE view** (KEY-T5): a switch of view from a rendered row keeps the cursor's place, as a row of
