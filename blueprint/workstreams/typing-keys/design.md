@@ -233,6 +233,13 @@ place, and the cursor behaves as today. The motions gain a count: the number typ
 times, `0` a move when no count has begun. `%` goes to the matching bracket by the text (`brackets.ts`), and lands on
 the cell its place maps to.
 
+**Into the lens and SOURCE view** (KEY-T5): a switch of view from a rendered row keeps the cursor's place, as a row of
+the file's text keeps its character: `i`, `a` and the other editing keys, `ctrl+k` and `space n l` open the lens or
+SOURCE view with its cursor on that character. Until KEY-T7 the first press opens the lens in Normal mode, as before;
+the second types before the character with `i`, after it with `a`. Back in the read view, the cursor goes to the cell
+of the place the lens's or SOURCE view's cursor was on, or the next drawn cell on its line; where its line draws none
+after it, to its line, as before. A cell that maps to nothing switches by the cursor's line, as before.
+
 **From a place to its cell:** the cell whose source holds the place, so any place in `&amp;` is the `&` drawn from it.
 A place on a character the read view doesn't draw (a link's brackets and address, `**`, `[[`, an escape's backslash, a
 table's delimiter row) snaps inward: the cursor and a selection's start to the next drawn cell, a selection's end to
@@ -252,7 +259,8 @@ one (`shift+v`, `ctrl+l`), keep today's rows and columns (proposals, KEY-T6's). 
 
 (KEY-T5.) The cursor's anchor keeps its source line, wrapped row and column (D98), and gains its place's column in
 that line where it has one, so a resize or a reload puts it back on the same character, taken to its cell as § The
-cursor says; the row and column stay the fallback where the place no longer maps. A line's rows are found by an index
+cursor says: its line moved as the anchor's line is (with the heading above it), and looked for on that line alone;
+the row and column stay the fallback where the place no longer maps. A line's rows are found by an index
 built once per layout, each source line's first and last row whose spans carry it: by the spans' lines, not the rows',
 since a row carries its first span's line and a records table's labels carry their header's.
 
@@ -274,6 +282,18 @@ ranges, never by searching the line's text, tried first on the reference set's N
 reference set checks every placed character by more than its equality to the file: each placed column inside its
 node's range in the parse, the same character reached through SOURCE view's `srcMap`, and a character changed at the
 place changing that cell alone.
+
+**What KEY-T5 placed, and what it left to nothing.** The render's lines are the parse's text (`parsedLines`): in a
+hostile note, its runs `tame` swapped for look-alikes at the same columns, each look-alike taking its character's place.
+Inline code over several lines is a span per line, the line break drawn as a space. A callout's title is placed after
+`[!kind]`, its body on the lines below. A records table's repeated labels each take their header cell's place. Front
+matter: a key, and a value whose drawn text is its scalar's as written (plain, or quoted without escapes, on one line),
+from the node ranges of `yaml`'s document parse; a key written twice, the pair drawn, its last. Front matter over 64 KB,
+drawn as text a line a row, is placed from each line's start. Nothing for: the space a soft break draws, a task's box, a
+wikilink's ` › ` and the space before its `^block`, a numbered footnote's number, a code block's label, a cut key's `…`,
+a front matter value drawn otherwise (a list joined, an object, a number or a date written another way, a block scalar,
+a string with escapes), TOML front matter, an embedded note's rows (another file's), an HTML `<img>`'s alt text, and a
+data file's fields, whose readers keep their lines but not their columns.
 
 ## MODIFIED design/tui.md § Screen layout (plan `3.1`) and § Compact status and task lifetimes
 

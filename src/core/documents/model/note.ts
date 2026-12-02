@@ -32,6 +32,8 @@ export function layoutWidth(paneWidth: number, inset: number, maxWidth = 0): num
 export interface NoteRenderOptions {
   htmlTheme?: RenderOptions["htmlTheme"];
   htmlDetails?: RenderOptions["htmlDetails"];
+  /** The note's lines, for each cell's place in its text: see RenderOptions.lines. */
+  lines?: RenderOptions["lines"];
   width: number;
   glyphs: Glyphs;
   showUrls: boolean;

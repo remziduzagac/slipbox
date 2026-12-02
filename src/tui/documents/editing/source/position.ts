@@ -1,6 +1,7 @@
 // Source/layout positions and original cursor anchoring.
 
 import type { App, View } from "../../../app/runtime/app.ts";
+import { cellOfPlace } from "../../../../core/rendering/layout/places.ts";
 import { cells } from "../cursor.ts";
 
 /** The cursor's place in the text (a UTF-16 offset into `source`). Source mode only. */
@@ -56,6 +57,14 @@ export function placeAt(app: App, view: View, at: number, past = false, again = 
       app.views.setCursorAnchor(view, layout);
       return placeAt(app, view, at, past, true);
     }
+  }
+  // The rendered view (back from the lens, from SOURCE view): the cell that draws the character, or the next drawn one
+  // on its line (KEY-D14); else its block's last row, as before.
+  const cell = row < 0 && !view.live ? cellOfPlace(layout, { line: src, column: within }, "next", true) : null;
+  if (cell) {
+    view.cur = cell;
+    view.goal = cell.col;
+    return app.views.setCursorAnchor(view, layout);
   }
   if (row < 0) row = layout.lines.findLastIndex((l) => l.src <= src && !l.decor);
   if (row < 0) row = Math.max(0, layout.lines.length - 1);

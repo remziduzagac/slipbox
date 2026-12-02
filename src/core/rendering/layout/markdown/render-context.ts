@@ -4,6 +4,7 @@
 
 import type { Nodes, Parents } from "mdast";
 import type { Role } from "../../theme/theme.ts";
+import { sliceSpan } from "../places.ts";
 import { graphemes, graphemeWidth } from "../../../foundation/text/width.ts";
 import type { Hashtag } from "../../../documents/markdown/tags.ts";
 import type { WikiLink } from "../../../documents/markdown/wikilink.ts";
@@ -49,18 +50,22 @@ export function breakHard(spans: Span[], width: number): Span[][] {
   let w = 0;
   for (const span of spans) {
     let cur = "";
+    let from = 0;
+    let o = 0;
     for (const g of graphemes(span.text)) {
       const gw = graphemeWidth(g);
       if (w + gw > width && w > 0) {
-        if (cur) rows[rows.length - 1]!.push({ ...span, text: cur });
+        if (cur) rows[rows.length - 1]!.push(sliceSpan(span, from, o));
         rows.push([]);
         cur = "";
+        from = o;
         w = 0;
       }
       cur += g;
+      o += g.length;
       w += gw;
     }
-    if (cur) rows[rows.length - 1]!.push({ ...span, text: cur });
+    if (cur) rows[rows.length - 1]!.push(sliceSpan(span, from, o));
   }
   return rows;
 }

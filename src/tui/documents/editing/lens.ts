@@ -13,6 +13,7 @@ import {
   sectionRanges,
 } from "../../../core/rendering/layout/markdown/live.ts";
 import type { Layout } from "../../../core/rendering/layout/ir.ts";
+import { placeOfCell } from "../../../core/rendering/layout/places.ts";
 import { stringWidth } from "../../../core/foundation/text/width.ts";
 import type { NoteBuffer } from "../buffers/buffer.ts";
 import type { App, View } from "../../app/runtime/app.ts";
@@ -395,8 +396,9 @@ export class Lens {
     if (refused) return this.app.message(refused.level, refused.text);
     if (view.insert) stopInsert(this.app, view);
     this.app.history.remember(view);
-    // On a row of the file's text, the cursor keeps its character, not its column (a code cell's rows are framed).
-    const keep = this.app.currentLayout(view).lines[view.cur.row]?.srcMap ? offsetOf(this.app, view) : null;
+    // On a row of the file's text, the cursor keeps its character, not its column (a code cell's rows are framed); on
+    // a rendered row, the character it shows, by its place (KEY-D14): `i` opens the lens on it.
+    const keep = this.keptOffset(view);
     view.source = mode === "source";
     view.live = mode === "live";
     view.liveBase = undefined;
@@ -407,6 +409,17 @@ export class Lens {
     view.sel = null;
     view.visual = null;
     if (keep !== null) placeAt(this.app, view, keep);
+  }
+
+  /** The offset of the cursor's character, for a switch of mode to keep: on a row of the file's text, its own; on a
+   *  rendered row, its place's, where the cell has one and the text is the parse's; else null (its line is kept). */
+  private keptOffset(view: View): number | null {
+    const row = this.app.currentLayout(view).lines[view.cur.row];
+    if (row?.srcMap) return offsetOf(this.app, view);
+    const place = view.buf.parseCurrent ? placeOfCell(row, view.cur.col) : null;
+    if (!place) return null;
+    const start = view.buf.lineStarts()[place.line - 1];
+    return start === undefined ? null : Math.min(view.buf.source.length, start + place.column);
   }
 
   /** The mode the editing keys switch a rendered window to (`[editor] edit_in`), code's document view too (24.8). */

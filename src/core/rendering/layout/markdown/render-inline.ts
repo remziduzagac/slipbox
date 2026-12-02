@@ -12,6 +12,10 @@ import type { Hashtag } from "../../../documents/markdown/tags.ts";
 import type { WikiLink } from "../../../documents/markdown/wikilink.ts";
 import { A_BOLD, A_ITALIC, A_STRIKE, A_UNDERLINE, type Span } from "../ir.ts";
 import { type Ctx, type Style, status, addLink, textOf } from "./render-context.ts";
+import { mapOf, type Placed } from "../places.ts";
+import { partsMap, place, wikiParts } from "./placing.ts";
+
+type Position = { start: { line: number; column: number }; end: { line: number; column: number } };
 
 /** A URL that names a note: an image-syntax link to it embeds it. */
 export const NOTE_URL = /\.(md|markdown)$/i;
@@ -59,16 +63,29 @@ export function inline(nodes: PhrasingContent[], ctx: Ctx, style: Style, src: nu
   let line = src;
   /** An Obsidian comment just left out (DF-D17): the white space after it goes where there's some before it. */
   let squeeze = false;
-  const push = (text: string, st: Style, extra: Partial<Span> = {}) => {
+  const push = (text: string, st: Style, extra: Partial<Span> = {}, pl: Placed = {}) => {
     if (!text) return;
     squeeze = false;
-    out.push({ text, role: st.role, attrs: st.attrs, ...(st.clear ? { clear: st.clear } : {}), src: line, ...extra });
+    out.push({
+      text,
+      role: st.role,
+      attrs: st.attrs,
+      ...(st.clear ? { clear: st.clear } : {}),
+      src: line,
+      ...extra,
+      ...pl,
+    });
   };
-  const text = (value: string, st: Style, extra: Partial<Span> = {}) => {
+  const L = (n: number) => ctx.opts.lines?.[n - 1];
+  const text = (value: string, st: Style, extra: Partial<Span> = {}, pos?: Position) => {
     if (st.pre) {
-      push(expandTabs(sanitize(value)), st, extra);
+      const shown = expandTabs(sanitize(value));
+      const end = pos && pos.start.line === pos.end.line ? pos.end.column - 1 : undefined;
+      push(shown, st, extra, pos && !shown.includes("\n") ? place(shown, L(line), pos.start.column - 1, end) : {});
       return;
     }
+    let movedLine = false;
+    let cut = 0;
     // Soft line breaks become spaces; each one advances the source line.
     // A tab in prose or a table cell is whitespace; the width function gives it no columns.
     let v = sanitize(value).replace(/\t/g, " ");
@@ -76,6 +93,8 @@ export function inline(nodes: PhrasingContent[], ctx: Ctx, style: Style, src: nu
     if (squeeze && (!before || /\s$/.test(before.text))) {
       const lead = /^\s*/.exec(v)![0];
       line += lead.split("\n").length - 1;
+      movedLine = lead.includes("\n");
+      cut = movedLine ? 0 : lead.length;
       v = v.slice(lead.length);
       // `oil %%a note%%.`: the space before it goes too, where what follows closes the sentence.
       if (before && CLOSING.test(v)) {
@@ -93,7 +112,23 @@ export function inline(nodes: PhrasingContent[], ctx: Ctx, style: Style, src: nu
         const after = graphemes(p)[0] ?? "";
         if (!(joinsWithoutSpace(before) && joinsWithoutSpace(after))) push(" ", st, extra);
       }
-      push(p, st, extra);
+      let pl: Placed = {};
+      const source = pos ? L(line) : undefined;
+      if (pos && source !== undefined) {
+        // Bounded by the node: its end on its last line, the line's end before it.
+        const to = line === pos.end.line ? pos.end.column - 1 : source.length;
+        const from =
+          i === 0 && !movedLine
+            ? pos.start.column - 1 + cut
+            : line === pos.end.line
+              ? pos.end.column - 1 - p.length
+              : source.replace(/[ \t]+$/, "").length - p.length;
+        pl = place(p, source, Math.max(0, from), to);
+        // A line after the first, not as written there (an escape): walked from where its text starts, past a
+        // quote's markers.
+        if ((i > 0 || movedLine) && pl.map) pl = place(p, source, /^[ \t>]*/.exec(source)![0].length, to);
+      }
+      push(p, st, extra, pl);
     });
   };
   const walk = (ns: PhrasingContent[], st: Style, extra: Partial<Span> = {}) => {
@@ -106,7 +141,7 @@ export function inline(nodes: PhrasingContent[], ctx: Ctx, style: Style, src: nu
           break;
         }
         case "text":
-          text(n.value, st, extra);
+          text(n.value, st, extra, n.position as Position | undefined);
           break;
         case "strong":
           walk(
@@ -154,6 +189,8 @@ export function inline(nodes: PhrasingContent[], ctx: Ctx, style: Style, src: nu
           break;
         case "inlineCode": {
           const shown = expandTabs(sanitize(n.value).replace(/\n/g, " "), 2);
+          let style: Style = { role: "code_inline", attrs: 0 };
+          let more: Partial<Span> = extra;
           // A scratch entry's place (`**At:** `path:12-20``, D229): a link to its lines, underlined to say so.
           if (extra.link === undefined && isAtRef(ns, i)) {
             const id = addLink(ctx, {
@@ -164,26 +201,42 @@ export function inline(nodes: PhrasingContent[], ctx: Ctx, style: Style, src: nu
               status: "unknown",
               src: line,
             });
-            push(shown, { role: "code_inline", attrs: A_UNDERLINE }, { ...extra, link: id });
-          } else push(shown, { role: "code_inline", attrs: 0 }, extra);
+            style = { role: "code_inline", attrs: A_UNDERLINE };
+            more = { ...extra, link: id };
+          }
+          const parts = codeParts(n.value, n.position as Position | undefined, L);
+          if (!parts) push(shown, style, more);
+          else
+            parts.forEach((part, k) => {
+              // A line break in it is drawn as a space, which has no place; each line's code is placed on its line.
+              if (k) push(" ", style, more);
+              line = part.line;
+              push(part.text, style, more, part.from < 0 ? {} : place(part.text, L(part.line), part.from, part.to));
+            });
           break;
         }
-        case "inlineMath":
+        case "inlineMath": {
           // Maths as Unicode text (12.11); one that can't be, as written.
-          push(
-            sanitize(mathText(n.value) ?? `$${n.value}$`).replace(/\n/g, " "),
-            { role: "math", attrs: st.attrs },
-            extra,
-          );
+          const u = mathText(n.value);
+          const shown = sanitize(u ?? `$${n.value}$`).replace(/\n/g, " ");
+          const mp = n.position;
+          const ms = L(line);
+          const pl: Placed =
+            u == null && mp && ms !== undefined && mp.start.line === mp.end.line
+              ? place(shown, ms, mp.start.column - 1, mp.end.column - 1)
+              : {};
+          push(shown, { role: "math", attrs: st.attrs }, extra, pl);
           break;
+        }
         case "break":
           push("\n", st);
           break;
         case "link":
-          linkNode(n.url, n.children, st, n.position?.start.line ?? line, extra);
+          linkNode(n.url, n.children, st, n.position?.start.line ?? line, extra, n.position as Position | undefined);
           break;
         case "linkReference": {
           const url = ctx.definitions.get(n.identifier.toLowerCase());
+          // Its address is its definition's, written elsewhere: drawn with no text, it has no place here.
           if (url !== undefined) linkNode(url, n.children, st, line, extra);
           else walk(n.children, st, extra);
           break;
@@ -207,10 +260,22 @@ export function inline(nodes: PhrasingContent[], ctx: Ctx, style: Style, src: nu
           // A note's (`![x](note.md)`, 20.1) where it isn't drawn in place — beside other text, or not
           // there — is a reference to an embed, as `![[note]]`'s was; a picture's is a picture's.
           const note = NOTE_URL.test(url.split("#")[0]!);
+          const lead = `${note ? ctx.opts.glyphs.embed : ctx.opts.glyphs.image} `;
+          const one = n.position && n.position.start.line === n.position.end.line;
+          const altPl =
+            n.position && n.type === "image"
+              ? place(sanitize(alt), L(line), n.position.start.column + 1, one ? n.position.end.column - 1 : undefined)
+              : {};
           push(
-            `${note ? ctx.opts.glyphs.embed : ctx.opts.glyphs.image} ${sanitize(alt)}`,
+            `${lead}${sanitize(alt)}`,
             { role: note ? "embed" : "image", attrs: 0 },
             { link: id },
+            altPl.at === undefined && !altPl.map
+              ? {}
+              : {
+                  map: [...new Array(lead.length).fill(-1), ...mapOf(altPl, sanitize(alt).length)],
+                  ...(altPl.ends ? { ends: [...new Array(lead.length).fill(-1), ...altPl.ends] } : {}),
+                },
           );
           if (ctx.opts.showUrls && url) push(` <${sanitize(url)}>`, { role: "url", attrs: 0 });
           break;
@@ -224,7 +289,16 @@ export function inline(nodes: PhrasingContent[], ctx: Ctx, style: Style, src: nu
             status: "resolved",
             src: line,
           });
-          push(`[${sanitize(n.label ?? n.identifier)}]`, { role: "footnote", attrs: 0 }, { link: id });
+          const label = sanitize(n.label ?? n.identifier);
+          const c = n.position ? n.position.start.column - 1 : -1;
+          const fsrc = L(line);
+          const ok = c >= 0 && fsrc?.startsWith(`[^${label}]`, c);
+          push(
+            `[${label}]`,
+            { role: "footnote", attrs: 0 },
+            { link: id },
+            ok ? { map: [c, ...[...label].map((_, k) => c + 2 + k), c + 2 + label.length] } : {},
+          );
           break;
         }
         default:
@@ -240,13 +314,27 @@ export function inline(nodes: PhrasingContent[], ctx: Ctx, style: Style, src: nu
               status: "resolved",
               src: line,
             });
-            push(`#${sanitize(name)}`, { role: "tag", attrs: st.attrs }, { link: id });
+            const tagPos = (n as unknown as { position?: Position }).position;
+            push(
+              `#${sanitize(name)}`,
+              { role: "tag", attrs: st.attrs },
+              { link: id },
+              tagPos ? place(`#${sanitize(name)}`, L(line), tagPos.start.column - 1, tagPos.end.column - 1) : {},
+            );
           } else if ("children" in n) walk((n as unknown as Parents).children as PhrasingContent[], st, extra);
-          else if ("value" in n) text(String((n as { value: unknown }).value), st, extra);
+          else if ("value" in n)
+            text(String((n as { value: unknown }).value), st, extra, (n as { position?: Position }).position);
       }
     }
   };
-  const linkNode = (url: string, children: PhrasingContent[], st: Style, at: number, around: Partial<Span> = {}) => {
+  const linkNode = (
+    url: string,
+    children: PhrasingContent[],
+    st: Style,
+    at: number,
+    around: Partial<Span> = {},
+    lpos?: Position,
+  ) => {
     const visible = textOf({ type: "paragraph", children });
     const s = status(ctx, "markdown", url);
     const id = addLink(ctx, { kind: "markdown", target: url, heading: null, text: visible || url, status: s, src: at });
@@ -256,7 +344,23 @@ export function inline(nodes: PhrasingContent[], ctx: Ctx, style: Style, src: nu
     // On a highlight's background, inside one.
     const bg = around.bg ? { bg: around.bg } : {};
     if (children.length) walk(children, { ...st, role, attrs: st.attrs }, { ...bg, link: id });
-    else push(sanitize(url), { ...st, role, attrs: st.attrs }, { ...bg, link: id });
+    else {
+      // No text: the address drawn, placed after the link's `[](` (and a `<` around it), never searched for.
+      const ls = L(at);
+      const shown = sanitize(url);
+      let u = lpos && ls !== undefined && lpos.start.line === lpos.end.line ? lpos.start.column - 1 : -1;
+      if (u >= 0 && ls!.startsWith("[](", u)) {
+        u += 3;
+        while (ls![u] === " " || ls![u] === "\t") u++;
+        if (ls![u] === "<") u++;
+      } else u = -1;
+      push(
+        shown,
+        { ...st, role, attrs: st.attrs },
+        { ...bg, link: id },
+        u >= 0 ? place(shown, ls, u, lpos!.end.column - 1) : {},
+      );
+    }
     const external = /^[a-z][a-z0-9+.-]*:/i.test(url);
     // The URL after the text, unless the text already is it (www. autolinks, empty link text).
     const same = url === visible || ["mailto:", "http://", "https://"].some((scheme) => url === `${scheme}${visible}`);
@@ -303,12 +407,56 @@ export function inline(nodes: PhrasingContent[], ctx: Ctx, style: Style, src: nu
             ? "link_ambiguous"
             : "wikilink";
     const prefix = picture ? `${ctx.opts.glyphs.image} ` : w.embed ? `${ctx.opts.glyphs.embed} ` : "";
+    // What's drawn is parts of the text between the brackets (after `[[`, `![[`), each placed where it's written.
+    const wpos = (w as unknown as { position?: Position }).position;
+    const wsrc = L(line);
+    let map: number[] | undefined;
+    if (wpos && wsrc !== undefined) {
+      const base = wpos.start.column - 1 + (w.embed ? 3 : 2);
+      const wend = wpos.start.line === wpos.end.line ? wpos.end.column - 1 : undefined;
+      map = [
+        ...new Array<number>(prefix.length).fill(-1),
+        ...partsMap(wikiParts(w.value, w, sanitize(shown)), wsrc, base, wend),
+      ];
+    }
     push(
       prefix + sanitize(shown),
       { ...st, role, attrs: st.attrs },
       { ...(around.bg ? { bg: around.bg } : {}), link: id },
+      map ? { map } : {},
     );
   };
   walk(nodes, style);
   return out;
+}
+
+/**
+ * An inline code span's code a part per line, each with its line, as a paragraph's text is cut, whether or not the
+ * note's lines are given, so the layout is the same either way. With them, where each part is written: on its first
+ * line after the backticks (and the one space a pair of them strips), on a later one after the container's markers,
+ * its last before the closing backticks; else `from` is -1. Null where its text isn't drawn as written (a tab, a
+ * character sanitizing removes): drawn whole, without a place, never searched for.
+ */
+function codeParts(
+  value: string,
+  pos: Position | undefined,
+  lineAt: (n: number) => string | undefined,
+): { text: string; line: number; from: number; to: number }[] | null {
+  if (!pos || value.includes("\t") || sanitize(value) !== value) return null;
+  const first = lineAt(pos.start.line);
+  const open = first === undefined ? 0 : (/^`+/.exec(first.slice(pos.start.column - 1))?.[0].length ?? 0);
+  let from = pos.start.column - 1 + open;
+  if (open && first![from] === " " && value[0] !== " ") from++;
+  const texts = value.split("\n");
+  return texts.map((text, k) => {
+    const line = pos.start.line + k;
+    const source = lineAt(line);
+    if (!open || source === undefined) return { text, line, from: -1, to: -1 };
+    return {
+      text,
+      line,
+      from: k ? /^[ \t>]*/.exec(source)![0].length : from,
+      to: k === texts.length - 1 ? pos.end.column - 1 - open : source.length,
+    };
+  });
 }

@@ -5,18 +5,14 @@
 // mdast carries source positions, which is why remark was chosen over marked.
 
 import type { Root, Yaml } from "mdast";
-import { parse as parseToml } from "smol-toml";
-import { parse as parseYaml } from "yaml";
 import { blockComments } from "./obsidian.ts";
 import { tame } from "./parse/normalization.ts";
 import { chunkStarts, mergeLists, shifted } from "./parse/chunks.ts";
 import { bodyProcessor, processor } from "./parse/engine.ts";
 import { dropOffsets, finish } from "./parse/transforms.ts";
 import { type Frontmatter, ORIGIN, type ParseCache, type ParsedNote } from "./parse/contracts.ts";
+import { readFrontmatter } from "./parse/frontmatter.ts";
 import { isStandIn, type StandIn, standInsOf, standInText } from "./parse/stand-ins.ts";
-
-/** Frontmatter bigger than this isn't parsed as YAML: it shows as raw text (a size bomb otherwise). */
-const MAX_YAML = 64 * 1024;
 
 /**
  * The blocks of the chunk holding source line `line` (1-based), and nothing else: what a question
@@ -138,31 +134,21 @@ export function parseMarkdown(
   let frontmatter: Frontmatter | null = null;
   const first = tree.children[0];
   if (first && (first.type === "yaml" || (first.type as string) === "toml")) {
-    const raw = (first as Yaml).value;
-    const format = first.type === "yaml" ? "yaml" : "toml";
-    let data: Record<string, unknown> | null = null;
-    let error: string | null = null;
-    if (raw.length > MAX_YAML) error = `frontmatter over ${MAX_YAML / 1024} KB: shown as text, not parsed`;
-    else if (format === "toml") {
-      // +++ frontmatter (Hugo, Zola): the same properties block as YAML's.
-      try {
-        data = parseToml(raw) as Record<string, unknown>;
-      } catch (err) {
-        error = (err as Error).message.split("\n")[0] ?? "invalid TOML";
-      }
-    } else {
-      try {
-        // Warnings stay off stderr (an error still fails); no duplicate-key check, which is
-        // quadratic in the number of keys.
-        const v = parseYaml(raw, { logLevel: "error", uniqueKeys: false });
-        data = v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
-      } catch (err) {
-        error = (err as Error).message.split("\n")[0] ?? "invalid YAML";
-      }
-    }
-    frontmatter = { raw, format, data, error };
+    frontmatter = readFrontmatter((first as Yaml).value, first.type === "yaml" ? "yaml" : "toml");
   }
   return { tree, frontmatter, source };
+}
+
+const linesOfParse = new WeakMap<ParsedNote, string[]>();
+
+/**
+ * The lines a note's render places its text in (KEY-D14): its text as the parse read it, a hostile note's runs tamed
+ * at the same columns (`tame`), so what's drawn from them is found where it is. Split once per parse.
+ */
+export function parsedLines(parsed: ParsedNote): string[] {
+  let lines = linesOfParse.get(parsed);
+  if (!lines) linesOfParse.set(parsed, (lines = tame(parsed.source).split("\n")));
+  return lines;
 }
 
 export {

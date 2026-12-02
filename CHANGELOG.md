@@ -62,6 +62,10 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   `up`; `ctrl+c` no longer stops typing, `esc` does. A key typing doesn't use does what it does while you read, and you
   go on typing. In a terminal without the kitty keyboard protocol, `ctrl+h` deletes the character before the cursor, and
   so does `ctrl+backspace` where the terminal sends it as `ctrl+h`.
+- On a rendered note, `i` and `a` open the lens with its cursor on the character yours was on, not just on its line:
+  the second `i` types before it, the second `a` after it. `ctrl+k` opens SOURCE view on that character too. The
+  cursor stays on its character when the window changes width, when the note changes on disk, and when you come back
+  from the lens or SOURCE view. On a bullet, a table's border or a picture, these keys go by the line, as before.
 
 ### Fixed
 
@@ -79,6 +83,9 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 - `o` on an empty list item opens the next item below it. It ended the list, as `enter` there does, and opened no line.
 - In a callout, the lines of text below its title counted as the line before their own: `space n e` from the first one
   opened the note in your editor at the callout's title.
+- A front matter key written twice shows its last value, but its row counted as the first one's line: `space n e` from
+  it opened your editor there.
+- A row starting inside inline code that runs over two lines counted as the code's first line.
 
 ## [0.6.0] - 2026-11-27
 

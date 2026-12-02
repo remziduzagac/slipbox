@@ -8,6 +8,23 @@ export interface Frontmatter {
   /** Parsed data, or null when it failed to parse (the raw text is still shown). */
   data: Record<string, unknown> | null;
   error: string | null;
+  /** YAML's: where each property of `data` is written (KEY-D14), by its key. */
+  places?: Map<string, PropertyPlace>;
+}
+
+/** Where a property's key and value are written in the front matter's text, as the parse's node ranges say: the pair
+ *  whose value is drawn (a key given twice, the last). Null where it isn't one scalar on one line. */
+export interface PropertyPlace {
+  key: WrittenAt | null;
+  value: WrittenAt | null;
+}
+
+/** A scalar's text as written, quotes left out, at its line in the front matter's text (0-based, its first line after
+ *  the fence) and its column there. */
+export interface WrittenAt {
+  line: number;
+  column: number;
+  text: string;
 }
 
 export interface ParsedNote {

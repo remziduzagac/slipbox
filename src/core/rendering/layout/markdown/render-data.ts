@@ -16,6 +16,7 @@ import { padEnd, stringWidth, truncate } from "../../../foundation/text/width.ts
 import { parseWikiTarget } from "../../../documents/markdown/wikilink.ts";
 import { A_BOLD, type Line, type Span } from "../ir.ts";
 import { wrapSpans } from "../wrap.ts";
+import { partsMap, wikiParts } from "./placing.ts";
 import { type Ctx, srcOf, breakHard, status, addLink } from "./render-context.ts";
 
 export function frontmatterBlock(fm: Frontmatter | null, raw: string, src: number, ctx: Ctx, width: number): Line[] {
@@ -28,29 +29,41 @@ export function frontmatterBlock(fm: Frontmatter | null, raw: string, src: numbe
   ];
   const out: Line[] = [{ spans: top, src }];
   const data = fm?.data;
+  // Where the text is written (KEY-D14), with the note's lines: the parse's places, never a search.
+  const placing = !!ctx.opts.lines;
   if (data && Object.keys(data).length) {
     const keys = Object.keys(data);
     const keyW = Math.min(20, Math.max(...keys.map((k) => stringWidth(sanitize(k)))), Math.floor(width / 3));
     let line = src + 1;
     for (const key of keys) {
       const value = formatValue(data[key]);
-      const keyLine = findKeyLine(raw, key);
+      const at = fm?.places?.get(key);
+      // The pair drawn, a key given twice its last; TOML's keys are found by their text, and have no places.
+      const keyLine = at?.key ? at.key.line : findKeyLine(raw, key);
       const ksrc = keyLine >= 0 ? src + 1 + keyLine : line;
-      const valueRows = wrapSpans(propertySpans(value, ksrc, ctx), Math.max(4, width - keyW - 3));
+      // A value drawn as written is placed; one formatted (a list joined, an object, a number written otherwise) isn't.
+      const v = placing && at?.value?.text === value ? { src: src + 1 + at.value.line, column: at.value.column } : null;
+      const valueRows = wrapSpans(propertySpans(value, ksrc, ctx, v), Math.max(4, width - keyW - 3));
+      const shownKey = truncate(sanitize(key), keyW);
+      const keyMap = placing && at?.key?.text === key ? keyColumns(key, shownKey, at.key.column) : null;
       valueRows.forEach((row, i) => {
         // A key longer than the column is cut with an ellipsis, never silently.
-        const k = i === 0 ? padEnd(truncate(sanitize(key), keyW), keyW) : " ".repeat(keyW);
-        out.push({
-          spans: [{ text: ` ${k}`, role: "fm_key", attrs: 0 }, { text: "  ", role: "text", attrs: 0 }, ...row],
-          src: ksrc,
-        });
+        const k = i === 0 ? padEnd(shownKey, keyW) : " ".repeat(keyW);
+        const keySpan: Span = { text: ` ${k}`, role: "fm_key", attrs: 0 };
+        if (i === 0 && keyMap)
+          Object.assign(keySpan, { src: ksrc, map: [-1, ...keyMap, ...new Array(k.length - keyMap.length).fill(-1)] });
+        out.push({ spans: [keySpan, { text: "  ", role: "text", attrs: 0 }, ...row], src: ksrc });
       });
       line++;
     }
   } else {
     raw.split("\n").forEach((text, i) => {
-      for (const row of breakHard([{ text: ` ${expandTabs(sanitize(text))}`, role: "fm_value", attrs: 0 }], width))
-        out.push({ spans: row, src: src + 1 + i });
+      const shown = expandTabs(sanitize(text));
+      // Shown as text: each line as written, after the space before it, placed from its start where it is as written.
+      const span: Span = { text: shown, role: "fm_value", attrs: 0 };
+      if (placing && shown === text) Object.assign(span, { src: src + 1 + i, at: 0 });
+      const lead: Span = { text: " ", role: "fm_value", attrs: 0 };
+      for (const row of breakHard([lead, span], width)) out.push({ spans: row, src: src + 1 + i });
     });
     if (fm?.error)
       for (const row of wrapSpans([{ text: sanitize(fm.error), role: "fm_error", attrs: 0 }], Math.max(1, width - 1)))
@@ -63,15 +76,31 @@ export function frontmatterBlock(fm: Frontmatter | null, raw: string, src: numbe
   return out;
 }
 
+/** The columns of a key's drawn units (`shown`, cut with an ellipsis where it's longer than its column), written at
+ *  `column`: the ellipsis has none. */
+function keyColumns(key: string, shown: string, column: number): number[] | null {
+  if (sanitize(key) !== key) return null;
+  const kept = shown === key ? key : shown.slice(0, -1);
+  if (!key.startsWith(kept)) return null;
+  return [...Array.from({ length: kept.length }, (_, k) => column + k), ...(kept === shown ? [] : [-1])];
+}
+
 /**
  * A property's value as spans: its text, and each wikilink in it a link (Obsidian's properties:
- * `related: "[[Plan]]"`), drawn and followed as the text's are.
+ * `related: "[[Plan]]"`), drawn and followed as the text's are. `at`: where the value is written, when it's drawn as
+ * written (KEY-D14), its spans placed there.
  */
-function propertySpans(value: string, src: number, ctx: Ctx): Span[] {
+function propertySpans(
+  value: string,
+  src: number,
+  ctx: Ctx,
+  at: { src: number; column: number } | null = null,
+): Span[] {
   const out: Span[] = [];
+  const placed = (from: number): Partial<Span> => (at ? { src: at.src, at: at.column + from } : {});
   let last = 0;
   for (const m of value.matchAll(/(!?)\[\[([^[\]\n]+)\]\]/g)) {
-    if (m.index! > last) out.push({ text: value.slice(last, m.index), role: "fm_value", attrs: 0 });
+    if (m.index! > last) out.push({ text: value.slice(last, m.index), role: "fm_value", attrs: 0, ...placed(last) });
     const w = parseWikiTarget(m[2]!);
     const kind = m[1] ? "embed" : "wiki";
     const s = status(ctx, kind, w.target);
@@ -85,15 +114,21 @@ function propertySpans(value: string, src: number, ctx: Ctx): Span[] {
       status: s,
       src,
     });
+    const drawn = sanitize(shown);
+    // The parts drawn, placed inside the brackets (after `[[`, `![[`).
+    const inner = at ? at.column + m.index! + m[1]!.length + 2 : -1;
+    const map = at ? partsMap(wikiParts(m[2]!, w, drawn), ctx.opts.lines?.[at.src - 1], inner) : null;
     out.push({
-      text: sanitize(shown),
+      text: drawn,
       role: s === "unresolved" ? "link_unresolved" : s === "ambiguous" ? "link_ambiguous" : "wikilink",
       attrs: 0,
       link: id,
+      ...(map ? { src: at!.src, map } : {}),
     });
     last = m.index! + m[0].length;
   }
-  if (last < value.length || !out.length) out.push({ text: value.slice(last), role: "fm_value", attrs: 0 });
+  if (last < value.length || !out.length)
+    out.push({ text: value.slice(last), role: "fm_value", attrs: 0, ...(last < value.length ? placed(last) : {}) });
   return out;
 }
 

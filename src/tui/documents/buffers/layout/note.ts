@@ -4,6 +4,7 @@ import type { Glyphs } from "../../../../core/rendering/theme/glyphs.ts";
 import type { Graph } from "../../../../core/workspace/graph/graph.ts";
 import type { Layout } from "../../../../core/rendering/layout/ir.ts";
 import { layoutNote, type NoteRenderOptions } from "../../../../core/documents/model/note.ts";
+import { parsedLines } from "../../../../core/documents/markdown/parse.ts";
 import type { BufferLayoutContext } from "./contracts.ts";
 
 export function noteLayout(
@@ -38,6 +39,8 @@ export function noteLayout(
         width,
         glyphs,
         showUrls,
+        // Each cell's place in the text, for the read view's cursor (KEY-D14).
+        lines: parsedLines(ctx.buffer.parsed),
         codeScroll,
         caption,
         ...html,

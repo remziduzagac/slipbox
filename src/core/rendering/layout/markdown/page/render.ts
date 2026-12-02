@@ -45,7 +45,7 @@ export function renderTree(
     "|" +
     JSON.stringify([...(opts.htmlDetails ?? [])]) +
     "|" +
-    `${width}|${opts.glyphs.mode}|${opts.showUrls ? 1 : 0}|${opts.codeScroll ? 1 : 0}|${opts.caption ?? "bottom"}|${[...ctx.definitions].join("\u0001")}`;
+    `${width}|${opts.glyphs.mode}|${opts.showUrls ? 1 : 0}|${opts.codeScroll ? 1 : 0}|${opts.caption ?? "bottom"}|${opts.lines ? 1 : 0}|${[...ctx.definitions].join("\u0001")}`;
   if (cache.key !== key) {
     cache.key = key;
     cache.blocks = new WeakMap();

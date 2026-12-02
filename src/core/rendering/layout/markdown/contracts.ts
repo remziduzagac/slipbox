@@ -7,6 +7,9 @@ import type { LayoutHeading, LayoutLink, Line, LinkStatus, Picture } from "../ir
 export interface RenderOptions {
   /** Layout width in columns — the caller has already subtracted the inset (2.7). */
   width: number;
+  /** The note's lines, as its parse read them (`parsedLines`): with them each span drawn from its text carries where
+   *  it is written (KEY-D14); without, none does. */
+  lines?: string[];
   /** Explicit color scheme for HTML picture alternatives; absent uses img. */
   htmlTheme?: "light" | "dark";
   /** TUI disclosure overrides by source line; absent means noninteractive, expanded. */
