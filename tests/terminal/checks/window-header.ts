@@ -132,10 +132,11 @@ export const WINDOW_HEADER: Check[] = [
       // Another mode: typing ends, the window switches, the text is the buffer's still (unsaved).
       await clickMode(s, "Source");
       await s.status("SOURCE");
-      await s.see("Zq");
-      await s.see("Wx"); // both edits survive closing and reopening the lens, then switching to SOURCE
+      // Both edits survive closing and reopening the lens, then switching to SOURCE. The lens opened again on the
+      // character typing ended on, the q (KEY-D14), and `i` typed before it.
+      await s.see("ZWxqLunch");
       await s.see(/\d+ 2026-09-01\.md •/); // the tab: unsaved
-      s.expect(!s.read(SEPT1).includes("Zq"), "nothing written to the file");
+      s.expect(!s.read(SEPT1).includes("Wx"), "nothing written to the file");
     },
   },
   {
