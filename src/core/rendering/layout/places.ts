@@ -133,30 +133,28 @@ function lineRows(layout: Layout): LineRows {
  * it; else, on a character not drawn (a link's brackets, `**`, an escape's backslash), the next drawn cell (`next`:
  * the cursor, a selection's start) or the previous one (`prev`: a selection's end), on the nearest line that has one
  * when its own has none that way — or, with `sameLine`, none. A place drawn in several cells (a records table's
- * repeated labels) takes the first.
+ * repeated labels, each its header's) takes the one nearest row `near`, the first without it.
  */
 export function cellOfPlace(
   layout: Layout,
   place: Place,
   toward: "next" | "prev" = "next",
   sameLine = false,
+  near?: number,
 ): { row: number; col: number } | null {
   const index = lineRows(layout);
   const max = index.first.length - 2;
-  const best = (
-    line: number,
-    test: (from: number, to: number) => boolean,
-    better: (a: number, b: number) => boolean,
-  ) => {
-    let found: { row: number; col: number; from: number } | null = null;
+  type Found = { row: number; col: number; from: number };
+  const best = (line: number, test: (from: number, to: number) => boolean, better: (a: Found, b: Found) => boolean) => {
+    let found: Found | null = null;
     const first = index.first[line] ?? 0;
     if (!first) return null;
     for (let r = first - 1; r < index.last[line]!; r++) {
       const p = rowPlaces(layout.lines[r]!);
       for (let x = 0; x < p.line.length; x++) {
         if (p.line[x] !== line || (x > 0 && p.line[x - 1] === line && p.from[x - 1] === p.from[x])) continue;
-        const from = p.from[x]!;
-        if (test(from, p.to[x]!) && (!found || better(from, found.from))) found = { row: r, col: x, from };
+        const cell = { row: r, col: x, from: p.from[x]! };
+        if (test(cell.from, p.to[x]!) && (!found || better(cell, found))) found = cell;
       }
     }
     return found && { row: found.row, col: found.col };
@@ -166,22 +164,15 @@ export function cellOfPlace(
   const holder = best(
     place.line,
     (from, to) => from <= c && c < to,
-    () => false,
+    (a, b) => near !== undefined && Math.abs(a.row - near) < Math.abs(b.row - near),
   );
   if (holder) return holder;
   const next = toward === "next";
-  const same = best(
-    place.line,
-    (from) => (next ? from > c : from < c),
-    (a, b) => (next ? a < b : a > b),
-  );
+  const closer = (a: Found, b: Found) => (next ? a.from < b.from : a.from > b.from);
+  const same = best(place.line, (from) => (next ? from > c : from < c), closer);
   if (same || sameLine) return same;
   for (let line = place.line + (next ? 1 : -1); line >= 1 && line <= max; line += next ? 1 : -1) {
-    const end = best(
-      line,
-      () => true,
-      (a, b) => (next ? a < b : a > b),
-    );
+    const end = best(line, () => true, closer);
     if (end) return end;
   }
   return null;
