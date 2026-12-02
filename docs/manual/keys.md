@@ -59,7 +59,7 @@ links, `space /` for finding, `space n` for what only a note has, `space f` for 
 - `ctrl+a` and `ctrl+e` for cmd+left and cmd+right
 
 They do what those keys do in any Mac app. On a PC's keyboard, `ctrl+a` selects everything instead
-([Selecting](#selecting)).
+([Selecting](#selecting)), and `ctrl+shift+a` does nothing.
 
 **Every `ctrl` key has a `cmd` version**, for a Mac's keyboard: `cmd+s` saves, `cmd+z` undoes, `shift+cmd+p` opens the
 palette ([Platform notes](#platform-notes)).
@@ -162,7 +162,7 @@ operator, they're motions: `d ] f` deletes up to the next function.
 | … by word | `alt+shift+left` / `alt+shift+right` |
 | … to the row's start / end | `shift+home` / `shift+end`, `ctrl+shift+left` / `ctrl+shift+right` |
 | … the same, with `cmd` | `shift+cmd+left` / `shift+cmd+right` |
-| … the same, as a Mac terminal sends it | `ctrl+shift+a` / `ctrl+shift+e` |
+| … the same, as a Mac terminal sends it | `ctrl+shift+a` (on a Mac's keyboard) / `ctrl+shift+e` |
 | … by paragraph | `alt+shift+up` / `alt+shift+down` |
 | … to the note's top / bottom | `ctrl+shift+home` / `ctrl+shift+end`, `ctrl+shift+up` / `ctrl+shift+down` |
 | … the same, with `cmd` | `shift+cmd+up` / `shift+cmd+down` |

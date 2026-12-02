@@ -226,6 +226,26 @@ describe("select all and the keyboard setting (KEY-D12)", () => {
       }
   });
 
+  test("ctrl+shift+a, ctrl+a's shift pair, selects to the line's start only on a Mac's keyboard", async () => {
+    for (const keyboard of ["mac", "pc"] as const) {
+      const { h, v, ran, typeAt, selected, said } = await app((c) => (c.input.keyboard = keyboard));
+      // In the read view: extends to the row's start on a Mac's keyboard; bound to nothing on a PC's.
+      await h.keys("j", "j", "l", "l", "ctrl+shift+a");
+      expect([keyboard, ran.at(-1)]).toEqual([
+        keyboard,
+        keyboard === "mac" ? "cursor.line_start extend" : "cursor.right",
+      ]);
+      if (keyboard === "pc") expect(said()).toContain("is not bound");
+      await h.keys("escape");
+      // While typing: selects to the line's start on a Mac's keyboard; passed on, and not bound, on a PC's.
+      await typeAt("second line");
+      placeAt(h.app, v, v.buf.source.indexOf("second line") + 6, true);
+      await h.keys("ctrl+shift+a");
+      expect([keyboard, selected()]).toEqual([keyboard, keyboard === "mac" ? "second" : null]);
+      expect(v.insert).toBe(true);
+    }
+  });
+
   test("select all from the palette, in the read view and while typing", async () => {
     const { h, v, typeAt, selected } = await app((c) => (c.input.keyboard = "mac"));
     const fromPalette = async () => {

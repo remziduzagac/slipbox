@@ -154,9 +154,11 @@ Until KEY-T7, `escape` and `ctrl+[` still go to Normal mode, and `ctrl+c` no lon
 **Select all** (KEY-D12, KEY-T2): `edit.select_all` selects the whole text, keeping the cursor at its end: while typing
 as typing selects, to the last line's end (a final line break ends that line); in the read view as visual mode selects
 by character, from the first row's start to the last row's end. `cmd+a` runs it, the palette too, and `ctrl+a` when
-`[input] keyboard` is `"pc"`: the normal keymap's defaults bind it, and typing passes it on to them. With `"mac"`,
-`ctrl+a` is the line's start (D128). The default, `"auto"`, is `"mac"` when slipbox runs on macOS, else `"pc"`; a Linux
-machine or VM reached from a Mac sets `"mac"`. A change to it takes effect with the config's reload.
+`[input] keyboard` is `"pc"`: the normal keymap's defaults bind it, and typing passes it on to them. Its `shift` pair,
+`ctrl+shift+a`, is then no move's: the keymap's defaults leave it out, and typing passes it on. With `"mac"`, `ctrl+a`
+is the line's start (D128), and `ctrl+shift+a` selects to it. The default, `"auto"`, is `"mac"` when slipbox runs on
+macOS, else `"pc"`; a Linux machine or VM reached from a Mac sets `"mac"`. A change to it takes effect with the config's
+reload.
 
 **`cmd` keys** (KEY-D11, KEY-T2): each `ctrl` key of the keymaps (the normal one, and a pane's, visual and source
 mode's) and of typing works with `cmd` in its place too. The dispatcher, after an overlay and a pane's filter, takes a

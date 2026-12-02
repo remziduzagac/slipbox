@@ -411,8 +411,10 @@ export function keyboardOf(setting: string, platform: string = process.platform)
   return platform === "darwin" ? "mac" : "pc";
 }
 
-/** The normal keymap's defaults for a keyboard: on a PC's, `ctrl+a` selects all; on a Mac's it stays the line's start,
- *  as Cmd+Left arrives from many Mac terminals (D128). */
+/** The normal keymap's defaults for a keyboard: on a PC's, `ctrl+a` selects all, and its `shift` pair is no move's; on a
+ *  Mac's both stay the line's start, as Cmd+Left arrives from many Mac terminals (D128). */
 export function defaultKeysFor(keyboard: "mac" | "pc"): Record<string, string> {
-  return keyboard === "pc" ? { ...DEFAULT_KEYS, "ctrl+a": "edit.select_all" } : DEFAULT_KEYS;
+  if (keyboard === "mac") return DEFAULT_KEYS;
+  const { "shift+ctrl+a": _, ...keys } = DEFAULT_KEYS;
+  return { ...keys, "ctrl+a": "edit.select_all" };
 }

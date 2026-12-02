@@ -69,7 +69,7 @@ describe("which keys typing owns (KEY-D7)", () => {
   });
 });
 
-/** Typing's keys, alike on either keyboard: only `ctrl+a` differs (KEY-D12). */
+/** Typing's keys, alike on either keyboard: only `ctrl+a` and its `shift` pair differ (KEY-D12). */
 function testOwns(kb: "mac" | "pc"): void {
   for (const k of ["a", "shift+a", "space", "enter", "tab", "backspace", "delete", "escape", "shift+enter"])
     expect([kb, k, typingOwns(k, kb)]).toEqual([kb, k, true]);

@@ -16,8 +16,8 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 ### Changed
 
 - **Breaking:** off macOS, `ctrl+a` selects everything, in the rendered note and while you type; it went to the row's
-  start. To keep that, set `input.keyboard = "mac"`, as on a Linux machine you reach from a Mac. The row's start is
-  also `home`, or `ctrl+left`.
+  start, and `ctrl+shift+a` no longer selects to it. To keep both, set `input.keyboard = "mac"`, as on a Linux machine
+  you reach from a Mac. The row's start is also `home`, or `ctrl+left`.
 - **Breaking:** a key means the same while you read and while you type, and typing has a desktop editor's keys. Your
   own key bindings stay yours: `[keys]` in your configuration binds an old key back. In the rendered note, the keys
   that changed, and the other way to what each did:
