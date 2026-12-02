@@ -217,7 +217,27 @@ export const TERMINAL_INPUT: Check[] = [
   },
   {
     area: "navigating",
-    name: "keys: cmd+a and cmd+s as the protocol sends Cmd; ctrl+a the line's start on a Mac's keyboard, select all on a PC's",
+    name: "keys: Option as iTerm2 sends it without the keyboard protocol, xterm's Meta, is alt — option+shift+left a word",
+    covers: { cases: ["keys", "selection"] },
+    options: { open: CONTACTS, keyboard: "legacy" },
+    run: async (s) => {
+      s.expect(!s.term.kittyKeys, "a terminal without Kitty's keys");
+      const line = s.read(CONTACTS).split("\n")[2]!;
+      await toSource(s);
+      await goto(s, 3);
+      // iTerm2's option+shift+left is `\x1b[1;10D`, as a legacy terminal spells super+shift+left: the word before.
+      await s.keys("i", "end", "super+shift+left", "ctrl+c");
+      const word = line.split(" ").at(-1)!;
+      await s.until(() => s.clipboard() === word, 3000, `option+shift+left selecting "${word}", not the whole line`);
+      await s.status("INSERT");
+      // Typing stopped: the quit's escapes, which a legacy terminal can take as one, then end nothing typed.
+      await s.keys("escape");
+      await s.status(/\bSOURCE\b/);
+    },
+  },
+  {
+    area: "navigating",
+    name: "keys: cmd+a, cmd+s and shift+cmd+left as the protocol sends Cmd; ctrl+a the line's start on a Mac's keyboard, select all on a PC's",
     covers: { cases: ["keys", "selection", "config"], commands: ["edit.select_all", "file.save", "copy.selection"] },
     options: { open: CONTACTS, config: '[input]\nkeyboard = "mac"\n' },
     run: async (s) => {
@@ -239,6 +259,9 @@ export const TERMINAL_INPUT: Check[] = [
       await s.keys("super+s");
       await s.file(CONTACTS, (t) => t.split("\n")[2] === `^${lines[2]}`, "ctrl+a to the line's start, cmd+s saving");
       await s.status("INSERT");
+      // shift+cmd+left is `\x1b[1;10D`, the arrows' older form, which the protocol keeps: Cmd, to the line's start.
+      await s.keys("end", "super+shift+left", "ctrl+c");
+      await s.until(() => s.clipboard() === `^${lines[2]}`, 3000, "shift+cmd+left selecting to the line's start");
       await s.keys("super+a", "ctrl+c");
       await s.until(() => s.clipboard() === whole(), 3000, "cmd+a selecting all while typing");
       // A PC's keyboard, the config saved while slipbox runs: ctrl+a selects all, while typing and in normal mode.

@@ -22,6 +22,13 @@ function sent(bytes: string): string {
   return keyName(k);
 }
 
+/** A key as a terminal without the keyboard protocol sends it (it never answered slipbox's question for it). */
+function sentLegacy(bytes: string): string {
+  const k = parseKeypress(bytes, { useKittyKeyboard: false });
+  if (!k) throw new Error(`no key in ${JSON.stringify(bytes)}`);
+  return keyName(k, false);
+}
+
 const CMD = {
   s: "\x1b[115;9u",
   z: "\x1b[122;9u",
@@ -147,6 +154,36 @@ describe("the cmd keys (KEY-D11)", () => {
     expect(said()).toContain("D-e is not bound");
     expect(v.cur.col).toBe(col);
     expect(ran).not.toContain("cursor.line_end");
+  });
+});
+
+describe("Option as iTerm2 sends it without the keyboard protocol: xterm's Meta", () => {
+  test("modifier codes 9 to 16 are alt, never cmd; the protocol's super stays cmd", () => {
+    // iTerm2's Option with the arrows, home, end and the page keys: code 9 option, 10 with shift, 14 with ctrl+shift.
+    expect(sentLegacy("\x1b[1;9D")).toBe("alt+left");
+    expect(sentLegacy("\x1b[1;10D")).toBe("alt+shift+left");
+    expect(sentLegacy("\x1b[1;10H")).toBe("alt+shift+home");
+    expect(sentLegacy("\x1b[1;10F")).toBe("alt+shift+end");
+    expect(sentLegacy("\x1b[5;10~")).toBe("alt+shift+pageup");
+    expect(sentLegacy("\x1b[1;14H")).toBe("ctrl+alt+shift+home");
+    // xterm's modifyOtherKeys, which slipbox turns on there: Meta too.
+    expect(sentLegacy("\x1b[27;9;115~")).toBe("alt+s");
+    // Codes up to 8 as they were.
+    expect(sentLegacy("\x1b[1;4D")).toBe("alt+shift+left");
+    expect(sentLegacy("\x1b[1;2H")).toBe("shift+home");
+    // The protocol's: the same arrow bytes are Cmd, and its own form is Cmd even before the terminal's answer.
+    expect(sent("\x1b[1;9D")).toBe("cmd+left");
+    expect(sent("\x1b[1;10H")).toBe("shift+cmd+home");
+    expect(sentLegacy(CMD.s)).toBe("cmd+s");
+  });
+
+  test("while typing, iTerm2's option+shift+left selects the word before the cursor, not to the line's start", async () => {
+    const { h, v, typeAt, selected } = await app();
+    await typeAt("second line");
+    placeAt(h.app, v, v.buf.source.indexOf("second line") + "second line".length, true);
+    await h.keys(sentLegacy("\x1b[1;10D"));
+    expect(selected()).toBe("line");
+    expect(v.insert).toBe(true);
   });
 });
 

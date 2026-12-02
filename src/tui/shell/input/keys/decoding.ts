@@ -7,6 +7,8 @@ export interface KeyLike {
   shift: boolean;
   option?: boolean;
   super?: boolean;
+  /** Which form the parser read: "kitty" for the keyboard protocol's own (`CSI … u`). */
+  source?: string;
   sequence: string;
 }
 
@@ -28,11 +30,18 @@ const RENAME: Record<string, string> = {
   kpdelete: "delete",
 };
 
-/** Name a key event canonically, so it compares equal to config notation (see canonKey). */
-export function keyName(k: KeyLike): string {
+/**
+ * Name a key event canonically, so it compares equal to config notation (see canonKey). `kittyKeys`: whether the
+ * terminal speaks the kitty keyboard protocol (it answered slipbox's question for it). The protocol's super is Cmd, in
+ * its own form (`CSI 115;9u`, cmd+s) and in the arrows' older one it keeps (`CSI 1;9D`, cmd+left). Without it, xterm's
+ * modifier codes 9 to 16 are Meta, which iTerm2 sends for Option with the arrows, home, end and the page keys
+ * (`CSI 1;10H`, option+shift+home): `alt`, never `cmd`.
+ */
+export function keyName(k: KeyLike, kittyKeys = true): string {
   const seq = k.sequence ?? "";
-  const alt = k.meta || !!k.option;
-  const cmd = !!k.super;
+  const meta = !!k.super && !kittyKeys && k.source !== "kitty";
+  const alt = k.meta || !!k.option || meta;
+  const cmd = !!k.super && !meta;
   // Printable text with no modifier names itself: `$`, `{`, `?`, `G` (→ shift+g), `é`.
   if (!k.ctrl && !alt && !cmd && seq && [...seq].length === 1 && !/[\x00-\x1f\x7f]/.test(seq)) {
     if (seq === " ") return k.shift ? "shift+space" : "space";

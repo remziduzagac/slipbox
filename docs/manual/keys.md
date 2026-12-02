@@ -1310,6 +1310,8 @@ Mac's keyboard when it runs on macOS, and a PC's otherwise. On a Linux machine y
 - `ctrl+/` arrives as `ctrl+_`, so both comment a line.
 - `ctrl+i` arrives as `tab`.
 - A terminal without the kitty keyboard protocol sends `ctrl+j` as a line feed, which slipbox reads as `ctrl+j`.
+- Without the kitty keyboard protocol, iTerm2 sends `option` with an arrow, `home`, `end`, `pageup` or `pagedown` as
+  xterm's Meta. slipbox reads it as `alt`: `option+shift+left` selects the word before the cursor.
 
 **Older terminals** can't tell some keys from the same keys without `shift` or `ctrl`. These are `ctrl+shift+f`,
 `ctrl+shift+h`, `ctrl+shift+p`, `ctrl+shift+n`, `ctrl+shift+o`, `ctrl+shift+s`, `ctrl+shift+tab`, `ctrl+tab`,

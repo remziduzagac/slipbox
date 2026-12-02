@@ -539,7 +539,7 @@ export async function runTui(argv: string[]): Promise<number> {
   renderer.root.add(view);
   renderer.keyInput.on("keypress", (k: KeyEvent) => {
     if (k.eventType === "release") return;
-    void app.input.handleKey(keyName(k)).finally(handled);
+    void app.input.handleKey(keyName(k, !!renderer.capabilities?.kitty_keyboard)).finally(handled);
   });
   // Bracketed paste arrives as one event, not keys: into the list filter or prompt.
   renderer.keyInput.on("paste", (p: { bytes: Uint8Array }) => {
