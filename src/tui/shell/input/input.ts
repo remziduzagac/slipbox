@@ -431,14 +431,16 @@ export class Input {
     }
     // Jump labels showing (EG-D3): the key is the labels', in every view.
     if (this.app.labels.shown) return this.app.labels.key(key);
+    // What a key after a count runs, by the keymaps in force: the same in every view (a floating window's own first).
+    const binding = (k: string) => this.bindingOf(k);
     // Source mode's normal mode: counts, operators and `.` around the keymaps (vim.ts).
     if (this.app.region === "content" && iv && editable(iv) && !iv.visual && !this.app.panels.resizeMode)
-      return vimKey(this.app, iv, key, () => this.dispatchMapped(key), (k) => this.bindingOf(k));
+      return vimKey(this.app, iv, key, () => this.dispatchMapped(key), binding);
     if (this.app.region === "content" && iv?.visual && !this.app.panels.resizeMode)
-      return visualKey(this.app, iv, key, () => this.dispatchMapped(key), (k) => this.bindingOf(k));
+      return visualKey(this.app, iv, key, () => this.dispatchMapped(key), binding);
     // The read view's counts (KEY-D5): digits before a move, which runs that many times.
     const reading = this.app.region === "content" && iv && !this.app.panels.resizeMode;
-    const counted = reading ? countKey(this.app, key, (k) => this.bindingOf(k)) : null;
+    const counted = reading ? countKey(this.app, key, binding) : null;
     if (counted) return counted;
     // From the render, a key that starts typing (o, i, a, A, I, O) switches the window to source:
     // the change it starts is recorded for `.` as if made there (insertRecord ends it at esc).
