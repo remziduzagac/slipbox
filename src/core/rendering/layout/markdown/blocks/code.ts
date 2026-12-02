@@ -102,8 +102,9 @@ function codeLinePlaces(text: string, raw: string, line: string | undefined): { 
   if (line === undefined || !line.endsWith(raw)) return null;
   const base = line.length - raw.length;
   if (text === raw) return { at: base };
+  // What sanitizing took out, skipped by the walk; with a tab too, nothing: the walk can't tell a tab's cells apart.
   if (sanitize(raw) !== raw)
-    return text.includes("\t") ? null : { at: base, map: mapOf(place(text, line, base), text.length) };
+    return raw.includes("\t") ? null : { at: base, map: mapOf(place(text, line, base), text.length) };
   // Tabs to their stops, by display columns as `expandTabs` counts them.
   const map: number[] = [];
   let col = 0;

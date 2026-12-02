@@ -1,16 +1,18 @@
 // The read view's places (KEY-D14): each cell a row draws from the note's text knows its line and its column there;
 // the cells slipbox draws know none; and a place finds its cell again.
 
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import { parseMarkdown, parsedLines } from "../../../../../src/core/documents/markdown/parse.ts";
+import * as sanitizing from "../../../../../src/core/foundation/text/sanitize.ts";
 import { graphemes, stringWidth } from "../../../../../src/core/foundation/text/width.ts";
-import type { Layout } from "../../../../../src/core/rendering/layout/ir.ts";
+import { type Layout, srcAt } from "../../../../../src/core/rendering/layout/ir.ts";
 import {
   newRenderCache,
   renderMarkdown,
   renderTree,
 } from "../../../../../src/core/rendering/layout/markdown/render.ts";
 import { cellOfPlace, placeOfCell } from "../../../../../src/core/rendering/layout/places.ts";
+import { rowForSource } from "../../../../../src/core/workspace/session/position.ts";
 import { loadMermaid } from "../../../../../src/core/rendering/media/diagrams/diagrams.ts";
 import { glyphsFor } from "../../../../../src/core/rendering/theme/glyphs.ts";
 
@@ -120,6 +122,24 @@ describe("each cell drawn from the text knows where it is written; slipbox's own
         expect(p.column >= hidden[2]! && p.column < hidden[3]!).toBe(false);
       }
   });
+  test("a picture embedded by its path draws its name: placed there, never on the folder's letters", async () => {
+    const s = "An embed ![[attachments/a.png]] and ![[pics/b.png|300]].\n";
+    const l = await lay(s, 80);
+    expect(placesOf(l, "a.png")).toEqual(written(s, 1, "a.png"));
+    expect(placesOf(l, "b.png")).toEqual(written(s, 1, "b.png"));
+  });
+  test("a footnote label with a character of two units: each unit, and the ] after it, placed", async () => {
+    const s = "Mark[^😀] here.\n\n[^😀]: The note.\n";
+    const l = await lay(s);
+    // The emoji's cells both take its place; the brackets theirs.
+    expect(placesOf(l, "[😀]")).toEqual(["1:4", "1:6", "1:8"]);
+  });
+  test("inline code: two spaces at its start, of which the parse strips one: the drawn one is the second", async () => {
+    const s = "Run `  a ` now.\n";
+    const l = await lay(s);
+    const tick = s.indexOf("`");
+    expect(placesOf(l, " a")).toEqual([`1:${tick + 2}`, `1:${tick + 3}`]);
+  });
   test("inline code: inside its backticks; over two lines, each line's code on its line", async () => {
     const s = "Run `make it` now.\n\n> a `one\n> two` b\n";
     const l = await lay(s);
@@ -135,6 +155,11 @@ describe("each cell drawn from the text knows where it is written; slipbox's own
     expect(placesOf(l, "const x = 1;")).toEqual(written(s, 2, "const x = 1;"));
     expect(placesOf(l, "    indented")).toEqual([...Array(4).fill("3:0"), ...written(s, 3, "indented")]);
     expect(placesOf(l, "js")).toEqual(none("js"));
+  });
+  test("a code line with a tab and a character sanitizing takes out: nothing, never a tab's cell on another", async () => {
+    const s = "```\n\t q\u0007z\n```\n";
+    const l = await lay(s);
+    expect(placesOf(l, "     qz")).toEqual(none("     qz"));
   });
   test("a footnote: its mark's label and brackets, its text; not the number before it", async () => {
     const s = "A note[^1].\n\n[^1]: The footnote text.\n";
@@ -196,6 +221,18 @@ describe("each cell drawn from the text knows where it is written; slipbox's own
     expect(placesOf(l, "∗".repeat(64))).toEqual(written(s, 1, "*".repeat(64)));
     expect(placesOf(l, "y")).toEqual(written(s, 1, "y"));
   });
+  test("a CRLF note's line of many pieces: what sanitizing takes out read once for the line, not once a piece", async () => {
+    const s = `${Array.from({ length: 40 }, (_, i) => `\`c${i}\` a\\*b`).join(" ")}\r\nnext\r\n`;
+    await lay(s, 2000);
+    const spy = spyOn(sanitizing, "sanitizeMap");
+    try {
+      const l = await lay(s, 2000);
+      expect(placesOf(l, "c39")).toEqual(written(s, 1, "c39"));
+      expect(spy.mock.calls.length).toBeLessThanOrEqual(2);
+    } finally {
+      spy.mockRestore();
+    }
+  });
   test("a block the render kept from a render without the lines is laid out again with them", () => {
     const p = parseMarkdown("Kept **text**.\n");
     const cache = newRenderCache();
@@ -204,6 +241,29 @@ describe("each cell drawn from the text knows where it is written; slipbox's own
     const l = renderTree(p.tree, { ...opts, lines: parsedLines(p) }, p.frontmatter, cache);
     expect(placesOf(l, "text")).toEqual(written("Kept **text**.", 1, "text"));
   });
+  test("an embedded note: not placed in its host's lines, its rows another file's", async () => {
+    // The embedded note's first line is the host's first line, an entity at the same column: placed against the
+    // host's, it would carry places, and an entity's ends.
+    const host = "a &amp; b\n\n![[inner]]\n";
+    const p = parseMarkdown(host);
+    const inner = parseMarkdown("a &amp; b\n").tree.children;
+    const l = renderTree(
+      p.tree,
+      {
+        width: 40,
+        glyphs,
+        showUrls: false,
+        lines: parsedLines(p),
+        embed: () => ({ path: "/inner.md", title: "inner", nodes: inner }),
+      },
+      p.frontmatter,
+    );
+    const embedded = l.lines.slice(l.lines.findIndex((r, i) => i > 0 && rowText(l, i).includes("inner")));
+    expect(embedded.length).toBeGreaterThan(1);
+    for (const row of embedded)
+      for (const s of row.spans)
+        expect([s.text, s.at, s.map, s.ends]).toEqual([s.text, undefined, undefined, undefined]);
+  });
   test("without the note's lines, nothing is placed", () => {
     const l = renderMarkdown("Some **text**.\n", { width: 40, glyphs, showUrls: false });
     for (let x = 0; x < 12; x++) expect(placeOfCell(l.lines[0], x)).toBeNull();
@@ -211,11 +271,18 @@ describe("each cell drawn from the text knows where it is written; slipbox's own
 });
 
 describe("front matter's lines", () => {
-  test("a key written twice: its row carries the line of the pair it draws, the last", () => {
-    const l = renderMarkdown("---\ntitle: One\ntitle: Two\n---\n", { width: 40, glyphs, showUrls: false });
-    const row = l.lines.find((r) => rowText(l, l.lines.indexOf(r)).includes("title"))!;
-    expect(rowText(l, l.lines.indexOf(row))).toContain("Two");
-    expect(row.src).toBe(3);
+  test("a key written twice: its row where it first is, the rows in line order; its key and value placed at the last pair", async () => {
+    const s = "---\na: 1\nb: 2\na: 3\n---\n";
+    const l = await lay(s);
+    const a = l.lines.findIndex((_, i) => /^ a\s+3/.test(rowText(l, i)));
+    const b = l.lines.findIndex((_, i) => /^ b\s+2/.test(rowText(l, i)));
+    expect([l.lines[a]!.src, l.lines[b]!.src]).toEqual([2, 3]);
+    // A line's row found as the anchors and `space n e` find it: b's line is b's row.
+    expect(rowForSource(l, 3)).toBe(b);
+    // On the key and its value, the line handed to an editor (`space n e`) is the pair drawn.
+    expect([srcAt(l.lines[a]!, 1), srcAt(l.lines[a]!, rowText(l, a).indexOf("3"))]).toEqual([4, 4]);
+    expect(placesOf(l, "3")).toEqual(written(s, 4, "3"));
+    expect(placesOf(l, " a").slice(1)).toEqual(written(s, 4, "a"));
   });
 });
 

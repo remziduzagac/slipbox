@@ -297,7 +297,8 @@ export function inline(nodes: PhrasingContent[], ctx: Ctx, style: Style, src: nu
             `[${label}]`,
             { role: "footnote", attrs: 0 },
             { link: id },
-            ok ? { map: [c, ...[...label].map((_, k) => c + 2 + k), c + 2 + label.length] } : {},
+            // A column per unit, as maps go: a character of two units (an emoji) is two.
+            ok ? { map: [c, ...Array.from({ length: label.length }, (_, k) => c + 2 + k), c + 2 + label.length] } : {},
           );
           break;
         }
@@ -446,7 +447,16 @@ function codeParts(
   const first = lineAt(pos.start.line);
   const open = first === undefined ? 0 : (/^`+/.exec(first.slice(pos.start.column - 1))?.[0].length ?? 0);
   let from = pos.start.column - 1 + open;
-  if (open && first![from] === " " && value[0] !== " ") from++;
+  // The parse strips one space from each end where the code both starts and ends with one (a line's end counts) and
+  // isn't spaces alone: then the first drawn character is the one after it.
+  const last = lineAt(pos.end.line);
+  const close = pos.end.column - 1 - open;
+  const endsBlank =
+    last !== undefined &&
+    (close <= 0 ||
+      last[close - 1] === " " ||
+      (pos.end.line > pos.start.line && /^[ \t>]*$/.test(last.slice(0, close))));
+  if (open && first![from] === " " && endsBlank && /[^ \n]/.test(value)) from++;
   const texts = value.split("\n");
   return texts.map((text, k) => {
     const line = pos.start.line + k;

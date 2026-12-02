@@ -292,6 +292,8 @@ function embedFrame(w: EmbedRef, e: Embedded, src: number, ctx: Ctx, width: numb
     const inner: Ctx = {
       opts: {
         ...ctx.opts,
+        // Another note's text: not placed in this one's lines (KEY-D14).
+        lines: undefined,
         resolveLink: e.resolveLink ?? ctx.opts.resolveLink,
         embed: e.embed,
         picture: embeddedPictures(ctx.opts.picture, e.locate),
@@ -321,7 +323,7 @@ function embedFrame(w: EmbedRef, e: Embedded, src: number, ctx: Ctx, width: numb
     ...l,
     src,
     heading: undefined,
-    spans: l.spans.map((s) => ({ ...s, src: undefined, at: undefined, map: undefined })),
+    spans: l.spans.map((s) => ({ ...s, src: undefined, at: undefined, map: undefined, ends: undefined })),
   }));
   // Too narrow to indent: no bar, the body keeps the room (the title row still says whose it is).
   return [

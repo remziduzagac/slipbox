@@ -5,11 +5,20 @@
 // same text.
 
 import { decodeNamedCharacterReference } from "decode-named-character-reference";
-import { UNSAFE, sanitizeMap } from "../../../foundation/text/sanitize.ts";
+import { UNSAFE, sanitize, sanitizeMap } from "../../../foundation/text/sanitize.ts";
 import { mapOf, type Placed } from "../places.ts";
 
 const ENTITY = /&(?:#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|[A-Za-z][A-Za-z0-9]{1,31});/y;
 const PUNCT = /[!-/:-@[-`{-~]/;
+
+/** The last line walked, and where `sanitize` leaves each of its units (-1: taken out), null when it takes nothing:
+ *  a line's pieces are placed one after another, and a CRLF note's every line ends with a `\r` it takes out. */
+let walked: { line: string; gone: number[] | null } | null = null;
+
+function goneOf(line: string): number[] | null {
+  if (walked?.line !== line) walked = { line, gone: UNSAFE.test(line) ? sanitizeMap(line).at : null };
+  return walked.gone;
+}
 
 function decode(raw: string): string | null {
   const name = raw.slice(1, -1);
@@ -28,7 +37,7 @@ export function place(v: string, line: string | undefined, from: number, to = li
   if (line === undefined || from < 0 || !v) return {};
   to = Math.min(to, line.length);
   if (from + v.length <= to && line.startsWith(v, from)) return { at: from };
-  const gone = UNSAFE.test(line) ? sanitizeMap(line).at : null;
+  const gone = goneOf(line);
   const map: number[] = new Array(v.length).fill(-1);
   let ends: number[] | undefined;
   let p = from;
@@ -148,7 +157,15 @@ export function wikiParts(
       ["^", s.caret],
       [w.block, s.block],
     ];
-  return [[drawn, drawn === w.target ? s.target : 0]];
+  // The target as written, or its file's name alone (a picture embedded by its path draws its name): from where that
+  // starts. The link's own text, where it has no target; anything else, nothing.
+  const t = w.target;
+  if (t && (drawn === t || drawn === sanitize(t))) return [[drawn, s.target]];
+  const name = t.slice(t.lastIndexOf("/") + 1);
+  if (name && raw.startsWith(t, s.target) && (drawn === name || drawn === sanitize(name)))
+    return [[drawn, s.target + t.length - name.length]];
+  if (!t && (drawn === raw || drawn === sanitize(raw))) return [[drawn, 0]];
+  return [[drawn, -1]];
 }
 
 /** Each part of `parts` placed in `line` from `base` on (bounded by `to`): a column per unit, -1 for none. */

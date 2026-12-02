@@ -13,8 +13,10 @@ export interface Frontmatter {
 }
 
 /** Where a property's key and value are written in the front matter's text, as the parse's node ranges say: the pair
- *  whose value is drawn (a key given twice, the last). Null where it isn't one scalar on one line. */
+ *  whose value is drawn (a key given twice, the last). Null where it isn't one scalar on one line. `line`: where its
+ *  row goes among the others, the key's first line (0-based), as `toJS` keeps a key given twice where it first is. */
 export interface PropertyPlace {
+  line: number;
   key: WrittenAt | null;
   value: WrittenAt | null;
 }

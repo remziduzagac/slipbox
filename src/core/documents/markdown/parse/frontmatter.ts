@@ -46,7 +46,8 @@ function placesOf(contents: unknown, raw: string, lc: LineCounter): Map<string, 
     // value, so the last pair is the one drawn.
     const name = key.value === null ? "" : String(key.value);
     const value = isScalar(pair.value) ? writtenAt(pair.value, raw, lc) : null;
-    places.set(name, { key: writtenAt(key, raw, lc), value });
+    const line = places.get(name)?.line ?? lc.linePos(key.range[0]).line - 1;
+    places.set(name, { line, key: writtenAt(key, raw, lc), value });
   }
   return places;
 }

@@ -38,8 +38,9 @@ export function frontmatterBlock(fm: Frontmatter | null, raw: string, src: numbe
     for (const key of keys) {
       const value = formatValue(data[key]);
       const at = fm?.places?.get(key);
-      // The pair drawn, a key given twice its last; TOML's keys are found by their text, and have no places.
-      const keyLine = at?.key ? at.key.line : findKeyLine(raw, key);
+      // Its row where the key first is, the rows in their lines' order (`toJS` keeps a key given twice there); its key
+      // and value placed at the pair drawn, the last. TOML's keys are found by their text, and have no places.
+      const keyLine = at ? at.line : findKeyLine(raw, key);
       const ksrc = keyLine >= 0 ? src + 1 + keyLine : line;
       // A value drawn as written is placed; one formatted (a list joined, an object, a number written otherwise) isn't.
       const v = placing && at?.value?.text === value ? { src: src + 1 + at.value.line, column: at.value.column } : null;
@@ -50,8 +51,11 @@ export function frontmatterBlock(fm: Frontmatter | null, raw: string, src: numbe
         // A key longer than the column is cut with an ellipsis, never silently.
         const k = i === 0 ? padEnd(shownKey, keyW) : " ".repeat(keyW);
         const keySpan: Span = { text: ` ${k}`, role: "fm_key", attrs: 0 };
-        if (i === 0 && keyMap)
-          Object.assign(keySpan, { src: ksrc, map: [-1, ...keyMap, ...new Array(k.length - keyMap.length).fill(-1)] });
+        if (i === 0 && keyMap && at?.key)
+          Object.assign(keySpan, {
+            src: src + 1 + at.key.line,
+            map: [-1, ...keyMap, ...new Array(k.length - keyMap.length).fill(-1)],
+          });
         out.push({ spans: [keySpan, { text: "  ", role: "text", attrs: 0 }, ...row], src: ksrc });
       });
       line++;
