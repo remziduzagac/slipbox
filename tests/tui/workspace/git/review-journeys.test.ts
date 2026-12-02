@@ -465,6 +465,18 @@ describe("git's review, merge screen, pull and rebase (GIT-D3, GIT-D5, GIT-D6)",
       });
     });
 
+    test("a count before the merge screen's own key: that key's, not the note's move (3 b keeps both, not 3 words back)", async () => {
+      await isolated(async () => {
+        const h = await harness({ root: conflicted(), open: "sync.md", width: 120, height: 50 });
+        await h.app.git.refreshNow();
+        await h.app.run("git.merge_screen");
+        expect(h.app.floating?.kind).toBe("merge");
+        await h.keys("3", "b");
+        expect(floatText(h)).toContain("@@ conflict 1, line 3: both, yours first");
+        expect(h.app.vim.count).toBe("");
+      });
+    });
+
     test("the merge screen marks resolved the file it settled, and only it: a name like a pattern names itself", async () => {
       await isolated(async () => {
         const { root } = repo({ "Why?.md": "one\n", "WhyX.md": "one\n" });

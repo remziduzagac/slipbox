@@ -74,10 +74,16 @@ async function handle(app: App, view: View, key: string, dispatch: () => Promise
 
 /**
  * Before the keymaps, in the read view (KEY-D5): a count, its digits kept as typed, and a move after it run that many
- * times; `0` a move when no count has begun. The key's handling when it's used here; else null, at once (a key going
- * on reaches the keymaps in the same turn), and the count stays for the command the key runs to read (`4 g g`).
+ * times; `0` a move when no count has begun. `binding` is what the key runs, by the keymaps in force (a floating
+ * window's own over the note's: the merge screen's `b` keeps both sides). The key's handling when it's used here; else
+ * null, at once (a key going on reaches the keymaps in the same turn), and the count stays for the command the key runs
+ * to read (`4 g g`).
  */
-export function countKey(app: App, key: string): Promise<void> | null {
+export function countKey(
+  app: App,
+  key: string,
+  binding: (key: string) => string | null | undefined,
+): Promise<void> | null {
   const s = app.vim;
   if (app.pending.length) return null;
   if (/^[1-9]$/.test(key) || (key === "0" && s.count)) {
@@ -85,7 +91,7 @@ export function countKey(app: App, key: string): Promise<void> | null {
     return Promise.resolve();
   }
   if (!s.count) return null;
-  const spec = app.keymap.lookup(key);
+  const spec = binding(key);
   return countedMove(app, key, spec) ? repeat(app, spec!, takeCount(app)) : null;
 }
 

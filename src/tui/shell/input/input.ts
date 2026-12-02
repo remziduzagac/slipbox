@@ -438,7 +438,7 @@ export class Input {
       return visualKey(this.app, iv, key, () => this.dispatchMapped(key));
     // The read view's counts (KEY-D5): digits before a move, which runs that many times.
     const reading = this.app.region === "content" && iv && !this.app.panels.resizeMode;
-    const counted = reading ? countKey(this.app, key) : null;
+    const counted = reading ? countKey(this.app, key, (k) => this.bindingOf(k)) : null;
     if (counted) return counted;
     // From the render, a key that starts typing (o, i, a, A, I, O) switches the window to source:
     // the change it starts is recorded for `.` as if made there (insertRecord ends it at esc).
@@ -534,6 +534,15 @@ export class Input {
       afterSnippetKey(app, v);
     }
     this.typing = { view: v, at, version: v.buf.version };
+  }
+
+  /** What `key` alone runs: the first keymap in force that binds it (a floating window's over the note's). */
+  private bindingOf(key: string): string | null | undefined {
+    for (const m of this.maps()) {
+      const spec = m.map.lookup(key);
+      if (spec !== undefined) return spec;
+    }
+    return undefined;
   }
 
   /** A key through the keymaps: resize mode's, then pending sequences, then the bindings. */
