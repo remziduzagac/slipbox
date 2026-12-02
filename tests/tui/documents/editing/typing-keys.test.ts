@@ -5,6 +5,8 @@ import { offsetOf, placeAt, typedSelection } from "../../../../src/tui/documents
 import { typingOwns } from "../../../../src/tui/documents/editing/editing.ts";
 import type { Config } from "../../../../src/core/application/config/config.ts";
 import { makeSandbox, makeVault, harness } from "../../../tui-harness.ts";
+import { parseKeypress } from "@opentui/core";
+import { keyName } from "../../../../src/tui/shell/input/keys.ts";
 
 // The model harness applies the file-local timeout and sandbox policy.
 makeSandbox();
@@ -181,6 +183,19 @@ for (const mode of ["source", "lens"] as const) {
       to(src().lastIndexOf("]") + 1); // just after a bracket: the one before the cursor
       await h.keys("ctrl+\\");
       expect(at()).toBe(src().lastIndexOf("["));
+    });
+
+    test("two escapes arriving together, a quick double press without the keyboard protocol, stop typing as one does", async () => {
+      // What such a terminal sends: both in one read, `ESC ESC`, named as slipbox names it there.
+      const k = parseKeypress("\x1b\x1b", { useKittyKeyboard: false });
+      const twice = keyName(k!, false);
+      const a = await typing(mode);
+      const b = await typing(mode);
+      for (const t of [a, b]) await t.h.keys("x", "y");
+      await a.h.keys(twice);
+      await b.h.keys("escape");
+      expect(a.v.insert).toBe(false);
+      expect([a.v.cur, a.v.source, a.v.live, a.src()]).toEqual([b.v.cur, b.v.source, b.v.live, b.src()]);
     });
 
     test("ctrl+l selects the line, its break too; again, the next line too", async () => {

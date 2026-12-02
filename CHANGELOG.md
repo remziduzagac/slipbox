@@ -56,6 +56,8 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 
 ### Fixed
 
+- In a terminal without the kitty keyboard protocol, `esc` pressed twice quickly while you type stops typing, as once
+  does. The two arrived as `alt+esc`, and typing went on.
 - In iTerm2 without the kitty keyboard protocol, `option` with an arrow, `home`, `end`, `pageup` or `pagedown` is `alt`:
   `option+shift+left` selects the word before the cursor. It was read as `cmd`, and selected to the line's start.
 - `o` on an empty list item opens the next item below it. It ended the list, as `enter` there does, and opened no line.

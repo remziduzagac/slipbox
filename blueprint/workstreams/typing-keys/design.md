@@ -149,7 +149,9 @@ which ends typing there, and `.`'s record of it as `esc` would (`.` ends the typ
 text it changes, is a move: the insert starts again there and the completion popup closes. Either is settled once the
 key has acted, wherever it acted from: the palette or find's prompt as it closes, a binding once its pause passes. The
 window keys that resize (`ctrl+w >` …) resize a step without resize mode, whose keys are typing's.
-Until KEY-T7, `escape` and `ctrl+[` still go to Normal mode, and `ctrl+c` no longer does.
+Until KEY-T7, `escape` and `ctrl+[` still go to Normal mode, and `ctrl+c` no longer does. Two escapes in one read
+(`ESC ESC`, a quick double press from a terminal without the newer keyboard protocol, which sends `alt+escape` so too)
+are one `escape` (`keyName`), so they stop typing as one does; the protocol's `alt+escape` (`CSI 27;3u`) stays itself.
 
 **Select all** (KEY-D12, KEY-T2): `edit.select_all` selects the whole text, keeping the cursor at its end: while typing
 as typing selects, to the last line's end (a final line break ends that line); in the read view as visual mode selects

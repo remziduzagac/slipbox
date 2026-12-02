@@ -230,9 +230,26 @@ export const TERMINAL_INPUT: Check[] = [
       const word = line.split(" ").at(-1)!;
       await s.until(() => s.clipboard() === word, 3000, `option+shift+left selecting "${word}", not the whole line`);
       await s.status("INSERT");
-      // Typing stopped: the quit's escapes, which a legacy terminal can take as one, then end nothing typed.
-      await s.keys("escape");
-      await s.status(/\bSOURCE\b/);
+    },
+  },
+  {
+    area: "navigating",
+    name: "keys: a legacy terminal's two escapes at once, as a quick double press arrives, stop typing as one does",
+    covers: { cases: ["keys"] },
+    options: { open: CONTACTS, keyboard: "legacy" },
+    run: async (s) => {
+      s.expect(!s.term.kittyKeys, "a terminal without Kitty's keys");
+      const lines = s.read(CONTACTS).split("\n");
+      await toSource(s);
+      await goto(s, 3);
+      await s.keys("i");
+      await s.status("INSERT");
+      // Both in one write, `ESC ESC`: what such a terminal sends for esc pressed twice quickly (and for alt+esc).
+      s.term.write("\x1b\x1b");
+      await s.until(() => !s.statusLine().includes("INSERT"), 3000, "typing stopped by the two escapes");
+      // Out of typing, `x` is no text: it deletes the line's first character, as after one escape.
+      await s.keys("x", "ctrl+s");
+      await s.file(CONTACTS, (t) => t.split("\n")[2] === lines[2]!.slice(1), "x deleting a character, not typed");
     },
   },
   {

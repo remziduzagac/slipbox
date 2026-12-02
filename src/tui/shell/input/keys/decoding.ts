@@ -39,6 +39,9 @@ const RENAME: Record<string, string> = {
  */
 export function keyName(k: KeyLike, kittyKeys = true): string {
   const seq = k.sequence ?? "";
+  // Two escapes in one read: what a terminal without the protocol sends for a quick double press (and for alt+escape,
+  // which the protocol sends apart, `CSI 27;3u`). One escape, so typing stops as with one.
+  if (seq === "\x1b\x1b") return "escape";
   const meta = !!k.super && !kittyKeys && k.source !== "kitty";
   const alt = k.meta || !!k.option || meta;
   const cmd = !!k.super && !meta;
