@@ -100,8 +100,13 @@ KEY-T6's review found two places where the design's own rule gave a result worth
    matching bracket, in the read view, SOURCE view, visual mode and after an operator. Not chosen: the count repeating
    the jump, as built, which bounces between the two brackets and lands by whether the number is odd; the key doing
    nothing after a count; vim's line at that percentage of the file, a second meaning for one key.
+2. **Blank rows around rows left out of a copy are one gap:** in a copy, the empty rows on both sides of rows left out
+   (a picture, a diagram, a code block's frame) make one gap, so paragraph, diagram, paragraph copies as the first, one
+   empty line, the second. Empty rows with nothing left out between them, such as two in a code block, stay as they
+   are. Not chosen: each empty row kept, as built, which gave two empty lines across a diagram and, since a picture's
+   own rows draw no text, one for each of its rows.
 
-design.md § The cursor is written from this.
+design.md § The cursor is written from these.
 
 ## The decisions it reopens
 

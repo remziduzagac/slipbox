@@ -93,6 +93,8 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 - A front matter key written twice shows its last value, but its row counted as the first one's line: `space n e` from
   it opened your editor there.
 - A row starting inside inline code that runs over two lines counted as the code's first line.
+- Copying across a picture on a rendered note gave an empty line for each of the picture's rows. A picture, a diagram
+  or a code block's frame now leaves one empty line where it was.
 
 ## [0.6.0] - 2026-11-27
 

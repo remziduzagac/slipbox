@@ -9,6 +9,7 @@ import { placeOfCell } from "../../../../src/core/rendering/layout/places.ts";
 import { loadMermaid } from "../../../../src/core/rendering/media/diagrams/diagrams.ts";
 import { elsewhereAt } from "../../../../src/core/workspace/vaults/vault.ts";
 import { peekAt } from "../../../../src/tui/documents/navigation/peek/opening.ts";
+import type { Host } from "../../../../src/tui/app/runtime/app.ts";
 import { type Harness, harness, lineText, makeSandbox, makeVault } from "../../../tui-harness.ts";
 
 const sandbox = makeSandbox();
@@ -45,15 +46,22 @@ const NOTE = [
   "",
 ].join("\n");
 
-const open = async (note = NOTE, width = 100) => {
+/** A terminal that draws pictures, as a stand-in: `pic.png` 160 × 64 pixels, 20 × 4 cells. */
+const DRAWN: Host["images"] = {
+  supported: () => true,
+  size: () => ({ width: 160, height: 64 }),
+  cell: () => ({ width: 8, height: 16 }),
+};
+const open = async (note = NOTE, width = 100, images?: typeof DRAWN) => {
   const root = makeVault();
   writeFileSync(join(root, "n.md"), note);
+  if (images) writeFileSync(join(root, "pic.png"), "a stand-in: its size is the terminal's to say");
   // `i` opens what it does as shipped: the lens.
   const config = (c: Config) => {
     c.ui.sidebar = false;
     c.editor.edit_in = DEFAULT_CONFIG.editor.edit_in;
   };
-  const h = await harness({ root, open: "n.md", width, height: 50, config });
+  const h = await harness({ root, open: "n.md", width, height: 50, config, ...(images ? { images } : {}) });
   return { h, v: h.app.view! };
 };
 /** The cursor on the cell drawing `text`'s first character (the `nth` row showing it). */
@@ -421,6 +429,36 @@ describe("a selection by its range in the file (KEY-D14)", () => {
     expect([row.includes("alpha"), row.includes("seven"), row.includes("Name")]).toEqual([true, true, false]);
     await h.keys("alt+i");
     expect(selected(h)).toBe("o\ndelta");
+  });
+  test("blank rows on both sides of rows left out (a picture, a diagram, a code block's frame): one gap", async () => {
+    await loadMermaid();
+    const note = [
+      ...["Para A one.", "", "![A picture](pic.png)", "", "Para B two.", ""],
+      ...["```js", "const a = 1;", "", "", "const b = 2;", "", "```", "", "Para C three.", ""],
+      ...["```mermaid", "graph TD", "  A[Write] --> B[Disk]", "```", "", "Para D four.", ""],
+    ].join("\n");
+    const { h, v } = await open(note, 80, DRAWN);
+    // The diagram is drawn on its own thread.
+    for (let k = 0; k < 200 && !h.frame().includes("│ Write │"); k++) await Bun.sleep(25);
+    expect(h.frame()).toContain("│ Write │");
+    expect(h.app.currentLayout(v).lines.filter((l) => l.pic && !l.spans.some((s) => s.text)).length).toBeGreaterThan(3);
+    const copy = (from: string, to: string) => {
+      onText(h, from);
+      h.app.views.select(v, { ...v.cur }, false);
+      v.visual = "char";
+      onText(h, to);
+      h.app.moveCursor(v, { row: v.cur.row, col: v.cur.col + to.length - 1 });
+      return selected(h);
+    };
+    // Paragraph, diagram, paragraph: one empty line between, not one on each side of it. A picture's rows draw no text
+    // (not an empty line each), its caption the note's own.
+    expect(copy("Para A", "Para B two.")).toBe("Para A one.\n\nA picture\n\nPara B two.");
+    expect(copy("Para C", "Para D four.")).toBe("Para C three.\n\nPara D four.");
+    // The empty line ending a code block and the blank row after its frame: one gap. Two blank lines in it, nothing left
+    // out between them, stay as they are.
+    expect(copy("const b", "Para C three.")).toBe("const b = 2;\n\nPara C three.");
+    expect(copy("const a", "const b = 2;")).toBe("const a = 1;\n\n\nconst b = 2;");
+    expect(copy("const a", "Para C three.")).toBe("const a = 1;\n\n\nconst b = 2;\n\nPara C three.");
   });
   test("a cell slipbox draws between two selected ones is selected with them (a wikilink's ›)", async () => {
     const { h, v } = await open();

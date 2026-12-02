@@ -13,12 +13,13 @@ export interface PlaceRange {
 
 /**
  * Text of a selection from `sel.anchor` to the cursor, inclusive, in reading order; rows joined
- * with newlines and trailing blanks trimmed. Line selections take whole rows. `byRange`: the read
- * view's, taken by its range in the file where both its ends have a place (`selectionRange`).
+ * with newlines and trailing blanks trimmed. Line selections take whole rows. `note`: the note's text
+ * where the selection is the read view's, taken by its range in the file where both its ends have a
+ * place (`selectionRange`).
  */
-export function selectedText(layout: Layout, sel: Selection, cur: Pos, byRange = false): string {
-  const range = byRange ? selectionRange(layout, sel, cur) : null;
-  if (range) return rangeText(layout, range);
+export function selectedText(layout: Layout, sel: Selection, cur: Pos, note?: string): string {
+  const range = note !== undefined ? selectionRange(layout, sel, cur) : null;
+  if (range) return rangeText(layout, range, note!);
   const [a, b] = ordered(sel.anchor, cur);
   const out: string[] = [];
   for (let r = a.row; r <= b.row; r++) {
@@ -86,20 +87,29 @@ export function rangeRuns(row: Line | undefined, range: PlaceRange): { from: num
 }
 
 /**
- * The text a range selects, as the read view draws it: row by row, each row's selected cells, its trailing blanks
- * dropped, the rows joined by line breaks. A row it selects nothing on is left out, but for an empty one between two it
- * does (the blank row between paragraphs).
+ * The text a range selects in `note`, as the read view draws it: row by row, each row's selected cells, its trailing
+ * blanks dropped, the rows joined by line breaks. A row it selects nothing on is left out, but for an empty one between
+ * two it does (the blank row between paragraphs). Blank rows on both sides of rows left out (a picture, a diagram, a
+ * code block's frame) are one gap, as long as the longest run of them: paragraph, picture, paragraph is one empty line.
  */
-export function rangeText(layout: Layout, range: PlaceRange): string {
+export function rangeText(layout: Layout, range: PlaceRange, note: string): string {
   const rows = rangeRows(layout, range);
   if (!rows) return "";
+  const lines = note.split("\n");
+  // Empty and between blocks, or on an empty line (a code block's): not a row drawn empty for a line with text in it
+  // (a code block's closing frame).
+  const blank = (line: Line | undefined) =>
+    !!line && !cells(line).some((c) => c.g.trim()) && (!!line.gap || !lines[line.src - 1]?.trim());
   const out: string[] = [];
+  let run = 0;
   let blanks = 0;
   for (let r = rows[0]; r <= rows[1]; r++) {
     const line = layout.lines[r];
     const runs = rangeRuns(line, range);
     if (!runs.length) {
-      if (out.length && !cells(line).some((c) => c.g.trim())) blanks++;
+      if (!out.length) continue;
+      run = blank(line) ? run + 1 : 0;
+      blanks = Math.max(blanks, run);
       continue;
     }
     const inRun = (x: number) => runs.some((u) => x >= u.from && x < u.to);
@@ -109,6 +119,7 @@ export function rangeText(layout: Layout, range: PlaceRange): string {
       .join("")
       .replace(/\s+$/, "");
     for (; blanks > 0; blanks--) out.push("");
+    run = 0;
     out.push(text);
   }
   return out.join("\n");

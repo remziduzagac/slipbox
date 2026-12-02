@@ -454,7 +454,8 @@ export class Views {
     const typed = typedSelection(this.app, view);
     if (typed) return view.buf.source.slice(typed[0], typed[1]);
     if (this.app.isCodeDocument(view.buf) && !view.source && !view.live) return this.app.code.selectionText(view);
-    return selectedText(this.app.currentLayout(view), view.sel, view.cur, selectsByRange(this.app, view));
+    const note = selectsByRange(this.app, view) ? view.buf.source : undefined;
+    return selectedText(this.app.currentLayout(view), view.sel, view.cur, note);
   }
 
   /** The edits made to the current note as one undo step, then saved; `done` said when they are. */

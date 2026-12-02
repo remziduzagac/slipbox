@@ -260,11 +260,14 @@ selection is drawn and copied by its range in the file (KEY-D14): every visible 
 ends, so one between two places in a wrapped table cell or a records table takes in that cell's text alone, not the
 other columns' text read in between. Copying gives those cells' drawn text, as today: row by row, each row's trailing
 blanks dropped, the rows joined by line breaks, an empty row between two that have selected cells kept as an empty
-line, and a row of decoration (a code block's frame) left out. A cell slipbox draws between two selected cells of its
-row (a wikilink's ` › `, a table's padding and inner border) is selected with them; one before the first or after the
-last on its row (a bullet, a table's outer border) isn't. A selection with an end on a cell that maps to nothing, and
-a line-wise one (`shift+v`, `ctrl+l`), keep today's rows and columns. `ctrl+d` / `ctrl+u` stay for this phase
-(KEY-D6).
+line, and a row of decoration (a code block's frame) left out, as is a row drawn empty for a line with text (a
+picture's own rows, a code block's closing frame). Empty rows on both sides of rows left out (a picture, a diagram, a
+code block's frame) make one gap, as many empty lines as their longest run: paragraph, diagram, paragraph copies as
+the first, one empty line, the second. Empty rows with nothing left out between them, such as two in a code block,
+stay as they are. A cell slipbox draws between two selected cells of its row (a wikilink's ` › `, a table's padding and
+inner border) is selected with them; one before the first or after the last on its row (a bullet, a table's outer
+border) isn't. A selection with an end on a cell that maps to nothing, and a line-wise one (`shift+v`, `ctrl+l`), keep
+today's rows and columns. `ctrl+d` / `ctrl+u` stay for this phase (KEY-D6).
 
 ## MODIFIED design/tui.md § Positions (plans `3.4`, `3.5`, `3.15`)
 
