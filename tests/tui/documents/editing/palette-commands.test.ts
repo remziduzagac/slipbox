@@ -258,6 +258,14 @@ describe.each(MODES)("from the palette while typing, %s", (mode) => {
     await n.h.keys("(");
     expect(n.src()).toBe("call one (two) three end\n");
     expect(n.selected()).toBe("one (tw");
+    // Quotes after the selection, as the cursor before them finds them, aren't around it.
+    const q = await typing(mode, 'say "hi" now\n');
+    q.select("say", "say");
+    await q.pick("delete the surrounding marks");
+    await q.h.keys('"');
+    expect(q.src()).toBe('say "hi" now\n');
+    expect(q.h.app.messages.at(-1)?.text).toMatch(/^no .* around the selection$/);
+    expect(q.selected()).toBe("say");
   });
 
   test("the surrounding marks: escape cancels, leaving the text as it was, typing going on", async () => {

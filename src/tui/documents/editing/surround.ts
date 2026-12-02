@@ -76,6 +76,8 @@ function pairHere(app: App, view: View, m: Mark): Pair | null {
     const out = pair.outer.from > 0 ? pairAt(source, pair.outer.from - 1, m, tree, view.buf.lineStarts()) : null;
     pair = out && out.outer.from < pair.outer.from ? out : null;
   }
+  // Never a pair after the selection's start: the next pair of quotes on the line, found from before them.
+  if (sel && pair && pair.outer.from > sel[0]) pair = null;
   if (!pair) app.message("info", `no ${MARK_NAMES[m]} around the ${sel ? "selection" : "cursor"}`);
   return pair;
 }
