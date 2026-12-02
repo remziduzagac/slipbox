@@ -63,6 +63,8 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 
 - While you type, what you type after a command, such as a line moved or lines joined, is one step to undo again.
   Each key was undone on its own.
+- In visual mode, **Join lines**, **Toggle case** and **Move line up** / **Move line down** from the palette act on
+  the selection. They took the cursor's line or character, and moving took only `shift+v`'s lines.
 - **Reflow paragraphs** typed in the palette reflows the paragraph. `reflow` was taken for its short name and
   `paragraphs` for a width, and nothing was reflowed.
 - In the lens, **Grow the lens** and **Shrink the lens** work after you type. They did nothing until typing stopped.

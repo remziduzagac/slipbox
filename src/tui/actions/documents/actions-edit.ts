@@ -123,13 +123,15 @@ export function editActions(): Record<string, Run> {
           E.placeAt(a, v, r.from + ch.length * (n - 1));
         };
       }),
-    // Picked while typing with a selection (KEY-D10): the lines it covers, the selection gone once they're joined.
+    // With a selection, made while typing (KEY-D10) or in visual mode: the lines it covers, the selection gone once
+    // they're joined.
     "edit.join": (a) =>
       sourceEdit(a, (v) => {
-        const lines = E.typedLines(a, v);
-        const n = Math.max(2, lines ? lines[1] - lines[0] + 1 : V.takeCount(a));
+        const count = V.takeCount(a);
+        const lines = E.selectionLines(a, v);
+        const n = Math.max(2, lines ? lines[1] - lines[0] + 1 : count);
         if (!joinLines(a, v, n, lines?.[0])) return v.insert ? a.message("info", "no line below to join") : undefined;
-        if (lines) v.sel = null;
+        if (lines) Object.assign(v, { sel: null, visual: null });
       }),
     "edit.paste_after": (a) => sourceEdit(a, (v) => V.put(a, v, true)),
     // ctrl+x / ctrl+v (as every editor's): the selection cut, or the cursor's line; the clipboard pasted — over the
@@ -162,10 +164,12 @@ export function editActions(): Record<string, Run> {
       }),
     "edit.paste_before": (a) => sourceEdit(a, (v) => V.put(a, v, false)),
     // Picked while typing (KEY-D10): the selection whole, kept; else the character after the cursor, typing on past it.
+    // A visual selection whole, the cursor then at its start, out of visual mode.
     "edit.toggle_case": (a) =>
       sourceEdit(a, (v) => {
         const sel = E.typedSelection(a, v);
-        const r = sel ? { from: sel[0], to: sel[1] } : charsRange(a, v, V.takeCount(a));
+        const vis = !sel && v.sel && v.visual ? selectionRange(a, v).range : null;
+        const r = sel ? { from: sel[0], to: sel[1] } : (vis ?? charsRange(a, v, V.takeCount(a)));
         if (!r || r.to <= r.from) return;
         const t = v.buf.source.slice(r.from, r.to);
         // Each letter on its own; one whose other case has another length (ß → SS, İ → i̇) stays.
@@ -177,6 +181,10 @@ export function editActions(): Record<string, Run> {
           .join("");
         if (flipped !== t) v.buf.edit(r.from, t.length, flipped, r.from);
         if (sel) return; // the selection stays on its text: a flip keeps each letter's length
+        if (vis) {
+          Object.assign(v, { sel: null, visual: null });
+          return E.placeAt(a, v, vis.from);
+        }
         if (v.insert) return E.placeAt(a, v, r.to, true);
         E.placeAt(a, v, Math.min(r.to, Math.max(r.from, E.lineEnd(v, r.from) - 1)));
       }),

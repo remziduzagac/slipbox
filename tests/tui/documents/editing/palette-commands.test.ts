@@ -2,7 +2,13 @@ import { describe, expect, test } from "bun:test";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Config } from "../../../../src/core/application/config/config.ts";
-import { offsetOf, placeAt, selectTyped, typedSelection } from "../../../../src/tui/documents/editing/editing.ts";
+import {
+  offsetAtPos,
+  offsetOf,
+  placeAt,
+  selectTyped,
+  typedSelection,
+} from "../../../../src/tui/documents/editing/editing.ts";
 import { makeSandbox, makeVault, harness } from "../../../tui-harness.ts";
 
 // The model harness applies the file-local timeout and sandbox policy.
@@ -392,5 +398,50 @@ describe.each(MODES)("typing's undo step around a palette command, %s", (mode) =
       expect(t.src()).toBe(NOTE);
       expect(t.v.insert).toBe(true);
     }
+  });
+});
+
+describe("the palette opened from visual mode's selection: join, toggle case and move line on it", () => {
+  /** SOURCE view out of typing (visual mode is there until KEY-T7), the cursor before `at`. */
+  const visual = async (at: string) => {
+    const t = await typing("source");
+    await t.h.keys("escape");
+    expect(t.v.insert).toBe(false);
+    placeAt(t.h.app, t.v, t.src().indexOf(at));
+    return t;
+  };
+
+  test("join lines: V's lines, then out of visual mode", async () => {
+    const t = await visual("gamma");
+    await t.h.keys("shift+v", "j", "j");
+    await t.pick("join lines");
+    expect(t.ran.at(-1)).toBe("edit.join");
+    expect(line(t.src(), 3)).toBe("alpha beta (gamma) delta second line here third");
+    expect(t.v.visual).toBeNull();
+  });
+
+  test("toggle case: v's text whole, the cursor at its start, out of visual mode", async () => {
+    const t = await visual("gamma");
+    await t.h.keys("v", "j");
+    await t.pick("toggle case");
+    expect(t.ran.at(-1)).toBe("edit.toggle_case");
+    expect(t.src()).toBe(NOTE.replace("gamma) delta\nsecond line here", "GAMMA) DELTA\nSECOND LINE Here"));
+    expect(t.v.visual).toBeNull();
+    expect(t.at()).toBe(t.src().indexOf("GAMMA"));
+  });
+
+  test("move line down: v's lines, the selection going with them", async () => {
+    const t = await visual("gamma");
+    await t.h.keys("v", "j");
+    await t.pick("move line down");
+    expect(t.src()).toBe(
+      NOTE.replace(
+        "alpha beta (gamma) delta\nsecond line here\nthird",
+        "third\nalpha beta (gamma) delta\nsecond line here",
+      ),
+    );
+    expect(t.v.visual).toBe("char");
+    expect(t.at()).toBe(t.src().indexOf("second line") + 12);
+    expect(offsetAtPos(t.h.app, t.v, t.v.sel!.anchor)).toBe(t.src().indexOf("gamma"));
   });
 });
