@@ -136,14 +136,18 @@ export function parseMarkdown(
   if (first && (first.type === "yaml" || (first.type as string) === "toml")) {
     frontmatter = readFrontmatter((first as Yaml).value, first.type === "yaml" ? "yaml" : "toml");
   }
-  return { tree, frontmatter, source };
+  const parsed: ParsedNote = { tree, frontmatter, source };
+  // The lines it parsed, tamed: what its render places its text in (`parsedLines`), not tamed and split again.
+  linesOfParse.set(parsed, lines);
+  return parsed;
 }
 
 const linesOfParse = new WeakMap<ParsedNote, string[]>();
 
 /**
  * The lines a note's render places its text in (KEY-D14): its text as the parse read it, a hostile note's runs tamed
- * at the same columns (`tame`), so what's drawn from them is found where it is. Split once per parse.
+ * at the same columns (`tame`), so what's drawn from them is found where it is. The parse's own, or, for a parse made
+ * elsewhere (a thread's, a data file's), split once from its text.
  */
 export function parsedLines(parsed: ParsedNote): string[] {
   let lines = linesOfParse.get(parsed);
