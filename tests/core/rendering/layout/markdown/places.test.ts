@@ -258,7 +258,7 @@ describe("each cell drawn from the text knows where it is written; slipbox's own
       },
       p.frontmatter,
     );
-    const embedded = l.lines.slice(l.lines.findIndex((r, i) => i > 0 && rowText(l, i).includes("inner")));
+    const embedded = l.lines.slice(l.lines.findIndex((_, i) => i > 0 && rowText(l, i).includes("inner")));
     expect(embedded.length).toBeGreaterThan(1);
     for (const row of embedded)
       for (const s of row.spans)
