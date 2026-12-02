@@ -1279,9 +1279,9 @@ they never reach slipbox. `cmd` keys arrive only if the terminal passes them on.
 
 **`cmd` keys.** Each `ctrl` key, while you read and while you type, also works with `cmd` in its place: `cmd+s` saves,
 `cmd+z` undoes, `cmd+p` opens the switcher. A `cmd` key that means something of its own keeps it: `cmd+left` and the
-other arrows, `cmd+a`, and any you bind in `[keys]`. `cmd+backspace` deletes to the line's start, as `ctrl+u` does,
-since that's what Ghostty sends for it. `cmd+e` and `cmd+[` do nothing: `ctrl+e` stands for `cmd+right`, and `ctrl+[`
-for `esc`.
+other arrows, `cmd+a`, and any you bind in `[keys]`. `cmd+backspace` deletes to the line's start while you type, as
+`ctrl+backspace` does; Ghostty sends it as `ctrl+u`, which does the same there. `cmd+e` and `cmd+[` do nothing: `ctrl+e`
+stands for `cmd+right`, and `ctrl+[` for `esc`.
 
 A `cmd` key reaches slipbox only through the kitty keyboard protocol, which slipbox turns on, and only when the terminal
 doesn't keep it for itself. Out of the box:

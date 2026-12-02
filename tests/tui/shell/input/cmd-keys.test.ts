@@ -79,8 +79,9 @@ describe("the cmd keys (KEY-D11)", () => {
     expect(ctrlTwin("cmd+s")).toBe("ctrl+s");
     expect(ctrlTwin("shift+cmd+p")).toBe("ctrl+shift+p");
     expect(ctrlTwin("cmd+]")).toBe("ctrl+]");
-    // What a Mac terminal sends for it (Ghostty: Cmd+Backspace as ^U).
-    expect(ctrlTwin("cmd+backspace")).toBe("ctrl+u");
+    // Its ctrl key, not what Ghostty sends for it (^U, half a page up in the read view).
+    expect(ctrlTwin("cmd+backspace")).toBe("ctrl+backspace");
+    expect(ctrlTwin("cmd+left")).toBe("ctrl+left");
     // None: ctrl+a and ctrl+e stand for the Cmd arrows; ctrl+[ and ctrl+h are a terminal's escape and backspace.
     for (const k of ["cmd+a", "cmd+e", "shift+cmd+a", "cmd+[", "cmd+h", "cmd+i", "cmd+m", "ctrl+cmd+s", "s", "ctrl+s"])
       expect([k, ctrlTwin(k)]).toEqual([k, null]);
@@ -131,7 +132,7 @@ describe("the cmd keys (KEY-D11)", () => {
     expect(ran).not.toContain("file.save");
   });
 
-  test("cmd+backspace deletes to the line's start, as the ctrl+u a Mac terminal sends; cmd+[ isn't escape", async () => {
+  test("cmd+backspace deletes to the line's start, as ctrl+backspace and Ghostty's ctrl+u; cmd+[ isn't escape", async () => {
     const { h, v, typeAt, said } = await app();
     await typeAt("second");
     placeAt(h.app, v, v.buf.source.indexOf("second") + "second".length, true);
@@ -142,6 +143,29 @@ describe("the cmd keys (KEY-D11)", () => {
     await h.keys(sent(CMD["["]));
     expect(v.insert).toBe(true);
     expect(said()).toContain("D-[ is not bound");
+  });
+
+  test("in the read view, cmd+backspace is not bound: not half a page up, as the ctrl+u Ghostty sends for it is", async () => {
+    const lines = Array.from({ length: 80 }, (_, i) => `line ${i}`);
+    const { h, ran, said } = await app(undefined, `# Long\n\n${lines.join("\n")}\n`);
+    await h.keys("shift+g");
+    ran.length = 0;
+    await h.keys(sent(CMD.backspace));
+    expect(ran).toEqual([]);
+    expect(said()).toContain("is not bound");
+  });
+
+  test("a cmd arrow a user unbinds runs its ctrl twin's move, never ctrl+a's select all on a PC's keyboard", async () => {
+    const { h, v, ran } = await app((c) => {
+      c.input.keyboard = "pc";
+      c.keys = { "cmd+left": "" } as typeof c.keys;
+    });
+    await h.keys("j", "j", "l", "l");
+    ran.length = 0;
+    await h.keys(sent(CMD.left));
+    expect(ran).toEqual(["cursor.line_start"]);
+    expect(v.visual).toBeFalsy();
+    expect(v.cur.col).toBe(0);
   });
 
   test("a cmd key nothing stands for is not bound, by its own name: cmd+b, and cmd+e (not the line's end)", async () => {
