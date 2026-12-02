@@ -123,15 +123,13 @@ export function editActions(): Record<string, Run> {
           E.placeAt(a, v, r.from + ch.length * (n - 1));
         };
       }),
-    // Picked while typing with a selection (KEY-D10): the lines it covers.
+    // Picked while typing with a selection (KEY-D10): the lines it covers, the selection gone once they're joined.
     "edit.join": (a) =>
       sourceEdit(a, (v) => {
         const lines = E.typedLines(a, v);
-        if (lines) {
-          v.sel = null;
-          E.placeAt(a, v, v.buf.lineStarts()[lines[0] - 1] ?? 0, true);
-        }
-        joinLines(a, v, Math.max(2, lines ? lines[1] - lines[0] + 1 : V.takeCount(a)));
+        const n = Math.max(2, lines ? lines[1] - lines[0] + 1 : V.takeCount(a));
+        if (!joinLines(a, v, n, lines?.[0])) return v.insert ? a.message("info", "no line below to join") : undefined;
+        if (lines) v.sel = null;
       }),
     "edit.paste_after": (a) => sourceEdit(a, (v) => V.put(a, v, true)),
     // ctrl+x / ctrl+v (as every editor's): the selection cut, or the cursor's line; the clipboard pasted — over the
@@ -317,12 +315,12 @@ function toLineEnd(a: App, v: View, n: number): V.Range | null {
   return { from: at, to: Math.max(at, end), linewise: false };
 }
 
-/** J: `n` lines into one, each break and the next line's indentation becoming a space. */
-function joinLines(a: App, v: View, n: number): void {
+/** J: `n` lines into one from `first` (the cursor's), each break and the next line's indentation becoming a space.
+ *  False, nothing done, from the last line. */
+function joinLines(a: App, v: View, n: number, first = E.lineOf(v, E.offsetOf(a, v))): boolean {
   const buf = v.buf;
-  const first = E.lineOf(v, E.offsetOf(a, v));
   const lines = buf.lineStarts().length - (buf.source.endsWith("\n") ? 1 : 0);
-  if (first >= lines) return;
+  if (first >= lines) return false;
   buf.beginStep(E.offsetOf(a, v));
   let at = 0;
   for (let k = 1; k < n && first < lines - (k - 1); k++) {
@@ -339,6 +337,7 @@ function joinLines(a: App, v: View, n: number): void {
   }
   buf.endStep(at);
   E.placeAt(a, v, at);
+  return true;
 }
 
 /** The selection's text in the file — its lines whole in visual line mode, else from its first character to its last —

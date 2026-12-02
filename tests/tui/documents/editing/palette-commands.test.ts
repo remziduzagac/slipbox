@@ -104,6 +104,15 @@ describe.each(MODES)("from the palette while typing, %s", (mode) => {
     expect(s.selected()).toBeNull();
     expect(s.at()).toBe(s.src().indexOf(" third"));
     await s.typesOn();
+
+    // On the last line there's none below: said, and the text, the selection and the cursor as they were.
+    const e = await typing(mode, "one\ntwo\n");
+    e.select("tw", "tw");
+    await e.pick("join lines");
+    expect(e.src()).toBe("one\ntwo\n");
+    expect(e.selected()).toBe("tw");
+    expect(e.at()).toBe(6);
+    expect(e.h.app.messages.at(-1)?.text).toBe("no line below to join");
   });
 
   test("reflow and unwrap: the cursor's paragraph; with a selection, the paragraphs it touches", async () => {
