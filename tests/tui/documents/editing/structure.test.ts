@@ -374,10 +374,10 @@ describe("growing and shrinking the selection (EG-D7)", () => {
     expect(h.app.messages.at(-1)?.text).toBe("alt+i goes back what alt+o grew: nothing grown to go back from");
     expect(v.sel).not.toBeNull();
   });
-  test("while reading, alt+o says where it works", async () => {
+  test("while reading a data file, alt+o says where it works (a note's read view grows by its text: read-keys)", async () => {
     const root = makeVault();
-    writeFileSync(join(root, "n.md"), NOTE);
-    const h = await harness({ root, open: "n.md", width: 100, height: 40 });
+    writeFileSync(join(root, "d.csv"), "a,b\n1,2\n");
+    const h = await harness({ root, open: "d.csv", width: 100, height: 40 });
     await h.keys("v", "alt+o");
     expect(h.app.messages.at(-1)?.text).toBe(
       "alt+o grows a selection by the text: in SOURCE view (space n v) or the lens",

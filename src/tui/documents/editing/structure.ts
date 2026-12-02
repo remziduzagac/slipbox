@@ -25,6 +25,7 @@ import {
   wordAt,
 } from "../../../core/documents/editing/structure.ts";
 import { editable } from "./editable.ts";
+import { cellOfOffset, drawnText, offsetOfCell, readsByPlace, selectBlock, selectText } from "./reading-text.ts";
 import * as E from "./editing.ts";
 import * as C from "./cursor.ts";
 
@@ -46,8 +47,9 @@ interface Code {
   nodes: { pairs: ArrayLike<number>; shift: number }[];
 }
 
-/** A step grown from: a selection, or the cursor with none. */
-type Step = Span | number;
+/** A step grown from: a selection, or the cursor with none — its offset, or in the read view on a cell that maps to
+ *  nothing, its cell. */
+type Step = Span | number | C.Pos;
 
 export class Structure {
   constructor(private readonly app: App) {}
@@ -214,21 +216,33 @@ export class Structure {
     this.place(view, to);
   }
 
-  /** `alt+o` (EG-D7): the cursor's word selected, in visual mode, with nothing selected; else the node next out. */
+  /** `alt+o` (EG-D7): the cursor's word selected, in visual mode, with nothing selected; else the node next out. In
+   *  the read view (KEY-D5) by the text its cells draw; from a cell that maps to nothing, its block's rows first. */
   async grow(view: View): Promise<void> {
-    if (!editable(view))
+    const read = !editable(view);
+    if (read && !readsByPlace(this.app, view))
       return this.app.message("info", "alt+o grows a selection by the text: in SOURCE view (space n v) or the lens");
     const buf = view.buf;
     const source = buf.source;
     const sel = this.selection(view);
-    const at = sel?.from ?? E.offsetOf(this.app, view);
     const kept = this.steps.get(view);
     const steps = kept && kept.version === buf.version && same(kept.last, sel) ? kept.stack : [];
+    const at = sel?.from ?? (read ? offsetOfCell(this.app, view) : E.offsetOf(this.app, view));
+    if (at === null) {
+      if (!selectBlock(this.app, view)) return;
+      // `alt+i` from there: the cursor alone again, where it was.
+      this.steps.set(view, { version: buf.version, last: this.selection(view)!, stack: [{ ...view.cur }] });
+      return;
+    }
     let next = sel ? null : wordAt(source, at);
     if (!next) {
       const nodes = await this.nodes(view, at);
       if (buf.source !== source || this.app.view !== view) return;
       next = enclosing(nodes, sel ?? { from: at, to: at + 1 });
+      // In the read view, past a node that draws no more than is selected (KEY-D14): its selection is what it draws of
+      // the node last grown to (a list item's, no bullet), and every node out to it draws that too.
+      while (read && next && sel && same(drawnText(this.app, view, next.from, next.to), sel))
+        next = enclosing(nodes, next);
     }
     if (!next) return this.app.message("info", "the selection is the whole text: nothing bigger to grow to");
     steps.push(sel ?? at);
@@ -243,10 +257,13 @@ export class Structure {
     if (!kept || kept.version !== view.buf.version || !same(kept.last, sel) || !kept.stack.length)
       return this.app.message("info", "alt+i goes back what alt+o grew: nothing grown to go back from");
     const back = kept.stack.pop()!;
-    if (typeof back === "number") {
+    if (typeof back === "number" || !("to" in back)) {
       Object.assign(view, { visual: null, sel: null });
-      E.placeAt(this.app, view, back, !!view.insert);
       this.steps.delete(view);
+      if (typeof back !== "number") return this.app.moveCursor(view, back);
+      if (editable(view)) return E.placeAt(this.app, view, back, !!view.insert);
+      const cell = cellOfOffset(this.app, view, back, "next");
+      if (cell) this.app.moveCursor(view, cell);
       return;
     }
     this.select(view, back);
@@ -268,7 +285,8 @@ export class Structure {
     return out;
   }
 
-  /** The selection's text as offsets — whole lines' in visual line mode, else to after its last character — or null. */
+  /** The selection's text as offsets — whole lines' in visual line mode, else to after its last character — or null.
+   *  In the read view by its ends' places, or the lines of their rows where an end has none. */
   private selection(view: View): Span | null {
     if (!view.sel) return null;
     // Typing's (KEY-D6): the cursor between characters, so it ends where the cursor is.
@@ -277,6 +295,16 @@ export class Structure {
       return r && r[1] > r[0] ? { from: r[0], to: r[1] } : null;
     }
     const [s, e] = C.ordered(view.sel.anchor, view.cur);
+    if (!editable(view)) {
+      const from = view.visual === "line" ? null : offsetOfCell(this.app, view, s);
+      const end = view.visual === "line" ? null : offsetOfCell(this.app, view, e);
+      if (from !== null && end !== null && from <= end)
+        return { from, to: Math.min(E.nextBoundary(view.buf.source, end), view.buf.source.length) };
+      const lines = this.app.currentLayout(view).lines;
+      const starts = view.buf.lineStarts();
+      const first = starts[(lines[s.row]?.src ?? 1) - 1] ?? 0;
+      return { from: first, to: E.lineEnd(view, starts[(lines[e.row]?.src ?? 1) - 1] ?? first) };
+    }
     const from = E.offsetAtPos(this.app, view, s);
     const end = E.offsetAtPos(this.app, view, e);
     if (view.visual === "line") return { from: E.lineStart(view, from), to: E.lineEnd(view, end) };
@@ -287,6 +315,10 @@ export class Structure {
    *  the cursor after it. */
   private select(view: View, s: Span): void {
     if (view.insert) return E.selectTyped(this.app, view, s.from, s.to);
+    if (!editable(view)) {
+      selectText(this.app, view, s.from, s.to, false);
+      return;
+    }
     E.placeAt(this.app, view, s.from);
     view.visual = "char";
     this.app.views.select(view, { ...view.cur }, false);

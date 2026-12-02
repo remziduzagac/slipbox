@@ -49,7 +49,8 @@ const MOVES: [id: string, keys: string[], extendKeys: string[]][] = [
   ["cursor.screen_top", ["shift+h"], []],
   ["cursor.screen_middle", ["shift+m"], []],
   ["cursor.screen_bottom", ["shift+l"], []],
-  ["cursor.match_bracket", ["%"], []],
+  // The matching bracket (KEY-D6): `ctrl+\` and `ctrl+shift+\` as the desktop editors have it, beside vim's `%`.
+  ["cursor.match_bracket", ["%", "ctrl+\\", "ctrl+shift+\\"], []],
 ];
 
 export const MOVE_COMMANDS = new Set(MOVES.map((m) => m[0]));
@@ -68,6 +69,8 @@ export const DEFAULT_KEYS: Record<string, string> = {
   // selection and copy
   v: "visual.char",
   "shift+v": "visual.line",
+  // Growing the selection by the text's structure, from the cursor's word (EG-D7, KEY-D5); `alt+i` back, in visual mode.
+  "alt+o": "visual.grow",
   escape: "app.escape",
   "y y": "copy.smart",
   // ctrl+c copies the selection, or with none the row (the line while editing), as while typing (KEY-D6); ctrl+l

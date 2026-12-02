@@ -241,7 +241,7 @@ export const EDITING: Check[] = [
   },
   {
     area: "editing",
-    name: "motions: f F t T ; , on the line; % to the matching bracket, in source mode",
+    name: "motions: f F t T ; , on the line; % to the matching bracket, in the render and in source mode",
     covers: {
       cases: ["cursor"],
       commands: ["cursor.find_char", "cursor.find_repeat", "cursor.line_end", "view.source", "cursor.match_bracket"],
@@ -263,11 +263,12 @@ export const EDITING: Check[] = [
       const end = pos(s).col;
       await moveTo(s, ["shift+f", "e"], (_, c) => c < end && c > 2, "Fe back to an e");
       await moveTo(s, ["shift+t", "D"], (_, c) => c === 2, "TD back to just after the D");
-      // The O1 heading's date, in brackets: % goes by the text, so not in the render; in source mode, to the other
-      // one, and back.
-      await moveTo(s, ["g", "g", "]", "]", "0"], (l) => l === 6, "]] onto O1's heading");
-      await s.keys("%");
-      await s.message("% goes by the text");
+      // The O1 heading's date, in brackets: % to the other one by the text (KEY-D5), in the render as in source mode;
+      // ctrl+\ back.
+      await moveTo(s, ["g", "g", "]", "]", "f", "("], (l, c) => l === 6 && c > 20, "]] f ( onto O1's date");
+      const date = pos(s).col;
+      await moveTo(s, ["%"], (_, c) => c === date + "(2025-02".length, "% in the render to the closing bracket");
+      await moveTo(s, ["ctrl+\\"], (_, c) => c === date, "ctrl+\\ back to the opening one");
       await source(s);
       await moveTo(s, ["0", "f", "("], (_, c) => c > 1, "f( onto the bracket");
       const open = pos(s).col;

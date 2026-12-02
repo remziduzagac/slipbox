@@ -43,7 +43,7 @@ shows the whole note as Markdown and types at once.
 | To the note's top / bottom | `ctrl+home` / `ctrl+end`, `ctrl+up` / `ctrl+down` |
 | A paragraph | `alt+up` / `alt+down` |
 | To a line by its number | `ctrl+g` |
-| To the matching bracket, in the lens and SOURCE view | `ctrl+\` |
+| To the matching bracket | `ctrl+\`, or `ctrl+shift+\` |
 
 These keys move the same way while you read and while you type.
 

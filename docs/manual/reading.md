@@ -28,6 +28,15 @@ The cursor moves by the rows you see:
 - Moving up and down keeps the column.
 - A wide character, such as a Chinese one or an emoji, is a single stop.
 
+A number before a move goes that many times: `3 j` is three rows down, and `5 w` five words on. The status bar shows the
+digits as you type them. `0` alone goes to the row's start, so `1 0 j` is ten rows down. `4 g g` and `4 shift+g` go to
+the note's fourth line.
+
+`%`, `ctrl+\` and `ctrl+shift+\` go to the bracket that matches the one under the cursor, or the next one on its line.
+They go by the note's text, so a bracket inside a link's text finds its pair, across lines too. The cursor lands where
+the match is drawn. A link's own brackets aren't drawn, so from one, the cursor goes to the next character that is. On a
+bullet, a table's border, a picture or a diagram, these keys do nothing.
+
 | To move | Press |
 | --- | --- |
 | a character, or a row | the arrows, or `h` `j` `k` `l` |
@@ -93,6 +102,22 @@ You select and copy on the page as you would in the Markdown:
 2. Copy with `y y` or `ctrl+c`. With nothing selected, they copy the cursor's row.
 
 What you copy is the text as you see it, not the Markdown under it.
+
+`alt+o` selects the word under the cursor. Each `alt+o` after it selects the next thing around the selection: its
+paragraph, then its list item, its list, its section. `alt+i` goes back a step, and from the word, to the cursor alone.
+
+After `v` or `shift+v`, `i` or `a` and a letter select a part of the note, as in SOURCE view: `v i w` a word, `v a p` a
+paragraph, `v i (` the text in brackets, `v i h` a section, `v i k` a link's text. [Normal mode in
+source](keys.md#normal-mode-in-source) lists them all. On a bullet, a table's border, a picture or a diagram, they select
+the whole list, table, picture or diagram. Outside visual mode, `i` and `a` still open the lens.
+
+A selection takes in the note's text between its two ends:
+
+- In a table cell that wraps over several rows, it takes that cell's text alone, not the other columns' beside it.
+- What slipbox draws between two selected characters of a row comes with them, such as the ` › ` in a link to a heading.
+- A bullet, and a table's outer border, don't.
+- A selection by whole rows, such as `shift+v`'s, takes the rows as you see them, and so does one that starts or ends
+  on a bullet, a border or a picture.
 [Undo, redo and the clipboard](editing.md#undo-redo-and-the-clipboard) has the keys and the clipboard.
 
 ## How a note is drawn

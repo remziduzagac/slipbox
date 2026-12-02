@@ -9,7 +9,7 @@ import {
   stopInsert,
   typingOwns,
 } from "../../documents/editing/editing.ts";
-import { endRecord, insertRecord, PASTE, put, vimKey, visualKey } from "./vim.ts";
+import { countKey, endRecord, insertRecord, PASTE, put, vimKey, visualKey } from "./vim.ts";
 import * as R from "../../documents/search/replacing.ts";
 import type { Keymap } from "../../../core/application/commands/registry.ts";
 import { afterSnippetKey, snippetKey } from "../../documents/editing/snippets.ts";
@@ -436,6 +436,10 @@ export class Input {
       return vimKey(this.app, iv, key, () => this.dispatchMapped(key));
     if (this.app.region === "content" && iv?.visual && !this.app.panels.resizeMode)
       return visualKey(this.app, iv, key, () => this.dispatchMapped(key));
+    // The read view's counts (KEY-D5): digits before a move, which runs that many times.
+    const reading = this.app.region === "content" && iv && !this.app.panels.resizeMode;
+    const counted = reading ? countKey(this.app, key) : null;
+    if (counted) return counted;
     // From the render, a key that starts typing (o, i, a, A, I, O) switches the window to source:
     // the change it starts is recorded for `.` as if made there (insertRecord ends it at esc).
     const s = this.app.vim;
@@ -444,6 +448,8 @@ export class Input {
         ? { keys: [...this.app.pending, key], version: iv.buf.version }
         : null;
     await this.dispatchMapped(key);
+    // A count read by the command (`4 g g`), or not used: gone once a command has run.
+    if (reading && !this.app.pending.length && !s.awaitChar) s.count = "";
     const v = this.app.view;
     if (start && v && v === iv && v.insert && editable(v)) {
       s.seq = start.keys;

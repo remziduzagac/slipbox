@@ -6,6 +6,7 @@ import { takeCount } from "./state.ts";
 import { textObject } from "./motions.ts";
 import { operatorKey } from "./operators.ts";
 import { STRUCTURE_OBJECTS } from "../../../documents/editing/structure.ts";
+import { offsetOfCell, readsByPlace, selectBlock, selectText } from "../../../documents/editing/reading-text.ts";
 function idle(app: App, view: View): boolean {
   const s = app.vim;
   return !s.count && !s.op && !s.awaitChar && !view.insert;
@@ -72,8 +73,40 @@ async function handle(app: App, view: View, key: string, dispatch: () => Promise
 }
 
 /**
- * Before the keymaps, in visual mode: a count (v2j, V3>) and, where the text is editable, `i` or
- * `a` and a text object, which becomes the selection (viw, vi(, vap).
+ * Before the keymaps, in the read view (KEY-D5): a count, its digits kept as typed, and a move after it run that many
+ * times; `0` a move when no count has begun. The key's handling when it's used here; else null, at once (a key going
+ * on reaches the keymaps in the same turn), and the count stays for the command the key runs to read (`4 g g`).
+ */
+export function countKey(app: App, key: string): Promise<void> | null {
+  const s = app.vim;
+  if (app.pending.length) return null;
+  if (/^[1-9]$/.test(key) || (key === "0" && s.count)) {
+    s.count += key;
+    return Promise.resolve();
+  }
+  if (!s.count) return null;
+  const spec = app.keymap.lookup(key);
+  return countedMove(app, key, spec) ? repeat(app, spec!, takeCount(app)) : null;
+}
+
+async function repeat(app: App, spec: string, n: number): Promise<void> {
+  for (let k = 0; k < n; k++) await app.run(spec);
+}
+
+/** A move a count repeats: not G (a line number), f or t (they read it), or a key that starts a sequence (`g g`). */
+function countedMove(app: App, key: string, spec: string | null | undefined): boolean {
+  return (
+    !!spec?.startsWith("cursor.") &&
+    spec !== "cursor.bottom" &&
+    !spec.startsWith("cursor.find_") &&
+    !app.keymap.isPrefix(key)
+  );
+}
+
+/**
+ * Before the keymaps, in visual mode: a count (v2j, V3>) and, where the text is editable or the
+ * read view's cells have their places, `i` or `a` and a text object, which becomes the selection
+ * (viw, vi(, vap).
  */
 export async function visualKey(app: App, view: View, key: string, dispatch: () => Promise<void>): Promise<void> {
   const s = app.vim;
@@ -90,12 +123,24 @@ export async function visualKey(app: App, view: View, key: string, dispatch: () 
     s.visualObject = null;
     const ch = key === "escape" ? null : keyChar(key);
     if (ch === null) return;
-    const at = E.offsetOf(app, view);
+    // The read view: from the character the cursor's cell draws; on a cell that maps to nothing, its block (KEY-D5).
+    const read = !view.source && !view.live;
+    const at = read ? offsetOfCell(app, view) : E.offsetOf(app, view);
+    if (at === null) {
+      if (!selectBlock(app, view)) app.message("info", `no ${kind}${ch} here`);
+      return;
+    }
     const structure = STRUCTURE_OBJECTS.has(ch);
     const r = structure
       ? await app.structure.object(view, at, kind, ch, takeCount(app))
       : textObject(view, at, kind, ch, takeCount(app));
     if (!r) return app.message("info", `no ${kind}${ch} here`);
+    // Its ends onto the cells drawing them, snapped inward from what the read view doesn't draw (KEY-D14).
+    if (read) {
+      if (!selectText(app, view, r.from, r.to, view.visual === "line" || (structure && r.linewise)))
+        app.message("info", `${kind}${ch} here draws nothing to select`);
+      return;
+    }
     // A section, a fenced block's lines, a list item's: by whole lines, as they're taken (EG-D6).
     if (structure && r.linewise) view.visual = "line";
     E.placeAt(app, view, r.from);
@@ -108,20 +153,15 @@ export async function visualKey(app: App, view: View, key: string, dispatch: () 
     s.count += key;
     return;
   }
-  if (!app.pending.length && (key === "i" || key === "a") && (view.source || view.live)) {
+  if (!app.pending.length && (key === "i" || key === "a") && (view.source || view.live || readsByPlace(app, view))) {
     s.visualObject = key;
     return;
   }
   if (s.count && !app.pending.length && !app.visualKeys.lookup(key)) {
     const spec = app.keymap.lookup(key);
-    if (
-      spec?.startsWith("cursor.") &&
-      spec !== "cursor.bottom" &&
-      !spec.startsWith("cursor.find_") &&
-      !app.keymap.isPrefix(key)
-    ) {
+    if (countedMove(app, key, spec)) {
       const n = takeCount(app);
-      for (let k = 0; k < n; k++) await app.run(spec);
+      for (let k = 0; k < n; k++) await app.run(spec!);
       return;
     }
   }

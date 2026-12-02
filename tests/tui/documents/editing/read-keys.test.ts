@@ -1,0 +1,356 @@
+// The read view's counts, `%`, growing and shrinking the selection, and text objects (KEY-T6, KEY-D5), by the text its
+// cells draw (KEY-D14); a selection drawn and copied by its range in the file.
+import { describe, expect, test } from "bun:test";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { type Config, DEFAULT_CONFIG } from "../../../../src/core/application/config/config.ts";
+import { stringWidth } from "../../../../src/core/foundation/text/width.ts";
+import { placeOfCell } from "../../../../src/core/rendering/layout/places.ts";
+import { loadMermaid } from "../../../../src/core/rendering/media/diagrams/diagrams.ts";
+import { type Harness, harness, lineText, makeSandbox, makeVault } from "../../../tui-harness.ts";
+
+makeSandbox();
+
+const NOTE = [
+  "# Read keys",
+  "",
+  "First paragraph with (round brackets) and a [link (with brackets)](http://example.com/a) here.",
+  "",
+  "Second paragraph, words one two three.",
+  "",
+  'She said "quoted words" and left.',
+  "",
+  "A bracket (that starts here",
+  "and ends on the next line) closed.",
+  "",
+  "- item one with words",
+  "- item two",
+  "",
+  "| Col A | Col B |",
+  "| --- | --- |",
+  "| alpha beta | gamma delta |",
+  "",
+  "```js",
+  "const x = (1 + 2);",
+  "function add(a, b) {",
+  "  return a + b;",
+  "}",
+  "```",
+  "",
+  "## Section two",
+  "",
+  "Last paragraph [[Some note#Heading]] end.",
+  "",
+].join("\n");
+
+const open = async (note = NOTE, width = 100) => {
+  const root = makeVault();
+  writeFileSync(join(root, "n.md"), note);
+  // `i` opens what it does as shipped: the lens.
+  const config = (c: Config) => {
+    c.ui.sidebar = false;
+    c.editor.edit_in = DEFAULT_CONFIG.editor.edit_in;
+  };
+  const h = await harness({ root, open: "n.md", width, height: 50, config });
+  return { h, v: h.app.view! };
+};
+/** The cursor on the cell drawing `text`'s first character (the `nth` row showing it). */
+const onText = (h: Harness, text: string, nth = 0) => {
+  const v = h.app.view!;
+  const rows = h.app.currentLayout(v).lines.map(lineText);
+  const hits = rows.flatMap((t, i) => (t.includes(text) ? [i] : []));
+  const row = hits[nth]!;
+  expect(row).toBeDefined();
+  h.app.moveCursor(v, { row, col: stringWidth(rows[row]!.slice(0, rows[row]!.indexOf(text))) });
+  h.frame();
+};
+/** The offset in the note of the character the cursor's cell draws; -1 where it maps to nothing. */
+const at = (h: Harness) => {
+  const v = h.app.view!;
+  const p = placeOfCell(h.app.currentLayout(v).lines[v.cur.row], v.cur.col);
+  return p ? v.buf.lineStarts()[p.line - 1]! + p.column : -1;
+};
+const selected = (h: Harness) => h.app.views.selectionText(h.app.view!);
+/** What the screen shows selected: each row's cells drawn with the selection's colour, and the cursor's own (drawn as
+ *  the cursor), its trailing blanks dropped. */
+const shown = (h: Harness) => {
+  h.frame();
+  const c = h.canvas();
+  const bgs: (string | null | undefined)[] = [h.app.theme.roles.selection.bg, h.app.theme.roles.cursor.bg];
+  const rows: string[] = [];
+  for (let y = 0; y < c.height; y++) {
+    const text = c.rows[y]!.map((g, x) => (bgs.includes(c.styles[y]![x]?.bg) ? g : "")).join("");
+    if (text.trim()) rows.push(text.replace(/\s+$/, ""));
+  }
+  return rows.join("\n");
+};
+/** The copy of the selection is what the screen shows selected (the blank rows between paragraphs aside). */
+const copiesWhatsShown = (h: Harness) => {
+  expect(
+    selected(h)
+      .split("\n")
+      .filter((l) => l.trim())
+      .join("\n"),
+  ).toBe(shown(h));
+};
+
+describe("the read view's keys by the text (KEY-T6)", () => {
+  test("a count runs a move that many times, its digits shown as typed; 0 a move when no count has begun", async () => {
+    const { h, v } = await open();
+    for (const [count, move] of [
+      ["3", "j"],
+      ["2", "k"],
+      ["5", "w"],
+      ["3", "b"],
+      ["2", "e"],
+      ["4", "l"],
+      ["2", "h"],
+      ["2", "}"],
+      ["2", "{"],
+    ] as const) {
+      onText(h, "words one");
+      const start = { ...v.cur };
+      for (let k = 0; k < Number(count); k++) await h.keys(move);
+      const one = { ...v.cur };
+      h.app.moveCursor(v, start);
+      await h.keys(count);
+      expect(h.app.vim.count).toBe(count);
+      expect(h.frame().split("\n").at(-1)).toContain(` ${count} `);
+      await h.keys(move);
+      expect([count, move, v.cur]).toEqual([count, move, one]);
+      expect(h.app.vim.count).toBe("");
+    }
+    // A count before a key that isn't a move is dropped, not kept for the next move.
+    onText(h, "words one");
+    const here = { ...v.cur };
+    await h.keys("3", "z", "z", "j");
+    expect([h.app.vim.count, v.cur.row]).toEqual(["", here.row + 1]);
+    // f and t read their count: 2 f o, the second o after the cursor.
+    onText(h, "Second paragraph");
+    await h.keys("2", "f", "o");
+    expect([at(h), h.app.vim.count]).toEqual([NOTE.indexOf("ords one"), ""]);
+    // 1 0 j: ten rows down, the 0 a digit; then 0 to the row's start.
+    onText(h, "Read keys");
+    const top = v.cur.row;
+    await h.keys("1", "0", "j");
+    expect(v.cur.row).toBe(top + 10);
+    onText(h, "words one");
+    await h.keys("0");
+    expect(v.cur.col).toBe(0);
+  });
+  test("a count before g g or G: that line of the note", async () => {
+    const { h, v } = await open();
+    await h.keys("5", "g", "g");
+    expect(h.app.cursorLine(v)).toBe(5);
+    await h.keys("1", "0", "shift+g");
+    expect(h.app.cursorLine(v)).toBe(10);
+  });
+  test("%, ctrl+\\ and ctrl+shift+\\: to the matching bracket's cell, across lines and inside a link's text", async () => {
+    const { h } = await open();
+    for (const key of ["%", "ctrl+\\", "ctrl+shift+\\"]) {
+      onText(h, "(round");
+      await h.keys(key);
+      expect([key, at(h)]).toEqual([key, NOTE.indexOf(") and a")]);
+      await h.keys(key);
+      expect([key, at(h)]).toEqual([key, NOTE.indexOf("(round")]);
+    }
+    onText(h, "(that starts");
+    await h.keys("%");
+    expect(at(h)).toBe(NOTE.indexOf(") closed"));
+    onText(h, "(with brackets)");
+    await h.keys("%");
+    expect(at(h)).toBe(NOTE.indexOf(")](http"));
+  });
+  test("% from a word: the line's next bracket; one the read view doesn't draw lands on the next drawn cell", async () => {
+    const { h } = await open();
+    // From "here" the line has no bracket after it: as source mode says.
+    onText(h, "here.");
+    await h.keys("%");
+    expect(h.app.messages.at(-1)?.text).toBe("no bracket here or after it on the line");
+    // From "and a", the next bracket is the link's `[`, which isn't drawn; its `]` isn't either: the next drawn cell.
+    onText(h, "and a");
+    await h.keys("%");
+    expect(at(h)).toBe(NOTE.indexOf(" here."));
+  });
+  test("on a cell that maps to nothing, % does nothing", async () => {
+    const { h, v } = await open();
+    onText(h, "│ alpha");
+    expect(at(h)).toBe(-1);
+    const before = { ...v.cur };
+    const said = h.app.messages.length;
+    await h.keys("%");
+    expect([v.cur, h.app.messages.length]).toEqual([before, said]);
+  });
+  test("alt+o grows from the word to its paragraph, its section; alt+i back each step to the cursor", async () => {
+    const { h, v } = await open();
+    onText(h, "words one");
+    const start = at(h);
+    await h.keys("alt+o");
+    expect(selected(h)).toBe("words");
+    copiesWhatsShown(h);
+    const grown: string[] = [];
+    for (let k = 0; k < 2; k++) {
+      await h.keys("alt+o");
+      grown.push(selected(h));
+    }
+    expect(grown[0]).toBe("Second paragraph, words one two three.");
+    expect(grown[1]).toStartWith(
+      "Read keys\n\nFirst paragraph with (round brackets) and a link (with brackets) here.\n\n",
+    );
+    expect(grown[1]).toEndWith("Last paragraph Some note › Heading end.");
+    copiesWhatsShown(h);
+    for (let k = 0; k < 2; k++) await h.keys("alt+i");
+    expect(selected(h)).toBe("words");
+    await h.keys("alt+i");
+    expect([v.sel, at(h)]).toEqual([null, start]);
+  });
+  test("alt+o from a list item's word: its item, then the list, never a step that draws nothing more", async () => {
+    const { h } = await open();
+    onText(h, "one with");
+    const steps: string[] = [];
+    for (let k = 0; k < 3; k++) {
+      await h.keys("alt+o");
+      steps.push(selected(h));
+      copiesWhatsShown(h);
+    }
+    // By its range in the file: a bullet maps to nothing and isn't between two selected cells of its row.
+    expect(steps).toEqual(["one", "item one with words", "item one with words\nitem two"]);
+    // alt+i a step, then alt+o: the list again, grown from the item alt+i went back to.
+    await h.keys("alt+i", "alt+o");
+    expect(selected(h)).toBe("item one with words\nitem two");
+    for (const back of ["item one with words", "one"]) {
+      await h.keys("alt+i");
+      expect(selected(h)).toBe(back);
+    }
+  });
+  test("alt+o on a cell that maps to nothing: the block's rows (a table's border); alt+i the cursor again", async () => {
+    const { h } = await open();
+    onText(h, "│ alpha");
+    await h.keys("alt+o");
+    expect(selected(h)).toContain("alpha beta");
+    expect(selected(h)).toContain("Col A");
+    expect(h.app.view!.visual).toBe("line");
+    await h.keys("alt+i");
+    expect(h.app.view!.sel).toBeNull();
+  });
+  test("text objects after v: words, paragraphs, brackets, in a paragraph, a list, a table's cell and code", async () => {
+    const { h } = await open();
+    const cases: [on: string, keys: string[], want: string][] = [
+      ["words one", ["i", "w"], "words"],
+      // The space after it too, on the cursor's cell; a row's trailing blanks dropped from the copy, as before.
+      ["words one", ["a", "w"], "words"],
+      ["words one", ["i", "p"], "Second paragraph, words one two three."],
+      ["round", ["i", "("], "round brackets"],
+      ["round", ["a", "("], "(round brackets)"],
+      ["one with", ["i", "w"], "one"],
+      ["gamma", ["i", "w"], "gamma"],
+      ["const", ["i", "w"], "const"],
+      ["1 + 2", ["i", "("], "1 + 2"],
+      ["quoted", ["i", '"'], "quoted words"],
+      ["quoted", ["a", '"'], '"quoted words"'],
+      // The syntax's: a link's text; a section's, a list item's, a fenced block's and a function's by whole rows.
+      ["with brackets)", ["i", "k"], "link (with brackets)"],
+    ];
+    for (const [on, keys, want] of cases) {
+      onText(h, on);
+      await h.keys("v", ...keys);
+      expect([on, keys.join(""), selected(h)]).toEqual([on, keys.join(""), want]);
+      if (keys.join("") === "aw") expect(at(h)).toBe(NOTE.indexOf(" one two"));
+      copiesWhatsShown(h);
+      await h.keys("escape");
+    }
+    for (const [on, keys, first, last] of [
+      ["Last paragraph", ["i", "h"], "Last paragraph", "Last paragraph"],
+      ["item two", ["a", "l"], "• item two", "• item two"],
+      ["1 + 2", ["i", "o"], "const x", "}"],
+      ["return", ["a", "f"], "function add(a, b) {", "}"],
+    ] as const) {
+      onText(h, on);
+      await h.keys("v", ...keys);
+      const text = selected(h).split("\n");
+      expect([on, h.app.view!.visual, text[0], text.at(-1)]).toEqual([
+        on,
+        "line",
+        expect.stringContaining(first),
+        expect.stringContaining(last),
+      ]);
+      await h.keys("escape");
+    }
+    // In Normal mode, i still opens the lens.
+    onText(h, "words one");
+    await h.keys("i");
+    expect(h.app.view!.live).toBe(true);
+  });
+  test("a text object on a cell that maps to nothing: the block's whole rows (a table, a picture, a diagram)", async () => {
+    await loadMermaid();
+    const note = `${NOTE}\n![A picture](pic.png)\n\n${"```"}mermaid\ngraph TD\n  A[Write] --> B[Disk]\n${"```"}\n`;
+    const { h, v } = await open(note);
+    onText(h, "│ alpha");
+    await h.keys("v", "i", "w");
+    expect(v.visual).toBe("line");
+    const table = selected(h);
+    expect(table).toContain("Col A");
+    expect(table).toContain("gamma delta");
+    expect(table).not.toContain("item two");
+    await h.keys("escape");
+    const rows = h.app.currentLayout(v).lines;
+    for (const kind of ["picture", "diagram"]) {
+      const src = note.split("\n").findIndex((l) => (kind === "picture" ? l.startsWith("![") : l === "```mermaid")) + 1;
+      const row = rows.findIndex((l) => l.src === src && !l.gap);
+      expect([kind, row >= 0]).toEqual([kind, true]);
+      h.app.moveCursor(v, { row, col: 0 });
+      expect([kind, at(h)]).toEqual([kind, -1]);
+      // % does nothing there.
+      const [before, said] = [{ ...v.cur }, h.app.messages.length];
+      await h.keys("%");
+      expect([kind, v.cur, h.app.messages.length]).toEqual([kind, before, said]);
+      await h.keys("v", "a", "p");
+      expect([kind, v.visual, v.sel?.anchor.row, h.app.currentLayout(v).lines[v.cur.row]!.src]).toEqual([
+        kind,
+        "line",
+        row,
+        rows.findLast((l) => !l.gap && l.src >= src && l.src <= src + (kind === "picture" ? 0 : 3))!.src,
+      ]);
+      await h.keys("escape");
+    }
+  });
+});
+
+describe("a selection by its range in the file (KEY-D14)", () => {
+  test("in a wrapped table cell: that cell's text alone, row by row, not the other column's", async () => {
+    const note =
+      "| Name | Notes |\n| --- | --- |\n| short | a long cell whose words wrap over several rows of the table here |\n";
+    const { h, v } = await open(note, 40);
+    onText(h, "a long");
+    h.app.views.select(v, { ...v.cur }, false);
+    v.visual = "char";
+    const rows = h.app.currentLayout(v).lines.map(lineText);
+    const last = rows.findIndex((t) => t.includes("here"));
+    h.app.moveCursor(v, { row: last, col: stringWidth(rows[last]!.slice(0, rows[last]!.indexOf("here"))) + 3 });
+    const text = selected(h);
+    expect(text.split("\n").length).toBeGreaterThan(1);
+    expect(text.replace(/\s*\n\s*/g, " ")).toBe("a long cell whose words wrap over several rows of the table here");
+    expect(text).not.toContain("short");
+    expect(text).not.toContain("│");
+    copiesWhatsShown(h);
+  });
+  test("a cell slipbox draws between two selected ones is selected with them (a wikilink's ›)", async () => {
+    const { h, v } = await open();
+    onText(h, "Some note");
+    await h.keys("v");
+    onText(h, "Heading");
+    h.app.moveCursor(v, { row: v.cur.row, col: v.cur.col + "Heading".length - 1 });
+    expect(selected(h)).toBe("Some note › Heading");
+    copiesWhatsShown(h);
+  });
+  test("an end on a cell that maps to nothing, and a line-wise one: the rows and columns between", async () => {
+    const { h, v } = await open();
+    onText(h, "item two");
+    await h.keys("v");
+    onText(h, "• item one");
+    expect(selected(h)).toBe("• item one with words\n• i");
+    await h.keys("escape", "shift+v", "j");
+    expect(selected(h)).toBe("• item one with words\n• item two");
+    void v;
+  });
+});
