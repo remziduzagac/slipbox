@@ -392,7 +392,7 @@ export class Input {
     // Typing: keys are text, or typing's own (editing.ts); a key it doesn't own goes on to the keymaps (KEY-D7).
     const iv = this.app.view;
     if (this.app.region === "content" && iv?.insert) {
-      if (!this.app.pending.length && typingOwns(key, this.app.settings.keyboard)) {
+      if (this.typingTakes(key)) {
         this.ownKey = true;
         if (key === "ctrl+s") return void this.app.run("file.save");
         // Undo and redo as a desktop editor has them (DF-D15): typing goes on after them.
@@ -453,21 +453,44 @@ export class Input {
 
   /**
    * A `cmd` key as its `ctrl` twin (KEY-D11, `ctrlTwin`) when it does nothing of its own here and the twin does: in
-   * typing, or the keymaps consulted (a pane's, visual or source mode's, the normal one), on its own or after the
-   * sequence pending. `cmd+left` and every `cmd` key bound, by default or in the config, keep theirs.
+   * typing, resize mode, or the keymaps consulted (a pane's, visual or source mode's, the normal one), on its own or
+   * after the sequence pending. `cmd+left` and every `cmd` key bound, by default or in the config, keep theirs. A key
+   * awaited as a character and a jump label take neither.
    */
   private twinned(key: string): string {
     const twin = ctrlTwin(key);
-    return twin && !this.acts(key) && this.acts(twin) ? twin : key;
+    if (!twin) return key;
+    const maps = this.maps();
+    return !this.acts(key, maps) && this.acts(twin, maps) ? twin : key;
   }
 
-  /** Whether a key does something here: typing's own while typing, or bound or a sequence's start in a keymap. */
-  private acts(key: string): boolean {
-    const iv = this.app.view;
-    const typing = this.app.region === "content" && iv?.insert && !this.app.pending.length;
-    if (typing && typingOwns(key, this.app.settings.keyboard)) return true;
-    const seq = [...this.app.pending, key].join(" ");
-    return this.maps().some(({ map }) => map.lookup(seq) !== undefined || map.isPrefix(seq));
+  /** Whether a key does something here: typing's own while typing, resize mode's, or what the keymaps run or wait on
+   *  (`resolve`, as `dispatchMapped` has it). */
+  private acts(key: string, maps: ReturnType<Input["maps"]>): boolean {
+    if (this.typingTakes(key)) return true;
+    if (this.app.panels.resizeMode && !this.app.pending.length && this.app.resizeKeys.lookup(key)) return true;
+    const { hit, prefixAt } = this.resolve([...this.app.pending, key].join(" "), maps);
+    return !!hit || prefixAt >= 0;
+  }
+
+  /** Whether typing takes a key as its own: typing, with no sequence pending, a key it owns (KEY-D7). */
+  private typingTakes(key: string): boolean {
+    const typing = this.app.region === "content" && !!this.app.view?.insert && !this.app.pending.length;
+    return typing && typingOwns(key, this.app.settings.keyboard);
+  }
+
+  /**
+   * What the keymaps do with a sequence: the binding they run, and the first keymap it's a prefix in. Only keymaps at or
+   * above the one holding the binding may turn the key into a prefix: visual mode's `y` must not wait for the normal
+   * keymap's `y y`; and a prefix in a keymap above the binding's is that keymap's own: the explorer's `n n` isn't the
+   * note's `n` (find next) after a pause.
+   */
+  private resolve(seq: string, maps: ReturnType<Input["maps"]>) {
+    const at = maps.findIndex((m) => m.map.lookup(seq) !== undefined);
+    const prefixAt = maps.slice(0, at >= 0 ? at + 1 : maps.length).findIndex((m) => m.map.isPrefix(seq));
+    const hit =
+      at >= 0 && !(prefixAt >= 0 && prefixAt < at) ? { ...maps[at]!, spec: maps[at]!.map.lookup(seq) } : undefined;
+    return { hit, prefixAt };
   }
 
   /**
@@ -522,15 +545,7 @@ export class Input {
       return;
     }
     const seq = [...this.app.pending, key].join(" ");
-    const maps = this.maps();
-    const at = maps.findIndex((m) => m.map.lookup(seq) !== undefined);
-    // Only keymaps at or above the one holding the binding may turn the key into a prefix:
-    // visual mode's `y` must not wait for the normal keymap's `y y`.
-    const prefixAt = maps.slice(0, at >= 0 ? at + 1 : maps.length).findIndex((m) => m.map.isPrefix(seq));
-    // …and a prefix in a keymap above the binding's is that keymap's own: the explorer's `n n`
-    // isn't the note's `n` (find next) after a pause.
-    const hit =
-      at >= 0 && !(prefixAt >= 0 && prefixAt < at) ? { ...maps[at]!, spec: maps[at]!.map.lookup(seq) } : undefined;
+    const { hit, prefixAt } = this.resolve(seq, this.maps());
     // An operator's key starts it at once: what follows is the vim grammar's, which reads the bindings that go on from
     // it (`y s`, or a user's `d x y`: vim/operators.ts) as it reads a motion.
     if (prefixAt >= 0 && !hit?.spec?.startsWith("edit.op_")) {

@@ -36,6 +36,7 @@ const CMD = {
   b: "\x1b[98;9u",
   e: "\x1b[101;9u",
   w: "\x1b[119;9u",
+  l: "\x1b[108;9u",
   "[": "\x1b[91;9u",
   shiftP: "\x1b[112;10u",
   left: "\x1b[1;9D",
@@ -166,6 +167,24 @@ describe("the cmd keys (KEY-D11)", () => {
     expect(ran).toEqual(["cursor.line_start"]);
     expect(v.visual).toBeFalsy();
     expect(v.cur.col).toBe(0);
+  });
+
+  test("in resize mode, a cmd key [keys.resize] binds resizes: never taken for its ctrl twin, leaving the mode", async () => {
+    const { h, ran } = await app((c) => {
+      c.keys = { resize: { "cmd+l": "wider" } } as unknown as typeof c.keys;
+    });
+    const steps: string[] = [];
+    const resize = h.app.panels.resizeAction.bind(h.app.panels);
+    h.app.panels.resizeAction = (step) => {
+      steps.push(step);
+      return resize(step);
+    };
+    await h.app.run("window.resize_mode");
+    ran.length = 0;
+    await h.keys(sent(CMD.l));
+    expect(steps).toEqual(["wider"]);
+    expect(h.app.panels.resizeMode).toBe(true);
+    expect(ran).toEqual([]);
   });
 
   test("a cmd key nothing stands for is not bound, by its own name: cmd+b, and cmd+e (not the line's end)", async () => {
