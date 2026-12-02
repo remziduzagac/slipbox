@@ -385,6 +385,40 @@ describe("the palette opened from a selection while typing", () => {
     }
   });
 
+  test("reflow's and unwrap's aliases take what they read: a range, a width; other words, they say why", async () => {
+    /** The palette, `typed` after what it starts with, and enter. */
+    const ex = async (t: Awaited<ReturnType<typeof typing>>, typed: string) => {
+      await t.h.keys("ctrl+shift+p");
+      for (const ch of typed) await t.h.keys(ch === " " ? "space" : ch);
+      await t.h.keys("enter");
+    };
+    const narrow = (c: Config) => {
+      c.editor.text_width = 20;
+    };
+    // A range in the argument, as :reflow reads one.
+    const t = await typing("source", NOTE, narrow);
+    await ex(t, "reflow % 20");
+    expect(t.ran.at(-1)).toBe("edit.reflow % 20");
+    expect(t.src()).toContain("(gamma)\ndelta second line\nhere third\n\nlast para one last\npara two\n");
+    await ex(t, "unwrap 3,5");
+    expect(t.ran.at(-1)).toBe("edit.unwrap 3,5");
+    expect(line(t.src(), 3)).toBe("alpha beta (gamma) delta second line here third");
+    // Words they don't take, after a range: the command says what it takes, nothing changes.
+    const w = await typing("source");
+    await ex(w, "%unwrap 80");
+    expect(w.h.app.messages.at(-1)?.text).toBe(":unwrap takes no width (% 80)");
+    await ex(w, "%reflow wide");
+    expect(w.h.app.messages.at(-1)?.text).toMatch(/^:reflow takes a width of 1 to 1000 columns, .*\(not % wide\)$/);
+    await ex(w, "unwrap 80");
+    expect(w.h.app.messages.at(-1)?.text).toBe(":unwrap takes no width (80)");
+    await ex(w, "reflow wide");
+    expect(w.h.app.messages.at(-1)?.text).toMatch(/\(not wide\)$/);
+    w.select("gamma", "sec");
+    await ex(w, "reflow wide");
+    expect(w.h.app.messages.at(-1)?.text).toMatch(/\(not '<,'> wide\)$/);
+    expect(w.src()).toBe(NOTE);
+  });
+
   test("reflow's alias still takes a range and a width; another word after it is a name", async () => {
     const t = await typing("source");
     t.select("gamma", "last");
