@@ -146,6 +146,34 @@ describe("the read view's cursor on a character (KEY-D14)", () => {
     expect(h.app.view!.buf.source).toBe(changed);
     expect(cursorOffset(h)).toBe(changed.indexOf("target"));
   });
+  /** The file changed on disk to `changed`, as the watcher reports it. */
+  const reload = (h: Harness, file: string, changed: string) => {
+    writeFileSync(file, changed);
+    h.app.watch.applyChanges({ changes: [{ rel: "n.md", kind: "changed", isNote: true }], rescan: false });
+    h.frame();
+    expect(h.app.view!.buf.source).toBe(changed);
+  };
+  test("a reload with no heading: a line added at the top, the cursor still on its word", async () => {
+    // Line 10 holds the word; the odd lines are blank, each line of text a paragraph.
+    const note = `${Array.from({ length: 20 }, (_, i) => (i % 2 ? `Line ${i + 1} holds word${i + 1} and more.` : "")).join("\n")}\n`;
+    expect(note.split("\n")[9]).toContain("word10");
+    const { h, file } = await open(note, 60);
+    onText(h, "word10");
+    expect(cursorOffset(h)).toBe(note.indexOf("word10"));
+    const changed = `Added at the top.\n${note}`;
+    reload(h, file, changed);
+    expect(cursorOffset(h)).toBe(changed.indexOf("word10"));
+  });
+  test("a reload changing lines on both sides of the cursor: its place counted from the heading above it", async () => {
+    // Two lines added above the heading, two taken out below the cursor: the change takes in the cursor's line, whose
+    // text is the same, two lines down with its heading.
+    const note = "# Title\n\nFirst para with target in it.\n\nSecond para.\n\nThird para.\n";
+    const { h, file } = await open(note, 60);
+    onText(h, "target");
+    const changed = "Top one.\n\n# Title\n\nFirst para with target in it.\n\nThird para.\n";
+    reload(h, file, changed);
+    expect(cursorOffset(h)).toBe(changed.indexOf("target"));
+  });
   test("a records table's repeated label: a resize keeps the cursor on its own record's, not the first", async () => {
     const rec = (i: number) => `| rec${i} | some words here and there value${i} | owner${i} |`;
     const note = `# T\n\n| Name | Description of the thing | Owner of it |\n| --- | --- | --- |\n${[0, 1, 2, 3, 4].map(rec).join("\n")}\n`;

@@ -257,12 +257,15 @@ one (`shift+v`, `ctrl+l`), keep today's rows and columns (proposals, KEY-T6's). 
 
 ## MODIFIED design/tui.md § Positions (plans `3.4`, `3.5`, `3.15`)
 
-(KEY-T5.) The cursor's anchor keeps its source line, wrapped row and column (D98), and gains its place's column in
-that line where it has one, so a resize or a reload puts it back on the same character, taken to its cell as § The
-cursor says: its line moved as the anchor's line is (with the heading above it), and looked for on that line alone;
-the row and column stay the fallback where the place no longer maps. A line's rows are found by an index
-built once per layout, each source line's first and last row whose spans carry it: by the spans' lines, not the rows',
-since a row carries its first span's line and a records table's labels carry their header's.
+(KEY-T5.) The cursor's anchor keeps its source line, wrapped row and column (D98), and gains its place's column in that
+line where it has one, so a resize puts it back on the same character, taken to its cell as § The cursor says and looked
+for on its line alone; the row and column stay the fallback where the place no longer maps. A reload moves it by the
+reload's own change: the one stretch from the first character that differs to the last, as the reload finds it for its
+undo step. A place before that stretch stays where it is, and one after it moves by the lines added or removed, so the
+cursor stays on its character; a place inside it has its line moved as the anchor's line is (with the heading above it),
+as before. A line's rows are found by an index built once per layout, each source line's first and last row whose spans
+carry a place on it: by the spans' lines, not the rows', since a row carries its first span's line and a records table's
+labels carry their header's.
 
 ## MODIFIED design/rendering.md § The layout IR (plan `2.1`)
 

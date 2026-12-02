@@ -74,6 +74,20 @@ the shape's **Open** is closed.
 Proposed there for KEY-T6 to settle: a cell slipbox draws between two selected cells of its row is selected with them;
 a selection with an end on a cell that maps to nothing, and a line-wise one, keep today's rows and columns.
 
+## KEY-T5's review: what the maintainer chose (2026-12-02)
+
+KEY-T5's review found places where the build kept less than the design promised, each with more than one way to put
+right. The maintainer chose:
+
+1. **A reload moves the cursor by its own change.** The reload already finds the one stretch where the old text and the
+   new differ, from the first character that differs to the last, to make its undo step. A place before that stretch
+   stays where it is; one after it moves by the lines added or removed, so the cursor stays on its character; inside it,
+   the heading rule as before, its line moved as the heading above it is. Not chosen: the heading rule alone, which lost
+   the character when lines changed between the heading and the cursor, or in a note with no heading; a diff of the two
+   texts, which would keep the character inside the stretch too.
+
+design.md § Positions is written from it.
+
 ## The decisions it reopens
 
 Raised with the maintainer while the items were settled; each gets a dated note at consolidation (KEY-T8):
