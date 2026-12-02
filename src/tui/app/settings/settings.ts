@@ -27,10 +27,12 @@ import {
   DEFAULT_REVIEW_KEYS,
   DEFAULT_VISUAL_KEYS,
   DEFAULT_SOURCE_KEYS,
+  defaultKeysFor,
   EXPLORER_ACTIONS,
   GIT_ACTIONS,
   OUTLINE_ACTIONS,
   RESIZE_ACTIONS,
+  keyboardOf,
   parseGroup,
 } from "../../shell/input/keys.ts";
 import type { App, UiState } from "../runtime/app.ts";
@@ -48,6 +50,9 @@ export class Settings {
   /** Which file set each setting taken, for saying where one came from (the links' convention, 21.4). */
   origins: Record<string, string> = {};
   private stamps = new Map<string, number>();
+  /** The keyboard the keys follow (`[input] keyboard`, KEY-D12): a PC's `ctrl+a` selects all, a Mac's is the line's
+   *  start. Set with the keys. */
+  keyboard: "mac" | "pc" = keyboardOf("auto");
 
   // -------------------------------------------------------------------------------------------
   // Configuration: keys, theme, glyphs, and live reload.
@@ -67,8 +72,9 @@ export class Settings {
       );
     }
     this.app.leader = leader;
+    this.keyboard = keyboardOf(c.input.keyboard);
     const { visual, explorer, git, outline, footnotes, info, resize, source, ...normal } = c.keys;
-    this.app.keymap = new Keymap(DEFAULT_KEYS, normal as Record<string, string>, this.app.leader);
+    this.app.keymap = new Keymap(defaultKeysFor(this.keyboard), normal as Record<string, string>, this.app.leader);
     this.app.visualKeys = new Keymap(DEFAULT_VISUAL_KEYS, visual ?? {}, this.app.leader);
     this.app.sourceKeys = new Keymap(DEFAULT_SOURCE_KEYS, source ?? {}, this.app.leader);
     this.app.explorerKeys = new Keymap(DEFAULT_EXPLORER_KEYS, explorer ?? {}, this.app.leader);

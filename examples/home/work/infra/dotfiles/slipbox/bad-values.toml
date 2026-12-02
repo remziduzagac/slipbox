@@ -27,6 +27,7 @@ mouse = 1
 
 [input]
 which_key_delay_ms = "fast"
+keyboard = "windows"
 
 [watch]
 poll_ms = 10

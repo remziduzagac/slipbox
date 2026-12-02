@@ -1,6 +1,9 @@
+import { readFileSync, writeFileSync } from "node:fs";
 import { UNSAFE } from "../../../src/core/foundation/text/sanitize.ts";
 import { type Check, HANDBOOK, MEETING, moveTo, pos } from "../check.ts";
-import { windows, findRow, goto, lineOf, toSource } from "../support/navigation.ts";
+import { configFile, windows, findRow, goto, lineOf, toSource } from "../support/navigation.ts";
+
+const CONTACTS = "people/contacts.md";
 
 export const TERMINAL_INPUT: Check[] = [
   // --- pastes ---------------------------------------------------------------------------------
@@ -210,6 +213,46 @@ export const TERMINAL_INPUT: Check[] = [
       await s.keys("ctrl+shift+f");
       await s.see("find in every note");
       await s.keys("escape");
+    },
+  },
+  {
+    area: "navigating",
+    name: "keys: cmd+a and cmd+s as the protocol sends Cmd; ctrl+a the line's start on a Mac's keyboard, select all on a PC's",
+    covers: { cases: ["keys", "selection", "config"], commands: ["edit.select_all", "file.save", "copy.selection"] },
+    options: { open: CONTACTS, config: '[input]\nkeyboard = "mac"\n' },
+    run: async (s) => {
+      const lines = s.read(CONTACTS).split("\n");
+      const whole = () => s.read(CONTACTS).replace(/\n$/, "");
+      // Cmd as the keyboard protocol reports it, super: cmd+a is `\x1b[97;9u`. In the read view, the whole note.
+      await s.keys("super+a", "ctrl+c");
+      await s.until(
+        () => s.clipboard().includes("Contacts") && s.clipboard().includes("partners-and-names"),
+        3000,
+        "cmd+a selecting the whole note in the read view",
+      );
+      await s.keys("escape");
+      // Typing, on a Mac's keyboard: ctrl+a is the line's start, as many Mac terminals send Cmd+Left; cmd+s saves.
+      await toSource(s);
+      await goto(s, 3);
+      await s.keys("i", "end", "ctrl+a");
+      await s.type("^");
+      await s.keys("super+s");
+      await s.file(CONTACTS, (t) => t.split("\n")[2] === `^${lines[2]}`, "ctrl+a to the line's start, cmd+s saving");
+      await s.status("INSERT");
+      await s.keys("super+a", "ctrl+c");
+      await s.until(() => s.clipboard() === whole(), 3000, "cmd+a selecting all while typing");
+      // A PC's keyboard, the config saved while slipbox runs: ctrl+a selects all, while typing and in normal mode.
+      const file = configFile(s);
+      writeFileSync(file, readFileSync(file, "utf8").replace('keyboard = "mac"', 'keyboard = "pc"'));
+      await s.message("config reloaded (file changed)", 5000);
+      await s.keys("right", "ctrl+c"); // nothing selected: the line copied, so the next copy is told apart
+      await s.until(() => s.clipboard() !== whole(), 3000, "the line copied");
+      await s.keys("ctrl+a", "ctrl+c");
+      await s.until(() => s.clipboard() === whole(), 3000, "ctrl+a selecting all while typing, on a PC's keyboard");
+      await s.keys("escape", "g", "g", "y", "y");
+      await s.until(() => s.clipboard() !== whole(), 3000, "a line yanked");
+      await s.keys("ctrl+a", "ctrl+c");
+      await s.until(() => s.clipboard() === whole(), 3000, "ctrl+a selecting all in normal mode, on a PC's keyboard");
     },
   },
 ];

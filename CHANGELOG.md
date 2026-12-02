@@ -6,6 +6,14 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 
 ## [Unreleased]
 
+### Added
+
+- Every `ctrl` key works with `cmd` in its place too, while you read and while you type, where your terminal passes
+  `cmd` on: `cmd+s` saves, `cmd+z` undoes, `cmd+p` opens the switcher. A `cmd` key with a meaning of its own keeps it.
+- **Select all**: `cmd+a`, the palette, and, off macOS, `ctrl+a`, in the rendered note and while you type; `ctrl+a` was
+  the row's start there. The new setting `input.keyboard` says which keyboard you have: on a Mac's, macOS's default,
+  `ctrl+a` stays the row's start. On a Linux machine you reach from a Mac, set it to `"mac"`.
+
 ### Changed
 
 - **Breaking:** a key means the same while you read and while you type, and typing has a desktop editor's keys. Your

@@ -24,6 +24,7 @@ import {
   FOOTNOTE_ACTION_INFO,
   INFO_ACTION_INFO,
   RESIZE_ACTIONS,
+  ctrlTwin,
   keyChar,
   prettyKey,
 } from "./keys.ts";
@@ -50,11 +51,12 @@ export class Input {
   private ownKey = false;
 
   // -------------------------------------------------------------------------------------------
-  // Input. Dispatch order (decision 3.11, KEY-D7): a paste → overlay → a pane's filter → typing's own keys (the
-  // completion popup's first; with no sequence pending), a key typing doesn't own going on to resize mode, a pending
-  // sequence and the keymaps → a character awaited (f, t, r) → jump labels (labels.ts) → (in source and the lens:
-  // counts and an operator's motion around the rest, vim.ts) → resize mode → pending sequence → the focused pane's
-  // keys → visual mode's → source mode's → the normal keymap. The which-key popup shows while a sequence is pending.
+  // Input. Dispatch order (decision 3.11, KEY-D7): a paste → overlay → a pane's filter → (a `cmd` key with nothing of
+  // its own here taken as its `ctrl` twin, KEY-D11) → typing's own keys (the completion popup's first; with no sequence
+  // pending), a key typing doesn't own going on to resize mode, a pending sequence and the keymaps → a character
+  // awaited (f, t, r) → jump labels (labels.ts) → (in source and the lens: counts and an operator's motion around the
+  // rest, vim.ts) → resize mode → pending sequence → the focused pane's keys → visual mode's → source mode's → the
+  // normal keymap. The which-key popup shows while a sequence is pending.
 
   /**
    * Pasted text (bracketed paste): into the text while typing, after the cursor in normal mode
@@ -385,10 +387,12 @@ export class Input {
       !this.app.pending.length
     )
       return this.app.problems.filterKey(key);
+    // A `cmd` key with nothing of its own here: its `ctrl` twin's (KEY-D11).
+    key = this.twinned(key);
     // Typing: keys are text, or typing's own (editing.ts); a key it doesn't own goes on to the keymaps (KEY-D7).
     const iv = this.app.view;
     if (this.app.region === "content" && iv?.insert) {
-      if (!this.app.pending.length && typingOwns(key)) {
+      if (!this.app.pending.length && typingOwns(key, this.app.settings.keyboard)) {
         this.ownKey = true;
         if (key === "ctrl+s") return void this.app.run("file.save");
         // Undo and redo as a desktop editor has them (DF-D15): typing goes on after them.
@@ -445,6 +449,25 @@ export class Input {
       s.undoing = false;
       s.inInsert = true;
     }
+  }
+
+  /**
+   * A `cmd` key as its `ctrl` twin (KEY-D11, `ctrlTwin`) when it does nothing of its own here and the twin does: in
+   * typing, or the keymaps consulted (a pane's, visual or source mode's, the normal one), on its own or after the
+   * sequence pending. `cmd+left` and every `cmd` key bound, by default or in the config, keep theirs.
+   */
+  private twinned(key: string): string {
+    const twin = ctrlTwin(key);
+    return twin && !this.acts(key) && this.acts(twin) ? twin : key;
+  }
+
+  /** Whether a key does something here: typing's own while typing, or bound or a sequence's start in a keymap. */
+  private acts(key: string): boolean {
+    const iv = this.app.view;
+    const typing = this.app.region === "content" && iv?.insert && !this.app.pending.length;
+    if (typing && typingOwns(key, this.app.settings.keyboard)) return true;
+    const seq = [...this.app.pending, key].join(" ");
+    return this.maps().some(({ map }) => map.lookup(seq) !== undefined || map.isPrefix(seq));
   }
 
   /**

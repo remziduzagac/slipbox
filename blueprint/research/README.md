@@ -9,6 +9,8 @@ obtained. Research informs the decisions but decides nothing; each file's summar
   `mermaid-ascii` and the language-server libraries showed.
 - [terminal-images.md](terminal-images.md): the three image protocols, why support can't be read from `$TERM`,
   multiplexers, and the details that bite.
+- [terminal-cmd-keys.md](terminal-cmd-keys.md): which `cmd` keys kitty, Ghostty, WezTerm and iTerm2 keep, which
+  reach the program and how, and what that leaves of slipbox's `ctrl` keys with `cmd`.
 - [link-conventions.md](link-conventions.md): how other tools give a link its meaning (roots, a leading `/`, names,
   moves), and how Obsidian and zk write one.
 - [keymap-comparison.md](keymap-comparison.md): slipbox's keys beside vim's, VS Code's and Obsidian's.

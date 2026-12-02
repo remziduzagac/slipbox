@@ -232,6 +232,8 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "shift+u": "edit.redo",
   "ctrl+y": "edit.redo",
   "ctrl+s": "file.save",
+  // Select all (KEY-D12): cmd+a where the terminal passes it on, and ctrl+a with a PC's keyboard (`defaultKeysFor`).
+  "cmd+a": "edit.select_all",
   "*": "find.word_next",
   f: "cursor.find_char f",
   "shift+f": "cursor.find_char F",
@@ -401,4 +403,16 @@ for (let i = 1; i <= 9; i++) {
   DEFAULT_KEYS[`ctrl+t ${i}`] = `tab.goto ${i}`;
   DEFAULT_KEYS[`leader t ${i}`] = `tab.goto ${i}`;
   DEFAULT_KEYS[`alt+${i}`] = `tab.goto ${i}`; // VS Code's (and browsers' on Linux)
+}
+
+/** The keyboard whose conventions the keys follow (KEY-D12): `[input] keyboard`, its "auto" a Mac's on macOS. */
+export function keyboardOf(setting: string, platform: string = process.platform): "mac" | "pc" {
+  if (setting === "mac" || setting === "pc") return setting;
+  return platform === "darwin" ? "mac" : "pc";
+}
+
+/** The normal keymap's defaults for a keyboard: on a PC's, `ctrl+a` selects all; on a Mac's it stays the line's start,
+ *  as Cmd+Left arrives from many Mac terminals (D128). */
+export function defaultKeysFor(keyboard: "mac" | "pc"): Record<string, string> {
+  return keyboard === "pc" ? { ...DEFAULT_KEYS, "ctrl+a": "edit.select_all" } : DEFAULT_KEYS;
 }

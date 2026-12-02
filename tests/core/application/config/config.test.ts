@@ -351,6 +351,7 @@ describe("what manual/configuration.md promises", () => {
       ["git", "diff", "source"],
       ["git", "diff_layout", "split"],
       ["capture", "open_in", "right"],
+      ["input", "keyboard", "pc"],
     ];
     for (const [section, key, good] of keys) {
       const bad = loadConfig({ configFile: file(`[${section}]\n${key} = "bogus"\n`) });

@@ -54,7 +54,7 @@ export const DEFAULT_CONFIG: Config = {
     scrolloff: 3,
     history_limit: 100,
   },
-  input: { leader: "space", which_key: true, which_key_delay_ms: 500 },
+  input: { leader: "space", which_key: true, which_key_delay_ms: 500, keyboard: "auto" },
   lint: { enabled: "auto", command: [], follow_view: true, ignore: [] },
   capture: { location: "state", file: "scratch.md", open_in: "float" },
   git: {

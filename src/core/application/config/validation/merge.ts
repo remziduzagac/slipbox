@@ -61,6 +61,7 @@ const ENUMS: Record<string, readonly string[]> = {
   "git.diff": ["blocks", "source"],
   "git.diff_layout": ["auto", "unified", "split"],
   "lint.enabled": ["auto", "on", "off"],
+  "input.keyboard": ["auto", "mac", "pc"],
   "search.engine": ["auto", "index", "scan"],
   "diagnostics.bar": ["auto", "on", "off"],
   "diagnostics.marks": ["off", "error", "warning", "info"],

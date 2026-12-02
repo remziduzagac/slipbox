@@ -110,14 +110,15 @@ The keys the editing view's Normal mode had that the read view doesn't (KEY-D2, 
 | normal | everything else; a count before a move, in the read view | cursor, links, tabs |
 
 The other layers (overlay, filter, resize, pending, pane, floating) stay as they are. **Dispatch order:** a paste first,
-then an overlay, then a pane's filter while typing in it, then — with no sequence pending — typing's keys (the
-completion popup's and a snippet's first), a key typing doesn't own going on to the layers below; then a key awaited as
-a character, then — in the read view — a count before the rest, then resize mode's keys, then a pending sequence (so
-`ctrl+w h` while typing reaches the window keys, not the text), then the focused pane's keymap, then visual mode's, else
-a floating window's own keys, then the normal keymap. A key typing doesn't own is one with `ctrl`, `alt` or `cmd` that
-typing's keys don't name, or a function key; printable characters, `space`, `enter`, `tab`, `backspace`, `delete`,
-`escape` and the moves are typing's. `[keys.source]` goes: its keys are typing's own or the normal keymap's. Editing
-keys still do nothing in the render; the keys that start typing are the read view's (KEY-D3).
+then an overlay, then a pane's filter while typing in it, then a `cmd` key with nothing of its own taken as its `ctrl`
+twin (§ Editing), then — with no sequence pending — typing's keys (the completion popup's and a snippet's first), a key
+typing doesn't own going on to the layers below; then a key awaited as a character, then — in the read view — a count
+before the rest, then resize mode's keys, then a pending sequence (so `ctrl+w h` while typing reaches the window keys,
+not the text), then the focused pane's keymap, then visual mode's, else a floating window's own keys, then the normal
+keymap. A key typing doesn't own is one with `ctrl`, `alt` or `cmd` that typing's keys don't name, or a function key;
+printable characters, `space`, `enter`, `tab`, `backspace`, `delete`, `escape` and the moves are typing's.
+`[keys.source]` goes: its keys are typing's own or the normal keymap's. Editing keys still do nothing in the render; the
+keys that start typing are the read view's (KEY-D3).
 
 ## MODIFIED design/tui.md § Editing (plans `4.3`, `4.4`, `4.5`)
 
@@ -150,15 +151,25 @@ key has acted, wherever it acted from: the palette or find's prompt as it closes
 window keys that resize (`ctrl+w >` …) resize a step without resize mode, whose keys are typing's.
 Until KEY-T7, `escape` and `ctrl+[` still go to Normal mode, and `ctrl+c` no longer does.
 
-**Select all** (KEY-D12, KEY-T2): `edit.select_all` selects the whole text, keeping the cursor at its end.
-`cmd+a` runs it, and `ctrl+a` when `[input] keyboard` (a proposal) is `"pc"`; with `"mac"`, `ctrl+a` is the line's start
-(D128). The default, `"auto"`, is `"mac"` when slipbox runs on macOS, else `"pc"`; a Linux machine or VM reached from a
-Mac sets `"mac"`.
+**Select all** (KEY-D12, KEY-T2): `edit.select_all` selects the whole text, keeping the cursor at its end: while typing
+as typing selects, to the last line's end (a final line break ends that line); in the read view as visual mode selects
+by character, from the first row's start to the last row's end. `cmd+a` runs it, the palette too, and `ctrl+a` when
+`[input] keyboard` is `"pc"`: the normal keymap's defaults bind it, and typing passes it on to them. With `"mac"`,
+`ctrl+a` is the line's start (D128). The default, `"auto"`, is `"mac"` when slipbox runs on macOS, else `"pc"`; a Linux
+machine or VM reached from a Mac sets `"mac"`. A change to it takes effect with the config's reload.
 
-**`cmd` keys** (KEY-D11, KEY-T2): each `ctrl` key of the normal keymap and of typing is bound with `cmd` in its place
-too, unless that `cmd` key is already bound (`cmd+left` and the other arrows) or a Mac terminal sends a `ctrl` key for
-it. The terminal reports Cmd as `super` through the newer keyboard protocol slipbox turns on; a terminal that keeps a
-`cmd` key, or speaks no such protocol, never sends it, and its `ctrl` key works.
+**`cmd` keys** (KEY-D11, KEY-T2): each `ctrl` key of the keymaps (the normal one, and a pane's, visual and source
+mode's) and of typing works with `cmd` in its place too. The dispatcher, after an overlay and a pane's filter, takes a
+`cmd` key that does nothing of its own there, neither typing's nor bound or a sequence's start in the keymaps consulted
+(by default or in `[keys]`), as its `ctrl` twin, when the twin does something: `cmd+left` and the other arrows, `cmd+a`,
+and a user's `cmd` binding keep theirs, and a `cmd` key with no twin is not bound by its own name. A `cmd` key a Mac
+terminal sends as a `ctrl` key (Ghostty's `cmd+left` `^A`, `cmd+right` `^E`, `cmd+backspace` `^U`) stands for that key:
+`cmd+backspace` is `ctrl+u`. `ctrl` keys standing for something else have no `cmd` version: `ctrl+a` and `ctrl+e` (the
+`cmd` arrows) and `ctrl+[`, `ctrl+h`, `ctrl+i`, `ctrl+m`, `ctrl+j` (a terminal's escape, backspace, tab, enter and line
+feed), so `cmd+[` isn't escape. Overlays (lists, prompts) take no twins. The terminal reports Cmd as `super` through the
+newer keyboard protocol slipbox turns on; a terminal that keeps a `cmd` key, or speaks no such protocol, never sends it,
+and its `ctrl` key works. Which keys kitty, Ghostty, WezTerm and iTerm2 keep is in
+[research/terminal-cmd-keys.md](../../research/terminal-cmd-keys.md).
 
 ## MODIFIED design/tui.md § The lens: live preview (plan `4.14`)
 

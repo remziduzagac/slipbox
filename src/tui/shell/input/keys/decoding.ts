@@ -52,6 +52,37 @@ export function keyName(k: KeyLike): string {
   return canonKey([...mods, name.length === 1 ? name.toLowerCase() : name].join("+"));
 }
 
+/** `cmd` keys a Mac terminal sends as a `ctrl` key (Ghostty's defaults: Cmd+Left `^A`, Cmd+Right `^E`, Cmd+Backspace
+ *  `^U`): sent as themselves, through the keyboard protocol, they do what that key does (KEY-D11). */
+const SENT_AS: Record<string, string> = { "cmd+left": "ctrl+a", "cmd+right": "ctrl+e", "cmd+backspace": "ctrl+u" };
+
+/** `ctrl` keys with no `cmd` version: the ones standing for a Mac's Cmd arrows (D128), and a terminal's other names for
+ *  escape, backspace, tab, enter and a line feed. `cmd+[` isn't escape, nor `cmd+e` the line's end. */
+const NO_TWIN = new Set([
+  "ctrl+a",
+  "ctrl+e",
+  "ctrl+shift+a",
+  "ctrl+shift+e",
+  "ctrl+[",
+  "ctrl+h",
+  "ctrl+i",
+  "ctrl+m",
+  "ctrl+j",
+]);
+
+/**
+ * The `ctrl` key a `cmd` key stands for (KEY-D11): `ctrl` in `cmd`'s place (`cmd+s` → `ctrl+s`, `shift+cmd+p` →
+ * `ctrl+shift+p`), or the one a Mac terminal sends for it (`cmd+backspace` → `ctrl+u`). Null for a key without `cmd`,
+ * one with `ctrl` too, and a twin in `NO_TWIN`. The dispatcher runs it only where the `cmd` key does nothing of its
+ * own (input.ts).
+ */
+export function ctrlTwin(key: string): string | null {
+  if (SENT_AS[key]) return SENT_AS[key]!;
+  if (!/(^|\+)cmd\+/.test(key) || /(^|\+)ctrl\+/.test(key)) return null;
+  const twin = canonKey(`ctrl+${key.replace(/(^|\+)cmd\+/, "$1")}`);
+  return NO_TWIN.has(twin) ? null : twin;
+}
+
 /**
  * The character a key types (`shift+w` is W, `shift+9` is `(`, `shift+space` — as the kitty
  * protocol reports a shifted space — a space), or null for a named key.
