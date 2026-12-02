@@ -77,6 +77,8 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 - In iTerm2 without the kitty keyboard protocol, `option` with an arrow, `home`, `end`, `pageup` or `pagedown` is `alt`:
   `option+shift+left` selects the word before the cursor. It was read as `cmd`, and selected to the line's start.
 - `o` on an empty list item opens the next item below it. It ended the list, as `enter` there does, and opened no line.
+- In a callout, the lines of text below its title counted as the line before their own: `space n e` from the first one
+  opened the note in your editor at the callout's title.
 
 ## [0.6.0] - 2026-11-27
 

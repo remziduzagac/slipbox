@@ -355,8 +355,14 @@ function blockquote(children: RootContent[], src: number, ctx: Ctx, width: numbe
     if (titleChildren.length) titleSpans.push(...inline(titleChildren, ctx, { role, attrs: A_BOLD }, src));
     else titleSpans.push({ text: kind[0]!.toUpperCase() + kind.slice(1), role, attrs: A_BOLD });
     const body: RootContent[] = [];
+    // The body's text starts on the line after the title's: its paragraph there too, or its rows and spans would carry
+    // the title's line, each a line early after it.
+    const after =
+      nl >= 0 && first.position
+        ? { position: { ...first.position, start: { ...first.position.start, line: first.position.start.line + 1 } } }
+        : {};
     if (bodyFirst.length && textOf({ type: "paragraph", children: bodyFirst }).trim())
-      body.push({ ...first, children: bodyFirst });
+      body.push({ ...first, children: bodyFirst, ...after });
     body.push(...children.slice(1));
     // Too narrow to indent, as a quote: no bar, the title and the text keep the room.
     const narrow = width - 2 < MIN_NESTED;
