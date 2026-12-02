@@ -64,8 +64,9 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   so does `ctrl+backspace` where the terminal sends it as `ctrl+h`.
 - On a rendered note, `i` and `a` open the lens with its cursor on the character yours was on, not just on its line:
   the second `i` types before it, the second `a` after it. `ctrl+k` opens SOURCE view on that character too. The
-  cursor stays on its character when the window changes width, when the note changes on disk, and when you come back
-  from the lens or SOURCE view. On a bullet, a table's border or a picture, these keys go by the line, as before.
+  cursor stays on its character when the window changes width and when you come back from the lens or SOURCE view;
+  when the note changes on disk, it keeps its place counted from the heading above it. On a bullet, a table's border or
+  a picture, these keys go by the line, as before.
 
 ### Fixed
 

@@ -55,9 +55,10 @@ The cursor moves by the rows you see:
 The window keeps `ui.scrolloff` rows (3) between the cursor and its top and bottom edges.
 
 The cursor sits on a character of the note's text wherever the page draws it: in a heading, a table's cell, a link's
-text or a line of code. It stays on that character when the window changes width or the note changes on disk. `i` and
-`a` open the lens with its cursor on it, and `ctrl+k` opens SOURCE view on it ([Editing](editing.md)). Coming back,
-the cursor is on the character you left. On something slipbox draws itself, such as a bullet, a table's border or a
+text or a line of code. It stays on that character when the window changes width. When the note changes on disk, it
+keeps its place counted from the heading above it: as many lines below the heading, as far into the line. `i` and `a`
+open the lens with its cursor on it, and `ctrl+k` opens SOURCE view on it ([Editing](editing.md)). Coming back, the
+cursor is on the character you left. On something slipbox draws itself, such as a bullet, a table's border or a
 picture, these keys go by the cursor's line instead.
 
 To go somewhere you can see, press `s`. Every word of two letters or more and every link on the screen gets a label of
