@@ -519,6 +519,8 @@ export class Input {
     if (!v) return;
     if (app.panels.resizeMode) app.panels.resizeMode = false;
     const at = offsetOf(app, v);
+    // A command that closed typing's undo step (its `endStep`): typing goes on in a step again, as after `ctrl+z`.
+    v.buf.beginStep(at);
     if (!own && was?.view === v && (at !== was.at || v.buf.version !== was.version)) {
       v.insertFrom = at;
       afterInsertKey(app, v, "");

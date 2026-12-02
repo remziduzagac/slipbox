@@ -353,3 +353,27 @@ describe("the palette opened from a selection while typing", () => {
     expect(t.src()).toContain("(gamma)\ndelta second line\nhere third\n\nlast para one last\npara two\n");
   });
 });
+
+describe.each(MODES)("typing's undo step around a palette command, %s", (mode) => {
+  test("the keys typed after a command that ends a step are one step again, the command's before them", async () => {
+    for (const [name, keys] of [
+      ["delete the surrounding marks", ["("]],
+      ["join lines", []],
+      ["move line down", []],
+      ["unwrap paragraphs", []],
+    ] as const) {
+      const t = await typing(mode);
+      t.to("gamma", 3);
+      await t.pick(name);
+      if (keys.length) await t.h.keys(...keys);
+      const after = t.src();
+      expect(after).not.toBe(NOTE);
+      await t.h.keys("x", "y", "z");
+      await t.h.keys("ctrl+z");
+      expect(t.src()).toBe(after);
+      await t.h.keys("ctrl+z");
+      expect(t.src()).toBe(NOTE);
+      expect(t.v.insert).toBe(true);
+    }
+  });
+});

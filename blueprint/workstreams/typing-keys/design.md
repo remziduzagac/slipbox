@@ -138,7 +138,9 @@ cancelling. Their pair is the nearest around the cursor, or around all of the se
 the next out until one holds it. The cursor and the selection stay on the same text. From a selection the palette starts
 with `'<,'>` typed, and a command's name after it is matched against all the commands, run on the selection; reflow's
 alias after a range, or alone, takes only a width, so `reflow paragraphs` is the command's name. A lens grown or shrunk
-after typing is laid out again first, for the blocks the step goes by.
+after typing is laid out again first, for the blocks the step goes by. A command that ends typing's undo step (its own
+`endStep`: moving, joining, reflowing, the surrounding marks) leaves typing in a new one, as `ctrl+z` does
+(`settleTyping`): what's typed after it is one step, the command's before it (until KEY-T7's rule).
 
 **Typing's keys in detail** (KEY-T1). With nothing selected, `ctrl+c` copies the line with its break and `ctrl+x` cuts
 it (a last line without a break takes the break before it instead), the cursor on the line that takes its place, or on

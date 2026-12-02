@@ -61,6 +61,8 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 
 ### Fixed
 
+- While you type, what you type after a command, such as a line moved or lines joined, is one step to undo again.
+  Each key was undone on its own.
 - **Reflow paragraphs** typed in the palette reflows the paragraph. `reflow` was taken for its short name and
   `paragraphs` for a width, and nothing was reflowed.
 - In the lens, **Grow the lens** and **Shrink the lens** work after you type. They did nothing until typing stopped.
