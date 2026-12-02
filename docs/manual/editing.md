@@ -258,8 +258,31 @@ In code, `enter` goes a level in after an opening bracket, or after Python's or 
   ([Surrounding text](#surrounding-text))
 
 **Moving lines.** **Move line up** and **Move line down**, from the palette, move the cursor's line up or down, past
-the next one. With lines selected with `shift+v`, they move those lines. Each move is one undo step. While you type,
-`ctrl+x` and `ctrl+v` move a line too: cut it, go where it belongs, and paste it above that line.
+the next one. With lines selected, with `shift+v` or while you type, they move those lines, which stay selected. Each
+move is one undo step. While you type, `ctrl+x` and `ctrl+v` move a line too: cut it, go where it belongs, and paste it
+above that line.
+
+### Commands from the palette while you type
+
+Some editing has no key while you type. Open the palette with `f1` or `ctrl+shift+p`, type the command's name and press
+`enter`: it works on the selection, or else on the cursor's line, and you go on typing.
+
+| Command | What it does |
+| --- | --- |
+| **Join lines** | Joins the cursor's line and the next, or the selected lines, into one |
+| **Reflow paragraphs**, **Unwrap paragraphs** | Wraps the paragraph, or those the selection touches; joins them back |
+| **Toggle case** | Toggles the case of the selection, whole, or of the character after the cursor |
+| **Delete the surrounding marks** | Takes out the pair around the cursor, or the selection; asks for the mark |
+| **Change the surrounding marks** | Changes that pair: asks for its mark, then the new one |
+| **Move line up**, **Move line down** | Moves the cursor's line, or the selected lines, which stay selected |
+| **Grow the lens**, **Shrink the lens** | In the lens, a block more or less |
+| **Lens to its own size** | In the lens, the size it opens at |
+
+From a selection, the palette opens with `'<,'>` typed for the selection's lines: type the command's name after it.
+
+The surrounding marks' commands read the next key as the mark (the chip says `mark to delete?`), as `d s` and `c s` do
+([Surrounding text](#surrounding-text)); `esc` cancels and leaves the text as it was. The cursor, and the selection,
+stay on the same text.
 
 ### Selecting while you type
 
@@ -462,7 +485,7 @@ type.
 | `shift+s`, then a mark | Puts the mark's pair around it |
 | `o` | Jumps to its other end |
 | `i` or `a` with an object | Selects that object (`v i w`) |
-| `:` | Types `'<,'>` for a command on its lines |
+| `:` | Types `'<,'>` for a command on its lines; a command's name after it runs on the selection |
 | `!` | Types `:'<,'>!` to filter them through a command |
 
 A selection made with `shift` and a move, or with a drag, starts visual mode too.
@@ -773,6 +796,10 @@ matches them, and quotes on the cursor's line. In a file that isn't a Markdown n
 is, and `*`, `b`, `~` and `l` aren't found. A count before `d s` or `c s` is ignored.
 
 Each change is one step to undo, and `.` does it again. A link's target typed after `l` is part of the same step.
+
+While you type, **Delete the surrounding marks** and **Change the surrounding marks** in the palette do what `d s` and
+`c s` do, around the cursor or around the whole selection ([Commands from the palette while you
+type](#commands-from-the-palette-while-you-type)).
 
 **Typing over a selection.** With [`editor.auto_pairs`](configuration.md) on, typing a bracket, a quote or a backtick
 over a selection you made while typing puts it around the selection, instead of replacing it. In a Markdown note, `*`

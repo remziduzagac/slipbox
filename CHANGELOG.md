@@ -12,6 +12,11 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   `cmd` on: `cmd+s` saves, `cmd+z` undoes, `cmd+p` opens the switcher. A `cmd` key with a meaning of its own keeps it.
 - **Select all**: `cmd+a` and the palette, in the rendered note and while you type. The new setting `input.keyboard`
   says which keyboard you have, a Mac's or a PC's; it follows the system slipbox runs on.
+- While you type, the palette's editing commands work on the selection, or else on the cursor's line, and you go on
+  typing: **Join lines** joins the selected lines, **Toggle case** toggles the selection whole, **Move line up** and
+  **Move line down** move the selected lines and keep them selected, and **Delete the surrounding marks** and **Change
+  the surrounding marks** ask for the mark next, around the cursor or the whole selection; `esc` cancels. From a
+  selection, a command's name typed after the palette's `'<,'>` is found: `'<,'>Toggle case`.
 
 ### Changed
 
@@ -56,6 +61,9 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 
 ### Fixed
 
+- **Reflow paragraphs** typed in the palette reflows the paragraph. `reflow` was taken for its short name and
+  `paragraphs` for a width, and nothing was reflowed.
+- In the lens, **Grow the lens** and **Shrink the lens** work after you type. They did nothing until typing stopped.
 - In a terminal without the kitty keyboard protocol, `esc` pressed twice quickly while you type stops typing, as once
   does. The two arrived as `alt+esc`, and typing went on.
 - In iTerm2 without the kitty keyboard protocol, `option` with an arrow, `home`, `end`, `pageup` or `pagedown` is `alt`:

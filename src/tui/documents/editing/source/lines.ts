@@ -60,11 +60,17 @@ function selectedLines(view: View, r: [number, number]): [number, number] {
   return [first, last > first && atStart ? last - 1 : last];
 }
 
+/** The lines a selection made while typing covers, or null without one. */
+export function typedLines(app: App, view: View): [number, number] | null {
+  const r = typedSelection(app, view);
+  return r ? selectedLines(view, r) : null;
+}
+
 /**
  * Part of the text replaced, and `marks` (offsets) moved with it: those after it by what it added or took, those inside
  * it to its start or as far into the new text; one at its start stays, before what's put there.
  */
-function replaceKeeping(view: View, from: number, length: number, text: string, marks: number[]): void {
+export function replaceKeeping(view: View, from: number, length: number, text: string, marks: number[]): void {
   view.buf.edit(from, length, text);
   const to = from + length;
   for (let k = 0; k < marks.length; k++) {
@@ -129,9 +135,9 @@ export function outdentLength(line: string, size: number): number {
 }
 
 /**
- * Move the cursor's line — or, in V, the selected lines — up or down past its neighbour, one undo
- * step; the cursor (and the selection) go with them. From the render, the window switches to
- * editing first, as the other editing keys do (the lens's first press only opens it).
+ * Move the cursor's line — or, in V and while typing (KEY-D10), the selected lines — up or down past its neighbour, one
+ * undo step; the cursor (and the selection) go with them. From the render, the window switches to editing first, as
+ * the other editing keys do (the lens's first press only opens it).
  */
 export function moveLines(app: App, view: View, dir: -1 | 1): void {
   const why = cannotEdit(view);
@@ -142,9 +148,10 @@ export function moveLines(app: App, view: View, dir: -1 | 1): void {
   const lines = src.split("\n");
   const real = src.endsWith("\n") ? lines.length - 1 : lines.length; // the empty string after a final newline is no line
   const cur = offsetOf(app, view);
-  const anchor = view.sel && view.visual === "line" ? offsetAt(app, view, view.sel.anchor) : cur;
-  const a = Math.min(lineOf(view, cur), lineOf(view, anchor));
-  const b = Math.max(lineOf(view, cur), lineOf(view, anchor));
+  const typed = typedLines(app, view);
+  const anchor = view.sel && (view.visual === "line" || typed) ? offsetAt(app, view, view.sel.anchor) : cur;
+  const a = typed ? typed[0] : Math.min(lineOf(view, cur), lineOf(view, anchor));
+  const b = typed ? typed[1] : Math.max(lineOf(view, cur), lineOf(view, anchor));
   if (dir < 0 ? a <= 1 : b >= real) return;
   const starts = buf.lineStarts();
   // Each line without its break (a CRLF one's \r too), joined again with the note's own; the
@@ -163,6 +170,8 @@ export function moveLines(app: App, view: View, dir: -1 | 1): void {
   buf.beginStep(cur);
   buf.edit(from, to - from, text, cur);
   buf.endStep(cur + moveBy);
+  // A selection made while typing, kept on the lines: an end at the start of the line after them, too.
+  if (typed) return selectTyped(app, view, anchor + moveBy, cur + moveBy);
   if (view.sel && view.visual === "line") {
     placeAt(app, view, anchor + moveBy);
     view.sel = { ...view.sel, anchor: { ...view.cur } };

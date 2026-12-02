@@ -128,9 +128,17 @@ longer deletes a selection, `backspace`, `delete` and typing's other deleting ke
 `ctrl+u`, `ctrl+d`, `ctrl+delete`, `alt+delete`) do. The paragraph "Normal mode in source is vim-shaped" goes, with
 `insertRecord`'s replay for `.`. An undo step was an insert session, from `i` to `esc`; without one, a step closes when
 the cursor moves other than by typing, when a command runs, or at `escape`, as `ctrl+z` closes one now (a proposal,
-KEY-T7's to settle). The commands KEY-D10 names run from the palette on the selection, else the cursor's line; toggling
-case changes the selection whole; deleting or changing the surrounding marks asks for the mark next, as a prompt reads
-one key.
+KEY-T7's to settle). The commands KEY-D10 names run from the palette on the selection, else the cursor's line, typing
+going on after (KEY-T3): joining the lines the selection covers (one it only reaches the start of isn't one of them, as
+for `tab`), reflowing the paragraphs it touches, moving its lines, the selection kept on them; toggling case changes the
+selection whole, kept, else the character after the cursor, which the cursor then passes; deleting or changing the
+surrounding marks asks for the mark next, as a prompt reads one key (`vim.awaitChar`, read while typing as in the read
+view; the chip says `mark to delete?`, `mark to change?`, then `( to what?`), `escape` or any key not a character
+cancelling. Their pair is the nearest around the cursor, or around all of the selection: the one around its start, then
+the next out until one holds it. The cursor and the selection stay on the same text. From a selection the palette starts
+with `'<,'>` typed, and a command's name after it is matched against all the commands, run on the selection; reflow's
+alias after a range, or alone, takes only a width, so `reflow paragraphs` is the command's name. A lens grown or shrunk
+after typing is laid out again first, for the blocks the step goes by.
 
 **Typing's keys in detail** (KEY-T1). With nothing selected, `ctrl+c` copies the line with its break and `ctrl+x` cuts
 it (a last line without a break takes the break before it instead), the cursor on the line that takes its place, or on

@@ -389,8 +389,17 @@ export class Input {
       return this.app.problems.filterKey(key);
     // A `cmd` key with nothing of its own here: its `ctrl` twin's (KEY-D11).
     key = this.twinned(key);
-    // Typing: keys are text, or typing's own (editing.ts); a key it doesn't own goes on to the keymaps (KEY-D7).
     const iv = this.app.view;
+    // A command waiting for one character: f, t in the render; the surrounding marks picked while typing (KEY-D10),
+    // escape cancelling, typing going on. In source's normal mode vim.ts has it.
+    if (this.app.region === "content" && this.app.vim.awaitChar && (!editable(iv) || iv?.insert)) {
+      const f = this.app.vim.awaitChar;
+      this.app.vim.awaitChar = null;
+      const ch = keyChar(key);
+      if (ch !== null) f(ch);
+      return;
+    }
+    // Typing: keys are text, or typing's own (editing.ts); a key it doesn't own goes on to the keymaps (KEY-D7).
     if (this.app.region === "content" && iv?.insert) {
       if (this.typingTakes(key)) {
         this.ownKey = true;
@@ -418,14 +427,6 @@ export class Input {
       // read view (`ctrl+w h`, `ctrl+t n`, `ctrl+q`, the F-keys), with no count or operator around it, and not part of
       // the change `.` repeats. What it does to typing is settled once it has acted (`settleTyping`).
       return this.dispatchMapped(key);
-    }
-    // A command waiting for one character (f, t) in the render; in source vim.ts has it.
-    if (this.app.region === "content" && this.app.vim.awaitChar && !editable(iv)) {
-      const f = this.app.vim.awaitChar;
-      this.app.vim.awaitChar = null;
-      const ch = keyChar(key);
-      if (ch !== null) f(ch);
-      return;
     }
     // Jump labels showing (EG-D3): the key is the labels', in every view.
     if (this.app.labels.shown) return this.app.labels.key(key);

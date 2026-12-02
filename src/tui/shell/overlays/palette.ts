@@ -76,14 +76,19 @@ const FREE_ARG = new Set([
   "edit.reflow",
 ]);
 
-/** Commands a line range may come before, as `:'<,'>reflow` (EG-D12): the range is given them first in their argument. */
-const RANGED = new Set(["edit.reflow", "edit.unwrap"]);
+/**
+ * Commands a line range may come before, as `:'<,'>reflow` (EG-D12): the range is given them first in their argument.
+ * Each with what may follow its alias, reflow's width: other words after it are a name, matched ("reflow paragraphs").
+ */
+const RANGED: Record<string, RegExp> = { "edit.reflow": /^\d*$/, "edit.unwrap": /^$/ };
 
 /** `:'<,'>reflow 72`, `:%unwrap`: a range, then an alias of a command that takes one, then the rest; null otherwise. */
 function ranged(a: App, input: string): { alias: string; spec: string; arg: string } | null {
   const m = /^\s*('<,'>|%|\.|\d+\s*,\s*\d+)\s*([^\s\d'%.,][^\s]*)(?:\s+(.*))?$/.exec(input);
   const spec = m ? a.aliases[m[2]!] : undefined;
-  return m && spec && RANGED.has(spec) ? { alias: m[2]!, spec, arg: `${m[1]} ${m[3]?.trim() ?? ""}`.trim() } : null;
+  return m && spec && RANGED[spec]?.test(m[3]?.trim() ?? "")
+    ? { alias: m[2]!, spec, arg: `${m[1]} ${m[3]?.trim() ?? ""}`.trim() }
+    : null;
 }
 
 /** Commands in the order of core/application/commands/catalog.ts, which follows docs/manual/keys.md. */
@@ -225,6 +230,9 @@ export function openPalette(a: App, typed = ""): void {
           { label: title, detail: input.trim(), keys: ["", `:${range.alias}`], data: `${range.spec} ${range.arg}` },
         ];
       }
+      // From a selection, its range typed, then a name: the commands, run on the selection (KEY-D10).
+      const named = /^\s*'<,'>\s*(\S.*)$/.exec(input);
+      if (named) return rank(named[1]!.trim(), commandItems, (i) => [i.label, i.detail ?? ""]).map((r) => r.item);
       const m = /^(\S+)\s(.*)$/.exec(input);
       const aliasSpec = m ? a.aliases[m[1]!] : undefined;
       if (aliasSpec) {
@@ -298,7 +306,8 @@ export function openPalette(a: App, typed = ""): void {
       }
       // An argument the command doesn't take: the typing is probably a title ("zen mode"), which the
       // list picks; when nothing there matches either (:w other.md), it's said, never dropped.
-      if (arg && !argCandidates(a, spec.split(" ")[0]!) && !FREE_ARG.has(spec) && !spec.includes(" ")) {
+      const free = FREE_ARG.has(spec) && (RANGED[spec]?.test(arg ?? "") ?? true);
+      if (arg && !argCandidates(a, spec.split(" ")[0]!) && !free && !spec.includes(" ")) {
         if (a.overlay?.kind === "list" && a.overlay.filtered.some((e) => !e.item.header)) return false;
         a.overlay = null;
         a.message("warn", `:${m[1]} takes no argument (${arg} ignored)`);
