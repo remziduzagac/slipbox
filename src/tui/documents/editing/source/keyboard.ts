@@ -134,7 +134,7 @@ const TYPING_CHORDS = new Set([
  * function key — and typing's own chords. A key it doesn't own goes on to the keymaps, as in the read view: `ctrl+a`
  * too on a PC's keyboard, where the keymap has it select all (KEY-D12).
  */
-export function typingOwns(key: string, keyboard: "mac" | "pc" = "mac"): boolean {
+export function typingOwns(key: string, keyboard: "mac" | "pc"): boolean {
   if (/(^|\+)f\d{1,2}$/.test(key)) return false;
   if (key === "ctrl+a" && keyboard === "pc") return false;
   if (!/(^|\+)(ctrl|alt|cmd)\+/.test(key)) return true;

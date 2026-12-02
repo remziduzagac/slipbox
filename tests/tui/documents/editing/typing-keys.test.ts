@@ -65,47 +65,52 @@ async function typing(mode: Mode, text = NOTE, name = "t.md", height = 30, other
 
 describe("which keys typing owns (KEY-D7)", () => {
   test("text, the moves and typing's own chords are typing's; other chords and the function keys go on", () => {
-    for (const k of ["a", "shift+a", "space", "enter", "tab", "backspace", "delete", "escape", "shift+enter"])
-      expect([k, typingOwns(k)]).toEqual([k, true]);
-    for (const k of [
-      "ctrl+left",
-      "ctrl+shift+right",
-      "alt+shift+up",
-      "alt+pagedown",
-      "ctrl+l",
-      "ctrl+d",
-      "alt+delete",
-      "ctrl+enter",
-      "ctrl+]",
-      "ctrl+\\",
-      "ctrl+shift+\\",
-      "ctrl+n",
-      "alt+/",
-      "alt+o",
-    ])
-      expect([k, typingOwns(k)]).toEqual([k, true]);
-    for (const k of [
-      "ctrl+w",
-      "ctrl+t",
-      "ctrl+p",
-      "ctrl+k",
-      "ctrl+f",
-      "ctrl+r",
-      "ctrl+g",
-      "ctrl+q",
-      "ctrl+shift+f",
-      "ctrl+tab",
-      "alt+1",
-      "alt+z",
-      "f1",
-      "f3",
-      "shift+f3",
-      "f12",
-      "ctrl+.",
-    ])
-      expect([k, typingOwns(k)]).toEqual([k, false]);
+    for (const kb of ["mac", "pc"] as const) testOwns(kb);
   });
 });
+
+/** Typing's keys, alike on either keyboard: only `ctrl+a` differs (KEY-D12). */
+function testOwns(kb: "mac" | "pc"): void {
+  for (const k of ["a", "shift+a", "space", "enter", "tab", "backspace", "delete", "escape", "shift+enter"])
+    expect([kb, k, typingOwns(k, kb)]).toEqual([kb, k, true]);
+  for (const k of [
+    "ctrl+left",
+    "ctrl+shift+right",
+    "alt+shift+up",
+    "alt+pagedown",
+    "ctrl+l",
+    "ctrl+d",
+    "alt+delete",
+    "ctrl+enter",
+    "ctrl+]",
+    "ctrl+\\",
+    "ctrl+shift+\\",
+    "ctrl+n",
+    "alt+/",
+    "alt+o",
+  ])
+    expect([kb, k, typingOwns(k, kb)]).toEqual([kb, k, true]);
+  for (const k of [
+    "ctrl+w",
+    "ctrl+t",
+    "ctrl+p",
+    "ctrl+k",
+    "ctrl+f",
+    "ctrl+r",
+    "ctrl+g",
+    "ctrl+q",
+    "ctrl+shift+f",
+    "ctrl+tab",
+    "alt+1",
+    "alt+z",
+    "f1",
+    "f3",
+    "shift+f3",
+    "f12",
+    "ctrl+.",
+  ])
+    expect([kb, k, typingOwns(k, kb)]).toEqual([kb, k, false]);
+}
 
 for (const mode of ["source", "lens"] as const) {
   describe(`typing's keys in ${mode === "lens" ? "the lens" : "SOURCE view"} (KEY-D6)`, () => {
