@@ -391,13 +391,14 @@ export class Input {
     key = this.twinned(key);
     const iv = this.app.view;
     // A command waiting for one character: f, t in the render; the surrounding marks picked while typing (KEY-D10),
-    // escape cancelling, typing going on. In source's normal mode vim.ts has it.
+    // escape cancelling, typing going on, and any other key cancelling and doing what it does (ctrl+s saves). In
+    // source's normal mode vim.ts has it.
     if (this.app.region === "content" && this.app.vim.awaitChar && (!editable(iv) || iv?.insert)) {
       const f = this.app.vim.awaitChar;
       this.app.vim.awaitChar = null;
       const ch = keyChar(key);
-      if (ch !== null) f(ch);
-      return;
+      if (ch !== null) return f(ch);
+      if (!iv?.insert || key === "escape" || key === "ctrl+[") return;
     }
     // Typing: keys are text, or typing's own (editing.ts); a key it doesn't own goes on to the keymaps (KEY-D7).
     if (this.app.region === "content" && iv?.insert) {

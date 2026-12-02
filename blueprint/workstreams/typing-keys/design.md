@@ -134,16 +134,17 @@ for `tab`), the selection going once they're joined (from the last line, "no lin
 paragraphs it touches, moving its lines, the selection kept on them; toggling case changes the selection whole, kept,
 else the character after the cursor, which the cursor then passes; deleting or changing the surrounding marks asks for
 the mark next, as a prompt reads one key (`vim.awaitChar`, read while typing as in the read view; the chip says
-`mark to delete?`, `mark to change?`, then `( to what?`), `escape` or any key not a character cancelling. Their pair is
-the nearest around the cursor, or around all of the selection: the one around its start, then the next out until one
-holds it, never one after its start (quotes further on the line). The cursor and the selection stay on the same text.
-From a selection the palette starts with `'<,'>` typed, and a command's name after it is matched against all the
-commands, run on the selection; reflow's alias after a range, or alone, takes only a width, so `reflow paragraphs` is
-the command's name. Visual mode's selection, while that mode lasts (KEY-T7), is the selection too: joining takes its
-lines, toggling case its text (then out of visual mode), moving lines its lines (`selectionLines`). A lens grown or
-shrunk after typing is laid out again first, for the blocks the step goes by. A command that ends typing's undo step
-(its own `endStep`: moving, joining, reflowing, the surrounding marks) leaves typing in a new one, as `ctrl+z` does
-(`settleTyping`): what's typed after it is one step, the command's before it (until KEY-T7's rule).
+`mark to delete?`, `mark to change?`, then `( to what?`), `escape` cancelling, and any other key not a character
+cancelling and doing what it does (`ctrl+s` saves). Their pair is the nearest around the cursor, or around all of the
+selection: the one around its start, then the next out until one holds it, never one after its start (quotes further on
+the line). The cursor and the selection stay on the same text. From a selection the palette starts with `'<,'>` typed,
+and a command's name after it is matched against all the commands, run on the selection; reflow's alias after a range,
+or alone, takes only a width, so `reflow paragraphs` is the command's name. Visual mode's selection, while that mode
+lasts (KEY-T7), is the selection too: joining takes its lines, toggling case its text (then out of visual mode), moving
+lines its lines (`selectionLines`). A lens grown or shrunk after typing is laid out again first, for the blocks the step
+goes by. A command that ends typing's undo step (its own `endStep`: moving, joining, reflowing, the surrounding marks)
+leaves typing in a new one, as `ctrl+z` does (`settleTyping`): what's typed after it is one step, the command's before
+it (until KEY-T7's rule).
 
 **Typing's keys in detail** (KEY-T1). With nothing selected, `ctrl+c` copies the line with its break and `ctrl+x` cuts
 it (a last line without a break takes the break before it instead), the cursor on the line that takes its place, or on

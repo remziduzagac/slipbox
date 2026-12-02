@@ -281,8 +281,8 @@ Some editing has no key while you type. Open the palette with `f1` or `ctrl+shif
 From a selection, the palette opens with `'<,'>` typed for the selection's lines: type the command's name after it.
 
 The surrounding marks' commands read the next key as the mark (the chip says `mark to delete?`), as `d s` and `c s` do
-([Surrounding text](#surrounding-text)); `esc` cancels and leaves the text as it was. The cursor, and the selection,
-stay on the same text.
+([Surrounding text](#surrounding-text)); `esc` cancels and leaves the text as it was. Another key that isn't a mark,
+such as an arrow or `ctrl+s`, cancels too, and does what it does. The cursor, and the selection, stay on the same text.
 
 ### Selecting while you type
 

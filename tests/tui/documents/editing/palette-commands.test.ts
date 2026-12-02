@@ -299,6 +299,25 @@ describe.each(MODES)("from the palette while typing, %s", (mode) => {
       await t.typesOn();
     }
   });
+
+  test("the surrounding marks: another key cancels the mark and does what it does", async () => {
+    const t = await typing(mode);
+    t.to("gamma", 3);
+    await t.pick("change the surrounding marks");
+    await t.h.keys("left");
+    expect(t.h.app.vim.awaitChar).toBeNull();
+    expect(t.src()).toBe(NOTE);
+    expect(t.at()).toBe(t.src().indexOf("gamma") + 2);
+    // The next key is typed, not read as a mark.
+    await t.h.keys("x");
+    expect(line(t.src(), 3)).toBe("alpha beta (gaxmma) delta");
+    await t.pick("delete the surrounding marks");
+    await t.h.keys("ctrl+s");
+    expect(t.h.app.vim.awaitChar).toBeNull();
+    expect(t.ran.at(-1)).toBe("file.save");
+    expect(t.v.buf.dirty).toBe(false);
+    await t.typesOn();
+  });
 });
 
 describe("the lens's size from the palette while typing", () => {
