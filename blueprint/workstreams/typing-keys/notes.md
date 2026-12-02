@@ -85,8 +85,12 @@ right. The maintainer chose:
    the heading rule as before, its line moved as the heading above it is. Not chosen: the heading rule alone, which lost
    the character when lines changed between the heading and the cursor, or in a note with no heading; a diff of the two
    texts, which would keep the character inside the stretch too.
+2. **A records table's labels point at nothing,** as a bullet does: `i` and `a` on a label go by the record's own line,
+   as before KEY-T5, and the cursor is put back by its row and column. Not chosen: each label taking its header cell's
+   place, as KEY-T5 first built it, which opened the lens on the header row from every record and needed a resize to
+   pick the nearest of several cells holding one place.
 
-design.md § Positions is written from it.
+design.md § Positions and § The layout IR are written from these.
 
 ## The decisions it reopens
 

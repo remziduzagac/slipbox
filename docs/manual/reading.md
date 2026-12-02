@@ -59,8 +59,8 @@ text or a line of code. It stays on that character when the window changes width
 above it or only below it. A change on disk on both sides of it, or in its own text, leaves it at its place counted from
 the heading above it: as many lines below the heading, as far into the line. `i` and `a` open the lens with its cursor
 on it, and `ctrl+k` opens SOURCE view on it ([Editing](editing.md)). Coming back, the cursor is on the character you
-left. On something slipbox draws itself, such as a bullet, a table's border or a picture, these keys go by the cursor's
-line instead.
+left. On something slipbox draws itself, such as a bullet, a table's border, a picture or the column names beside a
+table drawn as records, these keys go by the cursor's line instead.
 
 To go somewhere you can see, press `s`. Every word of two letters or more and every link on the screen gets a label of
 one or two letters, in both windows of a split, and the status line says `JUMP`. Each Chinese, Japanese or Korean

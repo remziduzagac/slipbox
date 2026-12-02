@@ -174,26 +174,25 @@ describe("the read view's cursor on a character (KEY-D14)", () => {
     reload(h, file, changed);
     expect(cursorOffset(h)).toBe(changed.indexOf("target"));
   });
-  test("a records table's repeated label: a resize keeps the cursor on its own record's, not the first", async () => {
+  test("a records table's label points at nothing: a resize keeps the cursor in its record, and i opens its line", async () => {
     const rec = (i: number) => `| rec${i} | some words here and there value${i} | owner${i} |`;
     const note = `# T\n\n| Name | Description of the thing | Owner of it |\n| --- | --- | --- |\n${[0, 1, 2, 3, 4].map(rec).join("\n")}\n`;
     const { h, v } = await open(note, 30);
-    const rowWith = (text: string) => h.app.currentLayout(v).lines.findIndex((l) => lineText(l).includes(text));
+    const record = note.split("\n").indexOf(rec(3)) + 1;
     // One record a block of label and value rows: record 3's Owner label, beside its value.
-    const row = rowWith("owner3");
+    const row = h.app.currentLayout(v).lines.findIndex((l) => lineText(l).includes("owner3"));
     expect(lineText(h.app.currentLayout(v).lines[row]!)).toMatch(/^Owner/);
     h.app.moveCursor(v, { row, col: 0 });
     h.frame();
-    const label = cursorOffset(h);
-    expect(label).toBe(note.indexOf("Owner"));
+    expect(cursorOffset(h)).toBe(-1);
+    // Put back by its row and column: on its own record's rows.
     for (const width of [26, 34, 30]) {
       h.app.draw(new TextCanvas(width, 40));
-      expect([width, lineText(h.app.currentLayout(v).lines[v.cur.row]!)]).toEqual([
-        width,
-        expect.stringContaining("owner3"),
-      ]);
-      expect(cursorOffset(h)).toBe(label);
+      expect([width, h.app.currentLayout(v).lines[v.cur.row]!.src]).toEqual([width, record]);
     }
+    await h.keys("i");
+    expect(v.live).toBe(true);
+    expect(note.slice(0, offsetOf(h.app, v)).split("\n").length).toBe(record);
   });
   test("ctrl+k opens SOURCE view on the character, and back on it", async () => {
     const { h, v } = await open();

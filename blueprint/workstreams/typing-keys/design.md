@@ -257,15 +257,16 @@ one (`shift+v`, `ctrl+l`), keep today's rows and columns (proposals, KEY-T6's). 
 
 ## MODIFIED design/tui.md § Positions (plans `3.4`, `3.5`, `3.15`)
 
-(KEY-T5.) The cursor's anchor keeps its source line, wrapped row and column (D98), and gains its place's column in that
-line where it has one, so a resize puts it back on the same character, taken to its cell as § The cursor says and looked
-for on its line alone; the row and column stay the fallback where the place no longer maps. A reload moves it by the
-reload's own change: the one stretch from the first character that differs to the last, as the reload finds it for its
-undo step. A place before that stretch stays where it is, and one after it moves by the lines added or removed, so the
-cursor stays on its character; a place inside it has its line moved as the anchor's line is (with the heading above it),
-as before. A line's rows are found by an index built once per layout, each source line's first and last row whose spans
-carry a place on it: by the spans' lines, not the rows', since a row carries its first span's line and a records table's
-labels carry their header's.
+(KEY-T5.) The cursor's anchor keeps its source line, wrapped row and column (D98), and gains its place's column in
+that line where it has one, so a resize puts it back on the same character, taken to its cell as § The cursor says and
+looked for on its line alone; the row and column stay the fallback where the place no longer maps. A reload moves it
+by the reload's own change: the one stretch from the first character that differs to the last, as the reload finds it
+for its undo step. A place before that stretch stays where it is, and one after it moves by the lines added or
+removed, so the cursor stays on its character; a place inside it has its line moved as the anchor's line is (with the
+heading above it), as before. A line's rows are found by an index built once per layout, each source line's first and
+last row whose spans carry a place on it: by the spans' lines, not the rows', since a row carries its first span's
+line. A records table's labels, repeated for each record, point at nothing, as a bullet does: on one, `i` and `a` go
+by the record's own line, and the cursor is put back by its row and column.
 
 ## MODIFIED design/rendering.md § The layout IR (plan `2.1`)
 
@@ -289,13 +290,13 @@ place changing that cell alone.
 **What KEY-T5 placed, and what it left to nothing.** The render's lines are the parse's text (`parsedLines`): in a
 hostile note, its runs `tame` swapped for look-alikes at the same columns, each look-alike taking its character's place.
 Inline code over several lines is a span per line, the line break drawn as a space. A callout's title is placed after
-`[!kind]`, its body on the lines below. A records table's repeated labels each take their header cell's place. Front
-matter: a key, and a value whose drawn text is its scalar's as written (plain, or quoted without escapes, on one line),
-from the node ranges of `yaml`'s document parse; a key written twice, the pair drawn, its last. Front matter over 64 KB,
-drawn as text a line a row, is placed from each line's start. Nothing for: the space a soft break draws, a task's box, a
-wikilink's ` › ` and the space before its `^block`, a numbered footnote's number, a code block's label, a cut key's `…`,
-a front matter value drawn otherwise (a list joined, an object, a number or a date written another way, a block scalar,
-a string with escapes), TOML front matter, an embedded note's rows (another file's), an HTML `<img>`'s alt text, and a
+`[!kind]`, its body on the lines below. Front matter: a key, and a value whose drawn text is its scalar's as written
+(plain, or quoted without escapes, on one line), from the node ranges of `yaml`'s document parse; a key written twice,
+the pair drawn, its last. Front matter over 64 KB, drawn as text a line a row, is placed from each line's start. Nothing
+for: the space a soft break draws, a task's box, a wikilink's ` › ` and the space before its `^block`, a numbered
+footnote's number, a code block's label, a cut key's `…`, a front matter value drawn otherwise (a list joined, an
+object, a number or a date written another way, a block scalar, a string with escapes), TOML front matter, an embedded
+note's rows (another file's), an HTML `<img>`'s alt text, a records table's labels (repeated for each record), and a
 data file's fields, whose readers keep their lines but not their columns.
 
 ## MODIFIED design/tui.md § Screen layout (plan `3.1`) and § Compact status and task lifetimes

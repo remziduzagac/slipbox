@@ -149,6 +149,13 @@ describe("each cell drawn from the text knows where it is written; slipbox's own
     // The line break between them is drawn as a space, from nothing.
     expect(placesOf(l, "one two").slice(3, 4)).toEqual(["-"]);
   });
+  test("a table drawn as records: its labels, repeated for each record, nothing; its values where written", async () => {
+    const s = "| Name | Owner |\n| --- | --- |\n| rec0 | first owner here |\n| rec1 | second owner here |\n";
+    const l = await lay(s, 16);
+    expect(l.lines.some((_, i) => rowText(l, i).startsWith("Owner"))).toBe(true);
+    for (const nth of [0, 1]) expect(placesOf(l, "Owner", nth)).toEqual(none("Owner"));
+    expect(placesOf(l, "second")).toEqual(written(s, 4, "second"));
+  });
   test("a code block: each line as written, a tab's cells its column; not its label", async () => {
     const s = "```js\nconst x = 1;\n\tindented();\n```\n";
     const l = await lay(s);

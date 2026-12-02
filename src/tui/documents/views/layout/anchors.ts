@@ -21,15 +21,14 @@ export function rowFromAnchor(layout: Layout, anchor: Anchor, sub: number): numb
 }
 
 export function cursorFromAnchor(layout: Layout, c: CursorAnchor, insert = false): Pos {
-  const first = rowFor(layout, c.anchor);
   // On its character (KEY-D14): its line moved as the anchor's is, the cell that draws it, or, where a resize dropped
-  // it (a space at a row's edge), the next one on its line; of several drawing it (a records table's labels), the one
-  // nearest its row. Where its line draws neither, the row and column below.
+  // it (a space at a row's edge), the next one on its line. Where its line draws neither, the row and column below.
   if (c.place) {
     const line = c.place.line + lineFor(layout, c.anchor) - c.anchor.line;
-    const cell = cellOfPlace(layout, { line, column: c.place.column }, "next", true, first + c.sub);
+    const cell = cellOfPlace(layout, { line, column: c.place.column }, "next", true);
     if (cell) return cell;
   }
+  const first = rowFor(layout, c.anchor);
   const src = layout.lines[first]?.src;
   let row = first;
   for (let k = 0; k < c.sub && layout.lines[row + 1]?.src === src; k++) row++;
