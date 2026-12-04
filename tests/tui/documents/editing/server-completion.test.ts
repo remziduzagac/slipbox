@@ -298,6 +298,20 @@ describe("completion while typing (19.16)", () => {
     await h.app.languages.servers!.stopAll();
   });
 
+  test("ctrl+n, then the word typed on before the answer: the keys' ask answers for it, its words where it has none", async () => {
+    const words = (h: Harness) => (h.app.completion?.words ? shown(h) : []);
+    const root = makeVault();
+    // The server answers nothing, 300 ms late: after the next letter, and the pause's ask that letter would make.
+    writeFileSync(join(root, "a.fk"), "SLOW EMPTY alpha alpine\n");
+    const h = await harness({ root, open: "a.fk", config: served });
+    await ready(h);
+    await h.keys("o", "a", "ctrl+n", "l");
+    expect(await until(() => words(h).length > 0, 3000)).toBe(true);
+    expect(words(h)).toEqual(["alpha", "alpine"]);
+    await h.keys("escape");
+    await h.app.languages.servers!.stopAll();
+  });
+
   test("the last ask's answer stands: a pause's ask gives way to a trigger's, an older answer arriving late is dropped", async () => {
     const root = makeVault();
     writeFileSync(join(root, "a.fk"), "SLOW start\n");

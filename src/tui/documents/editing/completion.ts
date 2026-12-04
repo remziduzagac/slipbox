@@ -59,6 +59,8 @@ export function completionKey(app: App, view: View, key: string): boolean {
 let timer: ReturnType<typeof setTimeout> | null = null;
 /** Each ask's number: an answer to an older one than the last is dropped. */
 let asked = 0;
+/** ctrl+n / alt+/'s ask under way: its number, and the word it was made for. */
+let keysAsk: { mine: number; view: View; from: number } | null = null;
 /** Each signature help ask's number, likewise — and `)` closing it drops the answer on its way. An answer for an
  *  older text stands (the server's for the text at the `(`, the argument typed since): only the last ask's counts. */
 let signatureAsked = 0;
@@ -152,6 +154,9 @@ export function afterInsertKey(app: App, view: View, key: string): void {
       return;
     }
     if (c && c.view === view && c.from === from && !c.incomplete) return narrow(app, c);
+    // ctrl+n's ask under way for this word answers for what's typed since, or its words do: a pause's ask in its place
+    // would close silently on nothing.
+    if (keysAsk?.mine === asked && keysAsk.view === view && keysAsk.from === from) return;
     // A word begun: asked once typing pauses, not per key.
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
@@ -254,6 +259,7 @@ async function ask(app: App, view: View, trigger: string | null, byKeys = false)
     app.view === view &&
     mine === asked &&
     (!byKeys || wordStart(view.buf.source, offsetOf(app, view)) === from);
+  if (byKeys) keysAsk = { mine, view, from };
   app.languages.sync(view.buf);
   const params = {
     textDocument: { uri: pathToFileURL(view.buf.abs).href },
@@ -280,6 +286,7 @@ async function ask(app: App, view: View, trigger: string | null, byKeys = false)
     "completion",
   );
   if (wait) clearTimeout(wait);
+  if (keysAsk?.mine === mine) keysAsk = null;
   if (!stands()) return;
   const list = r ? (Array.isArray(r.result) ? { items: r.result, isIncomplete: false } : r.result) : null;
   app.completion = null;

@@ -37,10 +37,11 @@ the discussion's table aren't kept: the actions are named.
   Code falls back to its word list; and the same when no answer has come within a second (a request may take ten), the
   late answer then dropped where they open: it never replaces a list that's showing. Where no word fits what's typed,
   that's said, and the server's answer is still shown when it comes; empty, nothing more is said. Their ask stands while
-  typing is in the word it was made for: after `escape`, a move and typing again, neither the words nor the answer open
-  there. A list the server's answer would open by itself, after a pause or a trigger character, waits for that answer as
-  before, and closes silently when it's empty. In the list, the arrows move, and `ctrl+n` / `alt+/` step to the next,
-  back to the first after the last; `escape` closes it.
+  typing is in the word it was made for: typing on in it leaves the answer, or the words, to be for what's typed by
+  then, no pause's ask in its place; after `escape`, a move and typing again, neither opens there. A list the server's
+  answer would open by itself, after a pause or a trigger character, waits for that answer as before, and closes
+  silently when it's empty. In the list, the arrows move, and `ctrl+n` / `alt+/` step to the next, back to the first
+  after the last; `escape` closes it.
 - **Code:** `f12` the definition, `shift+f12` the references, `f2` rename, `ctrl+.` and `alt+.` the code actions,
   `alt+shift+f` format the file, `f8` / `shift+f8` the next and previous problem.
 - **Everything else:** `ctrl+p` the switcher, `ctrl+shift+p` and `f1` the palette, `ctrl+shift+o` a heading of the note,
