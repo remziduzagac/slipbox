@@ -93,6 +93,10 @@ switch. `ctrl+d` / `ctrl+u` are what vim's readers scroll with, and the second p
 **Not chosen:** the read view left as it is until the second phase: reading untouched, but those keys doing two things
 across a lens's every opening.
 
+> **Amended (2026-12-04), from the review of KEY-T1:** where a language server has the file open, `ctrl+n` and `alt+/`
+> ask it, and when it offers nothing the open files' words are offered in its place, as VS Code falls back to its word
+> list; a list that opens by itself still closes silently when empty. Not chosen: a setting to choose the source.
+
 ## KEY-D7: While typing, a key typing doesn't use goes on to the normal keys (2026-12-01)
 
 **Decision:** Typing owns printable characters and its own keys (DF-D15 and KEY-D6's); every other key goes on to the

@@ -192,6 +192,40 @@ describe("completion while typing (19.16)", () => {
     await h.app.languages.servers!.stopAll();
   });
 
+  test("ctrl+n and alt+/ where the server offers nothing: the open files' words; an ask by itself closes silently", async () => {
+    const words = (h: Harness) => (h.app.completion?.words ? shown(h) : []);
+    for (const [marker, key] of [
+      ["EMPTY", "ctrl+n"],
+      ["NOANSWER", "alt+/"],
+    ] as const) {
+      const root = makeVault();
+      writeFileSync(join(root, "a.fk"), `${marker} alpha alpine\n`);
+      const h = await harness({ root, open: "a.fk", config: served });
+      await ready(h);
+      // A word begun asks by itself after a pause: nothing comes, nothing opens, nothing's said.
+      const said = h.app.messages.length;
+      await h.keys("o", "a", "l");
+      await Bun.sleep(400);
+      expect([marker, h.app.completion, h.app.messages.length]).toEqual([marker, null, said]);
+      await h.keys(key);
+      expect(await until(() => words(h).length > 0)).toBe(true);
+      expect([marker, words(h)]).toEqual([marker, ["alpha", "alpine"]]);
+      // A word found nowhere: said, as without a server.
+      await h.keys("escape", "o", "q", "q", key);
+      expect(await until(() => h.app.messages.at(-1)?.text === "no word in the open files starts with qq")).toBe(true);
+      await h.app.languages.servers!.stopAll();
+    }
+    // Items, none of them the word typed keeps: the words too (the server offers words of three letters or more).
+    const root = makeVault();
+    writeFileSync(join(root, "a.fk"), "alpha beta qx\n");
+    const h = await harness({ root, open: "a.fk", config: served });
+    await ready(h);
+    await h.keys("o", "q", "ctrl+n");
+    expect(await until(() => words(h).length > 0)).toBe(true);
+    expect(words(h)).toEqual(["qx"]);
+    await h.app.languages.servers!.stopAll();
+  });
+
   test("the last ask's answer stands: a pause's ask gives way to a trigger's, an older answer arriving late is dropped", async () => {
     const root = makeVault();
     writeFileSync(join(root, "a.fk"), "SLOW start\n");

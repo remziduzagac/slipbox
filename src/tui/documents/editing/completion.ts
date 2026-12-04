@@ -6,7 +6,7 @@
 // their path as shown (21.9) and their full path; the one picked written as the root's convention writes it
 // (21.5) — a markdown link's path as its path and extension say, a wikilink's (`[[`) by name or path.
 // ctrl+n / alt+/ with no popup open the list that opens by itself there, or else a word from the open files' words,
-// no server asked (25.5, KEY-D6).
+// no server asked (25.5, KEY-D6); where a server answers them with nothing, the open files' words.
 
 import { pathToFileURL } from "node:url";
 import type { CompletionItem, CompletionList, SignatureHelp, TextEdit } from "vscode-languageserver-protocol";
@@ -208,7 +208,8 @@ function linkList(app: App, view: View): boolean {
 
 /**
  * ctrl+n / alt+/ while typing with no popup (KEY-D6): the list that opens by itself, opened now — a link's targets in
- * a note, the language server's in a file one serves — else the open files' words (25.5).
+ * a note, the language server's in a file one serves, the open files' words where it offers nothing — else the open
+ * files' words (25.5).
  */
 export function openSuggestions(app: App, view: View): void {
   view.sel = null;
@@ -216,7 +217,7 @@ export function openSuggestions(app: App, view: View): void {
     if (!app.completion?.shown.length) app.message("info", "no file to link to starts so");
     return;
   }
-  if (app.languages.servers?.isOpen(view.buf.abs)) return void ask(app, view, null);
+  if (app.languages.servers?.isOpen(view.buf.abs)) return void ask(app, view, null, true);
   completeWords(app, view);
 }
 
@@ -229,8 +230,12 @@ export function afterPaste(app: App): void {
   app.completion = null;
 }
 
-/** Asked of the file's servers: what goes at the cursor (`trigger`, the character that asked). */
-async function ask(app: App, view: View, trigger: string | null): Promise<void> {
+/**
+ * Asked of the file's servers: what goes at the cursor (`trigger`, the character that asked). `byKeys`: asked for with
+ * ctrl+n / alt+/, where nothing offered (no answer, no items, none the word typed keeps) gives the open files' words in
+ * its place, as VS Code falls back to its word list; an ask that opened by itself closes then, saying nothing.
+ */
+async function ask(app: App, view: View, trigger: string | null, byKeys = false): Promise<void> {
   const s = app.languages.servers!;
   // This ask stands for any waiting: a word's pause then a `.` asks once, for the `.`.
   if (timer) clearTimeout(timer);
@@ -251,20 +256,20 @@ async function ask(app: App, view: View, trigger: string | null): Promise<void> 
   );
   if (!view.insert || app.view !== view || mine !== asked) return;
   const list = r ? (Array.isArray(r.result) ? { items: r.result, isIncomplete: false } : r.result) : null;
-  if (!list?.items.length) {
-    app.completion = null;
-    return app.host.requestRender();
+  app.completion = null;
+  if (list?.items.length) {
+    const at = offsetOf(app, view);
+    app.completion = {
+      view,
+      from: wordStart(view.buf.source, at),
+      items: list.items,
+      shown: [],
+      selected: 0,
+      incomplete: list.isIncomplete,
+    };
+    narrow(app, app.completion);
   }
-  const at = offsetOf(app, view);
-  app.completion = {
-    view,
-    from: wordStart(view.buf.source, at),
-    items: list.items,
-    shown: [],
-    selected: 0,
-    incomplete: list.isIncomplete,
-  };
-  narrow(app, app.completion);
+  if (!app.completion && byKeys) completeWords(app, view);
   app.host.requestRender();
 }
 

@@ -240,6 +240,9 @@ conn.onCompletion(async (p) => {
       snippet("imp", "use(${1:it})$0", "use(it)", { additionalTextEdits: [{ range: { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } }, newText: "import x\n" }] }),
     ];
   }
+  // EMPTY: no items; NOANSWER: no answer at all.
+  if (text.includes("EMPTY")) return [];
+  if (text.includes("NOANSWER")) return null;
   // SLOW: a word's items answered late, after a trigger's asked later.
   if (text.includes("SLOW")) await new Promise((r) => setTimeout(r, 300));
   return [...new Set(text.match(/\w{3,}/g) ?? [])].map((w) => ({ label: w }));

@@ -726,7 +726,7 @@ Completion shows under the cursor as you type. It offers:
 - the open files' words, after `ctrl+n` or `alt+/` where nothing else would show
 
 `ctrl+n` and `alt+/` show the list when it hasn't shown by itself: in a link's target, the files to link to; in a code
-file, its language server's completions.
+file, its language server's completions, or the open files' words when it has none.
 
 While it shows, these keys are its own:
 
