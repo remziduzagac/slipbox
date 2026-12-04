@@ -247,6 +247,13 @@ async function ask(app: App, view: View, trigger: string | null, byKeys = false)
   if (timer) clearTimeout(timer);
   timer = null;
   const mine = ++asked;
+  // The keys' ask stands while typing is in the word it was made for: not after `esc`, a move and typing again.
+  const from = wordStart(view.buf.source, offsetOf(app, view));
+  const stands = () =>
+    view.insert &&
+    app.view === view &&
+    mine === asked &&
+    (!byKeys || wordStart(view.buf.source, offsetOf(app, view)) === from);
   app.languages.sync(view.buf);
   const params = {
     textDocument: { uri: pathToFileURL(view.buf.abs).href },
@@ -258,7 +265,7 @@ async function ask(app: App, view: View, trigger: string | null, byKeys = false)
   let tried = false;
   const wait = byKeys
     ? setTimeout(() => {
-        if (!view.insert || app.view !== view || mine !== asked) return;
+        if (!stands()) return;
         tried = true;
         completeWords(app, view);
         app.host.requestRender();
@@ -273,7 +280,7 @@ async function ask(app: App, view: View, trigger: string | null, byKeys = false)
     "completion",
   );
   if (wait) clearTimeout(wait);
-  if (!view.insert || app.view !== view || mine !== asked) return;
+  if (!stands()) return;
   const list = r ? (Array.isArray(r.result) ? { items: r.result, isIncomplete: false } : r.result) : null;
   app.completion = null;
   if (list?.items.length) {

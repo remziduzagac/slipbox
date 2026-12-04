@@ -282,6 +282,22 @@ describe("completion while typing (19.16)", () => {
     await e.app.languages.servers!.stopAll();
   });
 
+  test("ctrl+n, then esc, a move and typing again within the second: no words there, nor the server's answer", async () => {
+    const root = makeVault();
+    writeFileSync(join(root, "a.fk"), "OVERASECOND alpha alpine\nsecond line\n");
+    const h = await harness({ root, open: "a.fk", config: served });
+    await ready(h);
+    await h.keys("A", "space", "a", "l", "ctrl+n", "escape", "j", "i");
+    expect(h.app.view!.insert).toBe(true);
+    // Past the second, then past the server's answer: nothing opened on the line typing went on at.
+    await Bun.sleep(1200);
+    expect(h.app.completion).toBeNull();
+    await Bun.sleep(800);
+    expect(h.app.completion).toBeNull();
+    await h.keys("escape");
+    await h.app.languages.servers!.stopAll();
+  });
+
   test("the last ask's answer stands: a pause's ask gives way to a trigger's, an older answer arriving late is dropped", async () => {
     const root = makeVault();
     writeFileSync(join(root, "a.fk"), "SLOW start\n");
