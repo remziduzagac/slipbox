@@ -35,9 +35,11 @@ the discussion's table aren't kept: the actions are named.
   nothing would open by itself, the open files' words, as `ctrl+n` offers today. Where a language server has the file
   open and offers nothing for them (no answer, no items, or none the word typed keeps), the open files' words too, as VS
   Code falls back to its word list; and the same when no answer has come within a second (a request may take ten), the
-  late answer then dropped: it never replaces a list that's showing. A list the server's answer would open by itself,
-  after a pause or a trigger character, waits for that answer as before, and closes silently when it's empty. In the
-  list, the arrows move, and `ctrl+n` / `alt+/` step to the next, back to the first after the last; `escape` closes it.
+  late answer then dropped where they open: it never replaces a list that's showing. Where no word fits what's typed,
+  that's said, and the server's answer is still shown when it comes; empty, nothing more is said. A list the server's
+  answer would open by itself, after a pause or a trigger character, waits for that answer as before, and closes
+  silently when it's empty. In the list, the arrows move, and `ctrl+n` / `alt+/` step to the next, back to the first
+  after the last; `escape` closes it.
 - **Code:** `f12` the definition, `shift+f12` the references, `f2` rename, `ctrl+.` and `alt+.` the code actions,
   `alt+shift+f` format the file, `f8` / `shift+f8` the next and previous problem.
 - **Everything else:** `ctrl+p` the switcher, `ctrl+shift+p` and `f1` the palette, `ctrl+shift+o` a heading of the note,

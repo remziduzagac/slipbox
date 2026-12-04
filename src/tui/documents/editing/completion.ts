@@ -80,8 +80,6 @@ const WORDS = /[\p{L}\p{N}_$]{2,}/gu;
  * no word has closes it.
  */
 function completeWords(app: App, view: View): void {
-  // Asked for these: a server's ask waiting on a pause, or its answer on the way, would put its own in their place.
-  dropAsk();
   const src = view.buf.source;
   const at = offsetOf(app, view);
   const from = wordStart(src, at);
@@ -105,7 +103,10 @@ function completeWords(app: App, view: View): void {
   const c: CompletionState = { view, from, items, shown: [], selected: 0, incomplete: false, words: true };
   app.completion = c;
   narrow(app, c);
-  if (!app.completion)
+  // Shown: a server's ask waiting on a pause, or its answer on the way, would put its own in their place. None: a
+  // server's answer still to come is still welcome (ctrl+n's after its second's wait).
+  if (app.completion) dropAsk();
+  else
     app.message(
       "info",
       from < at ? `no word in the open files starts with ${src.slice(from, at)}` : "no words in the open files",
@@ -236,8 +237,9 @@ const KEYS_WAIT_MS = 1000;
 /**
  * Asked of the file's servers: what goes at the cursor (`trigger`, the character that asked). `byKeys`: asked for with
  * ctrl+n / alt+/, where nothing offered (no answer, no items, none the word typed keeps) gives the open files' words in
- * its place, as VS Code falls back to its word list, and so does no answer within a second, the late one then dropped;
- * an ask that opened by itself waits for its answer, and closes on nothing, saying nothing.
+ * its place, as VS Code falls back to its word list, and so does no answer within a second, the late one then dropped
+ * where they opened (none for the word typed, its answer is still awaited, and the words not offered twice); an ask
+ * that opened by itself waits for its answer, and closes on nothing, saying nothing.
  */
 async function ask(app: App, view: View, trigger: string | null, byKeys = false): Promise<void> {
   const s = app.languages.servers!;
@@ -251,10 +253,13 @@ async function ask(app: App, view: View, trigger: string | null, byKeys = false)
     position: app.languages.position(view),
     context: trigger ? { triggerKind: 2, triggerCharacter: trigger } : { triggerKind: 1 },
   };
-  // The keys' ask waits a second: then the words, which drop the answer on its way (it never replaces them).
+  // The keys' ask waits a second: then the words, which drop the answer on its way where they open (it never replaces
+  // them); where they don't, it's still awaited.
+  let tried = false;
   const wait = byKeys
     ? setTimeout(() => {
         if (!view.insert || app.view !== view || mine !== asked) return;
+        tried = true;
         completeWords(app, view);
         app.host.requestRender();
       }, KEYS_WAIT_MS)
@@ -283,7 +288,7 @@ async function ask(app: App, view: View, trigger: string | null, byKeys = false)
     };
     narrow(app, app.completion);
   }
-  if (!app.completion && byKeys) completeWords(app, view);
+  if (!app.completion && byKeys && !tried) completeWords(app, view);
   app.host.requestRender();
 }
 

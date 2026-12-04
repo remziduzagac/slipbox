@@ -230,7 +230,7 @@ describe("completion while typing (19.16)", () => {
     const words = (h: Harness) => (h.app.completion?.words ? shown(h) : []);
     const root = makeVault();
     // The server answers in a second and a half.
-    writeFileSync(join(root, "a.fk"), "LATE alpha alpine\n");
+    writeFileSync(join(root, "a.fk"), "OVERASECOND alpha alpine\n");
     const h = await harness({ root, open: "a.fk", config: served });
     await ready(h);
     // A word begun asks by itself: its list waits for the answer, however late.
@@ -249,6 +249,37 @@ describe("completion while typing (19.16)", () => {
     expect([h.app.completion?.words, words(h)]).toEqual([true, ["alpha", "alpine"]]);
     await h.keys("escape");
     await h.app.languages.servers!.stopAll();
+  });
+
+  test("ctrl+n's second passed with no word for what's typed: said, and the server's answer still shown when it comes", async () => {
+    const root = makeVault();
+    // The server answers in a second and a half, with the file's words: the one typed among them, which the open files'
+    // words leave out (it's the one being completed).
+    writeFileSync(join(root, "a.fk"), "OVERASECOND alpha\n");
+    const h = await harness({ root, open: "a.fk", config: served });
+    await ready(h);
+    await h.keys("o", "z", "q", "x", "ctrl+n");
+    expect(await until(() => h.app.messages.at(-1)?.text === "no word in the open files starts with zqx", 5000)).toBe(
+      true,
+    );
+    expect(h.app.completion).toBeNull();
+    expect(await until(() => shown(h).length > 0, 5000)).toBe(true);
+    expect([h.app.completion?.words, shown(h)]).toEqual([undefined, ["zqx"]]);
+    await h.keys("escape");
+    await h.app.languages.servers!.stopAll();
+    // Its answer empty when it comes: nothing more, the words not looked for, nor said, again.
+    const empty = makeVault();
+    writeFileSync(join(empty, "a.fk"), "OVERASECOND EMPTY alpha\n");
+    const e = await harness({ root: empty, open: "a.fk", config: served });
+    await ready(e);
+    await e.keys("o", "z", "q", "x", "ctrl+n");
+    expect(await until(() => e.app.messages.at(-1)?.text === "no word in the open files starts with zqx", 5000)).toBe(
+      true,
+    );
+    const said = e.app.messages.length;
+    await Bun.sleep(1200);
+    expect([e.app.completion, e.app.messages.length]).toEqual([null, said]);
+    await e.app.languages.servers!.stopAll();
   });
 
   test("the last ask's answer stands: a pause's ask gives way to a trigger's, an older answer arriving late is dropped", async () => {

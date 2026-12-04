@@ -240,12 +240,12 @@ conn.onCompletion(async (p) => {
       snippet("imp", "use(${1:it})$0", "use(it)", { additionalTextEdits: [{ range: { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } }, newText: "import x\n" }] }),
     ];
   }
-  // EMPTY: no items; NOANSWER: no answer at all.
+  // SLOW: a word's items answered late, after a trigger's asked later. OVERASECOND: past ctrl+n's wait of a second.
+  if (text.includes("SLOW")) await new Promise((r) => setTimeout(r, 300));
+  if (text.includes("OVERASECOND")) await new Promise((r) => setTimeout(r, 1500));
+  // EMPTY: no items; NOANSWER: no answer at all (each after the wait above, where there is one).
   if (text.includes("EMPTY")) return [];
   if (text.includes("NOANSWER")) return null;
-  // SLOW: a word's items answered late, after a trigger's asked later. LATE: past ctrl+n's wait of a second.
-  if (text.includes("SLOW")) await new Promise((r) => setTimeout(r, 300));
-  if (text.includes("LATE")) await new Promise((r) => setTimeout(r, 1500));
   return [...new Set(text.match(/\w{3,}/g) ?? [])].map((w) => ({ label: w }));
 });
 // Signature help: fn(a: number, b: string), its parameter by the commas typed since the `(`.
