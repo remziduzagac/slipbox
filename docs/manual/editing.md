@@ -630,7 +630,8 @@ From the command line, `slipbox task inbox.md` lists a note's tasks. `slipbox ta
 
 While you type, `ctrl+n` or `alt+/` shows the list of completions that shows by itself as you type: in a link's
 target, the files it could reach; in code, the language server's. Anywhere else, it completes the word you are typing
-from the words in your open files, and so it does in code when the language server has nothing to offer.
+from the words in your open files, and so it does in code when the language server has nothing to offer, or hasn't
+answered within a second.
 
 A list shows under the cursor. While it shows:
 

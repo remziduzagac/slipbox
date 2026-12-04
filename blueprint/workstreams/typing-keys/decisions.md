@@ -96,6 +96,9 @@ across a lens's every opening.
 > **Amended (2026-12-04), from the review of KEY-T1:** where a language server has the file open, `ctrl+n` and `alt+/`
 > ask it, and when it offers nothing the open files' words are offered in its place, as VS Code falls back to its word
 > list; a list that opens by itself still closes silently when empty. Not chosen: a setting to choose the source.
+> Added 2026-12-05: their ask waits a second, then offers the words and drops the server's late answer, since a request
+> may take ten seconds and a busy or indexing server would hold the words back that long; a list that opens by itself
+> waits as before.
 
 > **Amended (2026-12-04):** `alt+shift+home` / `alt+shift+end` select to the note's top and bottom too, in every view,
 > beside `ctrl+shift+home` / `ctrl+shift+end`, which stay: Windows Terminal always keeps those for its scrolling, and

@@ -230,10 +230,14 @@ export function afterPaste(app: App): void {
   app.completion = null;
 }
 
+/** How long ctrl+n / alt+/ wait for a server's answer before the open files' words (a request may take ten seconds). */
+const KEYS_WAIT_MS = 1000;
+
 /**
  * Asked of the file's servers: what goes at the cursor (`trigger`, the character that asked). `byKeys`: asked for with
  * ctrl+n / alt+/, where nothing offered (no answer, no items, none the word typed keeps) gives the open files' words in
- * its place, as VS Code falls back to its word list; an ask that opened by itself closes then, saying nothing.
+ * its place, as VS Code falls back to its word list, and so does no answer within a second, the late one then dropped;
+ * an ask that opened by itself waits for its answer, and closes on nothing, saying nothing.
  */
 async function ask(app: App, view: View, trigger: string | null, byKeys = false): Promise<void> {
   const s = app.languages.servers!;
@@ -247,6 +251,15 @@ async function ask(app: App, view: View, trigger: string | null, byKeys = false)
     position: app.languages.position(view),
     context: trigger ? { triggerKind: 2, triggerCharacter: trigger } : { triggerKind: 1 },
   };
+  // The keys' ask waits a second: then the words, which drop the answer on its way (it never replaces them).
+  const wait = byKeys
+    ? setTimeout(() => {
+        if (!view.insert || app.view !== view || mine !== asked) return;
+        completeWords(app, view);
+        app.host.requestRender();
+      }, KEYS_WAIT_MS)
+    : null;
+  (wait as { unref?: () => void } | null)?.unref?.();
   const r = await s.request<CompletionItem[] | CompletionList>(
     view.buf.abs,
     "textDocument/completion",
@@ -254,6 +267,7 @@ async function ask(app: App, view: View, trigger: string | null, byKeys = false)
     "completionProvider",
     "completion",
   );
+  if (wait) clearTimeout(wait);
   if (!view.insert || app.view !== view || mine !== asked) return;
   const list = r ? (Array.isArray(r.result) ? { items: r.result, isIncomplete: false } : r.result) : null;
   app.completion = null;

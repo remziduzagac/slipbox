@@ -58,10 +58,10 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   the word after; `ctrl+enter` / `ctrl+shift+enter` open a line below and above; with nothing selected, `ctrl+c` /
   `ctrl+x` copy and cut the line and `ctrl+v` puts it back above the cursor's line; `ctrl+l` selects the line; `tab`,
   `shift+tab` and `ctrl+/` act on the selected lines; `ctrl+n` and `alt+/` open the completions, the open files' words
-  where a language server has none; `ctrl+p` opens the switcher, and the previous completion is `up`; `ctrl+c` no longer
-  stops typing, `esc` does. A key typing doesn't use does what it does while you read, and you go on typing. In a
-  terminal without the kitty keyboard protocol, `ctrl+h` deletes the character before the cursor, and so does
-  `ctrl+backspace` where the terminal sends it as `ctrl+h`.
+  where a language server has none or takes over a second; `ctrl+p` opens the switcher, and the previous completion is
+  `up`; `ctrl+c` no longer stops typing, `esc` does. A key typing doesn't use does what it does while you read, and you
+  go on typing. In a terminal without the kitty keyboard protocol, `ctrl+h` deletes the character before the cursor, and
+  so does `ctrl+backspace` where the terminal sends it as `ctrl+h`.
 
 ### Fixed
 

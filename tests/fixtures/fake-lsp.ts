@@ -243,8 +243,9 @@ conn.onCompletion(async (p) => {
   // EMPTY: no items; NOANSWER: no answer at all.
   if (text.includes("EMPTY")) return [];
   if (text.includes("NOANSWER")) return null;
-  // SLOW: a word's items answered late, after a trigger's asked later.
+  // SLOW: a word's items answered late, after a trigger's asked later. LATE: past ctrl+n's wait of a second.
   if (text.includes("SLOW")) await new Promise((r) => setTimeout(r, 300));
+  if (text.includes("LATE")) await new Promise((r) => setTimeout(r, 1500));
   return [...new Set(text.match(/\w{3,}/g) ?? [])].map((w) => ({ label: w }));
 });
 // Signature help: fn(a: number, b: string), its parameter by the commas typed since the `(`.

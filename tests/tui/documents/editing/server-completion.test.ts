@@ -226,6 +226,31 @@ describe("completion while typing (19.16)", () => {
     await h.app.languages.servers!.stopAll();
   });
 
+  test("ctrl+n waits a second for the server, then the open files' words, its late answer dropped; by itself it waits", async () => {
+    const words = (h: Harness) => (h.app.completion?.words ? shown(h) : []);
+    const root = makeVault();
+    // The server answers in a second and a half.
+    writeFileSync(join(root, "a.fk"), "LATE alpha alpine\n");
+    const h = await harness({ root, open: "a.fk", config: served });
+    await ready(h);
+    // A word begun asks by itself: its list waits for the answer, however late.
+    await h.keys("o", "a", "l");
+    await Bun.sleep(1000);
+    expect(h.app.completion).toBeNull();
+    expect(await until(() => shown(h).length > 0, 5000)).toBe(true);
+    expect([h.app.completion?.words, shown(h)]).toEqual([undefined, ["alpha", "alpine"]]);
+    // ctrl+n asks too: nothing before a second, then the words, and the server's answer coming after leaves them.
+    await h.keys("escape", "o", "a", "l", "ctrl+n");
+    await Bun.sleep(300);
+    expect(h.app.completion).toBeNull();
+    expect(await until(() => words(h).length > 0, 5000)).toBe(true);
+    expect(words(h)).toEqual(["alpha", "alpine"]);
+    await Bun.sleep(1500);
+    expect([h.app.completion?.words, words(h)]).toEqual([true, ["alpha", "alpine"]]);
+    await h.keys("escape");
+    await h.app.languages.servers!.stopAll();
+  });
+
   test("the last ask's answer stands: a pause's ask gives way to a trigger's, an older answer arriving late is dropped", async () => {
     const root = makeVault();
     writeFileSync(join(root, "a.fk"), "SLOW start\n");
