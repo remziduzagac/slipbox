@@ -22,9 +22,9 @@ the discussion's table aren't kept: the actions are named.
   a page; `ctrl+g` go to a line; `ctrl+\` and `ctrl+shift+\` the matching bracket.
 - **Selecting:** `shift` with a move selects as far as it moves (KEY-D6): `ctrl+shift+left` / `ctrl+shift+right` to the
   row's ends (by word, `alt+shift+left` / `alt+shift+right`), `ctrl+shift+up` / `ctrl+shift+down` to the note's top and
-  bottom, `alt+shift+up` / `alt+shift+down` by paragraph; `ctrl+l` the line; `alt+o` / `alt+i` grow and shrink by the
-  text's structure;
-  select all (KEY-D12).
+  bottom, as `ctrl+shift+home` / `ctrl+shift+end` and `alt+shift+home` / `alt+shift+end` (Windows Terminal keeps the
+  `ctrl+shift` pair for its scrolling), `alt+shift+up` / `alt+shift+down` by paragraph; `ctrl+l` the line; `alt+o` /
+  `alt+i` grow and shrink by the text's structure; select all (KEY-D12).
 - **Editing:** `ctrl+d` and `ctrl+delete` delete to the line's end; `ctrl+backspace` to its start, as `ctrl+u` does;
   `alt+delete` the word after; `ctrl+enter` / `ctrl+shift+enter` open a line below and above; `tab` / `shift+tab` indent
   and outdent the selection, and `ctrl+]` indents it, or the line with nothing selected; `ctrl+/` comments the

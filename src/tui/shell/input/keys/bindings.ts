@@ -24,11 +24,16 @@ const MOVES: [id: string, keys: string[], extendKeys: string[]][] = [
     ["shift+end", "shift+cmd+right", "shift+ctrl+e", "shift+ctrl+right"],
   ],
   ["cursor.first_nonblank", ["^"], []],
-  ["cursor.top", ["g g", "ctrl+home", "cmd+up", "ctrl+up"], ["shift+ctrl+home", "shift+cmd+up", "shift+ctrl+up"]],
+  // alt+shift+home / end select to them too: Windows Terminal keeps ctrl+shift+home / end for its scrolling (KEY-D6).
+  [
+    "cursor.top",
+    ["g g", "ctrl+home", "cmd+up", "ctrl+up"],
+    ["shift+ctrl+home", "shift+alt+home", "shift+cmd+up", "shift+ctrl+up"],
+  ],
   [
     "cursor.bottom",
     ["shift+g", "ctrl+end", "cmd+down", "ctrl+down"],
-    ["shift+ctrl+end", "shift+cmd+down", "shift+ctrl+down"],
+    ["shift+ctrl+end", "shift+alt+end", "shift+cmd+down", "shift+ctrl+down"],
   ],
   ["cursor.heading_prev", ["[ ["], []],
   ["cursor.heading_next", ["] ]"], []],

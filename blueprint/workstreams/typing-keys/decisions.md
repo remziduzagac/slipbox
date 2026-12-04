@@ -97,6 +97,10 @@ across a lens's every opening.
 > ask it, and when it offers nothing the open files' words are offered in its place, as VS Code falls back to its word
 > list; a list that opens by itself still closes silently when empty. Not chosen: a setting to choose the source.
 
+> **Amended (2026-12-04):** `alt+shift+home` / `alt+shift+end` select to the note's top and bottom too, in every view,
+> beside `ctrl+shift+home` / `ctrl+shift+end`, which stay: Windows Terminal always keeps those for its scrolling, and
+> no terminal read takes the `alt+shift` pair while slipbox runs.
+
 ## KEY-D7: While typing, a key typing doesn't use goes on to the normal keys (2026-12-01)
 
 **Decision:** Typing owns printable characters and its own keys (DF-D15 and KEY-D6's); every other key goes on to the

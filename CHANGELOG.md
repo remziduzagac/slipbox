@@ -17,6 +17,8 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   **Move line down** move the selected lines and keep them selected, and **Delete the surrounding marks** and **Change
   the surrounding marks** ask for the mark next, around the cursor or the whole selection; `esc` cancels. From a
   selection, a command's name typed after the palette's `'<,'>` is found: `'<,'>Toggle case`.
+- `alt+shift+home` and `alt+shift+end` select to the note's top and bottom, while you read and while you type, beside
+  `ctrl+shift+home` and `ctrl+shift+end`, which Windows Terminal keeps for scrolling.
 
 ### Changed
 

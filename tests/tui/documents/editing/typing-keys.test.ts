@@ -159,6 +159,19 @@ for (const mode of ["source", "lens"] as const) {
       to("# Title\n");
       await h.keys("right", "ctrl+shift+up");
       expect(selected()).toBe("#");
+      // alt+shift+home / end as ctrl+shift+home / end, which Windows Terminal keeps for its scrolling.
+      for (const [ctrl, alt] of [
+        ["ctrl+shift+end", "alt+shift+end"],
+        ["ctrl+shift+home", "alt+shift+home"],
+      ]) {
+        to("para [x]");
+        await h.keys(ctrl!);
+        const want = selected();
+        expect(want?.length).toBeGreaterThan(10);
+        to("para [x]");
+        await h.keys(alt!);
+        expect([alt, selected()]).toEqual([alt, want]);
+      }
     });
 
     test("alt+pagedown / alt+pageup half a page; ctrl+\\ and ctrl+shift+\\ the matching bracket, back and forth", async () => {

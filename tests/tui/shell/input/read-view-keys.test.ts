@@ -108,6 +108,21 @@ describe("the read view's keys that changed (KEY-D6), and the other way each old
     expect(text()).toMatch(/^▌ Head one\n[\s\S]*a task\n\nt$/);
     await h.keys("escape", "shift+g", "ctrl+shift+up");
     expect(text()).toContain("Head one");
+    // alt+shift+end / home as ctrl+shift+end / home, which Windows Terminal keeps for its scrolling.
+    for (const [ctrl, alt] of [
+      ["ctrl+shift+end", "alt+shift+end"],
+      ["ctrl+shift+home", "alt+shift+home"],
+    ]) {
+      await onRow("para one line");
+      await h.keys("w", ctrl!);
+      const want = text();
+      expect(want).toContain(ctrl === "ctrl+shift+end" ? "a task" : "Head one");
+      await h.keys("escape");
+      await onRow("para one line");
+      await h.keys("w", alt!);
+      expect([alt, text()]).toEqual([alt, want]);
+      await h.keys("escape");
+    }
   });
 
   test("tab / shift+tab and ctrl+enter do nothing now; links keep ] l / [ l, space l t opens one in a tab", async () => {

@@ -295,7 +295,7 @@ such as an arrow or `ctrl+s`, cancels too, and does what it does. The cursor, an
 | `alt+shift+left` and `alt+shift+right` | A word |
 | `alt+shift+up` and `alt+shift+down` | A paragraph |
 | `shift+home` and `shift+end`, `ctrl+shift+left` and `ctrl+shift+right` | To the line's start and end |
-| `ctrl+shift+up` and `ctrl+shift+down` | To the note's start and end |
+| `ctrl+shift+up` and `ctrl+shift+down`, `alt+shift+home` and `alt+shift+end` | To the note's start and end |
 | `shift+pageup` and `shift+pagedown` | A page |
 
 Then:
