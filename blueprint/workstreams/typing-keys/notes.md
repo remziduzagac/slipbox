@@ -1,0 +1,73 @@
+# Notes
+
+## How it came up
+
+From 2026-11-29 slipbox's keys were gone through with the maintainer row by row: some 240 actions, each with its keys in
+the read view, the editing view's Normal mode and typing, beside VS Code's, Neovim's (0.12, no config) and Emacs's (31,
+`-Q`). The maintainer's goals: typing as capable as a desktop editor's, so nothing needs Normal mode, and the read view
+as capable as the editing view short of changing the text. Most rows ended with Normal mode made to behave as typing
+does, which led the maintainer to propose dropping modes: a rendered view and SOURCE view, the rest in which-key panels.
+
+A review of that idea found its costs: typing into the rendered view needs every rendered element mapped to its
+characters, which D134 and D147 turned down; single-key reading goes; vim's users lose their keys; and a change that
+size reverses several decisions. The maintainer then split it in two (KEY-D1): this workstream changes typing and keeps
+the read view's vim keys; the panels and the read view's own keys come second.
+
+## What was settled, in order
+
+1. The typing keys, row by row from 2026-11-29, before the split: the moves, selecting, the clipboard, finding,
+   completion, the code keys, `ctrl+w` as the window keys while typing (KEY-D6, KEY-D7).
+2. The phases (KEY-D1), and that the read view gets Normal mode's features that don't edit, the character mapping
+   included, now rather than later (KEY-D4, KEY-D5): the maintainer's call over the recommendation to leave the mapping
+   out of the first phase.
+3. `ctrl+k`: no prefix yet, the view switch everywhere (KEY-D8); `ctrl+w` the window keys while typing, as agreed.
+4. The lens's size: no keys for now, after `ctrl+=` / `ctrl+-` (the terminals' font size) and `alt+=` / `alt+-` (Option
+   on a Mac, Zellij) were looked at (KEY-D10).
+5. Half a page: `alt+pagedown` / `alt+pageup` everywhere, and the read view keeping `ctrl+d` / `ctrl+u` for now
+   (KEY-D6).
+6. The `space` commands while typing: the palette until the panels; `ctrl+t` the tab keys while typing (KEY-D7, KEY-D9).
+7. Joining, toggling case, the surrounding marks, reflowing: the palette (KEY-D10).
+8. `cmd` versions of the `ctrl` keys, after the maintainer asked whether `ctrl` on Linux and Windows and `cmd` on a Mac
+   could be had: only as extras bound everywhere, since slipbox can't see the keyboard over SSH or in a VM (KEY-D11);
+   select all (KEY-D12).
+9. The read view's new keys: Normal mode's; a text object on what maps to nothing takes the whole block (KEY-D5).
+10. The order (KEY-D13). Then, while the key list was drawn up for this design: the read view takes the typing keys'
+    meanings now (KEY-D6), and every key typing doesn't use goes on to the normal keys (KEY-D7), both the recommended
+    options.
+
+## Settled in writing the design
+
+Left to the design by the decisions and settled there, for the maintainer to confirm when the workstream is reviewed:
+
+- `g i` in the read view opens the lens where typing last stopped, beside `i`, `a` and `o` (KEY-D3).
+- `escape` while typing closes a popup, else clears the selection or find's highlights, else closes the lens.
+- The status chip shows the view alone while typing (`LENS`, `SOURCE`): one mode has nothing to tell apart.
+- An undo step without insert sessions: closed by a move that isn't typing, a command, or `escape` (a proposal,
+  KEY-T7's).
+- Select all's setting: `[input] keyboard = "auto" | "mac" | "pc"` (a proposal, KEY-T2's).
+- A `cmd` key already bound to something of its own (the `cmd` arrows) keeps it.
+- `ctrl+n` and `alt+/` where no list would open by itself: the open files' words, as `ctrl+n` offers today.
+- `space n l` and the header's Lens button open the lens typing at the cursor, as `i` does.
+
+## The decisions it reopens
+
+Raised with the maintainer while the items were settled; each gets a dated note at consolidation (KEY-T8):
+
+- **D146:** editing as a vim-shaped layer. SOURCE view stays another layout of the note; editing on it is typing alone
+  (KEY-D2).
+- **D147 and D224:** the lens still opens with the editing keys and closes on `escape`, but types at once: no Normal
+  mode in it, no second press (KEY-D2, KEY-D3).
+- **D105:** editing's layers. The operator and source layers go from the editing view; typing passes on what it doesn't
+  use (KEY-D7).
+- **D136:** modal, vim-style keys for editing. Modal in the read view alone (KEY-D2, KEY-D3).
+- **D99 and D106:** vim's meaning first, the desktop editors' `ctrl` keys next. So while reading; while typing, the
+  desktop editor's keys, a key meaning the same in both (KEY-D6). The palette is the other route for typing's chords.
+- **D128:** `ctrl+a` and `ctrl+e` as a line's start and end. They stay so on a Mac's keyboard; on a PC's, `ctrl+a`
+  selects all (KEY-D12).
+- **DF-D15:** typing's keys. `ctrl+w` no longer deletes, `ctrl+c` no longer leaves typing, `ctrl+p` no longer steps back
+  through suggestions (KEY-D6, KEY-D7).
+- **D98:** the views' anchors. The cursor's gains its offset in the line, its line and column kept as the fallback
+  (KEY-D4).
+- **D134 and D97, in part:** the read view's cursor gets a place in the source, for moving and selecting; nothing is
+  typed into the rendered text, and nothing under the cursor un-renders (KEY-D4).
+- **VB-D1:** the status chip's mode segment, the read view's alone (design.md).

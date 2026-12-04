@@ -1,0 +1,201 @@
+# Design changes
+
+Each change names the root's design section it lands in at consolidation; they're grouped by that section, the decisions
+cited in each. A task writes its text here as it does the work; the root's files change only when KEY is consolidated
+(KEY-T8), with the maintainer's approval. The decisions it changes get a dated note each then (notes.md § The decisions
+it reopens). Command ids and keys are the design; file, type and field names, the setting's name and the messages'
+wording are proposals, the tasks' to settle. Two points are left **Open**, each with the task that settles it with the
+maintainer: the mapping's shape (KEY-T4) and the lens's counters (KEY-T7). A link in the text points from here to the
+root's file; consolidation writes it relative to design/.
+
+## The keys after this workstream
+
+What changes, by view; a key not named keeps what it does today (docs/manual/keys.md). "Typing" is the lens and SOURCE
+view, which have no other mode (KEY-D2). Each `ctrl` key named also has its `cmd` version (KEY-D11). The item numbers of
+the discussion's table aren't kept: the actions are named.
+
+### Typing gains
+
+- **Moving:** `ctrl+left` / `ctrl+right` the row's start and end, beside `home` / `end` (words keep `alt+left` /
+  `alt+right` and `alt+b` / `alt+f`); `ctrl+up` / `ctrl+down` the note's top and bottom, beside `ctrl+home` /
+  `ctrl+end`; `alt+up` / `alt+down` the previous and next paragraph (in code, block); `alt+pagedown` / `alt+pageup` half
+  a page; `ctrl+g` go to a line; `ctrl+\` and `ctrl+shift+\` the matching bracket.
+- **Selecting:** `shift` with a move selects as far as it moves (KEY-D6): `ctrl+shift+left` / `ctrl+shift+right` to the
+  row's ends (by word, `alt+shift+left` / `alt+shift+right`), `ctrl+shift+up` / `ctrl+shift+down` to the note's top and
+  bottom, `alt+shift+up` / `alt+shift+down` by paragraph; `ctrl+l` the line; `alt+o` / `alt+i` grow and shrink by the
+  text's structure;
+  select all (KEY-D12).
+- **Editing:** `ctrl+d` and `ctrl+delete` delete to the line's end; `ctrl+backspace` to its start, as `ctrl+u` does;
+  `alt+delete` the word after; `ctrl+enter` / `ctrl+shift+enter` open a line below and above; `tab` / `shift+tab` indent
+  and outdent the selection, and `ctrl+]` indents it, or the line with nothing selected; `ctrl+/` comments the
+  selection.
+- **The clipboard:** with nothing selected, `ctrl+c` copies the line and `ctrl+x` cuts it.
+- **Finding:** `ctrl+f` find, `ctrl+r` find and replace, `f3` / `shift+f3` the next and previous match.
+- **Completing:** `ctrl+n` and `alt+/` open the suggestions the list shows by itself, when it hasn't opened; where
+  nothing would open by itself, the open files' words, as `ctrl+n` offers today; in the list, the
+  arrows move, and `ctrl+n` / `alt+/` step to the next, back to the first after the last; `escape` closes it.
+- **Code:** `f12` the definition, `shift+f12` the references, `f2` rename, `ctrl+.` and `alt+.` the code actions,
+  `alt+shift+f` format the file, `f8` / `shift+f8` the next and previous problem.
+- **Everything else:** `ctrl+p` the switcher, `ctrl+shift+p` and `f1` the palette, `ctrl+shift+o` a heading of the note,
+  `ctrl+shift+s` save all, `alt+z` wrap long lines, `ctrl+k` the source or the rendered view (KEY-D8), `ctrl+w` the
+  window keys, `ctrl+t` the tab keys, and any other key typing doesn't use goes on to the normal keys (KEY-D7).
+
+### Typing loses
+
+- `ctrl+w` and `ctrl+backspace` deleting the word before: `alt+backspace` does.
+- The read view's letter keys (`z =`, `] s`, `*`, `q`, `g ;`…): they type; their commands are in the palette, or a key
+  away in the read view, `escape` from the lens and `ctrl+k` from SOURCE view (KEY-D7, KEY-D9).
+- `ctrl+p` as the previous suggestion: the arrows, and `ctrl+n` / `alt+/` wrapping round.
+- `ctrl+c` with nothing selected leaving typing: `escape` closes the lens.
+- `escape` to Normal mode, and Normal mode itself (KEY-D2): `escape` closes a popup (the completion list, find, a
+  snippet's stops), else clears the selection or find's highlights, else closes the lens; in SOURCE view it never
+  leaves.
+
+### The read view gains
+
+- **Moving:** counts before its moves (`3 j`, `5 w`, `2 }`; KEY-D5); `alt+pagedown` / `alt+pageup` half a page, beside
+  `ctrl+d` / `ctrl+u` (KEY-D6); `%`, `ctrl+\` and `ctrl+shift+\` the matching bracket.
+- **Selecting:** `ctrl+l` the row; `alt+shift+up` / `alt+shift+down` by paragraph; `alt+o` / `alt+i` grow and shrink;
+  text objects after `v` (`v i w`, `v a p`; KEY-D5);
+  `ctrl+c` with nothing selected copies the row.
+- **Finding and code:** `ctrl+r` find and replace, `f3` / `shift+f3`, `f12`, `shift+f12`, `f2`, `ctrl+.` and `alt+.`,
+  `alt+shift+f`, `f8` / `shift+f8`.
+- **Everything else:** `f1` the palette, `ctrl+shift+o` a heading, `ctrl+shift+s` save all.
+
+### The read view changes (KEY-D6)
+
+- `ctrl+left` / `ctrl+right`: the previous and next word, now the row's start and end; words keep `b` / `w`, `alt+left`
+  / `alt+right`.
+- `ctrl+up` / `ctrl+down`: the previous and next paragraph, now the note's top and bottom; paragraphs keep `{` / `}`,
+  and take `alt+up` / `alt+down`.
+- `alt+up` / `alt+down`: the previous and next heading, now paragraphs; headings keep `[ [` / `] ]`.
+- `ctrl+shift+left` / `ctrl+shift+right`: selecting by word, now to the row's start and end; by word keeps
+  `alt+shift+left` / `alt+shift+right`.
+- `ctrl+shift+up` / `ctrl+shift+down`: selecting by paragraph, now to the note's top and bottom; by paragraph takes
+  `alt+shift+up` / `alt+shift+down`.
+- `tab` / `shift+tab`: the next and previous link, now nothing; links keep `] l` / `[ l`, `space l n` / `space l p`. The
+  panels settle whether `tab` steps through links again.
+- `ctrl+enter`: a link opened in a new tab, now nothing; `space l t` stays.
+- `ctrl+l`: a task ticked, now the row selected; `space n t` and a click tick it.
+- `ctrl+n`: a new note, now nothing; `space f n` and `:new` stay.
+- `ctrl+r`: redo, now find and replace; redo keeps `shift+u` and `ctrl+y`.
+- `ctrl+h` and `ctrl+backspace`: find and replace, now nothing; `ctrl+r` and `space / r`.
+- `ctrl+\`: split side by side, now the matching bracket; `ctrl+w v` and `space w v` split.
+
+### Normal mode's editing keys, and where each goes
+
+The keys the editing view's Normal mode had that the read view doesn't (KEY-D2, KEY-D10):
+
+- `i`, `a`, `shift+i`, `shift+a`, `o`, `shift+o`, `g i`: in the read view, opening the lens and typing at once (KEY-D3);
+  in the lens and SOURCE view they type.
+- `x`, `d`, `c`, `y` with a move or a text object, `s`, `shift+s`: select with `shift` and a move (or `ctrl+l`,
+  `alt+o`), then `delete`, `ctrl+x`, `ctrl+c`, or type over it.
+- `shift+d`, `shift+c`: `ctrl+d` or `ctrl+delete`, then type.
+- `p`, `shift+p`: `ctrl+v`. `u`, `ctrl+r`: `ctrl+z`, `ctrl+y`.
+- `>`, `<`: `tab` / `shift+tab` with a selection, `ctrl+]`. `g c`: `ctrl+/`.
+- `y s`: type a mark over a selection (#304). `d s`, `c s`: the palette, asking for the mark (KEY-D10).
+- `shift+j`, `g q`, `g shift+q`, `~`, `alt+shift+up` / `alt+shift+down` (moving the line), `+`, `-`, `=` (the lens's
+  size): the palette (KEY-D10).
+- `.`, `r`, a register, a count: gone with Normal mode (KEY-D10).
+
+## MODIFIED design/tui.md § Modes and dispatch
+
+(KEY-T1 and KEY-T7.) The layers lose operator and source, and insert becomes typing:
+
+| Mode | Owns keys | Examples |
+| --- | --- | --- |
+| typing | text, and typing's own keys; any other key goes on (KEY-D7) | the lens, SOURCE view |
+| a character | the next key, as a character, in the read view | after `f`, `t` |
+| visual | selection keys and text objects; movement extends; the read view only | `v`, `shift+v` |
+| normal | everything else; a count before a move, in the read view | cursor, links, tabs |
+
+The other layers (overlay, filter, resize, pending, pane, floating) stay as they are. **Dispatch order:** a paste first,
+then an overlay, then a pane's filter while typing in it, then — with no sequence pending — typing's keys (the
+completion popup's and a snippet's first), a key typing doesn't own going on to the layers below; then a key awaited as
+a character, then — in the read view — a count before the rest, then resize mode's keys, then a pending sequence (so
+`ctrl+w h` while typing reaches the window keys, not the text), then the focused pane's keymap, then visual mode's, else
+a floating window's own keys, then the normal keymap. A key typing doesn't own is one with `ctrl`, `alt` or `cmd` that
+typing's keys don't name, or a function key; printable characters, `space`, `enter`, `tab`, `backspace`, `delete`,
+`escape` and the moves are typing's. `[keys.source]` goes: its keys are typing's own or the normal keymap's. Editing
+keys still do nothing in the render; the keys that start typing are the read view's (KEY-D3).
+
+## MODIFIED design/tui.md § Editing (plans `4.3`, `4.4`, `4.5`)
+
+(KEY-T1, KEY-T2, KEY-T3, KEY-T7.) Editing is in the lens and SOURCE view, and it is typing alone: no Normal or Visual
+mode (KEY-D2). "Desktop keys while typing" (DF-D15) takes § The keys after this workstream's typing keys; `ctrl+w` no
+longer deletes a selection, `backspace`, `delete`, `ctrl+backspace`, `alt+backspace` and `ctrl+u` do. The paragraph
+"Normal mode in source is vim-shaped" goes, with `insertRecord`'s replay for `.`. An undo step was an insert session,
+from `i` to `esc`; without one, a step closes when the cursor moves other than by typing, when a command runs, or at
+`escape`, as `ctrl+z` closes one now (a proposal, KEY-T7's to settle). The commands KEY-D10 names run from the palette
+on the selection, else the cursor's line; toggling case changes the selection whole; deleting or changing the
+surrounding marks asks for the mark next, as a prompt reads one key.
+
+**Select all** (KEY-D12, KEY-T2): `edit.select_all` selects the whole text, keeping the cursor at its end.
+`cmd+a` runs it, and `ctrl+a` when `[input] keyboard` (a proposal) is `"pc"`; with `"mac"`, `ctrl+a` is the line's start
+(D128). The default, `"auto"`, is `"mac"` when slipbox runs on macOS, else `"pc"`; a Linux machine or VM reached from a
+Mac sets `"mac"`.
+
+**`cmd` keys** (KEY-D11, KEY-T2): each `ctrl` key of the normal keymap and of typing is bound with `cmd` in its place
+too, unless that `cmd` key is already bound (`cmd+left` and the other arrows) or a Mac terminal sends a `ctrl` key for
+it. The terminal reports Cmd as `super` through the newer keyboard protocol slipbox turns on; a terminal that keeps a
+`cmd` key, or speaks no such protocol, never sends it, and its `ctrl` key works.
+
+## MODIFIED design/tui.md § The lens: live preview (plan `4.14`)
+
+(KEY-T7.) **The session:** `i` `a` `o` and the other editing keys of the read view open the lens on the cursor's block
+and type at once, where they say: `i` before the cursor's character, `a` after it (KEY-D4), `shift+i` / `shift+a` at the
+line's start or end, `o` / `shift+o` on a new line below or above, `g i` where typing last stopped. No second press: the
+lens has no Normal mode. `space n l` (`:live`) and the header's Lens button open it too, typing at the cursor. `escape`
+closes a popup, then the selection, then the lens (KEY-D2); the header's Read button closes it too. The chip reads
+`LENS`. With `edit_in = "source"`, an editing key switches the window to SOURCE view and types at once, as now. "A yank
+isn't an edit: it goes on at once" goes: there's no yank in the lens; copying is `ctrl+c`.
+
+**Its counters: Open** (KEY-T7). They are vim's counts' ruler (`5j`, `d3k`), and counts leave the lens. Dropped with
+`relative_numbers = "lens"`, or kept as the read view's ruler now that counts are there, is settled with the maintainer
+when Normal mode goes.
+
+## MODIFIED design/tui.md § SOURCE view (plan `4.13`)
+
+(KEY-T7.) Normal mode's block cursor goes: SOURCE view types, with the terminal's bar cursor, from the moment it opens.
+`escape` never leaves it (KEY-D2); `ctrl+k` and the header's Read button do. A file with no rendered view opens here,
+typing at once, its Read button disabled as today.
+
+## MODIFIED design/tui.md § The cursor
+
+(KEY-T5, KEY-T6.) **Position:** a (row, column) pair as now, and the offset in the source it shows (KEY-D4), read from
+the row's map (design/rendering.md, below); on a cell that maps to nothing, no offset, and the cursor behaves as today.
+The motions gain a count: the number typed before a move runs it that many times, `0` a move when no count has begun.
+`%` goes to the matching bracket by the text (`brackets.ts`), and lands on the cell its offset maps to. **Selection:**
+`alt+o` / `alt+i` grow and shrink it by the text's structure (`visual.grow`, EG-D7), its ends mapped back to cells; text
+objects after `v` select by the text (`structure.ts`), and on a cell mapping to nothing select the block's whole rows.
+Copied text stays the rendered text: a selection's cells, not its offsets. `ctrl+d` / `ctrl+u` stay for this phase
+(KEY-D6).
+
+## MODIFIED design/tui.md § Positions (plans `3.4`, `3.5`, `3.15`)
+
+(KEY-T5.) The cursor's anchor keeps its source line, wrapped row and column (D98), and gains its offset in that line
+where it has one, so a resize or a reload puts it back on the same character; a column stays the fallback where the
+offset no longer maps.
+
+## MODIFIED design/rendering.md § The layout IR (plan `2.1`)
+
+(KEY-T4, KEY-T5.) A rendered row records, for each cell drawn from the file's text, its offset in the source, as SOURCE
+view's rows do today (`srcMap`); cells drawn by slipbox (a border, a bullet, an icon, a picture's cells, a link's hidden
+address) map to nothing. **Open** (KEY-T4): the shape — a map per row as `srcMap`, offsets carried on spans, or a lookup
+built on demand from the parse's positions — and its cost on a big note, settled with the maintainer from KEY-T4's
+research before KEY-T5 starts.
+
+## MODIFIED design/tui.md § Screen layout (plan `3.1`) and § Compact status and task lifetimes
+
+(KEY-T7.) The status chip's mode segment shows `NORMAL`, `VISUAL` or `V-LINE` in the read view; in the lens and SOURCE
+view it shows the view alone (`LENS`, `SOURCE`), which have one mode (VB-D1).
+
+## MODIFIED design/terms.md
+
+**Mode**: vim's NORMAL, VISUAL or V-LINE, the read view's; the lens and SOURCE view have none, they type (KEY-D2).
+Distinct from the window's view (VB-D1).
+
+## MODIFIED design/how-it-works.md
+
+(KEY-T7.) The file map's `vim.ts` row: counts and text objects for the read view, no operators, register or `.`;
+`editing.ts`: typing.

@@ -3,7 +3,8 @@
 Contained parts of the work, each a folder with its key in its README's H1: active and complete ones here, consolidated,
 dropped and superseded ones in `archive/`. The roadmap gives their order.
 
-- Consolidated 2026-11-02: [ORG](archive/code-organization/README.md), code organization and the final size/test ratchets.
+- Consolidated 2026-11-02: [ORG](archive/code-organization/README.md), code organization and the final size/test
+  ratchets.
 - Consolidated 2026-11-02: [ORF](archive/org-follow-ups/README.md), issue #170: all legacy caps removed, timer/fixture
   corrections, unused-code proof and focused tests with shared integration retained.
 - Draft: [ENG](execution-engine/README.md), the execution engine; not built.
@@ -15,6 +16,8 @@ dropped and superseded ones in `archive/`. The roadmap gives their order.
   and dimmed; built on 2026-11-10, its consolidation waiting for the maintainer.
 - Active: [OUT](outside-files/README.md), a file outside the vault opened where you are, editable when you named or
   picked it; settled item by item on 2026-11-25, not built yet.
+- Active: [KEY](typing-keys/README.md), typing as in a desktop editor, no Normal mode in the lens or SOURCE view, vim
+  keys in the read view only; settled item by item on 2026-12-01, not built yet.
 - Consolidated before 2026-10-26: [DOC](archive/user-docs/README.md),
   [DF](archive/doc-findings/README.md), [GR](archive/greenrepo/README.md),
   [DS](archive/docs-site/README.md), [VV](archive/vaults-and-view/README.md),

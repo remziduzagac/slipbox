@@ -774,6 +774,15 @@ Items 5 and 7 are consolidated as CIW. The remaining work is tracked in the root
   link's file keeps the read-only peek; `space v g` goes into its vault, asked; back after a restart; `:e ../x.md`
   read from the vault's top.
 
+## Typing as in a desktop editor, vim keys in the read view only
+
+*Not a phase. Settled 2026-12-01, item by item with the maintainer; accepted, not built yet.*
+
+- [ ] **[Typing as in a desktop editor, vim keys in the read view only](workstreams/typing-keys/README.md)** (KEY): the
+  lens and SOURCE view type every key, with VS Code's keys and their `cmd` versions, no Normal mode; a key the typing
+  keys use means the same in the read view; the read view keeps vim's keys and gains counts, `%`, growing and shrinking
+  and text objects, its cursor on the file's characters. The first of two phases; the which-key panels are the second.
+
 ## Later
 
 Agreed, but not scheduled.
