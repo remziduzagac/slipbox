@@ -177,7 +177,9 @@ by character, from the first row's start to the last row's end. `cmd+a` runs it,
 `[input] keyboard` is `"pc"`: the normal keymap's defaults bind it, and typing passes it on to them. Its `shift` pair,
 `ctrl+shift+a`, is then no move's: the keymap's defaults leave it out, and typing passes it on. With `"mac"`, `ctrl+a`
 is the line's start (D128), and `ctrl+shift+a` selects to it. The default, `"auto"`, is `"mac"` when slipbox runs on
-macOS, else `"pc"`; a Linux machine or VM reached from a Mac sets `"mac"`. A change to it takes effect with the config's
+macOS or over SSH (`SSH_CONNECTION`, `SSH_CLIENT` or `SSH_TTY` set, as slipbox tells SSH elsewhere: the host then says
+nothing of the keyboard), else `"pc"`; a PC reaching slipbox over SSH sets `"pc"` for `ctrl+a` to select all, and until
+then has `cmd+a`, the palette and `ctrl+home` then `shift+ctrl+end`. A change to it takes effect with the config's
 reload.
 
 **`cmd` keys** (KEY-D11, KEY-T2): each `ctrl` key of the keymaps (the normal one, and a pane's, visual and source

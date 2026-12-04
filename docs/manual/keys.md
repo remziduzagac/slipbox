@@ -1301,8 +1301,8 @@ Where a `cmd` key doesn't arrive, its `ctrl` key does.
 
 **A Mac's keyboard or a PC's.** On a PC's keyboard, `ctrl+a` selects everything, as in any PC app. On a Mac's, it goes
 to the line's start, since many Mac terminals send it for `cmd+left`, and `cmd+a` selects everything. slipbox takes a
-Mac's keyboard when it runs on macOS, and a PC's otherwise. On a Linux machine you reach from a Mac, say so with
-[`input.keyboard = "mac"`](configuration.md).
+Mac's keyboard when it runs on macOS or you reach it over SSH, and a PC's otherwise. From a PC over SSH, say so with
+[`input.keyboard = "pc"`](configuration.md).
 
 **Same key, two names.**
 

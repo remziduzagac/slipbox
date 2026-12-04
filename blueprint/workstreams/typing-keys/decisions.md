@@ -182,6 +182,12 @@ keyboard it's the key everyone expects.
 **Not chosen:** `ctrl+shift+a`: it arrives only with the newer keyboard protocol, and GNOME Terminal is thought to take
 it for its own select all (unchecked).
 
+> **Amended (2026-12-04), from the review of KEY-T2:** the setting's start, `"auto"`, is a Mac's keyboard over SSH too,
+> since the host then says nothing of the keyboard, and a Mac's keyboard reaching a Linux machine is the case the
+> setting was set by hand for. The cost accepted: a PC's keyboard over SSH has `ctrl+a` as the row's start until it
+> sets `"pc"`; select all stays `cmd+a`, the palette and `ctrl+home` then `shift+ctrl+end`. `"mac"` and `"pc"` set by
+> hand are unchanged.
+
 ## KEY-D13: The order: the typing keys and the read view's mapping first, Normal mode out last (2026-12-01)
 
 **Decision:** Two tracks first, each task shipped on its own: the typing keys and their collisions, the `cmd` keys and

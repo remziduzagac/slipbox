@@ -30,6 +30,8 @@ export function makeSandbox(): string {
   delete process.env.SLIPBOX_CONFIG; // it would win over XDG_CONFIG_HOME: never the developer's own config
   process.env.SLIPBOX_CLIPBOARD = "file"; // copies never reach the developer's clipboard
   delete process.env.NO_COLOR;
+  // Not over SSH, as CI isn't: "auto" would make the keyboard a Mac's there (KEY-D12).
+  for (const name of ["SSH_CONNECTION", "SSH_CLIENT", "SSH_TTY"]) delete process.env[name];
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 }

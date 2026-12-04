@@ -110,8 +110,8 @@ which_key = true               # the popup of what can follow a key that starts 
 which_key_delay_ms = 500       # 0–10000: its wait (the leader shows it at once); also how long a key that is
                                # both a binding and the start of a sequence waits before it runs
 keyboard = "auto"              # "pc": ctrl+a selects all; "mac": it's the line's start, as a Mac terminal sends it
-                               # for cmd+left; "auto": "mac" on macOS, else "pc" (a Linux machine reached from a Mac
-                               # says "mac"). cmd+a selects all with either
+                               # for cmd+left; "auto": "mac" on macOS and over SSH, else "pc" (a PC reaching slipbox
+                               # over SSH says "pc"). cmd+a selects all with either
 
 [capture]                      # the scratch
 location = "state"             # state (slipbox's state folder, never committed) | root (in the vault)
