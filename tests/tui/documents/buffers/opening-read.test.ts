@@ -237,7 +237,7 @@ describe("a note opened reads on a disk thread (SD-T5)", () => {
     h.app.reads.offThread = true;
     h.app.drawn.offThread = true;
     const held = holding(followedHere);
-    await h.keys("tab");
+    await h.keys("]", "l");
     const enter = press(h, "enter");
     await untilHeld(held);
     expect(h.frame()).toContain("reading held/far.md…");
@@ -265,13 +265,13 @@ describe("a note opened reads on a disk thread (SD-T5)", () => {
     writeFileSync(join(root, "index.md"), "# Index\n\n[far](held/far.md)\n");
     const h = await harness({ root, open: "index.md" });
     // Looked at, read here: open through the link, read-only.
-    await h.keys("tab", "enter", "l");
+    await h.keys("]", "l", "enter", "l");
     expect(h.app.view!.buf.throughLink).toBe(true);
     h.app.following.forget(join(root, "held"));
     await h.app.open("index.md");
     h.app.reads.offThread = true;
     h.app.drawn.offThread = true;
-    await h.keys("tab");
+    await h.keys("]", "l");
     const held = holding(followedHere);
     const enter = press(h, "enter");
     await untilHeld(held);
@@ -297,7 +297,7 @@ describe("a note opened reads on a disk thread (SD-T5)", () => {
     writeFileSync(join(root, "index.md"), "# Index\n\n[far](held/far.md)\n");
     const h = await harness({ root, open: "index.md" });
     // Followed, read here: the vault's note, open.
-    await h.keys("tab", "enter", "f");
+    await h.keys("]", "l", "enter", "f");
     await h.app.following.settled();
     expect(h.app.view!.buf.key).toBe("held/far.md");
     await h.app.open("index.md");
@@ -305,7 +305,7 @@ describe("a note opened reads on a disk thread (SD-T5)", () => {
     rmSync(join(root, "held"));
     symlinkSync(b, join(root, "held"));
     h.app.reads.offThread = true;
-    await h.keys("tab");
+    await h.keys("]", "l");
     const held = holding();
     const enter = press(h, "enter");
     // This thread holds the link while the key is taken, not while drawing (SD-T11's).
@@ -330,7 +330,7 @@ describe("a note opened reads on a disk thread (SD-T5)", () => {
     writeFileSync(join(root, "index.md"), "# Index\n\n[far](held/far.md)\n");
     const h = await harness({ root, open: "index.md" });
     // Followed, read here.
-    await h.keys("tab", "enter", "f");
+    await h.keys("]", "l", "enter", "f");
     await h.app.following.settled();
     await h.app.open("index.md");
     h.app.reads.offThread = true;
@@ -347,9 +347,9 @@ describe("a note opened reads on a disk thread (SD-T5)", () => {
     expect(held.gaveUp).toBe(0);
   });
 
-  test("held: a note made by ctrl+n is read on a disk thread, then typed into", async () => {
+  test("held: a note made by space f n is read on a disk thread, then typed into", async () => {
     const h = await vaultWith({});
-    await h.keys("ctrl+n");
+    await h.keys("space", "f", "n");
     for (const c of "held/idea") await h.keys(c);
     // The disk threads held alone: the note is made here, written and stamped, as a save is.
     const held = holding(() => false);
@@ -574,7 +574,7 @@ describe("a note opened reads on a disk thread (SD-T5)", () => {
       while (!done() && performance.now() < end) await Bun.sleep(5);
     };
     const held = holding((path) => path === join(root, "held") && followedHere());
-    await h.keys("tab");
+    await h.keys("]", "l");
     const enter = press(h, "enter");
     // This thread holds the link while the key is taken, but for the key's resolution of it, not after: the other
     // vault's graph the peek shows is built here, through it, once it's open (SD-D7).

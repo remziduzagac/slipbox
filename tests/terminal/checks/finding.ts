@@ -61,11 +61,11 @@ export const FINDING: Check[] = [
   },
   {
     area: "navigating",
-    name: "replace: ctrl+h, tab to the replacement, enter one, alt+a all, alt+h hides the row",
+    name: "replace: ctrl+r, tab to the replacement, enter one, alt+a all, alt+h hides the row",
     covers: { cases: ["replace"], commands: ["find.replace"] },
     options: { open: HANDBOOK },
     run: async (s) => {
-      await s.keys("ctrl+h");
+      await s.keys("ctrl+r");
       await s.see("⇄");
       await s.type("Brill");
       await s.keys("tab");

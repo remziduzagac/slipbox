@@ -31,19 +31,19 @@ The cursor moves by the rows you see:
 | To move | Press |
 | --- | --- |
 | a character, or a row | the arrows, or `h` `j` `k` `l` |
-| to the next or previous word's start | `ctrl+right` and `ctrl+left`, or `w` and `b` |
+| to the next or previous word's start | `alt+right` and `alt+left`, or `w` and `b` |
 | to a word's end | `e` |
-| to the row's start or end | `home` and `end`, or `0` and `$` |
+| to the row's start or end | `home` and `end`, `ctrl+left` and `ctrl+right`, or `0` and `$` |
 | to the row's first non-blank | `^` |
-| to the top or bottom of the note | `ctrl+home` and `ctrl+end`, or `g g` and `shift+g` |
-| to the next or previous heading | `alt+down` and `alt+up`, or `] ]` and `[ [` |
-| to the next or previous paragraph | `ctrl+down` and `ctrl+up`, or `}` and `{` |
+| to the top or bottom of the note | `ctrl+home` and `ctrl+end`, `ctrl+up` and `ctrl+down`, or `g g` and `shift+g` |
+| to the next or previous heading | `] ]` and `[ [` |
+| to the next or previous paragraph | `alt+down` and `alt+up`, or `}` and `{` |
 | to the next or previous fenced block | `] o` and `[ o` |
 | to the top, middle or bottom of the window | `shift+h`, `shift+m`, `shift+l` |
-| half a page | `ctrl+d` and `ctrl+u` |
+| half a page | `ctrl+d` and `ctrl+u`, or `alt+pagedown` and `alt+pageup` |
 | a page | `pagedown` and `pageup` |
 | to a line by its number | `ctrl+g`, or `:42` |
-| to the next or previous link | `tab` and `shift+tab` |
+| to the next or previous link | `] l` and `[ l` |
 | to a word or a link on screen, by its label | `s` or `g w`, then the label |
 
 | To scroll the cursor's row to the window's | Press |
@@ -81,8 +81,8 @@ The status line's `L18:1` is the line and column of the text under the cursor.
 
 You select and copy on the page as you would in the Markdown:
 
-1. Select with `v`, `shift` with an arrow, or a drag.
-2. Copy with `y y` or `ctrl+c`.
+1. Select with `v`, `shift` with an arrow, `ctrl+l` (the row; again, the next one too), or a drag.
+2. Copy with `y y` or `ctrl+c`. With nothing selected, they copy the cursor's row.
 
 What you copy is the text as you see it, not the Markdown under it.
 [Undo, redo and the clipboard](editing.md#undo-redo-and-the-clipboard) has the keys and the clipboard.
@@ -180,7 +180,7 @@ How links resolve, and what each kind does when followed, is [Links and backlink
 
 A task shows a box, `☐` or `☑`. In a numbered list, the box comes after the number. A done task's text is dimmed.
 
-To tick a task, click its box, or press `ctrl+l` on its row. See [Editing](editing.md).
+To tick a task, click its box, or press `space n t` on its row. See [Editing](editing.md).
 
 ```text
 ☑ Buy a kettle with a thermometer

@@ -245,7 +245,7 @@ export class Structure {
     const back = kept.stack.pop()!;
     if (typeof back === "number") {
       Object.assign(view, { visual: null, sel: null });
-      E.placeAt(this.app, view, back);
+      E.placeAt(this.app, view, back, !!view.insert);
       this.steps.delete(view);
       return;
     }
@@ -271,6 +271,11 @@ export class Structure {
   /** The selection's text as offsets — whole lines' in visual line mode, else to after its last character — or null. */
   private selection(view: View): Span | null {
     if (!view.sel) return null;
+    // Typing's (KEY-D6): the cursor between characters, so it ends where the cursor is.
+    if (view.insert) {
+      const r = E.typedSelection(this.app, view);
+      return r && r[1] > r[0] ? { from: r[0], to: r[1] } : null;
+    }
     const [s, e] = C.ordered(view.sel.anchor, view.cur);
     const from = E.offsetAtPos(this.app, view, s);
     const end = E.offsetAtPos(this.app, view, e);
@@ -278,8 +283,10 @@ export class Structure {
     return { from, to: Math.min(E.nextBoundary(view.buf.source, end), Math.max(end, E.lineEnd(view, end))) };
   }
 
-  /** A span selected, in visual mode by characters, the cursor on its last character. */
+  /** A span selected, in visual mode by characters, the cursor on its last character; while typing, as typing selects,
+   *  the cursor after it. */
   private select(view: View, s: Span): void {
+    if (view.insert) return E.selectTyped(this.app, view, s.from, s.to);
     E.placeAt(this.app, view, s.from);
     view.visual = "char";
     this.app.views.select(view, { ...view.cur }, false);

@@ -94,7 +94,7 @@ close either. There is no need to memorize the full keymap.
 
 ## Follow a link and come back
 
-1. Click the coffee link, or move to it with `tab` and press `enter`.
+1. Click the coffee link, or move to it with `] l` and press `enter`.
 2. Check that `coffee.md` is open and its Brewing and Beans headings are rendered.
 3. Press `ctrl+o` to return to the place you left in Inbox.
 
@@ -130,7 +130,7 @@ your saved change is visible when you open the file in another editor. The file 
 
 ## Tick a task
 
-Move the reading cursor onto Buy filter papers and press `ctrl+l` (`space n t` does the same). The checkbox changes.
+Move the reading cursor onto Buy filter papers and press `space n t`. The checkbox changes.
 On a saved note, this toggle writes to disk immediately; when the note already has unsaved edits, it joins those
 edits instead. `ctrl+s` saves them. `ctrl+z` undoes a change if you want to restore it; save again after undoing.
 

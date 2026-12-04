@@ -51,23 +51,20 @@ describe("completion while typing (19.16)", () => {
     await h.app.languages.servers!.stopAll();
   });
 
-  test("the open files' words (25.5) beside a server: no ask waiting replaces them; a trigger closes them, the server's come", async () => {
+  test("ctrl+n and alt+/ beside a server ask it where nothing typed would (KEY-D6): its list, not the open files' words", async () => {
     const root = makeVault();
     writeFileSync(join(root, "a.fk"), "alpha beta\n");
     const h = await harness({ root, open: "a.fk", config: served });
     await ready(h);
-    // A word begun asks the server after a pause: ctrl+n before it, and the words stay.
-    await h.keys("o", "b", "ctrl+n");
-    expect(shown(h)).toEqual(["beta"]);
-    await Bun.sleep(400);
-    expect(h.app.completion?.words).toBe(true);
-    await h.keys(".");
-    expect(h.app.completion?.words).not.toBe(true);
+    // A line opened: no word begun, no trigger typed, so nothing asks by itself.
+    await h.keys("o");
+    await Bun.sleep(300);
+    expect(h.app.completion).toBeNull();
+    await h.keys("ctrl+n");
     expect(await until(() => shown(h).length === 2)).toBe(true);
-    // Asked at once by a trigger, then ctrl+n before the answer: the answer, come later, is dropped.
-    await h.keys("escape", "o", "x", ".", "ctrl+n");
-    await Bun.sleep(400);
-    expect(h.app.completion?.words).toBe(true);
+    expect(h.app.completion?.words).not.toBe(true);
+    await h.keys("escape", "o", "alt+/");
+    expect(await until(() => shown(h).length === 2)).toBe(true);
     await h.keys("escape");
     await h.app.languages.servers!.stopAll();
   });
@@ -233,7 +230,7 @@ describe("completion while typing (19.16)", () => {
     await h.app.languages.servers!.stopAll();
   });
 
-  test("up (ctrl+p) from the first item wraps to the last; backspace to the word's start closes the popup", async () => {
+  test("up from the first item wraps to the last, ctrl+n from the last to the first; backspace to the word's start closes the popup", async () => {
     const root = makeVault();
     writeFileSync(join(root, "a.fk"), "alpha beta alpine\n");
     const h = await harness({ root, open: "a.fk", config: served });
@@ -242,7 +239,7 @@ describe("completion while typing (19.16)", () => {
     expect(await until(() => shown(h).length === 2)).toBe(true);
     await h.keys("up");
     expect(h.app.completion!.selected).toBe(1);
-    await h.keys("ctrl+p");
+    await h.keys("ctrl+n");
     expect(h.app.completion!.selected).toBe(0);
     await h.keys("up", "enter");
     expect(h.app.view!.buf.source).toBe("import x\nalpha beta alpine\nx.method\n");

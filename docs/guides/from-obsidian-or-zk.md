@@ -29,7 +29,7 @@ don't count. A folder of your notes with such a name, notes at its top, is index
 To follow a link:
 
 1. Open a note that links to others.
-2. Press `tab` to put the cursor on its first link.
+2. Press `] l` to put the cursor on its first link.
 3. Press `enter` to follow it, wikilink or not.
 4. Press `ctrl+o` to come back.
 

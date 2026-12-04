@@ -67,6 +67,7 @@ import { TERMINAL_INPUT } from "./terminal-input.ts";
 import { TERMINAL_STATE } from "./terminal-state.ts";
 import { TEXT_FILES } from "./text-files.ts";
 import { THEMES_AND_GLYPHS } from "./themes-and-glyphs.ts";
+import { TYPING_KEYS } from "./typing-keys.ts";
 import { TRUST_AND_PRIVACY } from "./trust-and-privacy.ts";
 import { UI_SETTINGS } from "./ui-settings.ts";
 import { UPDATES } from "./updates.ts";
@@ -101,6 +102,8 @@ export const CHECK_FILES: Record<string, Check[]> = {
   reflow: REFLOW,
   // Surround (EG-D8): the editing area's, in a file of their own.
   surround: SURROUND,
+  // Typing's keys as a desktop editor's, the read view's the same (KEY-T1): the editing area's, in a file of their own.
+  "typing-keys": TYPING_KEYS,
   "new-file": NEW_FILE,
   // The screen and navigation: panes, tabs, windows, the palette, which-key, find, replace, search, tags, the
   // explorer, settings, and the terminal's own behaviour: keys as sent, pastes, the session, resizes, signals (TT-T5).

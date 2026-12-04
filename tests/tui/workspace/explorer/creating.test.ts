@@ -8,11 +8,11 @@ import { answerSwitch, makeSandbox, makeVault, harness, type Harness } from "../
 makeSandbox();
 
 describe("creating notes and folders", () => {
-  test("ctrl+n: a name, the note beside this one with its title, opened and typed into — in the lens or source mode", async () => {
+  test("space f n: a name, the note beside this one with its title, opened and typed into — in the lens or source mode", async () => {
     for (const edit_in of ["live", "source"] as const) {
       const root = makeVault();
       const h = await harness({ root, open: "notes/alpha.md", config: (c) => (c.editor.edit_in = edit_in) });
-      await h.keys("ctrl+n");
+      await h.keys("space", "f", "n");
       expect(h.frame()).toContain("new note in notes/");
       for (const c of "idea") await h.keys(c);
       await h.keys("enter");

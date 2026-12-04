@@ -75,7 +75,7 @@ describe("review cycle 3 (TUI)", () => {
     expect(v.cur.row).toBe(2);
     await h.keys("x");
     expect(v.cur.row).toBe(0);
-    await h.keys("escape", "ctrl+h", "a", "l", "p");
+    await h.keys("escape", "ctrl+r", "a", "l", "p");
     expect((h.app.overlay as { replace?: { total: number } }).replace!.total).toBe(2);
   });
   test("the find row keeps room for the query in a narrow window, and shows its end", async () => {

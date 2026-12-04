@@ -20,7 +20,7 @@ describe("review cycle 2 (TUI navigation)", () => {
       ["/projects", "resolved"],
       ["nowhere/", "unresolved"],
     ]);
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     expect(h.app.leftView).toBe("explorer");
     expect(h.app.region).toBe("sidebar");
     expect(h.app.explorer.expanded.has("notes")).toBe(true);

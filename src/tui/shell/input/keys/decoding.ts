@@ -41,8 +41,8 @@ export function keyName(k: KeyLike): string {
   let name = RENAME[k.name] ?? k.name ?? "";
   // Legacy terminals send ctrl+j as a line feed.
   if (name === "linefeed" && !k.ctrl) return "ctrl+j";
-  // Many terminals send ctrl+backspace as ^H, which parses as plain backspace.
-  if (name === "backspace" && seq === "\x08" && !k.ctrl) return "ctrl+backspace";
+  // ^H (0x08) stays backspace, as it parses: without the kitty protocol it's what ctrl+h sends, what many terminals send
+  // for ctrl+backspace and a few for backspace, and only backspace is harmless for all three.
   if (!name && seq.length === 1) name = seq;
   const mods: string[] = [];
   if (k.ctrl) mods.push("ctrl");

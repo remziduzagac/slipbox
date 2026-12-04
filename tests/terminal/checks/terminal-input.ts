@@ -1,5 +1,5 @@
 import { UNSAFE } from "../../../src/core/foundation/text/sanitize.ts";
-import { type Check, HANDBOOK, MEETING, moveTo, open, pos } from "../check.ts";
+import { type Check, HANDBOOK, MEETING, moveTo, pos } from "../check.ts";
 import { windows, findRow, goto, lineOf, toSource } from "../support/navigation.ts";
 
 export const TERMINAL_INPUT: Check[] = [
@@ -58,8 +58,8 @@ export const TERMINAL_INPUT: Check[] = [
   // --- keys as terminals send them ------------------------------------------------------------
   {
     area: "navigating",
-    name: "keys: ctrl+j moves a list's selection; ctrl+enter follows a link into a new tab",
-    covers: { cases: ["keys", "lists-prompts", "links"], commands: ["switcher.open"] },
+    name: "keys: ctrl+j moves a list's selection; ctrl+enter while typing opens a line below, ctrl+shift+enter above",
+    covers: { cases: ["keys", "lists-prompts", "editing"], commands: ["switcher.open", "view.source", "edit.insert"] },
     run: async (s) => {
       // ctrl+j moves a list's selection down: the switcher's counter says which entry, enter opens the second.
       await s.keys("ctrl+p");
@@ -72,14 +72,22 @@ export const TERMINAL_INPUT: Check[] = [
       await s.see(/ 2\/2 /);
       await s.keys("enter");
       await s.status(listed[1]!);
-      // ctrl+enter follows the link under the cursor into a new tab, as a browser's ctrl+click does.
-      await open(s, "home");
-      await s.keys("tab");
-      await s.until(() => /→ about-this-vault\.md/.test(s.statusLine()), 3000, "the cursor on the first link");
-      await s.keys("ctrl+enter");
-      await s.see(/2 about-this-vault\.md/);
-      await s.status("about-this-vault.md");
-      s.expect(windows(s) === 1, "a tab, not a split");
+      // ctrl+enter and ctrl+shift+enter, as the terminal sends them, while typing: a line opened below the cursor's
+      // and above it, wherever the cursor is on it (KEY-D6). In the read view, ctrl+enter follows no link now.
+      const NOTE = listed[1]!;
+      const first = s.read(NOTE).split("\n")[0]!;
+      await toSource(s);
+      await s.keys("g", "g", "i", "right", "ctrl+enter");
+      await s.type("below");
+      await s.keys("ctrl+shift+enter");
+      await s.type("above");
+      await s.keys("escape", "ctrl+s");
+      await s.file(
+        NOTE,
+        (t) => t.split("\n").slice(0, 3).join("\n") === `${first}\nabove\nbelow`,
+        "a line opened below the first, then one above that",
+      );
+      s.expect(windows(s) === 1, "nothing split");
     },
   },
   {
@@ -103,7 +111,7 @@ export const TERMINAL_INPUT: Check[] = [
 
   {
     area: "navigating",
-    name: "keys: shift and shift+ctrl arrows select from the cursor, shift+end to the row's end; home and end move",
+    name: "keys: shift and shift+alt arrows select from the cursor, by word; shift+ctrl+right and shift+end to the row's end; home and end move",
     covers: { cases: ["keys", "selection"], commands: ["copy.selection"] },
     options: { open: "equipment/telescope-comparison.md" },
     run: async (s) => {
@@ -119,9 +127,11 @@ export const TERMINAL_INPUT: Check[] = [
       for (let i = 0; i < 6; i++) await s.keys("shift+right");
       await s.keys("ctrl+c");
       await s.until(() => s.clipboard() === ROW.slice(0, 7), 3000, `shift+right ×6 to select ${ROW.slice(0, 7)}`);
-      // shift+ctrl+right: a word at a time, to the next word's start.
+      // shift+alt+right: a word at a time, to the next word's start; shift+ctrl+right to the row's end (KEY-D6).
+      await s.keys("escape", "0", "shift+alt+right", "ctrl+c");
+      await s.until(() => s.clipboard() === "Nothing b", 3000, "shift+alt+right to select by word");
       await s.keys("escape", "0", "shift+ctrl+right", "ctrl+c");
-      await s.until(() => s.clipboard() === "Nothing b", 3000, "shift+ctrl+right to select by word");
+      await s.until(() => s.clipboard() === ROW, 3000, "shift+ctrl+right to the row's end");
       await s.keys("escape", "0", "shift+end", "ctrl+c");
       await s.until(() => s.clipboard() === ROW, 3000, "shift+end to the row's end");
       // home and end move along the row.

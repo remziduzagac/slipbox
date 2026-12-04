@@ -54,8 +54,10 @@ describe("review round 3", () => {
 
 describe("keymap and registry (0.8, 3.12)", () => {
   test("every ctrl chord outside cursor movement has a non-ctrl route (keymap.md convention)", () => {
-    // Movement has its own alternatives (pagedown, home, arrows); ctrl+c's is y y, ctrl+x's d and x, ctrl+v's p.
-    const exempt = (v: string) => v.startsWith("cursor.") || ["copy.selection", "edit.cut", "edit.paste"].includes(v);
+    // Movement has its own alternatives (pagedown, home, arrows); ctrl+c's is y y, ctrl+x's d and x, ctrl+v's p,
+    // ctrl+l's shift+v.
+    const exempt = (v: string) =>
+      v.startsWith("cursor.") || ["copy.selection", "edit.cut", "edit.paste", "visual.select_line"].includes(v);
     for (const [k, v] of Object.entries(DEFAULT_KEYS)) {
       if (!canonSeq(k).startsWith("ctrl+") || exempt(v)) continue;
       const others = Object.entries(DEFAULT_KEYS).filter(
@@ -78,10 +80,13 @@ describe("keymap and registry (0.8, 3.12)", () => {
     expect(k("left", "\x1b[1;4D", { meta: true, shift: true })).toBe("alt+shift+left");
     expect(canonKey("shift+alt+left")).toBe("alt+shift+left");
     expect(k("e", "\x1b[101;6u", { ctrl: true, shift: true })).toBe("ctrl+shift+e");
-    expect(k("backspace", "\x08")).toBe("ctrl+backspace");
-    // …the byte many terminals send for ctrl+h: it must still open replace there.
-    expect(DEFAULT_KEYS["ctrl+backspace"]).toBe("find.replace");
-    expect(DEFAULT_KEYS["ctrl+h"]).toBe("find.replace");
+    // ^H: ctrl+h, ctrl+backspace in many terminals and backspace in a few, without the kitty protocol: a backspace,
+    // never a key that deletes back to the line's start while typing.
+    expect(k("backspace", "\x08")).toBe("backspace");
+    expect(k("backspace", "\x1b[127;5u", { ctrl: true })).toBe("ctrl+backspace");
+    expect(DEFAULT_KEYS["ctrl+backspace"]).toBeUndefined();
+    expect(DEFAULT_KEYS["ctrl+h"]).toBeUndefined();
+    expect(DEFAULT_KEYS["ctrl+r"]).toBe("find.replace");
     expect(k("left", "\x1b[1;9D", { super: true })).toBe("cmd+left");
     expect(k("w", "\x1b\x17", { ctrl: true, meta: true })).toBe("ctrl+alt+w");
     expect(k("space", " ")).toBe("space");

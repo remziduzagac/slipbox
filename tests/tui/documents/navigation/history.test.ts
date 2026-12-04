@@ -9,9 +9,9 @@ makeSandbox();
 describe("links and history", () => {
   test("tab puts the cursor on a link (] l too); enter, gf follow; ctrl+o back, space h n forward; alt+arrows by words", async () => {
     const h = await harness();
-    await h.keys("tab");
+    await h.keys("]", "l");
     expect(statusRow(h.frame())).toContain("→ notes/alpha.md (resolved)");
-    await h.keys("tab", "shift+tab"); // on and back
+    await h.keys("]", "l", "[", "l"); // on and back
     expect(statusRow(h.frame())).toContain("→ notes/alpha.md (resolved)");
     await h.keys("enter");
     expect(h.app.view!.buf.rel).toBe("notes/alpha.md");
@@ -37,14 +37,14 @@ describe("links and history", () => {
     await h.keys("g", "g", "]", "l", "g", "f");
     expect(h.app.view!.buf.rel).toBe("notes/alpha.md");
   });
-  test("enter off a link follows the row's first link; ctrl+enter (space l t) into a new tab, as a browser's ctrl+click", async () => {
+  test("enter off a link follows the row's first link; space l t into a new tab, as a browser's ctrl+click", async () => {
     const h = await harness();
     h.app.moveCursor(h.app.view!, { row: rowStarting(h, "Links:"), col: 0 });
     await h.keys("enter");
     expect(h.app.view!.buf.rel).toBe("notes/alpha.md");
     await h.keys("ctrl+o");
     h.app.moveCursor(h.app.view!, { row: rowStarting(h, "Links:"), col: 0 });
-    await h.keys("ctrl+enter");
+    await h.keys("space", "l", "t");
     expect(h.app.tabs.map((t) => t.views.map((v) => v.buf.rel))).toEqual([["index.md"], ["notes/alpha.md"]]);
     expect(h.app.activeTab).toBe(1);
     h.app.activeTab = 0;
@@ -55,9 +55,9 @@ describe("links and history", () => {
   });
   test("a new tab from a split (ctrl+t c): the window moves out into a tab of its own, its place and history with it; the split gone", async () => {
     const h = await harness();
-    await h.keys("tab", "space", "l", "s"); // index.md's first link into the split
+    await h.keys("]", "l", "space", "l", "s"); // index.md's first link into the split
     expect(h.app.tab!.views).toHaveLength(2);
-    await h.keys("tab", "enter"); // on from there, for a back to come with the window
+    await h.keys("]", "l", "enter"); // on from there, for a back to come with the window
     const first = h.app.view!.buf.rel;
     const moved = h.app.view!;
     const back = moved.back.length;
@@ -134,9 +134,9 @@ describe("links and history", () => {
     // No such note: the new-note prompt, its name typed already.
     expect(h.app.overlay).toMatchObject({ kind: "prompt", text: "nothing-here" });
     await h.keys("escape");
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     expect(h.copied.at(-1)).toBe("https://example.invalid");
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     expect(h.copied.at(-1)).toEndWith("attachments/diagram.png");
   });
   test("a link to a note seen to move is broken: following it says where it went and the fix, and offers no new note (20.2)", async () => {

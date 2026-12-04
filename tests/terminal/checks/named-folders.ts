@@ -132,7 +132,7 @@ export const NAMED: Check[] = [
       await s.restart({ startAt: "home/work/kestrel/docs/sync.md" });
       await s.keys("/");
       await s.type("is at");
-      await s.keys("enter", "escape", "tab", "enter");
+      await s.keys("enter", "escape", "]", "l", "enter");
       await s.see(PEEK_HINT, 5000);
       await s.keys("o");
       await goInto(s);
@@ -215,7 +215,7 @@ export const NAMED: Check[] = [
       await s.where(/^product(?: │|$)/);
       await s.keys("/");
       await s.type("code is in");
-      await s.keys("enter", "escape", "tab");
+      await s.keys("enter", "escape", "]", "l");
       await s.status(/→ https:\/\/github\.com\/kestrel-labs\/kestrel\b/);
       await s.keys("enter");
       await s.see("kestrel › README.md", 5000);

@@ -50,7 +50,7 @@ describe("a forced save refuses a read-only tab, as a save does", () => {
     initVault(other, "fother");
     openGraph(locateVault({ root: other }), DEFAULT_CONFIG, true);
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab", "enter", "t");
+    await h.keys("]", "l", "enter", "t");
     const buf = h.app.view!.buf;
     expect(buf.abs).toBe(file);
     expect(buf.readOnly).toBe("read-only here: fother's — go into fother to edit it");

@@ -61,7 +61,7 @@ describe("surround in the editor (EG-D8)", () => {
     expect(here(h, 6)).toBe("**rail");
     await h.keys("u");
     expect(text(h)).toBe(NOTE);
-    await h.keys("ctrl+r");
+    await h.keys("ctrl+y");
     expect(text(h)).toBe(NOTE.replace("rail", "**rail**"));
     cursorTo(h, "pass");
     await h.keys(".");

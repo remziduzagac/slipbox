@@ -3,40 +3,65 @@
 import type { App, View } from "../../../app/runtime/app.ts";
 import { cells } from "../cursor.ts";
 import { keyChar } from "../../../shell/input/keys/decoding.ts";
-import { autoPair } from "../../../../core/documents/editing/brackets.ts";
+import { autoPair, matchBracket } from "../../../../core/documents/editing/brackets.ts";
 import { deleteTypedSelection, typedSelection } from "./selection.ts";
 import { wrapSelectionTyped } from "../surround.ts";
 import { insertText, nextBoundary, prevBoundary } from "./text.ts";
 import { lineOf, lineText, offsetOf, placeAt } from "./position.ts";
 import { stopInsert } from "./lifecycle.ts";
 import { newline } from "./newline.ts";
-import { backspace, deleteForward, deleteToLineStart, deleteWordBack } from "./deleting.ts";
-import { commentLine, indentLine } from "./lines.ts";
+import {
+  backspace,
+  deleteForward,
+  deleteToLineEnd,
+  deleteToLineStart,
+  deleteWordBack,
+  deleteWordForward,
+} from "./deleting.ts";
+import { commentLine, commentSelection, indentLine, indentSelection } from "./lines.ts";
+import { copyLine, cutLine, openLine, pasteLine, selectLine } from "./line-actions.ts";
 
 /**
  * Keys in insert mode: text goes in; the arrows and friends move; esc leaves. As in a desktop editor (DF-D15), a move
- * with `shift` selects, and what's typed next replaces the selection (`selectionKey`).
+ * with `shift` selects, and what's typed next replaces the selection (`selectionKey`). Only the keys `typingOwns` are
+ * sent here; the rest go on to the keymaps (KEY-D7).
  */
 export async function insertKey(app: App, view: View, key: string): Promise<void> {
   if (key === "ctrl+v") {
     const version = view.buf.version;
     const reg = await app.pasteText();
     if (reg && !app.quitting && app.view === view && view.buf.version === version) {
+      const text = reg.text.replace(/\r\n?/g, "\n").replaceAll("\n", view.buf.eol);
+      // A line copied whole (ctrl+c or ctrl+x with nothing selected, y y): above the cursor's line, as a desktop editor
+      // puts it.
+      const r = typedSelection(app, view);
+      if (reg.linewise && !(r && r[1] > r[0])) {
+        view.sel = null;
+        return pasteLine(app, view, text);
+      }
       deleteTypedSelection(app, view);
-      insertText(app, view, reg.text.replace(/\r\n?/g, "\n").replaceAll("\n", view.buf.eol));
+      insertText(app, view, text);
     }
+    return;
+  }
+  // Growing and shrinking the selection by the text's structure (EG-D7), as typing selects.
+  if (key === "alt+o" || key === "alt+i") {
+    if (key === "alt+o") await app.structure.grow(view);
+    else app.structure.shrink(view);
     return;
   }
   const move = selectingMove(key);
   if (move) selectTo(app, view, move);
   else if (!view.sel || !selectionKey(app, view, key)) insertKeyNow(app, view, key);
-  // Moving the cursor starts the insert again there, as vim's does: ctrl+u and ctrl+w stop at it.
+  // Moving the cursor starts the insert again there, as vim's does: ctrl+u and ctrl+backspace stop at it.
   const moved = move ?? key;
-  if (view.insert && (MOVING.has(moved) || WORD_KEYS[moved])) view.insertFrom = offsetOf(app, view);
+  if (view.insert && (MOVING.has(moved) || WORD_KEYS[moved] || BRACKET_KEYS.has(moved)))
+    view.insertFrom = offsetOf(app, view);
 }
 
 /** Typing's moves: the arrows, home and end, the page keys — and macOS's cmd+arrows, cmd+← / cmd+→ arriving as ctrl+a
- *  / ctrl+e — and ctrl+home / ctrl+end to the note's start and end, as cmd+↑ / cmd+↓. */
+ *  / ctrl+e — ctrl+← / ctrl+→ to the line's start and end beside them, ctrl+home / ctrl+end and ctrl+↑ / ctrl+↓ to
+ *  the note's start and end, as cmd+↑ / cmd+↓; alt+↑ / alt+↓ by paragraph, alt+page keys half a page (KEY-D6). */
 const MOVING = new Set([
   "left",
   "right",
@@ -50,18 +75,78 @@ const MOVING = new Set([
   "cmd+right",
   "ctrl+a",
   "ctrl+e",
+  "ctrl+left",
+  "ctrl+right",
   "cmd+up",
   "cmd+down",
   "ctrl+home",
   "ctrl+end",
+  "ctrl+up",
+  "ctrl+down",
+  "alt+up",
+  "alt+down",
+  "alt+pageup",
+  "alt+pagedown",
 ]);
 
+/** The matching bracket's keys (KEY-D6): ctrl+\\ and ctrl+shift+\\, the latter VS Code's. Moves, but none that selects. */
+const BRACKET_KEYS = new Set(["ctrl+\\", "ctrl+shift+\\"]);
+
+/**
+ * Typing's own chords (DF-D15 and KEY-D6), besides its moves and their `shift` versions: what it does with `ctrl`,
+ * `alt` or `cmd`. Every other such key, and every function key, isn't typing's: it goes on to the keymaps (KEY-D7).
+ */
+const TYPING_CHORDS = new Set([
+  "ctrl+v",
+  "ctrl+c",
+  "ctrl+x",
+  "ctrl+z",
+  "ctrl+y",
+  "ctrl+s",
+  "ctrl+h",
+  "ctrl+u",
+  "ctrl+d",
+  "ctrl+delete",
+  "ctrl+backspace",
+  "alt+backspace",
+  "alt+delete",
+  "ctrl+enter",
+  "ctrl+shift+enter",
+  "ctrl+]",
+  "ctrl+/",
+  "ctrl+_",
+  "ctrl+[",
+  "ctrl+l",
+  "ctrl+n",
+  "alt+/",
+  "alt+o",
+  "alt+i",
+  "alt+b",
+  "alt+f",
+  "alt+left",
+  "alt+right",
+  ...BRACKET_KEYS,
+]);
+
+/**
+ * Whether a key is typing's while typing (KEY-D7, design/tui.md § Modes and dispatch): printable characters, `space`,
+ * `enter`, `tab`, `backspace`, `delete`, `escape` and the moves — any key without `ctrl`, `alt` or `cmd` that isn't a
+ * function key — and typing's own chords. A key it doesn't own goes on to the keymaps, as in the read view.
+ */
+export function typingOwns(key: string): boolean {
+  if (/(^|\+)f\d{1,2}$/.test(key)) return false;
+  if (!/(^|\+)(ctrl|alt|cmd)\+/.test(key)) return true;
+  return MOVING.has(key) || TYPING_CHORDS.has(key) || selectingMove(key) !== null;
+}
+
 /** A key that selects while typing: one of typing's moves with `shift` added (`shift+left`, `ctrl+shift+right`,
- *  `shift+end`, `shift+pagedown`), as the move without it; null for any other key. */
+ *  `shift+end`, `shift+pagedown`), as the move without it; null for any other key. Not alt+b / alt+f with it: they're
+ *  what a Mac's terminal sends for option+← / option+→, which with shift it sends as alt+shift+arrows; and
+ *  alt+shift+f formats (KEY-D6). */
 export function selectingMove(key: string): string | null {
-  if (!/(^|\+)shift\+/.test(key)) return null;
+  if (!/(^|\+)shift\+/.test(key) || BRACKET_KEYS.has(key)) return null;
   const move = key.replace(/(^|\+)shift\+/, "$1");
-  return MOVING.has(move) || WORD_KEYS[move] ? move : null;
+  return MOVING.has(move) || (WORD_KEYS[move] && move !== "alt+b" && move !== "alt+f") ? move : null;
 }
 
 /** A shifted move while typing: the selection from where it started (the cursor, the first time) to where it goes. */
@@ -75,19 +160,37 @@ function selectTo(app: App, view: View, move: string): void {
 /**
  * A key while typing with a selection (DF-D15), as a desktop editor has it: a character typed, `enter` or a paste
  * replaces it; `backspace`, `delete` and the other deleting keys delete it; `ctrl+c` copies it and `ctrl+x` cuts it;
- * `left` and `right` go to its start and end; with closing pairs on, a bracket or a quote typed wraps it (EG-D8). Any
- * other key lets it go, then does what it does. True when the key is spent here.
+ * `tab`, `shift+tab` and `ctrl+]` indent its lines, `ctrl+/` comments them (KEY-D6); `left` and `right` go to its
+ * start and end; with closing pairs on, a bracket or a quote typed wraps it (EG-D8). Any other key lets it go, then
+ * does what it does. True when the key is spent here.
  */
 function selectionKey(app: App, view: View, key: string): boolean {
   switch (key) {
     case "backspace":
     case "ctrl+h":
     case "delete":
-    case "ctrl+w":
     case "ctrl+backspace":
     case "alt+backspace":
     case "ctrl+u":
+    case "ctrl+d":
+    case "ctrl+delete":
+    case "alt+delete":
       deleteTypedSelection(app, view);
+      return true;
+    // Its lines in or out a level, or commented (KEY-D6); ctrl+l takes the next line too.
+    case "tab":
+    case "ctrl+]":
+      indentSelection(app, view, 1);
+      return true;
+    case "shift+tab":
+      indentSelection(app, view, -1);
+      return true;
+    case "ctrl+/":
+    case "ctrl+_":
+      commentSelection(app, view);
+      return true;
+    case "ctrl+l":
+      selectLine(app, view);
       return true;
     case "ctrl+c":
     case "ctrl+x": {
@@ -117,12 +220,11 @@ function selectionKey(app: App, view: View, key: string): boolean {
   return false;
 }
 
-/** Typing, by words: ctrl+← / ctrl+→, alt+← / alt+→ (macOS's option+arrows), alt+b / alt+f (what its terminals send). */
+/** Typing, by words: alt+← / alt+→ (macOS's option+arrows), alt+b / alt+f (what its terminals send); ctrl+← / ctrl+→
+ *  go to the line's ends (KEY-D6). */
 const WORD_KEYS: Record<string, -1 | 1> = {
-  "ctrl+left": -1,
   "alt+left": -1,
   "alt+b": -1,
-  "ctrl+right": 1,
   "alt+right": 1,
   "alt+f": 1,
 };
@@ -157,13 +259,13 @@ function rowsWhileTyping(app: App, view: View, n: number): number {
 }
 
 /**
- * A page up or down while typing (DF-D15), as reading's page keys: the cursor a window's height less two rows on, and
- * in source mode the view with it, so the cursor keeps its place on the screen. In the lens it stops at the lens's
- * rules, as the arrows do.
+ * A page up or down while typing (DF-D15), as reading's page keys: the cursor a window's height less two rows on (half
+ * the height, `half`: alt+pageup / alt+pagedown), and in source mode the view with it, so the cursor keeps its place on
+ * the screen. In the lens it stops at the lens's rules, as the arrows do.
  */
-function pageWhileTyping(app: App, view: View, dir: -1 | 1): void {
+function pageWhileTyping(app: App, view: View, dir: -1 | 1, half = false): void {
   const top = view.top;
-  const went = rowsWhileTyping(app, view, dir * Math.max(1, view.height - 2));
+  const went = rowsWhileTyping(app, view, dir * Math.max(1, half ? Math.floor(view.height / 2) : view.height - 2));
   if (!went || view.live) return;
   // The view scrolled by as many rows as the cursor went, from where it was (the cursor's move may have scrolled it).
   const cur = view.cur;
@@ -173,30 +275,75 @@ function pageWhileTyping(app: App, view: View, dir: -1 | 1): void {
   app.views.setCursorAnchor(view, app.currentLayout(view));
 }
 
+/**
+ * alt+↑ / alt+↓ while typing (KEY-D6): to the blank line before the cursor's paragraph, or after it, past the blank
+ * lines the cursor is on, as `{` and `}`; the text's start or end where there's none.
+ */
+function paragraphWhileTyping(app: App, view: View, dir: -1 | 1): void {
+  const starts = view.buf.lineStarts();
+  const last = view.buf.source.endsWith("\n") ? starts.length - 1 : starts.length;
+  const blank = (n: number) => !lineText(view, n).trim();
+  const inside = (n: number) => n >= 1 && n <= last;
+  let n = lineOf(view, offsetOf(app, view));
+  while (inside(n) && blank(n)) n += dir;
+  while (inside(n) && !blank(n)) n += dir;
+  if (n < 1) return placeAt(app, view, 0, true);
+  if (n > last) return placeAt(app, view, view.buf.source.length - (view.buf.source.endsWith("\n") ? 1 : 0), true);
+  placeAt(app, view, starts[n - 1] ?? 0, true);
+}
+
+/** ctrl+\\ / ctrl+shift+\\ while typing (KEY-D6): to the bracket matching the one after the cursor, or else the one
+ *  before it, as their highlight pairs them; onto it, so the keys go back and forth. */
+function bracketWhileTyping(app: App, view: View): void {
+  const text = view.buf.source;
+  const at = offsetOf(app, view);
+  let to = matchBracket(text, at);
+  if (to < 0 && at > 0) to = matchBracket(text, at - 1);
+  if (to < 0) return app.message("info", "no bracket at the cursor to match");
+  placeAt(app, view, to, true);
+}
+
 function insertKeyNow(app: App, view: View, key: string): void {
   const typed = keyChar(key);
   switch (key) {
     case "escape":
-    case "ctrl+c":
     case "ctrl+[":
       return stopInsert(app, view);
+    // With nothing selected, the line (KEY-D6).
+    case "ctrl+c":
+      return copyLine(app, view);
+    case "ctrl+x":
+      return cutLine(app, view);
+    case "ctrl+l":
+      return selectLine(app, view);
     case "enter":
       return newline(app, view);
+    case "ctrl+enter":
+    case "ctrl+shift+enter":
+      return openLine(app, view, key === "ctrl+enter");
     case "backspace":
     case "ctrl+h":
       return backspace(app, view);
     case "delete":
       return deleteForward(app, view);
-    case "ctrl+w":
-    case "ctrl+backspace":
     case "alt+backspace":
       return deleteWordBack(app, view);
+    case "alt+delete":
+      return deleteWordForward(app, view);
     case "ctrl+u":
+    case "ctrl+backspace":
       return deleteToLineStart(app, view);
+    case "ctrl+d":
+    case "ctrl+delete":
+      return deleteToLineEnd(app, view);
+    case "ctrl+\\":
+    case "ctrl+shift+\\":
+      return bracketWhileTyping(app, view);
     case "ctrl+/":
     case "ctrl+_":
       return commentLine(app, view);
     case "tab":
+    case "ctrl+]":
       return indentLine(app, view, 1);
     case "shift+tab":
       return indentLine(app, view, -1);
@@ -213,32 +360,40 @@ function insertKeyNow(app: App, view: View, key: string): void {
     }
     case "home":
     case "cmd+left":
-    case "ctrl+a": {
+    case "ctrl+a":
+    case "ctrl+left": {
       const at = offsetOf(app, view);
       return placeAt(app, view, view.buf.lineStarts()[lineOf(view, at) - 1] ?? 0, true);
     }
     case "cmd+up":
     case "ctrl+home":
+    case "ctrl+up":
       return placeAt(app, view, 0, true);
     case "pageup":
     case "pagedown":
       return pageWhileTyping(app, view, key === "pageup" ? -1 : 1);
+    case "alt+pageup":
+    case "alt+pagedown":
+      return pageWhileTyping(app, view, key === "alt+pageup" ? -1 : 1, true);
+    case "alt+up":
+    case "alt+down":
+      return paragraphWhileTyping(app, view, key === "alt+up" ? -1 : 1);
     case "cmd+down":
-    case "ctrl+end": {
+    case "ctrl+end":
+    case "ctrl+down": {
       // The last line's end (a final newline ends it; it starts none).
       const src = view.buf.source;
       return placeAt(app, view, src.endsWith("\n") ? src.length - 1 : src.length, true);
     }
-    case "ctrl+left":
     case "alt+left":
     case "alt+b":
-    case "ctrl+right":
     case "alt+right":
     case "alt+f":
       return placeAt(app, view, wordFrom(view.buf.source, offsetOf(app, view), WORD_KEYS[key]!), true);
     case "end":
     case "cmd+right":
-    case "ctrl+e": {
+    case "ctrl+e":
+    case "ctrl+right": {
       const src = lineOf(view, offsetOf(app, view));
       return placeAt(app, view, (view.buf.lineStarts()[src - 1] ?? 0) + lineText(view, src).length, true);
     }

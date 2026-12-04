@@ -294,7 +294,7 @@ export const LINKED: Check[] = [
       await s.keys("l");
       await opened(s, "shelf/tasks.md");
       await s.keys("shift+g");
-      await s.keys("ctrl+l");
+      await leader(s, "n", "t");
       s.expect((await lastMessage(s, "not toggled")).includes("tasks.md: not toggled"), "the toggle refused");
       s.expect(s.read("~/shelf/tasks.md") === kept, "the task not toggled through the link");
       // Followed, typed into, then forgotten: what's typed isn't written through the link, :w or not.
@@ -319,7 +319,7 @@ export const LINKED: Check[] = [
       await sleep(2500);
       s.expect(!s.screen().some((r) => r.includes("you have unsaved changes")), "no conflict asked: theirs not read");
       await s.keys("k");
-      await s.keys("ctrl+l");
+      await leader(s, "n", "t");
       s.expect((await lastMessage(s, "not toggled")).includes("tasks.md: not toggled"), "the toggle refused");
       await s.notSee("Changed out there.");
       await s.ex("w");

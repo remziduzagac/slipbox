@@ -11,7 +11,7 @@ describe("review cycle 5 (TUI, behaviour no test had pinned)", () => {
     const root = makeVault();
     writeFileSync(join(root, "r.md"), "aa\nb\naa\nb\naa\n");
     const h = await harness({ root, open: "r.md" });
-    await h.keys("ctrl+h", "a", "a", "tab");
+    await h.keys("ctrl+r", "a", "a", "tab");
     const o = h.app.overlay as { replace?: { current: number; total: number } };
     expect(o.replace?.total).toBe(3);
     const first = o.replace!.current;

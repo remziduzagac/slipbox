@@ -16,6 +16,7 @@ import type { App, View } from "../../app/runtime/app.ts";
 import { editable } from "../editing/editable.ts";
 import { isHidden, unparsedText } from "../editing/lens.ts";
 import { computeFind } from "../search/find.ts";
+import { prettyKey } from "../../shell/input/keys.ts";
 
 import { NOWRAP_PROBE, naturalWidths, naturalWidth } from "./layout/widths.ts";
 import { selectedText } from "./layout/selection.ts";
@@ -396,9 +397,14 @@ export class Views {
     return null;
   }
 
-  /** Toggle a task's checkbox (plan 4.11): `ctrl+l` (`space n t`), or a click on it. */
+  /** Toggle a task's checkbox (plan 4.11): `space n t`, or a click on it. */
   toggleTaskAt(view: View, task = this.taskAt(view)): void {
-    if (!task) return this.app.message("info", "no task here — ctrl+l toggles a list item's [ ]");
+    if (!task) {
+      // The key bound to it, as configured (`space n t`; ctrl+l selects the row now, KEY-D6).
+      const key = this.app.keymap.keysFor("task.toggle")[0];
+      const how = key ? ` — ${prettyKey(key, this.app.leader)} toggles a list item's [ ]` : "";
+      return this.app.message("info", `no task here${how}`);
+    }
     const buf = view.buf;
     // Read through a link not followed now (VV-D6): nothing read or written through it, nor its text changed.
     if (buf.throughLink)

@@ -20,7 +20,7 @@ describe("questions float in a window of their own", () => {
   test("a prompt: the question, the answer typed under it, OK and Cancel clicked; outside it cancels; too small: the status line", async () => {
     const root = makeVault();
     const h = await harness({ root, open: "notes/alpha.md" });
-    await h.keys("ctrl+n");
+    await h.keys("space", "f", "n");
     const d = h.app.geometry!.dialog!;
     for (const ch of "fresh") await h.keys(ch);
     const f = h.frame().split("\n");
@@ -44,19 +44,19 @@ describe("questions float in a window of their own", () => {
       ),
     ).toBe(false);
     // OK, clicked: done.
-    await h.keys("ctrl+n");
+    await h.keys("space", "f", "n");
     for (const ch of "fresh") await h.keys(ch);
     clickHot(h, "dlg:ok");
     expect(existsSync(join(root, "notes", "fresh.md"))).toBe(true);
     // A click outside the window cancels.
-    await h.keys("escape", "ctrl+n");
+    await h.keys("escape", "space", "f", "n");
     for (const ch of "other") await h.keys(ch);
     click(h, 1, h.app.geometry!.dialog!.y + h.app.geometry!.dialog!.h + 2);
     expect(h.app.overlay).toBeNull();
     expect(existsSync(join(root, "notes", "other.md"))).toBe(false);
     // A screen too small for the window: over the status line, as before.
     const small = await harness({ root, open: "notes/alpha.md", height: 8 });
-    await small.keys("ctrl+n");
+    await small.keys("space", "f", "n");
     expect(small.app.geometry!.dialog ?? null).toBeNull();
     expect(statusRow(small.frame())).toContain("new note in notes/");
   });

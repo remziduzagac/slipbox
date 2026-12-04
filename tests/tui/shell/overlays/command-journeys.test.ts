@@ -97,7 +97,14 @@ describe("overlays and the : prompt", () => {
     // At most three bindings; the rest in the footer description.
     const endRow = o.items.find((i) => i.data === "cursor.line_end")!;
     expect(endRow.keys).toEqual(["$", "end", "cmd+right"]);
-    expect(endRow.more).toEqual(["ctrl+e", "shift+end", "shift+cmd+right", "ctrl+shift+e"]);
+    expect(endRow.more).toEqual([
+      "ctrl+e",
+      "ctrl+right",
+      "shift+end",
+      "shift+cmd+right",
+      "ctrl+shift+e",
+      "ctrl+shift+right",
+    ]);
     // Keys in a section line up in columns.
     const lines = f.split("\n");
     const colOf = (label: string, key: string) => {

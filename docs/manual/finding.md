@@ -225,7 +225,8 @@ To go to a line by its number, press `ctrl+g` (or `space / l`), or type `:42`.
 
 ### Find and replace
 
-Press `ctrl+h` to add a replace row under the find row. `space / r` does the same, and so does `tab` from the find row.
+Press `ctrl+r` to add a replace row under the find row, while you read or type. `space / r` does the same, and so do
+`tab` and `ctrl+h` from the find row.
 
 Replacing works on the Markdown. So a rendered window switches to editing first, to SOURCE view or the lens, as
 `editor.edit_in` says ([Configuration](configuration.md)).
@@ -454,7 +455,7 @@ Following a link, jumping to a heading or opening a note each leaves a place to 
 - `ctrl+o` (or `space h p`) goes back.
 - `space h n` goes forward again.
 
-Vim's forward key, `ctrl+i`, reaches slipbox as `tab`, which moves to the next link.
+Vim's forward key, `ctrl+i`, reaches slipbox as `tab`, which indents while you type.
 
 Each window has its own history, kept between sessions. Going back from the first place you visited in a vault returns
 to the vault before.

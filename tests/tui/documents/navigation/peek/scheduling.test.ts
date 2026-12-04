@@ -177,7 +177,7 @@ test("going into the peeked vault lets go of what its thread works on: its answe
   try {
     await onlyRootsUnder(base, async () => {
       const h = await harness({ root: notes, open: "index.md" });
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       expect(sent.map((m) => m.rel)).toEqual(["design.md"]);
       const reading = peekOf(h.app)!.reading;
       await h.keys("o");
@@ -214,7 +214,7 @@ test("two answers for a vault whose settings changed, the first still catching i
       reply(0, { config: "other settings" });
       await Bun.sleep(0);
       // A peek meanwhile, its answer the same while the first catch-up waits.
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       const peek = peekOf(h.app)!;
       await Bun.sleep(0);
       expect(sent.map((m) => m.rel)).toEqual([null, "design.md"]);
@@ -248,7 +248,7 @@ test("a graph let go of, opened anew with other settings, stops being parsed her
   try {
     await onlyRootsUnder(base, async () => {
       const h = await harness({ root: notes, open: "index.md" });
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       const g0 = vaultGraph(h.app, app)!;
       // Its walk other than the thread's, its index not written: opened again here, then parsed a slice at a time. (The
       // peek's request: its opening asked a catch-up of the vault first, which the peek's took back.)
@@ -325,7 +325,7 @@ test("a note linked from more than the thread's mailbox held at once still lists
   try {
     await onlyRootsUnder(base, async () => {
       const h = await harness({ root: notes, open: "index.md" });
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       // An answer past the 16 MB a mailbox takes by default.
       const row = { from: "/v/a.md", shown: "a.md", line: 1, text: "x".repeat(9_000_000) };
       reply(sent.length - 1, { rows: [row] });
@@ -343,7 +343,7 @@ test("an answer without rows for a note's backlinks is said not worked out, and 
   try {
     await onlyRootsUnder(base, async () => {
       const h = await harness({ root: notes, open: "index.md" });
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       reply(sent.length - 1, { rows: null });
       expect(await read(h)).toContain("**Linked from:** not worked out — the thread's answer isn't one.");
     });
@@ -369,7 +369,7 @@ test("the other vault's index unwritable, a second peek while its notes are pars
   try {
     await onlyRootsUnder(base, async () => {
       const h = await harness({ root: notes, open: "index.md" });
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       const g = vaultGraph(h.app, app)!;
       const config = configSignature(g.config);
       reply(sent.length - 1, { signature: "another walk", config });
@@ -409,7 +409,7 @@ test("a peek's backlinks shown before the graph here is caught up: its probe of 
   try {
     await onlyRootsUnder(base, async () => {
       const h = await harness({ root: notes, open: "index.md" });
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       const row = { from: join(base, "app", "links.md"), shown: "links.md", line: 1, text: "design" };
       reply(sent.length - 1, { signature: "another walk", rows: [row] });
       for (let i = 0; i < 50 && !h.app.view!.buf.source.includes("(1)"); i++) await Bun.sleep(2);
@@ -432,7 +432,7 @@ test("a rename that makes a vault gives this TUI a new reach: a kept tab and the
       const h = await harness({ root: notes, open: "index.md" });
       const tab = h.app.buffer(join(app, "links.md"))!;
       h.app.makeView(tab);
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       // The tab's catch-up of that vault first: the peek's request waits for it.
       expect(sent.map((m) => m.rel)).toEqual([null]);
       reply(0);
@@ -467,7 +467,7 @@ test("a rename's new reach while a peek's request runs: its answer catches up th
   try {
     await onlyRootsUnder(base, async () => {
       const h = await harness({ root: notes, open: "index.md" });
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       const asked = sent.findLastIndex((m) => m.rel === "design.md");
       const old = vaultGraph(h.app, app)!;
       h.app.renaming.apply(planMakeVault(h.app.graph, "sub", null));
@@ -547,9 +547,9 @@ test("a peek's request running for another vault gives way to a newer peek's, an
   try {
     await onlyRootsUnder(base, async () => {
       const h = await harness({ root: notes, open: "index.md" });
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       expect(sent.map((m) => m.rel)).toEqual(["design.md"]);
-      await h.keys("esc", "tab", "enter");
+      await h.keys("esc", "]", "l", "enter");
       await Bun.sleep(0);
       // app's taken back (its thread let go), the third's sent at once.
       expect(thread.stopped).toBe(1);
@@ -572,7 +572,7 @@ test("a vault whose settings changed and that can't be opened again: its buffers
   try {
     await onlyRootsUnder(base, async () => {
       const h = await harness({ root: notes, open: "index.md" });
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       const g = vaultGraph(h.app, app)!;
       // Opened again, it can't be (a graph that won't build).
       const build = Graph.prototype.build;
@@ -602,7 +602,7 @@ test("the first peek into a vault whose index is behind starts one thread, asked
   try {
     await onlyRootsUnder(base, async () => {
       const h = await harness({ root: notes, open: "index.md" });
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       await Bun.sleep(0);
       expect(thread.started).toBe(1);
       expect(thread.stopped).toBe(0);
@@ -636,7 +636,7 @@ test("the thread stopped under a peek's request: nothing asked again for its vau
   try {
     await onlyRootsUnder(base, async () => {
       const h = await harness({ root: notes, open: "index.md" });
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       const reading = peekOf(h.app)!.reading;
       expect(sent.map((m) => m.rel)).toEqual(["design.md"]);
       stopBacklinkJobs();
@@ -658,7 +658,7 @@ test("a third vault a peeked vault's links reach is caught up no more once that 
   try {
     await onlyRootsUnder(base, async () => {
       const h = await harness({ root: notes, open: "index.md" });
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       const peeked = vaultGraph(h.app, app)!;
       reply(sent.length - 1, { config: configSignature(peeked.config), signature: "another walk" });
       await read(h);
@@ -697,7 +697,7 @@ test("a rename that unmakes a vault while a peek into it is open: its file isn't
   try {
     await onlyRootsUnder(base, async () => {
       const h = await harness({ root: notes, open: "to-sub.md" });
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       const buf = h.app.view!.buf;
       expect(buf.elsewhere?.graph).toBeTruthy();
       reply(sent.length - 1);
@@ -724,12 +724,12 @@ test("back at a place whose list its thread now can't give: its old rows not kep
   try {
     await onlyRootsUnder(base, async () => {
       const h = await harness({ root: notes, open: "index.md" });
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       const row = { from: join(app, "links.md"), shown: "links.md", line: 1, text: "design" };
       reply(sent.length - 1, { rows: [row] });
       await read(h);
       expect(peekOf(h.app)!.rows).toHaveLength(1);
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       expect(h.app.view!.buf.abs).toBe(join(app, "plan.md"));
       reply(sent.length - 1);
       await read(h);
@@ -993,7 +993,7 @@ test("the vault an answer wrote the index of is stamped indexed even when catchi
   try {
     await onlyRootsUnder(base, async () => {
       const h = await harness({ root: notes, open: "index.md" });
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       const g = vaultGraph(h.app, app)!;
       const build = Graph.prototype.build;
       Graph.prototype.build = function (this: Graph, ...args) {
@@ -1040,7 +1040,7 @@ test("nested vaults an answer built aren't stamped once slipbox is quitting (#10
     await onlyRootsUnder(base, async () => {
       recordLocation(locateVault({ root: lab }));
       const h = await harness({ root: notes, open: "index.md" });
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       const peek = peekOf(h.app)!;
       const g = vaultGraph(h.app, app)!;
       // An answer that changes the graph here: its rebuild waits on the probe, and slipbox quits meanwhile.
@@ -1075,7 +1075,7 @@ test("home's graph opened anew for changed settings, with notes it still lacks: 
   try {
     openGraph(homeAt(home), DEFAULT_CONFIG, true);
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     const g = vaultGraph(h.app, home)!;
     const asked = sent.length;
     // A note come since the thread's walk: the graph opened anew lacks it.
@@ -1135,7 +1135,7 @@ test("home's graph here with notes still to parse isn't built again at each answ
     openGraph(homeAt(home), DEFAULT_CONFIG, true);
     writeFileSync(join(home, "later.md"), "# Later\n"); // since home's index: to parse in the graph here
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     const g = vaultGraph(h.app, home)!;
     expect(g.pendingCount).toBeGreaterThan(0);
     let built = 0;
@@ -1214,7 +1214,7 @@ test("nested vaults an answer built are stamped even when laying the screen out 
     await onlyRootsUnder(base, async () => {
       recordLocation(locateVault({ root: lab }));
       const h = await harness({ root: notes, open: "index.md" });
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       const peek = peekOf(h.app)!;
       const g = vaultGraph(h.app, app)!;
       spyOn(h.app, "relayoutAll").mockImplementation(() => {

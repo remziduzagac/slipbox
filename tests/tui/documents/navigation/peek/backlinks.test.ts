@@ -45,7 +45,7 @@ test("a later peek lists the backlinks the other vault has now, not those of the
   const { base, notes, app } = twoVaults();
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     expect(h.app.view!.buf.abs).toBe(join(app, "design.md"));
     let text = await read(h);
     expect(text).toContain("**Linked from** (1):");
@@ -72,9 +72,9 @@ test("a peek's backlinks shown only in the peek they were asked for: moved on, k
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
     // Moved on before they came: a link inside the peek, to plan.md; its own backlinks, not design.md's.
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     const first = peekOf(h.app)!;
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     expect(h.app.view!.buf.abs).toBe(join(app, "plan.md"));
     await first.reading;
     expect(h.app.view!.buf.source).not.toContain("links.md");
@@ -91,7 +91,7 @@ test("a peek's backlinks shown only in the peek they were asked for: moved on, k
     expect(h.app.view!.buf.source).toBe("# Design\n\nShip [the plan](plan.md).\n");
     // Closed and opened again at once: the second peek's own, once.
     await h.app.run("tab.close");
-    await h.keys("tab", "enter", "esc", "enter");
+    await h.keys("]", "l", "enter", "esc", "enter");
     text = await read(h);
     expect(h.app.view!.buf.abs).toBe(join(app, "design.md"));
     expect(text.match(/\*\*Linked from/g)).toHaveLength(1);
@@ -103,7 +103,7 @@ test("a file come to the other vault since its first peek, no note among them, i
   const { base, notes, app } = twoVaults({ "app/design.md": "# Design\n\n![the chart](chart.png)\n" });
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     await read(h);
     expect(vaultGraph(h.app, app)!.filePaths()).not.toContain("chart.png");
     await h.keys("esc");
@@ -118,7 +118,7 @@ test("ctrl+o back to a row of a peek's backlinks puts the cursor on that row, on
   const { base, notes, app } = twoVaults({ "app/plan.md": "# Plan\n\nAfter [the design](design.md).\n" });
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     await read(h);
     const v = h.app.view!;
     const row = h.app.currentLayout(v).links.find((l) => l.text.startsWith("plan.md:3"))!;

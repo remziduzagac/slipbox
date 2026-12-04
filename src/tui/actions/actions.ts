@@ -13,7 +13,7 @@ import * as C from "../documents/editing/cursor.ts";
 import * as E from "../documents/editing/editing.ts";
 import { shellFilter, shellRun, shellStop } from "../documents/editing/shellrun.ts";
 import { parseBang } from "../../core/foundation/platform/shell.ts";
-import { prettyKey } from "../shell/input/keys.ts";
+import { editable } from "../documents/editing/editable.ts";
 import { openPalette, openHelp } from "../shell/overlays/palette.ts";
 import { viewActions } from "./documents/actions-view.ts";
 import { editActions } from "./documents/actions-edit.ts";
@@ -25,6 +25,16 @@ import { lspActions } from "./documents/actions-lsp.ts";
 import { problemActions } from "./documents/actions-problems.ts";
 
 export type Run = Command<App>["run"];
+
+/** The cursor's row as drawn, its ends' spaces trimmed, copied. */
+function copyRow(a: App, v: View): void {
+  const row = C.cells(lay(a, v).lines[v.cur.row])
+    .map((c) => c.g)
+    .join("")
+    .trim();
+  if (row) a.copy(row);
+  else a.message("info", "nothing on this row to copy");
+}
 
 // biome-ignore lint/suspicious/noConfusingVoidType: nothing when no note is open, as an action's run returns
 export function withView<T>(a: App, fn: (v: View) => T): T | void {
@@ -142,17 +152,15 @@ export function registerActions(app: App): void {
           Object.assign(v, { visual: null, sel: null });
           return;
         }
-        const row = C.cells(lay(a, v).lines[v.cur.row])
-          .map((c) => c.g)
-          .join("")
-          .trim();
-        if (row) a.copy(row);
-        else a.message("info", "nothing on this row to copy");
+        copyRow(a, v);
       }),
+    // ctrl+c (KEY-D6): the selection, kept; with none, the line where the text is editable, as typing copies it, else
+    // the row as drawn.
     "copy.selection": (a) =>
       withView(a, (v) => {
-        if (!v.sel) return a.message("info", `nothing selected · ${prettyKey("ctrl+q")} quits`);
-        a.copy(a.views.selectionText(v));
+        if (v.sel) return void a.copy(a.views.selectionText(v));
+        if (editable(v)) return E.copyLine(a, v);
+        copyRow(a, v);
       }),
     "copy.path": (a) => withView(a, (v) => void a.copy(v.buf.abs)),
     "copy.ref": (a) =>

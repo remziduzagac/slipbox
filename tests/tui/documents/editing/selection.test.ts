@@ -8,11 +8,11 @@ import { makeSandbox, makeVault, harness, statusRow, rowStarting } from "../../.
 makeSandbox();
 
 describe("selection", () => {
-  test("shift+arrows extend; ctrl+c copies only a selection; y y copies selection or row", async () => {
+  test("shift+arrows extend; ctrl+c copies a selection, or with none the row (KEY-D6); y y copies selection or row", async () => {
     const h = await harness({ open: "notes/alpha.md" });
     h.app.moveCursor(h.app.view!, { row: rowStarting(h, "Back to"), col: 0 });
     await h.keys("ctrl+c");
-    expect(h.copied).toHaveLength(0);
+    expect(h.copied).toEqual(["Back to index and on to beta."]);
     for (let i = 0; i < 6; i++) await h.keys("shift+right");
     await h.keys("ctrl+c");
     expect(h.copied.at(-1)).toBe("Back to");
@@ -21,12 +21,14 @@ describe("selection", () => {
     await h.keys("y", "y");
     expect(h.copied.at(-1)).toBe("Back to index and on to beta.");
   });
-  test("shift+ctrl by word, shift+end to the row end", async () => {
+  test("shift+alt by word, shift+end and shift+ctrl+right to the row end", async () => {
     const h = await harness({ open: "notes/alpha.md" });
     h.app.moveCursor(h.app.view!, { row: rowStarting(h, "Back to"), col: 0 });
-    await h.keys("shift+ctrl+right", "ctrl+c");
+    await h.keys("shift+alt+right", "ctrl+c");
     expect(h.copied.at(-1)).toBe("Back t");
     await h.keys("escape", "0", "shift+end", "ctrl+c");
+    expect(h.copied.at(-1)).toBe("Back to index and on to beta.");
+    await h.keys("escape", "0", "shift+ctrl+right", "ctrl+c");
     expect(h.copied.at(-1)).toBe("Back to index and on to beta.");
   });
   test("a shift selection in source mode or the lens: backspace and delete delete it, as a desktop editor's", async () => {
@@ -62,7 +64,7 @@ describe("selection", () => {
     expect(statusRow(h.frame())).toContain("VISUAL");
     await h.keys("d");
     expect(v.buf.source).toBe("alpha a gamma delta\n");
-    await h.keys("shift+ctrl+right", "x"); // "a g", its last character included
+    await h.keys("shift+alt+right", "x"); // "a g", its last character included
     expect(v.buf.source).toBe("alpha amma delta\n");
     await h.keys("shift+right", "c", "Z", "escape");
     expect(v.buf.source).toBe("alpha Zma delta\n");
@@ -107,7 +109,7 @@ describe("selection", () => {
     h.app.moveCursor(h.app.view!, { row: rowStarting(h, "Back to"), col: 0 });
     await h.keys("y", "r");
     expect(h.copied.at(-1)).toBe("notes/alpha.md:9");
-    await h.keys("tab", "y", "l");
+    await h.keys("]", "l", "y", "l");
     expect(h.copied.at(-1)).toEndWith("/index.md");
   });
 });
@@ -242,7 +244,7 @@ describe("review (tui): vim and editing edges", () => {
 });
 
 describe("what keymap.md and tui.md promise (review: docs against the tests)", () => {
-  test("selection keys: shift+ctrl+end / home to the note's ends, shift+ctrl+down by paragraph, shift+pagedown by page", async () => {
+  test("selection keys: shift+ctrl+end / home and shift+ctrl+down / up to the note's ends, shift+alt+down by paragraph, shift+pagedown by page", async () => {
     const root = makeVault();
     writeFileSync(join(root, "long.md"), Array.from({ length: 60 }, (_, i) => `Line ${i + 1}.`).join("\n\n") + "\n");
     const h = await harness({ root, open: "long.md", height: 30 });
@@ -255,6 +257,12 @@ describe("what keymap.md and tui.md promise (review: docs against the tests)", (
     expect(v.sel?.anchor.row).toBe(last);
     expect(v.cur.row).toBe(0);
     await h.keys("escape", "shift+ctrl+down");
+    expect(v.sel?.anchor.row).toBe(0);
+    expect(v.cur.row).toBe(last);
+    await h.keys("escape", "shift+ctrl+up");
+    expect(v.sel?.anchor.row).toBe(last);
+    expect(v.cur.row).toBe(0);
+    await h.keys("escape", "shift+alt+down");
     expect(v.sel?.anchor.row).toBe(0);
     expect(v.cur.row).toBe(1); // the blank row after the first paragraph
     await h.keys("escape", "g", "g", "shift+pagedown");

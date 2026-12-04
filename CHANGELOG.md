@@ -6,6 +6,48 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** a key means the same while you read and while you type, and typing has a desktop editor's keys. Your
+  own key bindings stay yours: `[keys]` in your configuration binds an old key back. In the rendered note, the keys
+  that changed, and the other way to what each did:
+  - `ctrl+left` / `ctrl+right` go to the row's start and end; by word is `alt+left` / `alt+right`, or `b` / `w`.
+  - `ctrl+up` / `ctrl+down` go to the note's top and bottom; by paragraph is `alt+up` / `alt+down`, or `{` / `}`.
+  - `alt+up` / `alt+down` go by paragraph; by heading is `[ [` / `] ]`.
+  - `ctrl+shift+left` / `ctrl+shift+right` select to the row's ends; by word is `alt+shift+left` /
+    `alt+shift+right`.
+  - `ctrl+shift+up` / `ctrl+shift+down` select to the note's ends; by paragraph is `alt+shift+up` /
+    `alt+shift+down`.
+  - `alt+shift+up` / `alt+shift+down` select by paragraph and no longer move lines: **Move line up** and **Move line
+    down** are in the palette.
+  - `tab` / `shift+tab` no longer go to the next and previous link: `] l` / `[ l`, or `space l n` / `space l p`.
+  - `ctrl+enter` no longer opens a link in a new tab: `space l t`.
+  - `ctrl+l` selects the row, and again the next one too, and no longer ticks a task: `space n t`, or a click on its
+    box.
+  - `ctrl+n` no longer makes a note: `space f n`, or `:new`.
+  - `ctrl+r` finds and replaces; redo is `shift+u` or `ctrl+y`.
+  - `ctrl+h` and `ctrl+backspace` no longer find and replace: `ctrl+r`, or `space / r`.
+  - `ctrl+\` no longer splits the window: `ctrl+w v`, or `space w v`. In SOURCE view and the lens, it goes to the
+    matching bracket.
+
+  New in the rendered note: `alt+pagedown` / `alt+pageup` move half a page, `ctrl+c` with nothing selected copies the
+  row, `f3` / `shift+f3` go to the next and previous match, `f1` opens the palette, `ctrl+shift+o` a heading of the
+  note, `ctrl+shift+s` saves every changed file, and VS Code's keys for code work: `f12`, `shift+f12`, `f2`, `ctrl+.`
+  and `alt+.`, `alt+shift+f`, `f8` / `shift+f8`.
+
+  While you type: `ctrl+w` starts the window keys and `alt+backspace` deletes the word before the cursor;
+  `ctrl+backspace` deletes to the line's start, as `ctrl+u` does, `ctrl+d` and `ctrl+delete` to its end, `alt+delete`
+  the word after; `ctrl+enter` / `ctrl+shift+enter` open a line below and above; with nothing selected, `ctrl+c` /
+  `ctrl+x` copy and cut the line and `ctrl+v` puts it back above the cursor's line; `ctrl+l` selects the line; `tab`,
+  `shift+tab` and `ctrl+/` act on the selected lines; `ctrl+n` and `alt+/` open the completions; `ctrl+p` opens the
+  switcher, and the previous completion is `up`; `ctrl+c` no longer stops typing, `esc` does. A key typing doesn't use
+  does what it does while you read, and you go on typing. In a terminal without the kitty keyboard protocol, `ctrl+h`
+  deletes the character before the cursor, and so does `ctrl+backspace` where the terminal sends it as `ctrl+h`.
+
+### Fixed
+
+- `o` on an empty list item opens the next item below it. It ended the list, as `enter` there does, and opened no line.
+
 ## [0.6.0] - 2026-11-27
 
 ### Added

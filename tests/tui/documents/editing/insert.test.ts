@@ -19,12 +19,12 @@ describe("editing: insert mode, undo, save (step 3b)", () => {
     };
     return { h, file, type, v: h.app.view! };
   };
-  test("typing, by words: ctrl+arrows, alt+arrows, alt+b / alt+f — to a word's start back, its end forward, across lines", async () => {
+  test("typing, by words: alt+arrows, alt+b / alt+f — to a word's start back, its end forward, across lines; ctrl+arrows the line's ends", async () => {
     const { h, v } = await setup("one two.three\nfour five\n");
     await h.keys("space", "n", "v", "g", "g", "shift+a"); // source mode, typing at the line's end
     const at = () => offsetOf(h.app, v);
     const seen: number[] = [];
-    for (const key of ["alt+left", "ctrl+left", "alt+b", "alt+right", "ctrl+right", "alt+f", "alt+f"]) {
+    for (const key of ["alt+left", "alt+left", "alt+b", "alt+right", "alt+right", "alt+f", "alt+f"]) {
       await h.keys(key);
       seen.push(at());
     }
@@ -33,8 +33,12 @@ describe("editing: insert mode, undo, save (step 3b)", () => {
     expect(v.insert).toBe(true);
     await h.keys("x");
     expect(v.buf.source).toBe("one two.three\nfourx five\n");
-    await h.keys("ctrl+w"); // the insert started again where the cursor landed: only what was typed since goes
+    await h.keys("ctrl+u"); // the insert started again where the cursor landed: only what was typed since goes
     expect(v.buf.source).toBe("one two.three\nfour five\n");
+    await h.keys("ctrl+left");
+    expect(at()).toBe(14);
+    await h.keys("ctrl+right");
+    expect(at()).toBe(23);
   });
   test("macOS's cmd keys, as other Mac apps: cmd+← / cmd+→ (ctrl+a / ctrl+e, what its terminals send) to a line's start and end, cmd+↑ / cmd+↓ to the top and bottom — reading and typing", async () => {
     const { h, v } = await setup("one two\nthree four\n");
@@ -59,9 +63,9 @@ describe("editing: insert mode, undo, save (step 3b)", () => {
     expect(seen).toEqual([8, 18, 8, 18, 0, 18]); // typing: past the last character; the bottom, the last line's end
     await h.keys("cmd+up", "x");
     expect(v.buf.source).toBe("xone two\nthree four\n");
-    await h.keys("ctrl+w"); // the insert started again where the cursor landed
+    await h.keys("ctrl+u"); // the insert started again where the cursor landed
     expect(v.buf.source).toBe("one two\nthree four\n");
-    await h.keys("escape", "j", "shift+i", "a", "b", "ctrl+e", "x", "ctrl+w"); // on its line too: only the x goes
+    await h.keys("escape", "j", "shift+i", "a", "b", "ctrl+e", "x", "ctrl+u"); // on its line too: only the x goes
     expect(v.buf.source).toBe("one two\nabthree four\n");
   });
   test("a desktop editor's selection while typing (DF-D15): shift with a move selects; typed text, enter or a paste replaces it, backspace and delete delete it; ctrl+c, ctrl+x; left and right to its ends", async () => {
@@ -79,7 +83,7 @@ describe("editing: insert mode, undo, save (step 3b)", () => {
     await type("ONE");
     expect(v.buf.source).toBe("ONE two three\nfour five\n");
     expect(v.sel).toBeNull();
-    await h.keys("ctrl+shift+right"); // by word: " two"
+    await h.keys("alt+shift+right"); // by word: " two"
     expect(h.app.views.selectionText(v)).toBe(" two");
     await h.keys("backspace");
     expect(v.buf.source).toBe("ONE three\nfour five\n");
@@ -222,13 +226,13 @@ describe("editing: insert mode, undo, save (step 3b)", () => {
     await h.keys("escape");
     expect(v.buf.source).toBe("acd\n1. first\n2. second\n");
   });
-  test("ctrl+l ticks a task in the render; with unsaved changes it edits the buffer, not the file", async () => {
+  test("space n t ticks a task in the render; with unsaved changes it edits the buffer, not the file", async () => {
     const { h, v, file } = await setup("- [ ] a task\n");
-    await h.keys("ctrl+l");
+    await h.keys("space", "n", "t");
     expect(readFileSync(file, "utf8")).toBe("- [x] a task\n"); // clean: straight to disk
     await h.keys("shift+a");
     await h.keys("!", "escape", "space", "n", "v"); // back to the render, unsaved
-    await h.keys("ctrl+l");
+    await h.keys("space", "n", "t");
     expect(v.buf.source).toBe("- [ ] a task!\n");
     expect(readFileSync(file, "utf8")).toBe("- [x] a task\n");
   });
@@ -264,10 +268,10 @@ describe("review cycle 2 (TUI editing)", () => {
     const v = h.app.view!;
     return { h, v, root, at: (row: number, col: number) => h.app.moveCursor(v, { row, col }) };
   };
-  test("insert ctrl+w keeps the space before the word; enter doesn't continue lists in code or on rules", async () => {
+  test("typing's alt+backspace keeps the space before the word; enter doesn't continue lists in code or on rules", async () => {
     const { h, v, at } = await src("a foo\n```\n- code\n```\n* * *\n");
     at(0, 5);
-    await h.keys("a", "ctrl+w", "escape");
+    await h.keys("a", "alt+backspace", "escape");
     expect(v.buf.source.split("\n")[0]).toBe("a ");
     at(2, 5);
     await h.keys("shift+a", "enter", "x", "escape");

@@ -8,9 +8,10 @@ import { insertText } from "./text.ts";
 /**
  * A new line after the cursor's text, carrying its indentation, and continuing a list: the same
  * bullet, the next number, an empty task box. On a list item with nothing after its marker, Enter
- * ends the list instead (the marker goes).
+ * ends the list instead (the marker goes) — but not a line opened (`open`: `o`, ctrl+enter), which
+ * goes on with the list below the empty item.
  */
-export function newline(app: App, view: View): void {
+export function newline(app: App, view: View, open = false): void {
   const at = offsetOf(app, view);
   const src = lineOf(view, at);
   const start = view.buf.lineStarts()[src - 1] ?? 0;
@@ -20,7 +21,7 @@ export function newline(app: App, view: View): void {
   // on a thematic break (* * *), which only looks like a bullet.
   const listy = !inFence(view, src) && !/^\s*([-*_])(\s*\1){2,}\s*$/.test(line);
   const m = listy ? /^(\s*)(?:([-*+])|(\d{1,9})([.)]))(\s+)(\[[ xX]\]\s+)?/.exec(line) : null;
-  if (m && at - start >= m[0].length && !line.slice(m[0].length).trim()) {
+  if (!open && m && at - start >= m[0].length && !line.slice(m[0].length).trim()) {
     // An empty item: end the list.
     view.buf.edit(start, line.length, m[1]!);
     return placeAt(app, view, start + m[1]!.length, true);

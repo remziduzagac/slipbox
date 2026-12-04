@@ -34,7 +34,7 @@ test("a peek into home with no index says so and builds none: home's is built in
   process.env.HOME = home;
   try {
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     expect(h.app.view!.buf.abs).toBe(join(home, "todo.md"));
     expect(peekOf(h.app)!.reading).toBeUndefined();
     expect(h.frame()).toContain("Linked from: ~ has no index here yet — o goes there, and finds them.");
@@ -58,7 +58,7 @@ test("home with an index slipbox can't read (another version's) isn't indexed by
     const old = JSON.stringify({ version: 1, entries: {} });
     writeFileSync(index, old);
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     expect(await read(h)).toContain("has no index here yet");
     expect(readFileSync(index, "utf8")).toBe(old);
   } finally {
@@ -81,7 +81,7 @@ test("home with an index of this version whose every note changed since is caugh
     const later = new Date(Date.now() + 60_000);
     utimesSync(join(home, "todo.md"), later, later);
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     const text = await read(h);
     expect(text).not.toContain("has no index here yet");
     expect(text).toContain("**Linked from:** no note links here.");
@@ -107,7 +107,7 @@ test("home's notes its index lacks, its thread failing, aren't parsed here: home
       throw new Error("no threads here");
     };
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("tab", "enter");
+    await h.keys("]", "l", "enter");
     expect(await read(h)).toContain("**Linked from:** not worked out");
     const g = vaultGraph(h.app, home)!;
     expect(g.pendingCount).toBeGreaterThan(0);

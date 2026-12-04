@@ -444,6 +444,8 @@ sidebar_vault = { bold = true, underline = true }
 "leader ; 6 b" = "edit.surround_delete"
 "leader ; 6 c" = "edit.surround_change"
 "leader ; 6 d" = "visual.surround"
+# the row selected, as a desktop editor's ctrl+l
+"leader ; 7 a" = "visual.select_line"
 "leader ; a z" = "edit.undo"
 "leader ; a A" = "edit.redo"
 "leader ; d a" = "file.save"

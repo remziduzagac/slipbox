@@ -7,27 +7,33 @@ import { makeSandbox, makeVault, harness } from "../../../tui-harness.ts";
 makeSandbox();
 
 describe("word count, save all, the change list, moving lines", () => {
-  test("alt+shift+up/down move the line, or V's lines, as one undo step; from the render too", async () => {
+  test("moving the line up / down, or V's lines, as one undo step; from the render too (from the palette: KEY-D6 took the keys)", async () => {
     const root = makeVault();
     writeFileSync(join(root, "m.md"), "a\nb\nc\nd\n");
     const h = await harness({ root, open: "m.md" });
     const v = h.app.view!;
+    const down = () => h.app.run("edit.move_line_down");
+    const up = () => h.app.run("edit.move_line_up");
     await h.keys("j"); // rendered: a one-paragraph note, its first row
     await h.app.run("view.source");
-    await h.keys("j", "alt+shift+down");
+    await h.keys("j");
+    await down();
     expect(v.buf.source).toBe("a\nc\nb\nd\n");
-    await h.keys("alt+shift+up", "alt+shift+up");
+    await up();
+    await up();
     expect(v.buf.source).toBe("b\na\nc\nd\n");
-    await h.keys("alt+shift+up"); // at the top: nothing
+    await up(); // at the top: nothing
     expect(v.buf.source).toBe("b\na\nc\nd\n");
-    await h.keys("shift+v", "j", "alt+shift+down", "alt+shift+down");
+    await h.keys("shift+v", "j");
+    await down();
+    await down();
     expect(v.buf.source).toBe("c\nd\nb\na\n");
     expect(v.visual).toBe("line"); // still selected, lines b and a
     await h.keys("escape", "u");
     expect(v.buf.source).toBe("c\nb\na\nd\n"); // one step undone
-    await h.app.run("view.source"); // back to the render: the key switches to editing first
+    await h.app.run("view.source"); // back to the render: the command switches to editing first
     expect(v.source).toBe(false);
-    await h.keys("alt+shift+down");
+    await down();
     expect(v.source || v.live).toBe(true);
   });
 });
@@ -51,13 +57,13 @@ describe("review (tui): vim and editing edges", () => {
   };
   test("moving a CRLF note's lines keeps CRLF, with no stray \\r at the end", async () => {
     for (const [input, keys, want] of [
-      ["a\r\nb", ["j", "alt+shift+up"], "b\r\na"],
-      ["a\r\nb", ["alt+shift+down"], "b\r\na"],
-      ["a\r\nb\r\n", ["j", "alt+shift+up"], "b\r\na\r\n"],
-      ["a\r\nb\r\nc\r\n", ["alt+shift+down"], "b\r\na\r\nc\r\n"],
+      ["a\r\nb", ["j", "edit.move_line_up"], "b\r\na"],
+      ["a\r\nb", ["edit.move_line_down"], "b\r\na"],
+      ["a\r\nb\r\n", ["j", "edit.move_line_up"], "b\r\na\r\n"],
+      ["a\r\nb\r\nc\r\n", ["edit.move_line_down"], "b\r\na\r\nc\r\n"],
     ] as const) {
       const s = await setup(input);
-      await s.keys(...keys);
+      for (const k of keys) await (k.startsWith("edit.") ? s.h.app.run(k) : s.keys(k));
       expect(JSON.stringify(s.text())).toBe(JSON.stringify(want));
     }
   });

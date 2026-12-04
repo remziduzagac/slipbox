@@ -208,7 +208,7 @@ describe("the background auto-index in the TUI (20.9)", () => {
     process.env.XDG_STATE_HOME = join(home, ".local", "state");
     try {
       const h = await harness({ root: notes, open: "index.md" });
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       expect(h.app.loc.root).toBe(notes);
       expect(h.app.floating?.kind).toBe("peek");
       expect(h.app.view!.buf.abs).toBe(join(home, "todo.md"));
@@ -225,7 +225,7 @@ describe("the background auto-index in the TUI (20.9)", () => {
       expect(h.app.view!.buf.rel).toBe("todo.md");
       expect(h.app.view!.buf.readOnly).toBeNull();
       // In home, a link to home's own note opens there: no peek.
-      await h.keys("tab", "enter");
+      await h.keys("]", "l", "enter");
       expect(h.app.floating).toBeNull();
       expect(h.app.view!.buf.rel).toBe("more.md");
       await h.app.run("history.back");

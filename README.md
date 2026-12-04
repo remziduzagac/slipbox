@@ -104,14 +104,15 @@ everything else, and `?` lists every key. These are the keys to start with:
 | To | Press |
 | --- | --- |
 | Move | the arrows or `h` `j` `k` `l` |
-| Move by word | `ctrl+right`/`ctrl+left` or `w`/`b` |
-| Move by heading | `alt+up`/`alt+down` or `[ [` / `] ]` |
+| Move by word | `alt+right`/`alt+left` or `w`/`b` |
+| Move by heading | `[ [` / `] ]` |
+| Move by paragraph | `alt+up`/`alt+down` or `{` / `}` |
 | Follow the link under the cursor | `enter` |
 | Go back | `ctrl+o` (or `space h p`) |
 | Go forward | `space h n` |
 | Switch notes | `ctrl+p` |
 | Find | `ctrl+f` |
-| Find and replace | `ctrl+h` (or vim's `:%s/old/new/g`) |
+| Find and replace | `ctrl+r` (or vim's `:%s/old/new/g`) |
 | Find and replace in every note | `ctrl+shift+h` |
 | Open the command palette | `:` |
 | Select, then copy | `shift` with an arrow, then `ctrl+c` (or `v`, then `y`) |
@@ -124,7 +125,7 @@ everything else, and `?` lists every key. These are the keys to start with:
 | Show the whole note as Markdown (SOURCE view), and back | `ctrl+k` (or `space n v`) |
 | Open the git panel: review, commit, pull and push | `space g g` |
 | Save | `ctrl+s` |
-| Tick a task | `ctrl+l` (or `space n t`, or a click) |
+| Tick a task | `space n t` (or a click) |
 | Hand the note to your editor | `space n e` |
 | Hand the note to a running nvim | `space f s` |
 | Quit | `ctrl+q` |
