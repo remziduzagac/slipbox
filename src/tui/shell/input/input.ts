@@ -9,12 +9,11 @@ import {
   stopInsert,
   typingOwns,
 } from "../../documents/editing/editing.ts";
-import { countKey, endRecord, insertRecord, PASTE, put, vimKey, visualKey } from "./vim.ts";
-import * as R from "../../documents/search/replacing.ts";
+import { countKey, endRecord, insertRecord, PASTE, vimKey, visualKey } from "./vim.ts";
+import { pasteOutsideTyping } from "./paste.ts";
 import type { Keymap } from "../../../core/application/commands/registry.ts";
 import { afterSnippetKey, snippetKey } from "../../documents/editing/snippets.ts";
 import { afterInsertKey, afterPaste, completionKey, openSuggestions } from "../../documents/editing/completion.ts";
-import { sanitize } from "../../../core/foundation/text/sanitize.ts";
 import {
   EXPLORER_ACTION_INFO,
   HISTORY_ACTION_INFO,
@@ -32,7 +31,6 @@ import type { App, View } from "../../app/runtime/app.ts";
 import { notBoundHelp } from "../../app/notifications/first-steps.ts";
 import { editable } from "../../documents/editing/editable.ts";
 import { PROBLEM_KEYMAP } from "../../documents/diagnostics/problems/at-cursor.ts";
-import { refilter } from "../overlays/overlays.ts";
 
 /** The keys that quit while the vault is first read (SD-D9): `q`, `ctrl+c`, and `ctrl+q`, which always quits. */
 const QUITS = new Set(["q", "ctrl+c", "ctrl+q"]);
@@ -78,68 +76,7 @@ export class Input {
       afterPaste(this.app);
       return insertRecord(this.app, iv, `${PASTE}${text}`);
     }
-    // In normal mode where the text is editable: put after the cursor, as p does — and, as p is,
-    // a change `.` repeats (the paste a key of its own).
-    if (!o && this.app.region === "content" && iv && editable(iv)) {
-      const before = iv.buf.version;
-      await put(this.app, iv, true, text.replace(/\r\n?/g, "\n"));
-      const s = this.app.vim;
-      if (!s.replaying && iv.buf.version !== before) {
-        s.seq = [`${PASTE}${text}`];
-        s.seqVersion = before;
-        s.undoing = false;
-        s.inInsert = false;
-        s.lastChange = [...s.seq];
-      }
-      return;
-    }
-    // Into the git panel's message box, while it's typed in: every line of it.
-    if (!o && this.app.region === "sidebar" && this.app.leftView === "git" && this.app.gitPanel.typing) {
-      this.app.gitPanel.message += sanitize(text.replace(/\r\n?/g, "\n"));
-      return;
-    }
-    const line = sanitize(text.replace(/\r\n?/g, "\n").split("\n")[0] ?? "");
-    if (!line) return;
-    if (!o) {
-      // A side pane's filter being typed in: its first line, as typed.
-      if (this.app.region === "sidebar" && this.app.panels.sidebarShown && this.app.sidebar.filtering) {
-        this.app.sidebar.filter = (this.app.sidebar.filter ?? "") + line;
-        this.app.panels.sidebarRefiltered();
-      } else if (this.app.region === "outline" && this.app.panels.outlineShown && this.app.outline.filtering) {
-        this.app.outline.filter = (this.app.outline.filter ?? "") + line;
-        this.app.panels.outlineRefiltered();
-      } else if (this.app.region === "problems" && this.app.problems.list().filtering) {
-        this.app.problems.list().filter += line;
-        this.app.problems.refiltered();
-      }
-      return;
-    }
-    // A dialog has nothing to type into.
-    if (o.kind === "dialog") return;
-    if (o.kind === "prompt") {
-      // Into the field being typed in: the replace field when it has focus; none in a yes/no
-      // question or while each match is confirmed (keys there are answers, not text).
-      if (o.confirm || o.replace?.confirm) return;
-      if (o.replace?.focus) {
-        o.replace.text += line;
-        return;
-      }
-      o.text += line;
-      o.change?.(o.text);
-      if (o.replace && o.view) R.refresh(this.app, o, o.view);
-    } else if (o.kind === "saveas") {
-      // Into the name, or the new folder's.
-      if (o.creating !== null) o.creating += line;
-      else {
-        o.name += line;
-        o.focus = "name";
-      }
-    } else if (o.filterable) {
-      o.input += line;
-      refilter(o);
-      const item = o.filtered[o.selected];
-      if (item) o.move?.(item.item);
-    }
+    return pasteOutsideTyping(this.app, text);
   }
 
   /**
