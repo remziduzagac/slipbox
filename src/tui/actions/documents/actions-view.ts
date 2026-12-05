@@ -10,8 +10,10 @@ import { bracketFrom, matchBracket } from "../../../core/documents/editing/brack
 import * as E from "../../documents/editing/editing.ts";
 import * as V from "../../shell/input/vim.ts";
 import { visualOp, visualSurround } from "./actions-edit.ts";
-import { cellOfOffset, offsetOfCell, readsByPlace } from "../../documents/editing/reading-text.ts";
+import { cellOfOffset, offsetOfCell, readsByPlace, selectText } from "../../documents/editing/reading-text.ts";
 import type { ViewMode } from "../../documents/editing/lens.ts";
+import type { Layout } from "../../../core/rendering/layout/ir.ts";
+import { rowPlaces } from "../../../core/rendering/layout/places.ts";
 
 /** Moving and viewing: the cursor's motions, scrolling, visual mode, the view's mode and the lens. */
 export function viewActions(): Record<string, Run> {
@@ -27,9 +29,10 @@ export function viewActions(): Record<string, Run> {
     "cursor.line_start": motion((a, v) => C.lineStart(lay(a, v), v.cur)),
     "cursor.line_end": motion((a, v) => C.lineEnd(lay(a, v), v.cur)),
     "cursor.first_nonblank": motion((a, v) => C.firstNonBlank(lay(a, v), v.cur)),
-    // gg and G; with a count in source mode (3gg, 5G), that line of the note, as vim.
-    "cursor.top": motion((a, v) => countedLine(a, v) ?? C.top(lay(a, v))),
-    "cursor.bottom": motion((a, v) => countedLine(a, v) ?? (editable(v) ? lastLine(a, v) : C.bottom(lay(a, v)))),
+    // gg and G; with a count in source mode (3gg, 5G), that line of the note, as vim. Selecting to the note's top or
+    // bottom (ctrl+shift+home / end) in the read view: onto the first or last row, the selection on the text (KEY-D14).
+    "cursor.top": (a, arg) => withView(a, (v) => toEdge(a, v, "top", arg === "extend")),
+    "cursor.bottom": (a, arg) => withView(a, (v) => toEdge(a, v, "bottom", arg === "extend")),
     "cursor.heading_prev": motion((a, v) => C.headingPrev(lay(a, v), v.cur)),
     "cursor.heading_next": motion((a, v) => C.headingNext(lay(a, v), v.cur)),
     "cursor.paragraph_prev": motion((a, v) => C.paragraphPrev(lay(a, v), v.cur)),
@@ -126,12 +129,14 @@ export function viewActions(): Record<string, Run> {
         return a.run("visual.line");
       }),
     // cmd+a, and ctrl+a with a PC's keyboard (KEY-D12): the whole text, the cursor at its end; while typing as typing
-    // selects, else by character as visual mode does, from the first row's start to the last row's end.
+    // selects; in the read view by the text, from its first drawn character to its last (KEY-D14), so it's copied by its
+    // range; where the view doesn't read by place, by character from the first row's start to the last row's end.
     "edit.select_all": (a) =>
       withView(a, (v) => {
         // To the last line's end: a final line break ends it and starts none (as ctrl+end goes).
         if (v.insert)
           return E.selectTyped(a, v, 0, v.buf.source.length - (/\r?\n$/.exec(v.buf.source)?.[0].length ?? 0));
+        if (readsByPlace(a, v) && selectText(a, v, 0, v.buf.source.length, false)) return;
         const layout = lay(a, v);
         v.visual = "char";
         a.views.select(v, C.lineStart(layout, { row: 0, col: 0 }), false);
@@ -140,8 +145,9 @@ export function viewActions(): Record<string, Run> {
     "visual.swap": (a) =>
       withView(a, (v) => {
         if (!v.sel) return;
-        const anchor = v.sel.anchor;
+        const { anchor, inward } = v.sel;
         a.views.select(v, { ...v.cur }, v.sel.line);
+        if (inward) v.sel!.inward = true;
         a.moveCursor(v, anchor);
       }),
     // Growing the selection by syntax and back (EG-D7; structure.ts).
@@ -245,6 +251,37 @@ function motion(target: (a: App, v: View) => C.Pos, opts: { keepGoal?: boolean }
 function extendOrMove(a: App, v: View, to: C.Pos, extend: boolean, keepGoal?: boolean): void {
   a.moveCursor(v, to, { extend, keepGoal });
   if (extend && v.sel && !v.visual && !v.insert && editable(v)) v.visual = "char";
+}
+
+/**
+ * gg and G, and the note's other top and bottom keys: the first row's first non-blank, the last line's in editable text
+ * or the last row's (KEY-D6), a count's line; selecting (`extend`, their `shift` forms) in the read view, `edgeCell`.
+ */
+function toEdge(a: App, v: View, edge: "top" | "bottom", extend: boolean): void {
+  const layout = lay(a, v);
+  const cell = extend && !editable(v) && readsByPlace(a, v) ? edgeCell(layout, edge) : null;
+  // Each asked only when the one before has nothing (a count's line and the last line move the cursor to find it).
+  const to =
+    cell ?? countedLine(a, v) ?? (edge === "top" ? C.top(layout) : editable(v) ? lastLine(a, v) : C.bottom(layout));
+  extendOrMove(a, v, to, extend);
+  if (cell && v.sel) v.sel.inward = true;
+}
+
+/**
+ * Where selecting to the note's top or bottom goes in the read view: its first or last row, on that row's first or last
+ * character with a place; where the row has none (a heading's bar, a picture, a table's border), as gg and G go there,
+ * the selection's end standing for the nearest character inside it (`Selection.inward`).
+ */
+function edgeCell(layout: Layout, edge: "top" | "bottom"): C.Pos {
+  const at = edge === "top" ? C.top(layout) : C.bottom(layout);
+  const row = layout.lines[at.row];
+  if (!row) return at;
+  const p = rowPlaces(row);
+  let x = -1;
+  for (let k = 0; k < p.line.length; k++) if (p.line[k]! > 0 && (edge === "bottom" || x < 0)) x = k;
+  // A wide character's first cell.
+  while (x > 0 && p.line[x - 1] === p.line[x] && p.from[x - 1] === p.from[x]) x--;
+  return x < 0 ? at : { row: at.row, col: x };
 }
 
 /** A count typed before gg or G: that source line's first non-blank, as G; in the read view, that line (KEY-D5). Past

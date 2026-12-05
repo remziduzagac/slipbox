@@ -10,7 +10,8 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 
 - Every `ctrl` key works with `cmd` in its place too, while you read and while you type, where your terminal passes
   `cmd` on: `cmd+s` saves, `cmd+z` undoes, `cmd+p` opens the switcher. A `cmd` key with a meaning of its own keeps it.
-- **Select all**: `cmd+a` and the palette, in the rendered note and while you type. The new setting `input.keyboard`
+- **Select all**: `cmd+a` and the palette, in the rendered note and while you type. In the rendered note it takes the
+  text from its first character to its last, and copies as a selection there does. The new setting `input.keyboard`
   says which keyboard you have, a Mac's or a PC's; it follows the system slipbox runs on.
 - While you type, the palette's editing commands work on the selection, or else on the cursor's line, and you go on
   typing: **Join lines** joins the selected lines, **Toggle case** toggles the selection whole, **Move line up** and
@@ -18,9 +19,13 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   the surrounding marks** ask for the mark next, around the cursor or the whole selection; `esc` cancels. From a
   selection, a command's name typed after the palette's `'<,'>` is found: `'<,'>Toggle case`.
 - `alt+shift+home` and `alt+shift+end` select to the note's top and bottom, while you read and while you type, beside
-  `ctrl+shift+home` and `ctrl+shift+end`, which Windows Terminal keeps for scrolling.
+  `ctrl+shift+home` and `ctrl+shift+end`, which Windows Terminal keeps for scrolling. On a rendered note, all four, and
+  `ctrl+home` and `ctrl+end` after `v`, select from or to the text itself, past a heading's bar, a picture or a table's
+  border.
 - On a rendered note, a number before a move goes that many times: `3 j`, `5 w`, `4 g g` to the fourth line. `%`,
   `ctrl+\` and `ctrl+shift+\` go to the matching bracket, once whatever the number before them, in SOURCE view too.
+  The note's top and bottom keys other than `g g` and `shift+g` (`ctrl+end`, `cmd+up`…) ignore the number too, as does
+  a key of your own bound to the note's top or bottom.
   `alt+o` and `alt+i` grow and shrink the selection, and after `v`, `i` or `a` select a text object such as `v i w` or
   `v a p`. They go by the note's text. On a bullet, a table's border, a picture or a diagram, a text object selects the
   whole block.
@@ -80,6 +85,9 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   Each key was undone on its own.
 - In visual mode, **Join lines**, **Toggle case** and **Move line up** / **Move line down** from the palette act on
   the selection. They took the cursor's line or character, and moving took only `shift+v`'s lines.
+- On a rendered note, **Join lines**, **Toggle case**, **Move line up** / **Move line down** and the surrounding marks'
+  commands from the palette act on the selection made there: it goes into the lens or SOURCE view as a selection made
+  while you type, and the command runs on it. They took the cursor's line or character, and in the lens did nothing.
 - **Reflow paragraphs** typed in the palette reflows the paragraph. `reflow` was taken for its short name and
   `paragraphs` for a width, and nothing was reflowed.
 - In the lens, **Grow the lens** and **Shrink the lens** work after you type. They did nothing until typing stopped.

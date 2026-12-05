@@ -316,6 +316,16 @@ describe("select all and the keyboard setting (KEY-D12)", () => {
     }
   });
 
+  test("select all in the read view selects by the text, its first drawn character to its last: copied by its range", async () => {
+    // A heading's marker first and a table's border last map to nothing: the ends go inward, to the text.
+    const text = ["# Title", "", "- one item", "", "| A | B |", "| --- | --- |", "| x | y |", ""].join("\n");
+    const { h, v } = await app((c) => (c.input.keyboard = "pc"), text);
+    await h.keys(sent(CTRL_A));
+    expect(v.visual).toBe("char");
+    await h.keys("ctrl+c");
+    expect(h.copied.at(-1)).toBe("Title\n\none item\n\nA │ B\nx │ y");
+  });
+
   test("select all from the palette, in the read view and while typing", async () => {
     const { h, v, typeAt, selected } = await app((c) => (c.input.keyboard = "mac"));
     const fromPalette = async () => {

@@ -133,8 +133,13 @@ window's edge. [Reading](reading.md) says more.
 | a line by its number | `42 g g`, `42 shift+g` | `ctrl+g`, `space / l`, `:42` |
 | a word or a link on screen, by its label | | `s` (reading), `g w` |
 
+`%`, `ctrl+\` and `ctrl+shift+\` go to the match of the bracket under the cursor, or else of the next bracket on its
+line. While you type, `ctrl+\` and `ctrl+shift+\` go by the bracket just after the cursor instead, or else the one just
+before it ([Typing](#typing)).
+
 A number before a move goes that many times: `3 j`, `5 w`, `2 }`, but `%` goes to the matching bracket once whatever
-the number. The status bar shows the digits as you type them.
+the number, and the note's top and bottom keys other than `g g` and `shift+g` (`ctrl+end`, `cmd+up`…) go there once.
+The status bar shows the digits as you type them.
 `0` is the row's start unless a number has begun. A click drops a number typed before it.
 
 `s` (or `g w`) puts a label of one or two letters on every word of two letters or more and every link the windows of the
@@ -702,7 +707,7 @@ While you type, the status chip reads `INSERT`. Keys are text, except these:
 | `ctrl+up` / `ctrl+down`, `cmd+up` / `cmd+down`, `ctrl+home` / `ctrl+end` | the note's start / end |
 | `alt+left` / `alt+right`, `alt+b` / `alt+f` | a word back / forward |
 | `alt+up` / `alt+down` | the previous / next paragraph |
-| `ctrl+\`, `ctrl+shift+\` | the matching bracket |
+| `ctrl+\`, `ctrl+shift+\` | the match of the bracket just after the cursor, or else of the one just before it |
 | `shift` with any of the moves above (`shift+left`, `alt+shift+right`, `shift+end`…) | select |
 | typing, `enter`, a paste | with a selection, replace it |
 | `backspace`, `delete` (and the other deleting keys) / `ctrl+x` | with a selection, delete it / cut it |

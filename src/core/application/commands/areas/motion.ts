@@ -167,7 +167,7 @@ export const MOTION_SPECS: CommandSpec[] = [
     id: "visual.grow",
     title: "Grow the selection",
     cli: I,
-    desc: "Selects the cursor's word, then each time the node around the selection: a paragraph, a list item, a section; a call, a block, a function (SOURCE view and the lens)",
+    desc: "Selects the cursor's word, then each time the node around the selection: a paragraph, a list item, a section; a call, a block, a function",
   },
   {
     id: "visual.shrink",

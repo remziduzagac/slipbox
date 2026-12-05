@@ -75,6 +75,12 @@ anyway.
 **Not chosen:** both doing nothing where nothing maps, the status line saying why: selecting a picture or a diagram
 whole is useful.
 
+> **Amended (2026-12-05), from the review of the two tracks combined:** a count before the note's top or bottom by a
+> key other than `g g` and `shift+g` is ignored: one jump, as `%` makes. That covers `ctrl+home` / `ctrl+end`, `ctrl+up`
+> / `ctrl+down`, `cmd+up` / `cmd+down` and their selecting forms, in the read view, in Normal mode and after an
+> operator. `4 ctrl+end` went to the fourth line while `4 ctrl+home` went to the top: only `g g` and `shift+g` read a
+> count as a line.
+
 ## KEY-D6: The agreed typing keys go in, and the read view takes their meanings (2026-12-01)
 
 **Decision:** The typing keys agreed row by row from 2026-11-29 go in (design.md § The keys after this workstream), and
@@ -104,6 +110,26 @@ across a lens's every opening.
 > **Amended (2026-12-04):** `alt+shift+home` / `alt+shift+end` select to the note's top and bottom too, in every view,
 > beside `ctrl+shift+home` / `ctrl+shift+end`, which stay: Windows Terminal always keeps those for its scrolling, and
 > no terminal read takes the `alt+shift` pair while slipbox runs.
+
+> **Amended (2026-12-05), from the review of the two tracks combined:** `ctrl+\` and `ctrl+shift+\` go to the matching
+> bracket in both views, but by two rules for now: in the read view `%`'s, the bracket under the cursor, else the
+> line's next; while typing, the one just after the cursor, else the one just before. The guide and the manual say which
+> rule each view uses. They become one rule in the second phase, when the read view drops its vim keys (notes.md).
+
+> **Amended (2026-12-05), from the review of the two tracks combined:** in the read view, selecting to the note's
+> bottom (`ctrl+shift+end`, `alt+shift+end`, and `ctrl+shift+down` and `shift+cmd+down`, the same command) goes to the
+> last row's last character with a place, as the docs' "to the note's bottom" says. It went as `shift+g` goes, to the
+> last row's first character, so the last row's text was left out but its first letter. Where the last row draws no
+> text (a picture, a table's border), the cursor goes onto it, the view showing it, and the selection's range still ends
+> on the last character with a place: an end on a cell that maps to nothing stands for the nearest one inside it that
+> has one.
+
+> **Amended (2026-12-05), from the review of those fixes:** selecting to the note's top (`ctrl+shift+home`,
+> `alt+shift+home`, `ctrl+shift+up`, `shift+cmd+up`) does the same at its start: onto the first row's first character
+> with a place, past a heading's bar, or onto the first row where it has none (a table's border), the selection's range
+> starting on the text. From a heading's bar, it went by rows and copied the bar. In visual mode, `ctrl+home` /
+> `ctrl+end`, `ctrl+up` / `ctrl+down` and `cmd+up` / `cmd+down` select as their `shift` forms do; `g g` and `shift+g`
+> keep vim's ends, the first and last row's first non-blank.
 
 ## KEY-D7: While typing, a key typing doesn't use goes on to the normal keys (2026-12-01)
 
@@ -158,6 +184,13 @@ under Zellij; `ctrl+=` / `ctrl+-` are the terminals' own font size.
 **Not chosen:** `alt+q` for reflow, Emacs's and VS Code's Rewrap's key: it needs Option sending alt on a Mac, and the
 panels may regroup it.
 
+> **Amended (2026-12-05), from the review of the two tracks combined:** from a selection made in the read view, these
+> commands from the palette act on it: its range goes into the editing view (the lens, or SOURCE view by `edit_in`) as a
+> selection made while typing, then the command runs on it. The switch to editing had dropped the selection, so
+> toggling case took the character the cursor landed on, joining took the cursor's line and the next, and in the lens
+> nothing happened. The lens opens on all the selection's lines, however many, scrolling inside when it's taller than
+> its maximum, and the command takes the whole range.
+
 ## KEY-D11: Every agreed `ctrl` key has a `cmd` version (2026-12-01)
 
 **Decision:** Each `ctrl` key agreed is also bound with `cmd` in its place (`cmd+s` saves as `ctrl+s` does, `cmd+z`
@@ -191,6 +224,12 @@ it for its own select all (unchecked).
 > setting was set by hand for. The cost accepted: a PC's keyboard over SSH has `ctrl+a` as the row's start until it
 > sets `"pc"`; select all stays `cmd+a`, the palette and `ctrl+home` then `shift+ctrl+end`. `"mac"` and `"pc"` set by
 > hand are unchanged.
+
+> **Amended (2026-12-05), from the review of the two tracks combined:** in the read view, select all selects by the
+> text, from the first character the view draws to the last, its ends snapped inward as the read view's own selections
+> are (KEY-D14), so its copy is the range copy. It went from the first row's start to the last row's end, and on a note
+> starting with a heading or ending with a table those cells map to nothing, so the copy went by rows and columns: the
+> heading's marker, bullets, a table's borders, an empty line for each of a picture's rows.
 
 ## KEY-D13: The order: the typing keys and the read view's mapping first, Normal mode out last (2026-12-01)
 

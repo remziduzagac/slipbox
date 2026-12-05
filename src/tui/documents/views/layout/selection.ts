@@ -9,6 +9,8 @@ import type { Selection } from "../../../app/runtime/app.ts";
 export interface PlaceRange {
   from: Place;
   to: Place;
+  /** The column after `to`'s character's source, on its line: all of an entity or an escape drawn as one character. */
+  end: number;
 }
 
 /**
@@ -44,10 +46,37 @@ export function selectedText(layout: Layout, sel: Selection, cur: Pos, note?: st
  */
 export function selectionRange(layout: Layout, sel: Selection, cur: Pos): PlaceRange | null {
   if (sel.line) return null;
-  const a = placeOfCell(layout.lines[sel.anchor.row], sel.anchor.col);
-  const b = placeOfCell(layout.lines[cur.row], cur.col);
+  // One made by selecting to the note's top or bottom: an end on a cell that maps to nothing is the nearest one inside
+  // it that has a place.
+  const a =
+    cellPlace(layout.lines[sel.anchor.row], sel.anchor.col) ?? (sel.inward ? nearest(layout, sel.anchor, cur) : null);
+  const b = cellPlace(layout.lines[cur.row], cur.col) ?? (sel.inward ? nearest(layout, cur, sel.anchor) : null);
   if (!a || !b) return null;
-  return compare(a, b) <= 0 ? { from: a, to: b } : { from: b, to: a };
+  const [x, y] = compare(a, b) <= 0 ? [a, b] : [b, a];
+  return { from: { line: x.line, column: x.column }, to: { line: y.line, column: y.column }, end: y.end };
+}
+
+/** From cell `from` toward cell `to`, in reading order, the first with a place (`cellPlace`'s); null for none. */
+function nearest(layout: Layout, from: Pos, to: Pos): (Place & { end: number }) | null {
+  const step = to.row > from.row || (to.row === from.row && to.col > from.col) ? 1 : -1;
+  for (let r = from.row; step > 0 ? r <= to.row : r >= to.row; r += step) {
+    const row = layout.lines[r];
+    if (!row) continue;
+    const n = rowPlaces(row).line.length;
+    const first = r === from.row ? from.col : step > 0 ? 0 : n - 1;
+    const last = r === to.row ? to.col : step > 0 ? n - 1 : 0;
+    for (let x = Math.min(first, n - 1); step > 0 ? x <= last : x >= last; x += step) {
+      const place = x >= 0 ? cellPlace(row, x) : null;
+      if (place) return place;
+    }
+  }
+  return null;
+}
+
+/** The place of the cell at `col` of `row`, and the column after its character's source; null for none. */
+function cellPlace(row: Line | undefined, col: number): (Place & { end: number }) | null {
+  const place = placeOfCell(row, col);
+  return place && { ...place, end: rowPlaces(row!).to[col]! };
 }
 
 /** The rows a range's cells can be on: from the first row of its first line to the last of its last. */

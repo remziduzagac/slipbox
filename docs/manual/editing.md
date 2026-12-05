@@ -224,7 +224,7 @@ While you type, the chip reads `INSERT` and most keys put text in. These keys do
 | `ctrl+left` / `ctrl+right` | To the line's start / end (also `cmd+left` / `cmd+right`; `ctrl+a` on a Mac, `ctrl+e`) |
 | `ctrl+up` / `ctrl+down` | To the note's start / end (also `ctrl+home` / `ctrl+end`, and `cmd+up` / `cmd+down`) |
 | `alt+up` / `alt+down` | To the previous / next paragraph |
-| `ctrl+\`, `ctrl+shift+\` | To the matching bracket |
+| `ctrl+\`, `ctrl+shift+\` | To the match of the bracket just after the cursor, or else of the one just before it |
 | `shift` with any of these moves | Selects ([below](#selecting-while-you-type)) |
 | `ctrl+l` | Selects the line, and again the next one too |
 | `cmd+a`, and `ctrl+a` on a PC | Selects everything ([`input.keyboard`](configuration.md): which keyboard you have) |
@@ -280,6 +280,8 @@ Some editing has no key while you type. Open the palette with `f1` or `ctrl+shif
 | **Lens to its own size** | In the lens, the size it opens at |
 
 From a selection, the palette opens with `'<,'>` typed for the selection's lines: type the command's name after it.
+A selection made while you read goes into the editing view first (the lens, or SOURCE view with `editor.edit_in`),
+selected as when you type, and the command acts on it there: `alt+o` on a word, then **Toggle case**, toggles the word.
 
 The surrounding marks' commands read the next key as the mark (the chip says `mark to delete?`), as `d s` and `c s` do
 ([Surrounding text](#surrounding-text)); `esc` cancels and leaves the text as it was. Another key that isn't a mark,
@@ -495,7 +497,7 @@ A selection made with `shift` and a move, or with a drag, starts visual mode too
 thing around it. In a note, that's the link, the paragraph, the list item, the list, the section, then the section
 around it. In code, it's the next piece of the code's syntax: an argument, the call, the statement, the block, the
 function. `alt+i` goes back a step, and from the word to the cursor alone. A move or an edit starts over. Growing
-works in SOURCE view and the lens. While reading, `alt+o` says where it works.
+works while you read too ([Reading](reading.md#selecting-and-copying)).
 
 [Keys](keys.md) lists every key, and they can be changed. SOURCE view's keys are `[keys.source]` in your configuration,
 and visual mode's are `[keys.visual]` ([Configuration](configuration.md)).
@@ -513,7 +515,8 @@ and visual mode's are `[keys.visual]` ([Configuration](configuration.md)).
 - `?` is help, not a search backwards.
 - `/` typed with the cursor on a match stays on it.
 - A count before `i`, `a` or `o` is ignored (`3 i x` types one x).
-- A count before `g g` or `shift+g` is a line number.
+- A count before `g g` or `shift+g` is a line number. Before the note's other top and bottom keys (`ctrl+end`,
+  `cmd+up`…), and a key of your own bound to the note's top or bottom, it's ignored: only those two read a line.
 - `$` in visual mode stops on the last character, so `v $ d` keeps the line break.
 - `.` doesn't repeat a change made in visual mode by characters across several lines.
 - `r` and `f` take a character typed, not `enter` or `tab`.

@@ -3,8 +3,9 @@
 // cells, and the block a cell that maps to nothing is in. What `%`, growing the selection and text objects go by there.
 
 import type { App, View } from "../../app/runtime/app.ts";
-import { cellOfPlace, placeOfCell } from "../../../core/rendering/layout/places.ts";
-import type { Pos } from "./cursor.ts";
+import { cellOfPlace, placeOfCell, rowPlaces } from "../../../core/rendering/layout/places.ts";
+import { selectionRange } from "../views/layout/selection.ts";
+import { ordered, type Pos } from "./cursor.ts";
 import * as E from "./editing.ts";
 
 /** Whether `view` is a Markdown note's read view whose layout is its text's: its cells' places are this text's. */
@@ -74,6 +75,38 @@ function drawnEnds(app: App, view: View, from: number, to: number): [Pos, Pos] |
   if (!a || !b) return null;
   const [x, y] = [offsetOfCell(app, view, a), offsetOfCell(app, view, b)];
   return x === null || y === null || x > y ? null : [a, b];
+}
+
+/**
+ * The text a selection in the read view takes, as offsets (`to` after its last character's source): its range where
+ * both its ends have a place (KEY-D14); else (by whole rows, or an end on a cell that maps to nothing) from the first
+ * character with a place among the cells it covers to the last. Null where it covers none, or the view isn't by places.
+ */
+export function selectedRange(app: App, view: View): { from: number; to: number } | null {
+  const sel = view.sel;
+  if (!sel || !readsByPlace(app, view)) return null;
+  const layout = app.currentLayout(view);
+  const starts = view.buf.lineStarts();
+  const offset = (line: number, column: number) => Math.min(view.buf.source.length, (starts[line - 1] ?? 0) + column);
+  const range = selectionRange(layout, sel, view.cur);
+  // The last character's whole source (an entity, an escape), not its first unit.
+  let first = range ? offset(range.from.line, range.from.column) : Number.POSITIVE_INFINITY;
+  let end = range ? offset(range.to.line, range.end) : -1;
+  if (!range) {
+    const [a, b] = ordered(sel.anchor, view.cur);
+    for (let r = a.row; r <= b.row; r++) {
+      const row = layout.lines[r];
+      if (!row) continue;
+      const p = rowPlaces(row);
+      const lastCol = sel.line || r !== b.row ? p.line.length - 1 : Math.min(b.col, p.line.length - 1);
+      for (let x = sel.line || r !== a.row ? 0 : a.col; x <= lastCol; x++) {
+        if (p.line[x]! <= 0) continue;
+        first = Math.min(first, offset(p.line[x]!, p.from[x]!));
+        end = Math.max(end, offset(p.line[x]!, p.to[x]!));
+      }
+    }
+  }
+  return end < 0 ? null : { from: first, to: end };
 }
 
 /**

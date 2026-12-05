@@ -113,18 +113,19 @@ The keys the editing view's Normal mode had that the read view doesn't (KEY-D2, 
 | Mode | Owns keys | Examples |
 | --- | --- | --- |
 | typing | text, and typing's own keys; any other key goes on (KEY-D7) | the lens, SOURCE view |
-| a character | the next key, as a character, in the read view | after `f`, `t` |
+| a character | the next key, as a character | `f`, `t` while reading; a surrounding mark (KEY-D10) |
 | visual | selection keys and text objects; movement extends; the read view only | `v`, `shift+v` |
 | normal | everything else; a count before a move, in the read view | cursor, links, tabs |
 
 The other layers (overlay, filter, resize, pending, pane, floating) stay as they are. **Dispatch order:** a paste first,
 then an overlay, then a pane's filter while typing in it, then a `cmd` key with nothing of its own taken as its `ctrl`
-twin (§ Editing), then — with no sequence pending — typing's keys (the completion popup's and a snippet's first), a key
-typing doesn't own going on to the layers below; then a key awaited as a character, then — in the read view — a count
-before the rest, then resize mode's keys, then a pending sequence (so `ctrl+w h` while typing reaches the window keys,
-not the text), then the focused pane's keymap, then visual mode's, else a floating window's own keys, then the normal
-keymap. A key typing doesn't own is one with `ctrl`, `alt` or `cmd` that typing's keys don't name, or a function key;
-printable characters, `space`, `enter`, `tab`, `backspace`, `delete`, `escape` and the moves are typing's.
+twin (§ Editing), then a key awaited as a character (while typing, a surrounding mark: `escape` cancels it, and another
+key that isn't a character cancels it and goes on), then — with no sequence pending — typing's keys (the completion
+popup's and a snippet's first), a key typing doesn't own going on to the layers below; then — in the read view — a
+count before the rest, then resize mode's keys, then a pending sequence (so `ctrl+w h` while typing reaches the window
+keys, not the text), then the focused pane's keymap, then visual mode's, else a floating window's own keys, then the
+normal keymap. A key typing doesn't own is one with `ctrl`, `alt` or `cmd` that typing's keys don't name, or a function
+key; printable characters, `space`, `enter`, `tab`, `backspace`, `delete`, `escape` and the moves are typing's.
 `[keys.source]` goes: its keys are typing's own or the normal keymap's. Editing keys still do nothing in the render; the
 keys that start typing are the read view's (KEY-D3).
 
@@ -150,10 +151,17 @@ and a command's name after it is matched against all the commands, run on the se
 after a range or alone, take what the command reads (a range, then reflow's width): other words after them are a
 command's name, matched (`reflow paragraphs`), or, matching none, the command's to say what it takes. Visual mode's
 selection, while that mode lasts (KEY-T7), is the selection too: joining takes its lines, toggling case its text (then
-out of visual mode), moving lines its lines (`selectionLines`). A lens grown or shrunk after typing is laid out again
-first, for the blocks the step goes by. A command that ends typing's undo step (its own `endStep`: moving, joining,
-reflowing, the surrounding marks) leaves typing in a new one, as `ctrl+z` does (`settleTyping`): what's typed after it
-is one step, the command's before it (until KEY-T7's rule).
+out of visual mode), moving lines its lines (`selectionLines`). A selection made in the read view is carried into the
+editing view before such a command runs (`carry.ts`): the window switches by `edit_in`, typing starts there, and the
+selection's text is selected as typing selects it, so the command takes it and typing goes on after, as above. The text
+is the selection's range where both its ends have a place (KEY-D14), else from the first character with a place among
+the cells it covers to the last, the last one's source whole (an entity, an escape: `&Eacute;` for `é`), so `ctrl+l`'s
+and `shift+v`'s rows take their lines. The lens opens on all the lines it takes, however many: taller than its maximum,
+it scrolls inside (§ The lens: live preview). Only these commands carry it: the others (deleting a character, a yank)
+act at the cursor, the read view's selection let go as it switches. A lens grown or shrunk after typing is laid out
+again first, for the blocks the step goes by. A command that ends typing's undo step (its own `endStep`: moving,
+joining, reflowing, the surrounding marks) leaves typing in a new one, as `ctrl+z` does (`settleTyping`): what's typed
+after it is one step, the command's before it (until KEY-T7's rule).
 
 **Typing's keys in detail** (KEY-T1). With nothing selected, `ctrl+c` copies the line with its break and `ctrl+x` cuts
 it (a last line without a break takes the break before it instead), the cursor on the line that takes its place, or on
@@ -166,8 +174,10 @@ view's Normal mode until it goes, it starts visual line mode and again goes a ro
 keep the item and open the next below it. `tab` / `shift+tab` and `ctrl+]` indent and outdent a selection's lines, a
 blank line left alone, and `ctrl+/` comments them, the same text staying selected. `ctrl+d`, `ctrl+delete` and
 `alt+delete` at a line's end join the next line, as `delete` does. `alt+up` / `alt+down` move as `{` / `}`: past any
-blank lines, then the paragraph, onto the blank line after it. `ctrl+\` and `ctrl+shift+\` match the bracket under the
-cursor, else the one just before it. A key typing passes on leaves typing on, unless it takes the focus from the window,
+blank lines, then the paragraph, onto the blank line after it. `ctrl+\` and `ctrl+shift+\` match the bracket just after
+the cursor, else the one just before it; the read view keeps `%`'s rule for them, the bracket under the cursor, else the
+line's next (§ The cursor), until the second phase (notes.md). A key typing passes on leaves typing on, unless it takes
+the focus from the window,
 which ends typing there, and `.`'s record of it as `esc` would (`.` ends the typing it repeats). A cursor it moves, or
 text it changes, is a move: the insert starts again there and the completion popup closes. Either is settled once the
 key has acted, wherever it acted from: the palette or find's prompt as it closes, a binding once its pause passes. The
@@ -177,8 +187,10 @@ Until KEY-T7, `escape` and `ctrl+[` still go to Normal mode, and `ctrl+c` no lon
 are one `escape` (`keyName`), so they stop typing as one does; the protocol's `alt+escape` (`CSI 27;3u`) stays itself.
 
 **Select all** (KEY-D12, KEY-T2): `edit.select_all` selects the whole text, keeping the cursor at its end: while typing
-as typing selects, to the last line's end (a final line break ends that line); in the read view as visual mode selects
-by character, from the first row's start to the last row's end. `cmd+a` runs it, the palette too, and `ctrl+a` when
+as typing selects, to the last line's end (a final line break ends that line); in the read view by the text, as visual
+mode selects by character, from the first character it draws to the last, the ends snapped inward as its own
+selections' are (§ The cursor), so it's drawn and copied by its range (KEY-D14); a read view that doesn't go by places
+(a data file's), from the first row's start to the last row's end. `cmd+a` runs it, the palette too, and `ctrl+a` when
 `[input] keyboard` is `"pc"`: the normal keymap's defaults bind it, and typing passes it on to them. Its `shift` pair,
 `ctrl+shift+a`, is then no move's: the keymap's defaults leave it out, and typing passes it on. With `"mac"`, `ctrl+a`
 is the line's start (D128), and `ctrl+shift+a` selects to it. The default, `"auto"`, is `"mac"` when slipbox runs on
@@ -235,7 +247,9 @@ times, `0` a move when no count has begun; before `g g` or `shift+g`, the note's
 (`brackets.ts`), from the cursor's place as SOURCE view goes from its offset, and land on the cell the match's place
 maps to (snapped inward, below); on a cell that maps to nothing they do nothing. `ctrl+\` no longer splits, anywhere.
 They are the exception to a count: one before them is ignored, one jump to the match, in SOURCE view and after an
-operator too (`3 %`, `d 3 %`), not vim's line at that percentage of the file.
+operator too (`3 %`, `d 3 %`), not vim's line at that percentage of the file. So are the note's top and bottom keys
+other than `g g` and `shift+g` (`ctrl+home` / `ctrl+end`, `ctrl+up` / `ctrl+down`, `cmd+up` / `cmd+down` and their
+selecting forms): a count before them is ignored, one jump, as `%` makes, there too (`4 ctrl+end`, `d 4 ctrl+end`).
 These go by a Markdown note's text: a data file's read view keeps its messages pointing to SOURCE view.
 
 **Into the lens and SOURCE view** (KEY-T5): a switch of view from a rendered row keeps the cursor's place, as a row of
@@ -251,23 +265,31 @@ table's delimiter row) snaps inward: the cursor and a selection's start to the n
 the previous one, on the nearest line that has one when its own line has none that way (KEY-D14).
 
 **Selection:** `alt+o` / `alt+i` grow and shrink it by the text's structure (`visual.grow`, EG-D7), its ends taken to
-cells as above. Each step grows past any node that draws no more than is selected (a list item draws what its
-paragraph does: its bullet maps to nothing). Text objects after `v` and `shift+v` select
-by the text (`structure.ts`), those taken by whole lines in SOURCE view (a section, a list item, a fenced block, a
-function) by whole rows. On a cell mapping to nothing, a text object and `alt+o` select the whole rows of the top-level
-block whose lines hold it (a list, a table, a picture, a diagram); `alt+i` from there is the cursor alone again. A
-selection is drawn and copied by its range in the file (KEY-D14): every visible cell whose place falls between its
-ends, so one between two places in a wrapped table cell or a records table takes in that cell's text alone, not the
-other columns' text read in between. Copying gives those cells' drawn text, as today: row by row, each row's trailing
-blanks dropped, the rows joined by line breaks, an empty row between two that have selected cells kept as an empty
-line, and a row of decoration (a code block's frame) left out, as is a row drawn empty for a line with text (a
-picture's own rows, a code block's closing frame). Empty rows on both sides of rows left out (a picture, a diagram, a
-code block's frame) make one gap, as many empty lines as their longest run: paragraph, diagram, paragraph copies as
-the first, one empty line, the second. Empty rows with nothing left out between them, such as two in a code block,
-stay as they are. A cell slipbox draws between two selected cells of its row (a wikilink's ` › `, a table's padding and
-inner border) is selected with them; one before the first or after the last on its row (a bullet, a table's outer
-border) isn't. A selection with an end on a cell that maps to nothing, and a line-wise one (`shift+v`, `ctrl+l`), keep
-today's rows and columns. `ctrl+d` / `ctrl+u` stay for this phase (KEY-D6).
+cells as above. Each step grows past any node that draws no more than is selected (a list item draws what its paragraph
+does: its bullet maps to nothing). Text objects after `v` and `shift+v` select by the text (`structure.ts`), those taken
+by whole lines in SOURCE view (a section, a list item, a fenced block, a function) by whole rows. On a cell mapping to
+nothing, a text object and `alt+o` select the whole rows of the top-level block whose lines hold it (a list, a table, a
+picture, a diagram); `alt+i` from there is the cursor alone again. Selecting to the note's top or bottom
+(`ctrl+shift+home` / `ctrl+shift+end`, `alt+shift+home` / `alt+shift+end`, `ctrl+shift+up` / `ctrl+shift+down`,
+`shift+cmd+up` / `shift+cmd+down`) goes onto the first or last row, on its first or last character with a place (past a
+heading's bar), where `g g` and `shift+g` go to its first non-blank: the selection starts or ends on the text. Where
+that row has none (a picture, a table's border), the cursor goes onto it as `g g` or `shift+g` does, the view showing
+it, and the selection's range starts or ends on the text all the same: a selection so made (`Selection.inward`) takes an
+end on a cell that maps to nothing as the nearest character inside it that has a place. In visual mode the note's other
+top and bottom keys (`ctrl+home` / `ctrl+end`, `ctrl+up` / `ctrl+down`, `cmd+up` / `cmd+down`) select as their `shift`
+forms do; `g g` and `shift+g` keep vim's ends, the row's first non-blank. A selection is drawn and copied by its range
+in the file (KEY-D14): every visible cell whose place falls between its ends, so one between two places in a wrapped
+table cell or a records table takes in that cell's text alone, not the other columns' text read in between. Copying
+gives those cells' drawn text, as today: row by row, each row's trailing blanks dropped, the rows joined by line breaks,
+an empty row between two that have selected cells kept as an empty line, and a row of decoration (a code block's frame)
+left out, as is a row drawn empty for a line with text (a picture's own rows, a code block's closing frame). Empty rows
+on both sides of rows left out (a picture, a diagram, a code block's frame) make one gap, as many empty lines as their
+longest run: paragraph, diagram, paragraph copies as the first, one empty line, the second. Empty rows with nothing left
+out between them, such as two in a code block, stay as they are. A cell slipbox draws between two selected cells of its
+row (a wikilink's ` › `, a table's padding and inner border) is selected with them; one before the first or after the
+last on its row (a bullet, a table's outer border) isn't. A selection with an end on a cell that maps to nothing, but
+for one made by selecting to the note's top or bottom (above), and a line-wise one (`shift+v`, `ctrl+l`), keep today's
+rows and columns. `ctrl+d` / `ctrl+u` stay for this phase (KEY-D6).
 
 ## MODIFIED design/tui.md § Positions (plans `3.4`, `3.5`, `3.15`)
 

@@ -30,7 +30,8 @@ The cursor moves by the rows you see:
 
 A number before a move goes that many times: `3 j` is three rows down, and `5 w` five words on. The status bar shows the
 digits as you type them, and a click drops them. `0` alone goes to the row's start, so `1 0 j` is ten rows down.
-`4 g g` and `4 shift+g` go to the note's fourth line, or its last when it has fewer.
+`4 g g` and `4 shift+g` go to the note's fourth line, or its last when it has fewer. Before the note's other top and
+bottom keys (`ctrl+home`, `ctrl+end`, `ctrl+up`, `ctrl+down`, `cmd+up`, `cmd+down`), a number is ignored.
 
 `%`, `ctrl+\` and `ctrl+shift+\` go to the bracket that matches the one under the cursor, or the next one on its line.
 They go by the note's text, so a bracket inside a link's text finds its pair, across lines too. The cursor lands where
@@ -100,11 +101,12 @@ The status line's `L18:1` is the line and column of the text under the cursor.
 You select and copy on the page as you would in the Markdown:
 
 1. Select with `v`, `shift` with an arrow, `ctrl+l` (the row; again, the next one too), or a drag.
-2. Copy with `y y` or `ctrl+c`. With nothing selected, they copy the cursor's row.
+2. Copy with `y y` or `ctrl+c`. With nothing selected, they copy the cursor's row as it's drawn: a heading's bar, a
+   task's box, a diagram's row or a code block's frame comes too.
 
-What you copy is the text as you see it, not the Markdown under it. A diagram, a picture and a code block's frame
-aren't copied, and the blank rows around them become one empty line. A picture's caption is copied, as it's the note's
-text.
+What you copy of a selection is the text as you see it, not the Markdown under it. A diagram, a picture and a code
+block's frame aren't copied, and the blank rows around them become one empty line. A picture's caption is copied, as
+it's the note's text.
 
 `alt+o` selects the word under the cursor. Each `alt+o` after it selects the next thing around the selection: its
 paragraph, then its list item, its list, its section. `alt+i` goes back a step, and from the word, to the cursor alone.
@@ -121,6 +123,11 @@ A selection takes in the note's text between its two ends:
 - A bullet, and a table's outer border, don't.
 - A selection by whole rows, such as `shift+v`'s, takes the rows as you see them, and so does one that starts or ends
   on a bullet, a border or a picture.
+- Select all (`cmd+a`, or `ctrl+a` on a PC's keyboard) takes the note's text from its first character to its last.
+- Selecting to the note's top or bottom (`ctrl+shift+home` / `ctrl+shift+end`, `alt+shift+home` / `alt+shift+end`)
+  takes the text to its first or last character. With a picture or a table at the end, the cursor goes to the bottom
+  row, and what's copied still ends on the text; a heading's bar, or a table's border at the top, isn't copied either.
+  In visual mode (`v`), `ctrl+home` and `ctrl+end` select so too; `g g` and `shift+g` go to the row's first character.
 [Undo, redo and the clipboard](editing.md#undo-redo-and-the-clipboard) has the keys and the clipboard.
 
 ## How a note is drawn

@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Config } from "../../../../src/core/application/config/config.ts";
+import { stringWidth } from "../../../../src/core/foundation/text/width.ts";
 import {
   offsetAtPos,
   offsetOf,
@@ -9,7 +10,7 @@ import {
   selectTyped,
   typedSelection,
 } from "../../../../src/tui/documents/editing/editing.ts";
-import { makeSandbox, makeVault, harness } from "../../../tui-harness.ts";
+import { makeSandbox, makeVault, harness, lineText } from "../../../tui-harness.ts";
 
 // The model harness applies the file-local timeout and sandbox policy.
 makeSandbox();
@@ -496,5 +497,139 @@ describe("the palette opened from visual mode's selection: join, toggle case and
     expect(t.v.visual).toBe("char");
     expect(t.at()).toBe(t.src().indexOf("second line") + 12);
     expect(offsetAtPos(t.h.app, t.v, t.v.sel!.anchor)).toBe(t.src().indexOf("gamma"));
+  });
+});
+
+// From a selection made in the read view, as the palette's '<,'> runs them (KEY-D10): the selection's text carried into
+// the editing view (`edit_in`) as typing selects it, the command run on it, typing going on there.
+describe.each(MODES)("from the palette on a selection in the read view, %s", (mode) => {
+  async function reading(text: string) {
+    const root = makeVault();
+    writeFileSync(join(root, "r.md"), text);
+    const h = await harness({
+      root,
+      open: "r.md",
+      width: 100,
+      height: 30,
+      config: (c) => {
+        c.editor.edit_in = mode === "lens" ? "live" : "source";
+        c.input.keyboard = "pc";
+      },
+    });
+    const v = h.app.view!;
+    expect([!!v.source, !!v.live, !!v.insert]).toEqual([false, false, false]);
+    const onText = (t: string) => {
+      const rows = h.app.currentLayout(v).lines.map(lineText);
+      const row = rows.findIndex((r) => r.includes(t));
+      h.app.moveCursor(v, { row, col: stringWidth(rows[row]!.slice(0, rows[row]!.indexOf(t))) });
+    };
+    const pick = async (name: string) => {
+      await h.keys("ctrl+shift+p");
+      for (const ch of name) await h.keys(ch === " " ? "space" : ch);
+      await h.keys("enter");
+      expect(h.app.overlay).toBeNull();
+    };
+    const ran: string[] = [];
+    const run = h.app.run.bind(h.app);
+    h.app.run = async (spec: string) => {
+      ran.push(spec);
+      return run(spec);
+    };
+    /** Typing in the editing view `edit_in` names, the selection's text. */
+    const typingOn = () => {
+      expect([v.insert, mode === "lens" ? v.live : v.source]).toEqual([true, true]);
+      const r = typedSelection(h.app, v);
+      return r ? v.buf.source.slice(r[0], r[1]) : null;
+    };
+    return { h, v, onText, pick, typingOn, ran };
+  }
+  const LIST = "# Title\n\n- one\n- two\n- three\n- four\n";
+
+  test("toggle case on alt+o's word: that word, still selected", async () => {
+    const r = await reading(NOTE);
+    r.onText("gamma");
+    await r.h.keys("alt+o");
+    expect(r.h.app.views.selectionText(r.v)).toBe("gamma");
+    await r.pick("toggle case");
+    expect(r.v.buf.source).toBe(NOTE.replace("gamma", "GAMMA"));
+    expect(r.typingOn()).toBe("GAMMA");
+  });
+
+  test("join lines on ctrl+l's rows: the lines they show, the selection gone once joined", async () => {
+    const r = await reading(LIST);
+    r.onText("one");
+    await r.h.keys("ctrl+l", "ctrl+l", "ctrl+l");
+    await r.pick("join lines");
+    expect(r.v.buf.source).toBe("# Title\n\n- one - two - three\n- four\n");
+    expect(r.typingOn()).toBeNull();
+  });
+
+  test("move line down on ctrl+l's rows: their lines past the next, the selection going with them", async () => {
+    const r = await reading(LIST);
+    r.onText("one");
+    await r.h.keys("ctrl+l", "ctrl+l");
+    await r.pick("move line down");
+    expect(r.v.buf.source).toBe("# Title\n\n- three\n- one\n- two\n- four\n");
+    expect(r.typingOn()).toBe("one\n- two");
+  });
+
+  // typos: off
+  test("the selection's last character drawn from several (an entity): carried whole, so typing over it leaves none", async () => {
+    const text = "caf&Eacute; au lait &amp;\n";
+    // By its range (v over "café"), and by its row (ctrl+l, ending on the drawn "&").
+    for (const [keys, left] of [
+      [["v", "l", "l", "l"], "x au lait &amp;\n"],
+      [["ctrl+l"], "x\n"],
+    ] as const) {
+      const r = await reading(text);
+      r.onText("caf");
+      await r.h.keys(...keys);
+      await r.pick("toggle case");
+      expect(r.typingOn()).toBe(keys.length > 1 ? "CAF&eACUTE;" : "CAF&eACUTE; AU LAIT &AMP;");
+      await r.h.keys("x");
+      expect(r.v.buf.source).toBe(left);
+    }
+  });
+  // typos: on
+
+  test("the commands that act at the cursor don't carry it: no selection left to type over", async () => {
+    for (const [name, id] of [
+      ["delete the character", "edit.delete_char"],
+      ["yank operator", "edit.op_yank"],
+    ] as const) {
+      const r = await reading(NOTE);
+      r.onText("gamma");
+      await r.h.keys("alt+o");
+      await r.pick(name);
+      expect([r.ran.at(-1), !!r.v.insert, r.v.sel]).toEqual([id, false, null]);
+      // In SOURCE view the character the cursor was on (gamma's last); the lens's first press only opens it.
+      if (id === "edit.delete_char")
+        expect(r.v.buf.source).toBe(mode === "source" ? NOTE.replace("gamma)", "gamm)") : NOTE);
+    }
+  });
+
+  test("the switch refused: said once, the command going no further, nothing kept for a later lens", async () => {
+    for (const name of ["toggle case", "move line down"]) {
+      const r = await reading(LIST);
+      r.onText("two");
+      await r.h.keys("alt+o");
+      r.h.app.lens.refusal = () => ({ level: "warn", text: "no switch here" });
+      const said = r.h.app.messages.length;
+      await r.pick(name);
+      expect(r.h.app.messages.slice(said).map((m) => m.text)).toEqual(["no switch here"]);
+      expect([r.v.lensRange, r.v.buf.source, !!r.v.insert]).toEqual([undefined, LIST, false]);
+    }
+  });
+
+  test("select all on a note longer than the lens: toggle case on all of it, the lens holding every line", async () => {
+    const lines = Array.from({ length: 40 }, (_, k) => `Para ${k} has words`);
+    const text = `# Title\n\n${lines.join("\n\n")}\n`;
+    const r = await reading(text);
+    await r.h.keys("ctrl+a");
+    await r.pick("toggle case");
+    const flip = (s: string) => [...s].map((c) => (c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase())).join("");
+    expect(r.v.buf.source).toBe(flip(text));
+    expect(r.typingOn()).toBe(flip(text).slice(2, -1));
+    if (mode === "lens") expect(r.v.liveBase?.active).toEqual([1, text.split("\n").length - 1]);
   });
 });

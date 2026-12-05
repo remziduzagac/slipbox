@@ -70,7 +70,8 @@ async function handle(
   // for the command to read).
   if (s.count && !app.pending.length) {
     const spec = binding(key);
-    if (countedMove(app, key, spec)) return repeat(app, spec!, takeCount(app));
+    if (lineless(key, spec)) s.count = "";
+    else if (countedMove(app, key, spec)) return repeat(app, spec!, takeCount(app));
   }
   await dispatch();
   if (!s.op && !s.awaitChar && !app.pending.length) s.count = "";
@@ -92,11 +93,25 @@ export function countKey(app: App, key: string, binding: Binding): Promise<void>
   }
   if (!s.count) return null;
   const spec = binding(key);
+  if (lineless(key, spec)) {
+    s.count = "";
+    return null;
+  }
   return countedMove(app, key, spec) ? repeat(app, spec!, takeCount(app)) : null;
 }
 
 async function repeat(app: App, spec: string, n: number): Promise<void> {
   for (let k = 0; k < n; k++) await app.run(spec);
+}
+
+/**
+ * The note's top or bottom by a key other than vim's (`ctrl+end`, `cmd+up`, `ctrl+up`, `ctrl+shift+home`…): a count
+ * before it is dropped, one jump, as `%` makes. `shift+g` and `g g` (a sequence, never seen here) read it as the note's
+ * line. By the key, not the command, on purpose (KEY-D5): only those two read a count as a line, so a key of your own
+ * bound to the note's top or bottom drops it too. `operators.ts` does the same after an operator.
+ */
+function lineless(key: string, spec: string | null | undefined): boolean {
+  return key !== "shift+g" && /^cursor\.(top|bottom)( extend)?$/.test(spec ?? "");
 }
 
 /** A move a count repeats: not G (a line number), f or t (they read it), `%` (one jump: the count dropped), or a key
@@ -171,9 +186,17 @@ export async function visualKey(
     s.visualObject = key;
     return;
   }
+  // The note's top or bottom by another key than vim's (`ctrl+end`, `cmd+up`…), selecting in the read view: as its
+  // `shift` form selects, onto the text (KEY-D14); `g g` and `shift+g` keep vim's ends. A count before it is dropped.
+  const edge = app.pending.length || view.source || view.live ? null : binding(key);
+  if (edge && lineless(key, edge)) {
+    s.count = "";
+    return app.run(edge.endsWith(" extend") ? edge : `${edge} extend`);
+  }
   if (s.count && !app.pending.length) {
     const spec = binding(key);
-    if (countedMove(app, key, spec)) return repeat(app, spec!, takeCount(app));
+    if (lineless(key, spec)) s.count = "";
+    else if (countedMove(app, key, spec)) return repeat(app, spec!, takeCount(app));
   }
   await dispatch();
   if (!app.pending.length) s.count = "";

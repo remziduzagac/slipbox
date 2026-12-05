@@ -3,6 +3,7 @@
 import { describe, expect, test } from "bun:test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { COMMAND_SPECS } from "../../../../src/core/application/commands/catalog.ts";
 import { type Config, DEFAULT_CONFIG } from "../../../../src/core/application/config/config.ts";
 import { stringWidth } from "../../../../src/core/foundation/text/width.ts";
 import { placeOfCell } from "../../../../src/core/rendering/layout/places.ts";
@@ -161,6 +162,138 @@ describe("the read view's keys by the text (KEY-T6)", () => {
     await h.keys("9", "9", "9", "shift+g");
     expect([h.app.cursorLine(v), v.cur]).toEqual([last, there]);
   });
+  test("a count before the note's top or bottom by another key than g g or G: ignored, one jump, as % makes", async () => {
+    const { h, v } = await open();
+    await h.keys("shift+g");
+    const bottom = { ...v.cur };
+    await h.keys("g", "g");
+    const top = { ...v.cur };
+    const ends = [
+      ["ctrl+end", bottom],
+      ["ctrl+down", bottom],
+      ["cmd+down", bottom],
+      ["ctrl+home", top],
+      ["ctrl+up", top],
+      ["cmd+up", top],
+    ] as const;
+    for (const [key, to] of ends) {
+      onText(h, "words one");
+      await h.keys("4", key);
+      expect([key, v.cur, h.app.vim.count]).toEqual([key, to, ""]);
+    }
+    // In visual mode, and with shift: from the cursor to the bottom, not to line 4 (its last row's last character).
+    onText(h, "words one");
+    await h.keys("v", "4", "ctrl+end");
+    expect([v.visual, v.cur.row, h.app.vim.count]).toEqual(["char", bottom.row, ""]);
+    await h.keys("escape");
+    for (const key of ["ctrl+shift+end", "alt+shift+end", "ctrl+shift+down", "shift+cmd+down"]) {
+      onText(h, "words one");
+      await h.keys("4", key);
+      expect([key, v.cur.row, h.app.vim.count]).toEqual([key, bottom.row, ""]);
+      await h.keys("escape");
+    }
+    // The editing view's Normal mode, until it goes, and after an operator: the same.
+    await h.keys("ctrl+k");
+    expect(v.source).toBe(true);
+    await h.keys("g", "g", "4", "ctrl+end");
+    expect(h.app.cursorLine(v)).toBe(NOTE.split("\n").length - 1);
+    await h.keys("g", "g", "d", "4", "ctrl+end");
+    expect(v.buf.source).not.toContain("Last paragraph");
+  });
+  test("a count read as a line by g g and G alone: a key of your own bound to the note's bottom drops it too", async () => {
+    const root = makeVault();
+    writeFileSync(join(root, "n.md"), NOTE);
+    const config = (c: Config) => {
+      c.ui.sidebar = false;
+      c.keys.f9 = "cursor.bottom";
+    };
+    const h = await harness({ root, open: "n.md", width: 100, height: 50, config });
+    const v = h.app.view!;
+    await h.keys("shift+g");
+    const bottom = { ...v.cur };
+    onText(h, "words one");
+    await h.keys("4", "f9");
+    expect([v.cur, h.app.vim.count]).toEqual([bottom, ""]);
+    onText(h, "words one");
+    await h.keys("4", "shift+g");
+    expect(v.cur.row).toBeLessThan(bottom.row);
+    // After an operator, the same: to the note's end, not to line 4.
+    await h.keys("ctrl+k", "g", "g", "d", "4", "f9");
+    expect(v.buf.source).not.toContain("Last paragraph");
+  });
+  test("in visual mode the note's other top and bottom keys select as their shift forms; g g and G keep vim's ends", async () => {
+    const { h, v } = await open();
+    await h.keys("shift+g");
+    const G = { ...v.cur };
+    await h.keys("g", "g");
+    const gg = { ...v.cur };
+    for (const key of ["ctrl+end", "cmd+down", "ctrl+down"]) {
+      onText(h, "words one");
+      await h.keys("v", key);
+      // The last row's last character, not G's first: copied to the note's last word.
+      expect([key, v.cur.row, v.cur.col > G.col, selected(h).endsWith("end.")]).toEqual([key, G.row, true, true]);
+      await h.keys("escape");
+    }
+    for (const key of ["ctrl+home", "cmd+up", "ctrl+up"]) {
+      onText(h, "words one");
+      await h.keys("v", key);
+      // Past the heading's bar, which gg lands on: copied from the heading's text.
+      expect([key, v.cur.row, v.cur.col > gg.col, selected(h).startsWith("Read keys")]).toEqual([key, 0, true, true]);
+      await h.keys("escape");
+    }
+    onText(h, "words one");
+    await h.keys("v", "shift+g");
+    expect(v.cur).toEqual(G);
+    await h.keys("escape");
+    onText(h, "words one");
+    await h.keys("v", "g", "g");
+    expect(v.cur).toEqual(gg);
+  });
+  test("selecting to the bottom past what draws no text (a picture, a table's border): onto the last row, shown; copied to the text", async () => {
+    const paras = Array.from({ length: 30 }, (_, k) => `Para ${k} words.`).join("\n\n");
+    for (const [end, copied] of [
+      ["![](pic.png)", "Para 29 words."],
+      ["| A | B |\n| --- | --- |\n| x | y |", "x │ y"],
+    ] as const) {
+      const { h, v } = await open(`${paras}\n\n${end}\n`, 80, DRAWN);
+      const lines = h.app.currentLayout(v).lines;
+      const last = lines.length - 1;
+      expect(Array.from({ length: 80 }, (_, x) => placeOfCell(lines[last], x)).every((p) => !p)).toBe(true);
+      // The last row the cursor goes to, as G goes (a picture's frame below it isn't one).
+      await h.keys("shift+g");
+      const bottom = v.cur.row;
+      for (const key of ["ctrl+shift+end", "alt+shift+end"]) {
+        onText(h, "Para 0");
+        await h.keys(key);
+        expect([key, v.cur.row, v.top <= last && last < v.top + v.height]).toEqual([key, bottom, true]);
+        expect(selected(h).startsWith("Para 0 words.")).toBe(true);
+        expect([key, selected(h).endsWith(copied)]).toEqual([key, true]);
+        await h.keys("escape");
+      }
+      // In visual mode too; `o` swaps its ends, the same text selected.
+      onText(h, "Para 0");
+      await h.keys("v", "ctrl+shift+end");
+      const text = selected(h);
+      await h.keys("o");
+      expect([v.cur.row, selected(h)]).toEqual([0, text]);
+    }
+  });
+  test("selecting to the top past what draws no text (a heading's bar, a table's border): onto the first row; copied from the text", async () => {
+    const paras = Array.from({ length: 30 }, (_, k) => `Para ${k} words.`).join("\n\n");
+    for (const [start, copied] of [
+      ["# Title", "Title\n\nPara 0"],
+      ["| A | B |\n| --- | --- |\n| x | y |", "A │ B\nx │ y\n\nPara 0"],
+    ] as const) {
+      const { h, v } = await open(`${start}\n\n${paras}\n`, 80);
+      for (const key of ["ctrl+shift+home", "alt+shift+home"]) {
+        onText(h, "Para 20");
+        await h.keys(key);
+        expect([key, v.cur.row, v.top]).toEqual([key, 0, 0]);
+        expect([key, selected(h).startsWith(copied)]).toEqual([key, true]);
+        await h.keys("escape");
+      }
+    }
+  });
   test("a click drops a count typed before it: 5, a click into a SOURCE split, then j goes one line", async () => {
     const { h } = await open();
     const reading = h.app.view!;
@@ -248,6 +381,8 @@ describe("the read view's keys by the text (KEY-T6)", () => {
     expect([v.cur, h.app.messages.length]).toEqual([before, said]);
   });
   test("alt+o grows from the word to its paragraph, its section; alt+i back each step to the cursor", async () => {
+    // Its description, in the palette and help, says nothing of where it works: here too.
+    expect(COMMAND_SPECS.find((c) => c.id === "visual.grow")?.desc).not.toMatch(/SOURCE view|the lens/);
     const { h, v } = await open();
     onText(h, "words one");
     const start = at(h);

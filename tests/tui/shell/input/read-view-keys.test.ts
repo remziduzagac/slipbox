@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { offsetOf } from "../../../../src/tui/documents/editing/editing.ts";
+import { offsetOf, placeAt } from "../../../../src/tui/documents/editing/editing.ts";
+import { offsetOfCell } from "../../../../src/tui/documents/editing/reading-text.ts";
 import { makeSandbox, makeVault, harness, type Opts, rowText } from "../../../tui-harness.ts";
 
 // The read view takes the typing keys' meanings (KEY-T1; KEY-D6): each key that changed, the other way its old action
@@ -104,8 +105,21 @@ describe("the read view's keys that changed (KEY-D6), and the other way each old
     await h.keys("escape", "alt+shift+down"); // from the cursor, on "one", to the blank row after the paragraph
     expect(text()).toBe("one line\n");
     expect(text()).not.toContain("Head two");
-    await h.keys("escape", "g", "g", "ctrl+shift+down"); // to the last row, as G goes: its first character
-    expect(text()).toMatch(/^▌ Head one\n[\s\S]*a task\n\nt$/);
+    // To the note's bottom: the last row to its last character, by the text (G goes to its first); from g g's heading
+    // bar, which maps to nothing, the selection starts on the text all the same.
+    await h.keys("escape", "g", "g", "ctrl+shift+down");
+    expect(text()).toMatch(/^Head one\n[\s\S]*a task\n\nthird para \(a \[b\] c\)$/);
+    for (const key of ["ctrl+shift+end", "alt+shift+end", "ctrl+shift+down", "shift+cmd+down"]) {
+      await h.keys("escape");
+      await onRow("para one line");
+      await h.keys("w", key);
+      expect([key, text()]).toEqual([
+        key,
+        "one line\n\nHead two\n\nsecond para with a link and other.\n\na task\n\nthird para (a [b] c)",
+      ]);
+    }
+    await h.keys("escape", "shift+g");
+    expect(rowText(h).slice(v.cur.col)).toStartWith("third para");
     await h.keys("escape", "shift+g", "ctrl+shift+up");
     expect(text()).toContain("Head one");
     // alt+shift+end / home as ctrl+shift+end / home, which Windows Terminal keeps for its scrolling.
@@ -198,6 +212,41 @@ describe("the read view's keys that changed (KEY-D6), and the other way each old
   });
 });
 
+describe("ctrl+\\ by two rules for now (KEY-D6's note), as the guide and the manual say", () => {
+  test("reading: the bracket under the cursor, else the line's next, as %; typing: the one just after the cursor, else just before", async () => {
+    const text = "Some words (inside) after.\n";
+    const root = makeVault();
+    writeFileSync(join(root, "b.md"), text);
+    const h = await harness({ root, open: "b.md", width: 100, height: 30 });
+    const v = h.app.view!;
+    const said = () => h.app.messages.at(-1)?.text ?? "";
+    const [open, close] = [text.indexOf("("), text.indexOf(")")];
+    // Reading, on "words": the line's next bracket to its match.
+    await h.keys("w");
+    expect(offsetOfCell(h.app, v)).toBe(text.indexOf("words"));
+    await h.keys("ctrl+\\");
+    expect(offsetOfCell(h.app, v)).toBe(close);
+    // Reading, just after ")": none under the cursor or after it on the line.
+    await h.keys("l", "ctrl+\\");
+    expect(said()).toBe("no bracket here or after it on the line");
+    expect(offsetOfCell(h.app, v)).toBe(close + 1);
+    // Typing (SOURCE view types at once here): before "words", neither side's a bracket.
+    await h.keys("i");
+    expect(v.insert).toBe(true);
+    placeAt(h.app, v, text.indexOf("words"), true);
+    await h.keys("ctrl+\\");
+    expect(said()).toBe("no bracket at the cursor to match");
+    expect(offsetOf(h.app, v)).toBe(text.indexOf("words"));
+    // Just before "(": the one after the cursor; just after ")": the one before it.
+    placeAt(h.app, v, open, true);
+    await h.keys("ctrl+\\");
+    expect(offsetOf(h.app, v)).toBe(close);
+    placeAt(h.app, v, close + 1, true);
+    await h.keys("ctrl+\\");
+    expect(offsetOf(h.app, v)).toBe(open);
+  });
+});
+
 describe("what the read view gains (KEY-D6)", () => {
   test("alt+pagedown / alt+pageup half a page, as ctrl+d / ctrl+u", async () => {
     const root = makeVault();
@@ -217,6 +266,13 @@ describe("what the read view gains (KEY-D6)", () => {
     await onRow("para one line");
     await h.keys("ctrl+c");
     expect(h.copied.at(-1)).toBe("para one line");
+    // The row as drawn, what maps to no character too: a heading's bar, a task's box.
+    await h.keys("g", "g", "ctrl+c");
+    expect(h.copied.at(-1)).toBe("▌ Head one");
+    await onRow("a task");
+    await h.keys("ctrl+c");
+    expect(h.copied.at(-1)).toBe("☐ a task");
+    await onRow("para one line");
     await h.keys("w", "shift+ctrl+right", "ctrl+c");
     expect(h.copied.at(-1)).toBe("one line");
     expect(v.sel).toBeTruthy();
