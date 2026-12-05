@@ -151,10 +151,15 @@ and a command's name after it is matched against all the commands, run on the se
 after a range or alone, take what the command reads (a range, then reflow's width): other words after them are a
 command's name, matched (`reflow paragraphs`), or, matching none, the command's to say what it takes. Visual mode's
 selection, while that mode lasts (KEY-T7), is the selection too: joining takes its lines, toggling case its text (then
-out of visual mode), moving lines its lines (`selectionLines`). A lens grown or shrunk after typing is laid out again
-first, for the blocks the step goes by. A command that ends typing's undo step (its own `endStep`: moving, joining,
-reflowing, the surrounding marks) leaves typing in a new one, as `ctrl+z` does (`settleTyping`): what's typed after it
-is one step, the command's before it (until KEY-T7's rule).
+out of visual mode), moving lines its lines (`selectionLines`). A selection made in the read view is carried into the
+editing view before such a command runs (`carry.ts`): the window switches by `edit_in`, typing starts there, and the
+selection's text is selected as typing selects it, so the command takes it and typing goes on after, as above. The text
+is the selection's range where both its ends have a place (KEY-D14), else from the first character with a place among
+the cells it covers to the last (`ctrl+l`'s and `shift+v`'s rows take their lines). The lens opens on all the lines it
+takes, however many: taller than its maximum, it scrolls inside (§ The lens: live preview). A lens grown or shrunk after
+typing is laid out again first, for the blocks the step goes by. A command that ends typing's undo step (its own
+`endStep`: moving, joining, reflowing, the surrounding marks) leaves typing in a new one, as `ctrl+z` does
+(`settleTyping`): what's typed after it is one step, the command's before it (until KEY-T7's rule).
 
 **Typing's keys in detail** (KEY-T1). With nothing selected, `ctrl+c` copies the line with its break and `ctrl+x` cuts
 it (a last line without a break takes the break before it instead), the cursor on the line that takes its place, or on

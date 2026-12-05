@@ -174,6 +174,13 @@ under Zellij; `ctrl+=` / `ctrl+-` are the terminals' own font size.
 **Not chosen:** `alt+q` for reflow, Emacs's and VS Code's Rewrap's key: it needs Option sending alt on a Mac, and the
 panels may regroup it.
 
+> **Amended (2026-12-05), from the review of the two tracks combined:** from a selection made in the read view, these
+> commands from the palette act on it: its range goes into the editing view (the lens, or SOURCE view by `edit_in`) as a
+> selection made while typing, then the command runs on it. The switch to editing had dropped the selection, so
+> toggling case took the character the cursor landed on, joining took the cursor's line and the next, and in the lens
+> nothing happened. The lens opens on all the selection's lines, however many, scrolling inside when it's taller than
+> its maximum, and the command takes the whole range.
+
 ## KEY-D11: Every agreed `ctrl` key has a `cmd` version (2026-12-01)
 
 **Decision:** Each `ctrl` key agreed is also bound with `cmd` in its place (`cmd+s` saves as `ctrl+s` does, `cmd+z`

@@ -280,6 +280,8 @@ Some editing has no key while you type. Open the palette with `f1` or `ctrl+shif
 | **Lens to its own size** | In the lens, the size it opens at |
 
 From a selection, the palette opens with `'<,'>` typed for the selection's lines: type the command's name after it.
+A selection made while you read goes into the editing view first (the lens, or SOURCE view with `editor.edit_in`),
+selected as when you type, and the command acts on it there: `alt+o` on a word, then **Toggle case**, toggles the word.
 
 The surrounding marks' commands read the next key as the mark (the chip says `mark to delete?`), as `d s` and `c s` do
 ([Surrounding text](#surrounding-text)); `esc` cancels and leaves the text as it was. Another key that isn't a mark,

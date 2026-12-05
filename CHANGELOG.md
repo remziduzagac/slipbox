@@ -82,6 +82,9 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   Each key was undone on its own.
 - In visual mode, **Join lines**, **Toggle case** and **Move line up** / **Move line down** from the palette act on
   the selection. They took the cursor's line or character, and moving took only `shift+v`'s lines.
+- On a rendered note, the palette's editing commands act on the selection made there: it goes into the lens or SOURCE
+  view as a selection made while you type, and the command runs on it. They took the cursor's line or character, and
+  in the lens did nothing.
 - **Reflow paragraphs** typed in the palette reflows the paragraph. `reflow` was taken for its short name and
   `paragraphs` for a width, and nothing was reflowed.
 - In the lens, **Grow the lens** and **Shrink the lens** work after you type. They did nothing until typing stopped.

@@ -3,6 +3,7 @@
 
 import { type Run, withView } from "../actions.ts";
 import { spellStep, spellSuggest, spellAdd } from "../../documents/diagnostics/spelling.ts";
+import { carrySelection } from "../../documents/editing/carry.ts";
 import * as E from "../../documents/editing/editing.ts";
 import * as V from "../../shell/input/vim.ts";
 import { graphemes } from "../../../core/foundation/text/width.ts";
@@ -21,8 +22,17 @@ export function editActions(): Record<string, Run> {
     "spell.suggest": (a) => withView(a, (v) => spellSuggest(a, v)),
     "spell.add": (a) => withView(a, (v) => spellAdd(a, v)),
     // history
-    "edit.move_line_up": (a) => withView(a, (v) => E.moveLines(a, v, -1)),
-    "edit.move_line_down": (a) => withView(a, (v) => E.moveLines(a, v, 1)),
+    // From the read view's selection (the palette's '<,'>): its lines, as typing would have selected them (KEY-D10).
+    "edit.move_line_up": (a) =>
+      withView(a, (v) => {
+        carrySelection(a, v);
+        E.moveLines(a, v, -1);
+      }),
+    "edit.move_line_down": (a) =>
+      withView(a, (v) => {
+        carrySelection(a, v);
+        E.moveLines(a, v, 1);
+      }),
     "edit.insert_last": (a) =>
       withView(a, (v) => {
         const at = v.buf.lastInsert;
@@ -289,13 +299,14 @@ const noRange: V.Range = { from: 0, to: 0, linewise: false };
 
 /**
  * An editing command: in a source window (switching a rendered one first — the lens's first press only opens it), on
- * an editable note. One that doesn't edit (a yank) goes on at once.
+ * an editable note. One that doesn't edit (a yank) goes on at once. From a selection in the read view (the palette's
+ * `'<,'>`), on that text, selected in the editing view as typing selects it (KEY-D10).
  */
 function sourceEdit(a: App, run: (v: View) => void | Promise<void>, edits = true): Promise<void> | void {
   return withView(a, (v) => {
     const why = E.cannotEdit(v);
     if (edits && why) return a.message("warn", `${why} — not editing`);
-    if (!E.toEditing(a, v) && edits) return;
+    if (!carrySelection(a, v) && !E.toEditing(a, v) && edits) return;
     return run(v);
   });
 }
