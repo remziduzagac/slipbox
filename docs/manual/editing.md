@@ -516,7 +516,7 @@ and visual mode's are `[keys.visual]` ([Configuration](configuration.md)).
 - `/` typed with the cursor on a match stays on it.
 - A count before `i`, `a` or `o` is ignored (`3 i x` types one x).
 - A count before `g g` or `shift+g` is a line number. Before the note's other top and bottom keys (`ctrl+end`,
-  `cmd+up`…) it's ignored.
+  `cmd+up`…), and a key of your own bound to the note's top or bottom, it's ignored: only those two read a line.
 - `$` in visual mode stops on the last character, so `v $ d` keeps the line break.
 - `.` doesn't repeat a change made in visual mode by characters across several lines.
 - `r` and `f` take a character typed, not `enter` or `tab`.

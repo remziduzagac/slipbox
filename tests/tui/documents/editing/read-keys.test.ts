@@ -200,6 +200,27 @@ describe("the read view's keys by the text (KEY-T6)", () => {
     await h.keys("g", "g", "d", "4", "ctrl+end");
     expect(v.buf.source).not.toContain("Last paragraph");
   });
+  test("a count read as a line by g g and G alone: a key of your own bound to the note's bottom drops it too", async () => {
+    const root = makeVault();
+    writeFileSync(join(root, "n.md"), NOTE);
+    const config = (c: Config) => {
+      c.ui.sidebar = false;
+      c.keys.f9 = "cursor.bottom";
+    };
+    const h = await harness({ root, open: "n.md", width: 100, height: 50, config });
+    const v = h.app.view!;
+    await h.keys("shift+g");
+    const bottom = { ...v.cur };
+    onText(h, "words one");
+    await h.keys("4", "f9");
+    expect([v.cur, h.app.vim.count]).toEqual([bottom, ""]);
+    onText(h, "words one");
+    await h.keys("4", "shift+g");
+    expect(v.cur.row).toBeLessThan(bottom.row);
+    // After an operator, the same: to the note's end, not to line 4.
+    await h.keys("ctrl+k", "g", "g", "d", "4", "f9");
+    expect(v.buf.source).not.toContain("Last paragraph");
+  });
   test("in visual mode the note's other top and bottom keys select as their shift forms; g g and G keep vim's ends", async () => {
     const { h, v } = await open();
     await h.keys("shift+g");

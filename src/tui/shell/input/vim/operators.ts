@@ -117,7 +117,8 @@ export async function operatorKey(app: App, view: View, key: string): Promise<vo
   if (spec === "cursor.jump" || (!spec?.startsWith("cursor.") && spec !== "find.next" && spec !== "find.prev"))
     return app.message("info", `${o.op} doesn't take ${seq}`);
   // G and gg with a count go to that line (d3G), not that many times to the end; the other keys for the note's top and
-  // bottom (`d 3 ctrl+end`) ignore it, one jump.
+  // bottom (`d 3 ctrl+end`) ignore it, one jump. By the key, not the command, on purpose (KEY-D5): only those two read
+  // a count as a line, a key of your own bound to the note's top or bottom included (`grammar.ts`'s `lineless` too).
   if ((spec === "cursor.bottom" || spec === "cursor.top") && given && (seq === "shift+g" || seq === "g g")) {
     const at = E.offsetOf(app, view);
     const n = view.buf.lineStarts().length - (view.buf.source.endsWith("\n") ? 1 : 0);

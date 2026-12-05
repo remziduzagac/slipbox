@@ -107,7 +107,8 @@ async function repeat(app: App, spec: string, n: number): Promise<void> {
 /**
  * The note's top or bottom by a key other than vim's (`ctrl+end`, `cmd+up`, `ctrl+up`, `ctrl+shift+home`…): a count
  * before it is dropped, one jump, as `%` makes. `shift+g` and `g g` (a sequence, never seen here) read it as the note's
- * line.
+ * line. By the key, not the command, on purpose (KEY-D5): only those two read a count as a line, so a key of your own
+ * bound to the note's top or bottom drops it too. `operators.ts` does the same after an operator.
  */
 function lineless(key: string, spec: string | null | undefined): boolean {
   return key !== "shift+g" && /^cursor\.(top|bottom)( extend)?$/.test(spec ?? "");
