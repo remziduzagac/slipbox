@@ -49,6 +49,31 @@ Left to the design by the decisions and settled there, for the maintainer to con
 - `ctrl+n` and `alt+/` where no list would open by itself: the open files' words, as `ctrl+n` offers today.
 - `space n l` and the header's Lens button open the lens typing at the cursor, as `i` does.
 
+## The mapping's shape (2026-12-02)
+
+KEY-T4's research (research/rendered-offsets.md) measured three shapes for the read view's cells' places on the
+reference set's biggest notes: a map per row, offsets on spans, a lookup on demand. It recommended offsets on spans. A
+review of the note found that its first check couldn't see a wrong place, that the way back from a place had no rule
+for characters the read view doesn't draw, and that drawing a selection by its range in the file would need every
+visible cell's place on every frame. The note was corrected and measured again. With the review in hand, the
+maintainer took the recommended answer to each question:
+
+1. **The shape:** offsets on spans. The rows on screen get a map each, built when they are drawn and kept with the row:
+   a map per row as a cache, not as the layout's shape, because choice 2 needs every visible cell's place on every
+   frame.
+2. **Selections:** the read view draws and copies a selection by its range in the file, every visible cell whose place
+   falls between its ends. Copying gives those cells' drawn text, as today.
+3. **Characters not drawn:** where `%`, a text object or growing the selection ends on one (a link's brackets and
+   address, `**`, `[[`, an escape's backslash, a table's delimiter row), it snaps inward: a selection's start to the
+   next drawn cell, its end to the previous one; the cursor to the next.
+4. **Front matter** stays in KEY-T5, tried first on the reference set's Notion export. If it can't be placed exactly,
+   without searching the line's text, KEY-T5 stops and reports before going further.
+
+KEY-D14 records choices 1 to 3. design.md § The cursor, § Positions and § The layout IR are written from these, and
+the shape's **Open** is closed.
+Proposed there for KEY-T6 to settle: a cell slipbox draws between two selected cells of its row is selected with them;
+a selection with an end on a cell that maps to nothing, and a line-wise one, keep today's rows and columns.
+
 ## The decisions it reopens
 
 Raised with the maintainer while the items were settled; each gets a dated note at consolidation (KEY-T8):

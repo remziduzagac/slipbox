@@ -4,9 +4,9 @@ Each change names the root's design section it lands in at consolidation; they'r
 cited in each. A task writes its text here as it does the work; the root's files change only when KEY is consolidated
 (KEY-T8), with the maintainer's approval. The decisions it changes get a dated note each then (notes.md § The decisions
 it reopens). Command ids and keys are the design; file, type and field names, the setting's name and the messages'
-wording are proposals, the tasks' to settle. Two points are left **Open**, each with the task that settles it with the
-maintainer: the mapping's shape (KEY-T4) and the lens's counters (KEY-T7). A link in the text points from here to the
-root's file; consolidation writes it relative to design/.
+wording are proposals, the tasks' to settle. One point is left **Open**, with the task that settles it with the
+maintainer: the lens's counters (KEY-T7). A link in the text points from here to the root's file; consolidation writes
+it relative to design/.
 
 ## The keys after this workstream
 
@@ -227,28 +227,53 @@ typing at once, its Read button disabled as today.
 
 ## MODIFIED design/tui.md § The cursor
 
-(KEY-T5, KEY-T6.) **Position:** a (row, column) pair as now, and the offset in the source it shows (KEY-D4), read from
-the row's map (design/rendering.md, below); on a cell that maps to nothing, no offset, and the cursor behaves as today.
-The motions gain a count: the number typed before a move runs it that many times, `0` a move when no count has begun.
-`%` goes to the matching bracket by the text (`brackets.ts`), and lands on the cell its offset maps to. **Selection:**
-`alt+o` / `alt+i` grow and shrink it by the text's structure (`visual.grow`, EG-D7), its ends mapped back to cells; text
-objects after `v` select by the text (`structure.ts`), and on a cell mapping to nothing select the block's whole rows.
-Copied text stays the rendered text: a selection's cells, not its offsets. `ctrl+d` / `ctrl+u` stay for this phase
+(KEY-T5, KEY-T6.) **Position:** a (row, column) pair as now, and the place in the source it shows (KEY-D4): its line
+and its column in that line, read from the row's spans (design/rendering.md, below); on a cell that maps to nothing, no
+place, and the cursor behaves as today. The motions gain a count: the number typed before a move runs it that many
+times, `0` a move when no count has begun. `%` goes to the matching bracket by the text (`brackets.ts`), and lands on
+the cell its place maps to.
+
+**From a place to its cell:** the cell whose source holds the place, so any place in `&amp;` is the `&` drawn from it.
+A place on a character the read view doesn't draw (a link's brackets and address, `**`, `[[`, an escape's backslash, a
+table's delimiter row) snaps inward: the cursor and a selection's start to the next drawn cell, a selection's end to
+the previous one, on the nearest line that has one when its own line has none that way (KEY-D14).
+
+**Selection:** `alt+o` / `alt+i` grow and shrink it by the text's structure (`visual.grow`, EG-D7), its ends taken to
+cells as above; text objects after `v` select by the text (`structure.ts`), and on a cell mapping to nothing select the
+block's whole rows. A selection is drawn and copied by its range in the file (KEY-D14): every visible cell whose place
+falls between its ends, so one between two places in a wrapped table cell or a records table takes in that cell's text
+alone, not the other columns' text read in between. Copying gives those cells' drawn text, as today: row by row, each
+row's trailing blanks dropped, the rows joined by line breaks. A cell slipbox draws between two selected cells of its
+row (a wikilink's ` › `) is selected with them; a selection with an end on a cell that maps to nothing, and a line-wise
+one (`shift+v`, `ctrl+l`), keep today's rows and columns (proposals, KEY-T6's). `ctrl+d` / `ctrl+u` stay for this phase
 (KEY-D6).
 
 ## MODIFIED design/tui.md § Positions (plans `3.4`, `3.5`, `3.15`)
 
-(KEY-T5.) The cursor's anchor keeps its source line, wrapped row and column (D98), and gains its offset in that line
-where it has one, so a resize or a reload puts it back on the same character; a column stays the fallback where the
-offset no longer maps.
+(KEY-T5.) The cursor's anchor keeps its source line, wrapped row and column (D98), and gains its place's column in
+that line where it has one, so a resize or a reload puts it back on the same character, taken to its cell as § The
+cursor says; the row and column stay the fallback where the place no longer maps. A line's rows are found by an index
+built once per layout, each source line's first and last row whose spans carry it: by the spans' lines, not the rows',
+since a row carries its first span's line and a records table's labels carry their header's.
 
 ## MODIFIED design/rendering.md § The layout IR (plan `2.1`)
 
-(KEY-T4, KEY-T5.) A rendered row records, for each cell drawn from the file's text, its offset in the source, as SOURCE
-view's rows do today (`srcMap`); cells drawn by slipbox (a border, a bullet, an icon, a picture's cells, a link's hidden
-address) map to nothing. **Open** (KEY-T4): the shape — a map per row as `srcMap`, offsets carried on spans, or a lookup
-built on demand from the parse's positions — and its cost on a big note, settled with the maintainer from KEY-T4's
-research before KEY-T5 starts.
+(KEY-T4, KEY-T5.) Each cell a rendered row draws from the file's text knows its place in the source: its line and its
+column in that line (UTF-16 units, as the parse counts them), the offset D98's anchors gain. Cells drawn by slipbox (a
+border, a bullet, an icon, a picture's cells, a link's hidden address) map to nothing.
+
+**The places are carried on spans** (KEY-D14, from KEY-T4's research, research/rendered-offsets.md).
+A span keeps its source line (`src`) and gains `at`, the column of its first unit in that line, where its text is the
+line's as written; else `map`, a column per unit (-1 for none), and, where a character's source is longer than one unit
+(an entity), `ends`, the column after it. A column in a line, not an offset in the file, so the block cache's moves by
+lines leave it right. The render takes the note's lines in its options, and every place that slices or rebuilds a span
+moves its placement (`wrap.ts`, `breakHard`). The rows on screen get a map each, a place per cell, built from their
+spans when they are drawn and kept with the row, since a selection is drawn by its range in the file on every frame
+(design/tui.md § The cursor): a cache, not the layout's shape. Front matter is placed from the YAML library's node
+ranges, never by searching the line's text, tried first on the reference set's Notion export (KEY-T5). A test over the
+reference set checks every placed character by more than its equality to the file: each placed column inside its
+node's range in the parse, the same character reached through SOURCE view's `srcMap`, and a character changed at the
+place changing that cell alone.
 
 ## MODIFIED design/tui.md § Screen layout (plan `3.1`) and § Compact status and task lifetimes
 

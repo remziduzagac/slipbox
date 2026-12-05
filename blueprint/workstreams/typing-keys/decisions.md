@@ -1,6 +1,7 @@
 # Decisions: typing as in a desktop editor, vim keys in the read view only
 
-Settled with the maintainer on 2026-12-01, item by item, each with a recommendation and its alternatives. Each says what
+Settled with the maintainer on 2026-12-01, item by item, each with a recommendation and its alternatives; KEY-D14 on
+2026-12-02, from KEY-T4's research. Each says what
 was chosen, what was offered beside it, and why; the design settles what they leave to it. An entry is never rewritten;
 a dated note goes under it (blueprint/README.md § How things are recorded).
 
@@ -202,3 +203,27 @@ last task the editing view keeps Normal mode.
 
 **Not chosen:** Normal mode out first, the simpler change: counts and text objects would be gone until the read view has
 them, and stay gone if the mapping stalls.
+
+## KEY-D14: The read view's places carried on spans; a selection drawn by its range in the file (2026-12-02)
+
+**Decision:** Each span of the rendered layout carries its text's place in its source line: a start column where the
+text is the line's as written, else a column per character, with the column after a character whose source is longer
+than one (an entity). The rows on screen get a map each, a place per cell, built when they are drawn and kept with the
+row. The read view draws and copies a selection by its range in the file: every visible cell whose place falls between
+its ends; copying gives those cells' drawn text, as today. Where `%`, a text object or growing the selection ends on a
+character the read view doesn't draw (a link's brackets and address, `**`, `[[`, an escape's backslash, a table's
+delimiter row), it snaps inward: a selection's start to the next drawn cell, its end to the previous one; the cursor to
+the next. Settled with the maintainer from KEY-T4's research (research/rendered-offsets.md) and its review.
+
+**Why:** Of the three shapes measured on the reference set's biggest notes, offsets on spans cost least for what they
+give: the layout within the noise to an eighth slower, memory up to a fifth more, a cell's place in microseconds, and
+no second path or second copy of a row. A selection between two places in a wrapped table cell or a records table,
+drawn by rows and columns, takes in the other columns' text read in between; drawn by its range in the file, it takes
+that cell's text alone. That needs every visible cell's place on every frame, hence the screen's maps (a few tenths of
+a millisecond a screen). A place on a character not drawn has no cell of its own; inward keeps the selection within
+what it covers.
+
+**Not chosen:** a map per row kept in the layout, as SOURCE view's `srcMap`: the quickest lookup, but one and a half to
+over five times today's memory and up to about twice the layout time. A lookup on demand, laying the block under the
+cursor out again: no cost in the layout, but up to 9 ms a lookup, and a second path that must lay a block out exactly as
+the note does. A selection drawn by rows and columns, as today: wrong inside a table's cell.
