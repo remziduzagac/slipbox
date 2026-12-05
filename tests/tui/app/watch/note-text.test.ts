@@ -82,12 +82,22 @@ async function askedWhichToKeep(): Promise<{ h: Harness; buf: NoteBuffer }> {
   return { h, buf };
 }
 
-/** The look finding `buf` changed, what it reads read here: answered before a disk thread's read held. */
-function lookedHere(h: Harness, buf: NoteBuffer): void {
-  h.app.watch.texts.offThread = false;
-  h.app.watch.polled([{ buf, at: stamp(buf.abs) }]);
-  h.app.watch.texts.offThread = true;
+/** `fn`, the texts the watch reads for it read here, at once: answered before a disk thread's read held. Read where
+ *  they were read before, after. */
+async function readHere(h: Harness, fn: () => unknown): Promise<void> {
+  const texts = h.app.watch.texts;
+  const was = texts.offThread;
+  texts.offThread = false;
+  try {
+    await fn();
+  } finally {
+    texts.offThread = was;
+  }
 }
+
+/** The look finding `buf` changed, what it reads read here. */
+const lookedHere = (h: Harness, buf: NoteBuffer) =>
+  readHere(h, () => h.app.watch.polled([{ buf, at: stamp(buf.abs) }]));
 
 /** A key handled, and drawn, while a disk thread waits in `held`. */
 async function keyMeanwhile(h: Harness, held: Hold): Promise<void> {
@@ -188,7 +198,7 @@ describe("a changed note's text read on a disk thread (SD-T6)", () => {
     await untilHeld(held);
     expect(h.app.overlay).toBeNull();
     // The look meanwhile, its read answered first: the note unsaved and changed on disk still, as it was.
-    lookedHere(h, buf);
+    await lookedHere(h, buf);
     expect(h.app.overlay).toBeNull();
     held.release();
     await until(() => buf.source === "# N, theirs\n", "theirs loaded");
@@ -205,7 +215,7 @@ describe("a changed note's text read on a disk thread (SD-T6)", () => {
     await untilHeld(held);
     await h.keys("escape");
     await h.app.reads.settled();
-    lookedHere(h, buf);
+    await lookedHere(h, buf);
     expect((h.app.overlay as ListOverlay | null)?.title).toBe(
       "held/n.md changed on disk, and you have unsaved changes",
     );
