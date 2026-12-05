@@ -192,6 +192,12 @@ it for its own select all (unchecked).
 > sets `"pc"`; select all stays `cmd+a`, the palette and `ctrl+home` then `shift+ctrl+end`. `"mac"` and `"pc"` set by
 > hand are unchanged.
 
+> **Amended (2026-12-05), from the review of the two tracks combined:** in the read view, select all selects by the
+> text, from the first character the view draws to the last, its ends snapped inward as the read view's own selections
+> are (KEY-D14), so its copy is the range copy. It went from the first row's start to the last row's end, and on a note
+> starting with a heading or ending with a table those cells map to nothing, so the copy went by rows and columns: the
+> heading's marker, bullets, a table's borders, an empty line for each of a picture's rows.
+
 ## KEY-D13: The order: the typing keys and the read view's mapping first, Normal mode out last (2026-12-01)
 
 **Decision:** Two tracks first, each task shipped on its own: the typing keys and their collisions, the `cmd` keys and

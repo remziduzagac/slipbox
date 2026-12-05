@@ -177,8 +177,10 @@ Until KEY-T7, `escape` and `ctrl+[` still go to Normal mode, and `ctrl+c` no lon
 are one `escape` (`keyName`), so they stop typing as one does; the protocol's `alt+escape` (`CSI 27;3u`) stays itself.
 
 **Select all** (KEY-D12, KEY-T2): `edit.select_all` selects the whole text, keeping the cursor at its end: while typing
-as typing selects, to the last line's end (a final line break ends that line); in the read view as visual mode selects
-by character, from the first row's start to the last row's end. `cmd+a` runs it, the palette too, and `ctrl+a` when
+as typing selects, to the last line's end (a final line break ends that line); in the read view by the text, as visual
+mode selects by character, from the first character it draws to the last, the ends snapped inward as its own
+selections' are (§ The cursor), so it's drawn and copied by its range (KEY-D14); a read view that doesn't go by places
+(a data file's), from the first row's start to the last row's end. `cmd+a` runs it, the palette too, and `ctrl+a` when
 `[input] keyboard` is `"pc"`: the normal keymap's defaults bind it, and typing passes it on to them. Its `shift` pair,
 `ctrl+shift+a`, is then no move's: the keymap's defaults leave it out, and typing passes it on. With `"mac"`, `ctrl+a`
 is the line's start (D128), and `ctrl+shift+a` selects to it. The default, `"auto"`, is `"mac"` when slipbox runs on

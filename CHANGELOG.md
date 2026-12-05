@@ -10,7 +10,8 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 
 - Every `ctrl` key works with `cmd` in its place too, while you read and while you type, where your terminal passes
   `cmd` on: `cmd+s` saves, `cmd+z` undoes, `cmd+p` opens the switcher. A `cmd` key with a meaning of its own keeps it.
-- **Select all**: `cmd+a` and the palette, in the rendered note and while you type. The new setting `input.keyboard`
+- **Select all**: `cmd+a` and the palette, in the rendered note and while you type. In the rendered note it takes the
+  text from its first character to its last, and copies as a selection there does. The new setting `input.keyboard`
   says which keyboard you have, a Mac's or a PC's; it follows the system slipbox runs on.
 - While you type, the palette's editing commands work on the selection, or else on the cursor's line, and you go on
   typing: **Join lines** joins the selected lines, **Toggle case** toggles the selection whole, **Move line up** and

@@ -10,7 +10,7 @@ import { bracketFrom, matchBracket } from "../../../core/documents/editing/brack
 import * as E from "../../documents/editing/editing.ts";
 import * as V from "../../shell/input/vim.ts";
 import { visualOp, visualSurround } from "./actions-edit.ts";
-import { cellOfOffset, offsetOfCell, readsByPlace } from "../../documents/editing/reading-text.ts";
+import { cellOfOffset, offsetOfCell, readsByPlace, selectText } from "../../documents/editing/reading-text.ts";
 import type { ViewMode } from "../../documents/editing/lens.ts";
 
 /** Moving and viewing: the cursor's motions, scrolling, visual mode, the view's mode and the lens. */
@@ -126,12 +126,14 @@ export function viewActions(): Record<string, Run> {
         return a.run("visual.line");
       }),
     // cmd+a, and ctrl+a with a PC's keyboard (KEY-D12): the whole text, the cursor at its end; while typing as typing
-    // selects, else by character as visual mode does, from the first row's start to the last row's end.
+    // selects; in the read view by the text, from its first drawn character to its last (KEY-D14), so it's copied by its
+    // range; where the view doesn't read by place, by character from the first row's start to the last row's end.
     "edit.select_all": (a) =>
       withView(a, (v) => {
         // To the last line's end: a final line break ends it and starts none (as ctrl+end goes).
         if (v.insert)
           return E.selectTyped(a, v, 0, v.buf.source.length - (/\r?\n$/.exec(v.buf.source)?.[0].length ?? 0));
+        if (readsByPlace(a, v) && selectText(a, v, 0, v.buf.source.length, false)) return;
         const layout = lay(a, v);
         v.visual = "char";
         a.views.select(v, C.lineStart(layout, { row: 0, col: 0 }), false);
