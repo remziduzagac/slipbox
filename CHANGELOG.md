@@ -19,10 +19,13 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   the surrounding marks** ask for the mark next, around the cursor or the whole selection; `esc` cancels. From a
   selection, a command's name typed after the palette's `'<,'>` is found: `'<,'>Toggle case`.
 - `alt+shift+home` and `alt+shift+end` select to the note's top and bottom, while you read and while you type, beside
-  `ctrl+shift+home` and `ctrl+shift+end`, which Windows Terminal keeps for scrolling.
+  `ctrl+shift+home` and `ctrl+shift+end`, which Windows Terminal keeps for scrolling. On a rendered note, all four, and
+  `ctrl+home` and `ctrl+end` after `v`, select from or to the text itself, past a heading's bar, a picture or a table's
+  border.
 - On a rendered note, a number before a move goes that many times: `3 j`, `5 w`, `4 g g` to the fourth line. `%`,
   `ctrl+\` and `ctrl+shift+\` go to the matching bracket, once whatever the number before them, in SOURCE view too.
-  The note's top and bottom keys other than `g g` and `shift+g` (`ctrl+end`, `cmd+up`…) ignore the number too.
+  The note's top and bottom keys other than `g g` and `shift+g` (`ctrl+end`, `cmd+up`…) ignore the number too, as does
+  a key of your own bound to the note's top or bottom.
   `alt+o` and `alt+i` grow and shrink the selection, and after `v`, `i` or `a` select a text object such as `v i w` or
   `v a p`. They go by the note's text. On a bullet, a table's border, a picture or a diagram, a text object selects the
   whole block.
