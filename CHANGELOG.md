@@ -22,6 +22,7 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   `ctrl+shift+home` and `ctrl+shift+end`, which Windows Terminal keeps for scrolling.
 - On a rendered note, a number before a move goes that many times: `3 j`, `5 w`, `4 g g` to the fourth line. `%`,
   `ctrl+\` and `ctrl+shift+\` go to the matching bracket, once whatever the number before them, in SOURCE view too.
+  The note's top and bottom keys other than `g g` and `shift+g` (`ctrl+end`, `cmd+up`…) ignore the number too.
   `alt+o` and `alt+i` grow and shrink the selection, and after `v`, `i` or `a` select a text object such as `v i w` or
   `v a p`. They go by the note's text. On a bullet, a table's border, a picture or a diagram, a text object selects the
   whole block.

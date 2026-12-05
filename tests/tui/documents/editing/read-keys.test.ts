@@ -161,6 +161,44 @@ describe("the read view's keys by the text (KEY-T6)", () => {
     await h.keys("9", "9", "9", "shift+g");
     expect([h.app.cursorLine(v), v.cur]).toEqual([last, there]);
   });
+  test("a count before the note's top or bottom by another key than g g or G: ignored, one jump, as % makes", async () => {
+    const { h, v } = await open();
+    await h.keys("shift+g");
+    const bottom = { ...v.cur };
+    await h.keys("g", "g");
+    const top = { ...v.cur };
+    const ends = [
+      ["ctrl+end", bottom],
+      ["ctrl+down", bottom],
+      ["cmd+down", bottom],
+      ["ctrl+home", top],
+      ["ctrl+up", top],
+      ["cmd+up", top],
+    ] as const;
+    for (const [key, to] of ends) {
+      onText(h, "words one");
+      await h.keys("4", key);
+      expect([key, v.cur, h.app.vim.count]).toEqual([key, to, ""]);
+    }
+    // In visual mode, and with shift: from the cursor to the bottom, not to line 4.
+    onText(h, "words one");
+    await h.keys("v", "4", "ctrl+end");
+    expect([v.visual, v.cur, h.app.vim.count]).toEqual(["char", bottom, ""]);
+    await h.keys("escape");
+    for (const key of ["ctrl+shift+end", "alt+shift+end", "ctrl+shift+down", "shift+cmd+down"]) {
+      onText(h, "words one");
+      await h.keys("4", key);
+      expect([key, v.cur.row, h.app.vim.count]).toEqual([key, bottom.row, ""]);
+      await h.keys("escape");
+    }
+    // The editing view's Normal mode, until it goes, and after an operator: the same.
+    await h.keys("ctrl+k");
+    expect(v.source).toBe(true);
+    await h.keys("g", "g", "4", "ctrl+end");
+    expect(h.app.cursorLine(v)).toBe(NOTE.split("\n").length - 1);
+    await h.keys("g", "g", "d", "4", "ctrl+end");
+    expect(v.buf.source).not.toContain("Last paragraph");
+  });
   test("a click drops a count typed before it: 5, a click into a SOURCE split, then j goes one line", async () => {
     const { h } = await open();
     const reading = h.app.view!;

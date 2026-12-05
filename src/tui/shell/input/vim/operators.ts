@@ -116,8 +116,9 @@ export async function operatorKey(app: App, view: View, key: string): Promise<vo
   // Jump labels aren't a motion (EG-D3): `d g w` (and `d s`, `s` being the reading keys') does nothing, said so.
   if (spec === "cursor.jump" || (!spec?.startsWith("cursor.") && spec !== "find.next" && spec !== "find.prev"))
     return app.message("info", `${o.op} doesn't take ${seq}`);
-  // G and gg with a count go to that line (d3G), not that many times to the end.
-  if ((spec === "cursor.bottom" || spec === "cursor.top") && given) {
+  // G and gg with a count go to that line (d3G), not that many times to the end; the other keys for the note's top and
+  // bottom (`d 3 ctrl+end`) ignore it, one jump.
+  if ((spec === "cursor.bottom" || spec === "cursor.top") && given && (seq === "shift+g" || seq === "g g")) {
     const at = E.offsetOf(app, view);
     const n = view.buf.lineStarts().length - (view.buf.source.endsWith("\n") ? 1 : 0);
     const here = E.lineOf(view, at);

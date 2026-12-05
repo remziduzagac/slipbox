@@ -30,7 +30,8 @@ The cursor moves by the rows you see:
 
 A number before a move goes that many times: `3 j` is three rows down, and `5 w` five words on. The status bar shows the
 digits as you type them, and a click drops them. `0` alone goes to the row's start, so `1 0 j` is ten rows down.
-`4 g g` and `4 shift+g` go to the note's fourth line, or its last when it has fewer.
+`4 g g` and `4 shift+g` go to the note's fourth line, or its last when it has fewer. Before the note's other top and
+bottom keys (`ctrl+home`, `ctrl+end`, `ctrl+up`, `ctrl+down`, `cmd+up`, `cmd+down`), a number is ignored.
 
 `%`, `ctrl+\` and `ctrl+shift+\` go to the bracket that matches the one under the cursor, or the next one on its line.
 They go by the note's text, so a bracket inside a link's text finds its pair, across lines too. The cursor lands where

@@ -75,6 +75,12 @@ anyway.
 **Not chosen:** both doing nothing where nothing maps, the status line saying why: selecting a picture or a diagram
 whole is useful.
 
+> **Amended (2026-12-05), from the review of the two tracks combined:** a count before the note's top or bottom by a
+> key other than `g g` and `shift+g` is ignored: one jump, as `%` makes. That covers `ctrl+home` / `ctrl+end`, `ctrl+up`
+> / `ctrl+down`, `cmd+up` / `cmd+down` and their selecting forms, in the read view, in Normal mode and after an
+> operator. `4 ctrl+end` went to the fourth line while `4 ctrl+home` went to the top: only `g g` and `shift+g` read a
+> count as a line.
+
 ## KEY-D6: The agreed typing keys go in, and the read view takes their meanings (2026-12-01)
 
 **Decision:** The typing keys agreed row by row from 2026-11-29 go in (design.md § The keys after this workstream), and

@@ -138,7 +138,8 @@ line. While you type, `ctrl+\` and `ctrl+shift+\` go by the bracket just after t
 before it ([Typing](#typing)).
 
 A number before a move goes that many times: `3 j`, `5 w`, `2 }`, but `%` goes to the matching bracket once whatever
-the number. The status bar shows the digits as you type them.
+the number, and the note's top and bottom keys other than `g g` and `shift+g` (`ctrl+end`, `cmd+up`…) go there once.
+The status bar shows the digits as you type them.
 `0` is the row's start unless a number has begun. A click drops a number typed before it.
 
 `s` (or `g w`) puts a label of one or two letters on every word of two letters or more and every link the windows of the
