@@ -181,10 +181,10 @@ describe("the read view's keys by the text (KEY-T6)", () => {
       await h.keys("4", key);
       expect([key, v.cur, h.app.vim.count]).toEqual([key, to, ""]);
     }
-    // In visual mode, and with shift: from the cursor to the bottom, not to line 4.
+    // In visual mode, and with shift: from the cursor to the bottom, not to line 4 (its last row's last character).
     onText(h, "words one");
     await h.keys("v", "4", "ctrl+end");
-    expect([v.visual, v.cur, h.app.vim.count]).toEqual(["char", bottom, ""]);
+    expect([v.visual, v.cur.row, h.app.vim.count]).toEqual(["char", bottom.row, ""]);
     await h.keys("escape");
     for (const key of ["ctrl+shift+end", "alt+shift+end", "ctrl+shift+down", "shift+cmd+down"]) {
       onText(h, "words one");
@@ -199,6 +199,34 @@ describe("the read view's keys by the text (KEY-T6)", () => {
     expect(h.app.cursorLine(v)).toBe(NOTE.split("\n").length - 1);
     await h.keys("g", "g", "d", "4", "ctrl+end");
     expect(v.buf.source).not.toContain("Last paragraph");
+  });
+  test("in visual mode the note's other top and bottom keys select as their shift forms; g g and G keep vim's ends", async () => {
+    const { h, v } = await open();
+    await h.keys("shift+g");
+    const G = { ...v.cur };
+    await h.keys("g", "g");
+    const gg = { ...v.cur };
+    for (const key of ["ctrl+end", "cmd+down", "ctrl+down"]) {
+      onText(h, "words one");
+      await h.keys("v", key);
+      // The last row's last character, not G's first: copied to the note's last word.
+      expect([key, v.cur.row, v.cur.col > G.col, selected(h).endsWith("end.")]).toEqual([key, G.row, true, true]);
+      await h.keys("escape");
+    }
+    for (const key of ["ctrl+home", "cmd+up", "ctrl+up"]) {
+      onText(h, "words one");
+      await h.keys("v", key);
+      // Past the heading's bar, which gg lands on: copied from the heading's text.
+      expect([key, v.cur.row, v.cur.col > gg.col, selected(h).startsWith("Read keys")]).toEqual([key, 0, true, true]);
+      await h.keys("escape");
+    }
+    onText(h, "words one");
+    await h.keys("v", "shift+g");
+    expect(v.cur).toEqual(G);
+    await h.keys("escape");
+    onText(h, "words one");
+    await h.keys("v", "g", "g");
+    expect(v.cur).toEqual(gg);
   });
   test("selecting to the bottom past what draws no text (a picture, a table's border): onto the last row, shown; copied to the text", async () => {
     const paras = Array.from({ length: 30 }, (_, k) => `Para ${k} words.`).join("\n\n");

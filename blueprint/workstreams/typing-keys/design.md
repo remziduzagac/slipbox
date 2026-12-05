@@ -274,20 +274,22 @@ picture, a diagram); `alt+i` from there is the cursor alone again. Selecting to 
 `shift+cmd+up` / `shift+cmd+down`) goes onto the first or last row, on its first or last character with a place (past a
 heading's bar), where `g g` and `shift+g` go to its first non-blank: the selection starts or ends on the text. Where
 that row has none (a picture, a table's border), the cursor goes onto it as `g g` or `shift+g` does, the view showing
-it, and the selection's range ends on the last character with a place all the same: a selection so made
-(`Selection.inward`) takes an end on a cell that maps to nothing as the nearest character inside it that has a place. A
-selection is drawn and copied by its range in the file (KEY-D14): every visible cell whose place falls between its ends,
-so one between two places in a wrapped table cell or a records table takes in that cell's text alone, not the other
-columns' text read in between. Copying gives those cells' drawn text, as today: row by row, each row's trailing blanks
-dropped, the rows joined by line breaks, an empty row between two that have selected cells kept as an empty line, and a
-row of decoration (a code block's frame) left out, as is a row drawn empty for a line with text (a picture's own rows, a
-code block's closing frame). Empty rows on both sides of rows left out (a picture, a diagram, a code block's frame) make
-one gap, as many empty lines as their longest run: paragraph, diagram, paragraph copies as the first, one empty line,
-the second. Empty rows with nothing left out between them, such as two in a code block, stay as they are. A cell slipbox
-draws between two selected cells of its row (a wikilink's ` › `, a table's padding and inner border) is selected with
-them; one before the first or after the last on its row (a bullet, a table's outer border) isn't. A selection with an
-end on a cell that maps to nothing, but for one made by selecting to the note's top or bottom (above), and a line-wise
-one (`shift+v`, `ctrl+l`), keep today's rows and columns. `ctrl+d` / `ctrl+u` stay for this phase (KEY-D6).
+it, and the selection's range starts or ends on the text all the same: a selection so made (`Selection.inward`) takes an
+end on a cell that maps to nothing as the nearest character inside it that has a place. In visual mode the note's other
+top and bottom keys (`ctrl+home` / `ctrl+end`, `ctrl+up` / `ctrl+down`, `cmd+up` / `cmd+down`) select as their `shift`
+forms do; `g g` and `shift+g` keep vim's ends, the row's first non-blank. A selection is drawn and copied by its range
+in the file (KEY-D14): every visible cell whose place falls between its ends, so one between two places in a wrapped
+table cell or a records table takes in that cell's text alone, not the other columns' text read in between. Copying
+gives those cells' drawn text, as today: row by row, each row's trailing blanks dropped, the rows joined by line breaks,
+an empty row between two that have selected cells kept as an empty line, and a row of decoration (a code block's frame)
+left out, as is a row drawn empty for a line with text (a picture's own rows, a code block's closing frame). Empty rows
+on both sides of rows left out (a picture, a diagram, a code block's frame) make one gap, as many empty lines as their
+longest run: paragraph, diagram, paragraph copies as the first, one empty line, the second. Empty rows with nothing left
+out between them, such as two in a code block, stay as they are. A cell slipbox draws between two selected cells of its
+row (a wikilink's ` › `, a table's padding and inner border) is selected with them; one before the first or after the
+last on its row (a bullet, a table's outer border) isn't. A selection with an end on a cell that maps to nothing, but
+for one made by selecting to the note's top or bottom (above), and a line-wise one (`shift+v`, `ctrl+l`), keep today's
+rows and columns. `ctrl+d` / `ctrl+u` stay for this phase (KEY-D6).
 
 ## MODIFIED design/tui.md § Positions (plans `3.4`, `3.5`, `3.15`)
 

@@ -127,7 +127,9 @@ across a lens's every opening.
 > **Amended (2026-12-05), from the review of those fixes:** selecting to the note's top (`ctrl+shift+home`,
 > `alt+shift+home`, `ctrl+shift+up`, `shift+cmd+up`) does the same at its start: onto the first row's first character
 > with a place, past a heading's bar, or onto the first row where it has none (a table's border), the selection's range
-> starting on the text. From a heading's bar, it went by rows and copied the bar.
+> starting on the text. From a heading's bar, it went by rows and copied the bar. In visual mode, `ctrl+home` /
+> `ctrl+end`, `ctrl+up` / `ctrl+down` and `cmd+up` / `cmd+down` select as their `shift` forms do; `g g` and `shift+g`
+> keep vim's ends, the first and last row's first non-blank.
 
 ## KEY-D7: While typing, a key typing doesn't use goes on to the normal keys (2026-12-01)
 

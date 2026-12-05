@@ -185,6 +185,13 @@ export async function visualKey(
     s.visualObject = key;
     return;
   }
+  // The note's top or bottom by another key than vim's (`ctrl+end`, `cmd+up`…), selecting in the read view: as its
+  // `shift` form selects, onto the text (KEY-D14); `g g` and `shift+g` keep vim's ends. A count before it is dropped.
+  const edge = app.pending.length || view.source || view.live ? null : binding(key);
+  if (edge && lineless(key, edge)) {
+    s.count = "";
+    return app.run(edge.endsWith(" extend") ? edge : `${edge} extend`);
+  }
   if (s.count && !app.pending.length) {
     const spec = binding(key);
     if (lineless(key, spec)) s.count = "";
