@@ -9,7 +9,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } fro
 import { dirname, join } from "node:path";
 import { stamp } from "../../../../src/core/foundation/platform/fsutil.ts";
 import type { WatchChange } from "../../../../src/core/workspace/graph/watch.ts";
-import { BACKGROUND_PARSE } from "../../../../src/tui/documents/buffers/buffer.ts";
+import { BACKGROUND_PARSE, type NoteBuffer } from "../../../../src/tui/documents/buffers/buffer.ts";
 import type { ListOverlay } from "../../../../src/tui/app/runtime/app.ts";
 import { HELD_MS, type Hold } from "../../../fixtures/walk/slow.ts";
 import { makeHeldKeys } from "../../../support/tui/held-keys.ts";
@@ -67,6 +67,27 @@ function told(h: Harness, rel: string, kind: WatchChange["kind"] = "changed"): v
 
 /** Once the feed has applied what it holds, its texts in. */
 const applied = (h: Harness) => new Promise<void>((resolve) => h.app.feed.whenApplied(resolve));
+
+/** A note under `held` the graph doesn't know, as one in a folder home hasn't walked, typed into and rewritten by an
+ *  agent: the look found it changed, read it again and asked which to keep. The look asks so each time it finds it
+ *  changed, while it's unsaved here. */
+async function askedWhichToKeep(): Promise<{ h: Harness; buf: NoteBuffer }> {
+  const h = await vaultWith({ "held/n.md": "# N\n" }, "held/n.md");
+  const buf = h.app.view!.buf;
+  h.app.graph.removeFile("held/n.md");
+  await h.keys("A", "x", "escape");
+  writeFileSync(join(h.root, "held/n.md"), "# N, theirs\n");
+  h.app.watch.polled([{ buf, at: stamp(buf.abs) }]);
+  await until(() => h.app.overlay?.kind === "list", "the conflict prompt");
+  return { h, buf };
+}
+
+/** The look finding `buf` changed, what it reads read here: answered before a disk thread's read held. */
+function lookedHere(h: Harness, buf: NoteBuffer): void {
+  h.app.watch.texts.offThread = false;
+  h.app.watch.polled([{ buf, at: stamp(buf.abs) }]);
+  h.app.watch.texts.offThread = true;
+}
 
 /** A key handled, and drawn, while a disk thread waits in `held`. */
 async function keyMeanwhile(h: Harness, held: Hold): Promise<void> {
@@ -157,6 +178,38 @@ describe("a changed note's text read on a disk thread (SD-T6)", () => {
     held.release();
     await until(() => buf.source === "# N, rewritten\n", "the file reloaded");
     expect(held.gaveUp).toBe(0);
+  });
+
+  test("held: theirs loaded (`l`), its read out, while the look finds the note changed still — asked no second time; theirs in once read", async () => {
+    const { h, buf } = await askedWhichToKeep();
+    // Theirs loaded: its read held on the disk threads, the question closed.
+    const held = holding(() => false);
+    await h.keys("l");
+    await untilHeld(held);
+    expect(h.app.overlay).toBeNull();
+    // The look meanwhile, its read answered first: the note unsaved and changed on disk still, as it was.
+    lookedHere(h, buf);
+    expect(h.app.overlay).toBeNull();
+    held.release();
+    await until(() => buf.source === "# N, theirs\n", "theirs loaded");
+    expect(h.app.overlay).toBeNull();
+    expect(buf.dirty).toBe(false);
+    expect(said(h)).toContain("loaded theirs — u brings yours back");
+    expect(held.gaveUp).toBe(0);
+  });
+
+  test("held: theirs' read given up (`esc`) — the note unsaved and changed still, the look asks again", async () => {
+    const { h, buf } = await askedWhichToKeep();
+    const held = holding(() => false);
+    await h.keys("l");
+    await untilHeld(held);
+    await h.keys("escape");
+    await h.app.reads.settled();
+    lookedHere(h, buf);
+    expect((h.app.overlay as ListOverlay | null)?.title).toBe(
+      "held/n.md changed on disk, and you have unsaved changes",
+    );
+    expect(buf.source).toBe("# Nx\n");
   });
 
   test("races: a vault left while a batch's text is out drops it; a note changed twice ends as its second", async () => {

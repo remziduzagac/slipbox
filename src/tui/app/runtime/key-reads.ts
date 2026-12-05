@@ -144,6 +144,15 @@ export class KeyReads {
     return this.statted(abs, name, view, (st) => ("error" in st ? otherwise?.() : then()));
   }
 
+  /** The buffers a key is loading again from their files (`reload`), while its read is out. */
+  private readonly reloads = new Set<NoteBuffer>();
+
+  /** Whether a key is loading `buf` again from its file, its read out (`:e!`, loading theirs): the file's text is about
+   *  to be the buffer's, so nothing asks which to keep meanwhile (`Saving.conflictPrompt`). */
+  reloading(buf: NoteBuffer): boolean {
+    return this.reloads.has(buf);
+  }
+
   /**
    * `buf` loaded again from its file (`:e!`, loading theirs over yours), read as a key's own, `reading` said in the
    * window showing it; `then` with whether its file is there (false: gone, `load`'s answer). Neither when the read gave
@@ -154,12 +163,13 @@ export class KeyReads {
     const version = buf.version;
     const view = this.app.view?.buf === buf ? this.app.view : null;
     const loaded = async (): Promise<void> => {
+      this.reloads.add(buf);
       const read = await this.ask(
         this.app.displayName(buf),
         view,
         (t, stop) => t.read(buf.abs, "key", stop),
         "not reloaded",
-      );
+      ).finally(() => this.reloads.delete(buf));
       if (!read || buf.version !== version) return;
       if ("error" in read) buf.deleted = true;
       await then(!("error" in read) && buf.took(read));
