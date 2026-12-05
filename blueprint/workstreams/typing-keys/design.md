@@ -261,7 +261,9 @@ cells as above. Each step grows past any node that draws no more than is selecte
 paragraph does: its bullet maps to nothing). Text objects after `v` and `shift+v` select
 by the text (`structure.ts`), those taken by whole lines in SOURCE view (a section, a list item, a fenced block, a
 function) by whole rows. On a cell mapping to nothing, a text object and `alt+o` select the whole rows of the top-level
-block whose lines hold it (a list, a table, a picture, a diagram); `alt+i` from there is the cursor alone again. A
+block whose lines hold it (a list, a table, a picture, a diagram); `alt+i` from there is the cursor alone again.
+Selecting to the note's bottom (`ctrl+shift+end`, `alt+shift+end`, `ctrl+shift+down`, `shift+cmd+down`) goes to the
+last character the view draws, the last row's last, where `shift+g` goes to its first: the selection ends on the text. A
 selection is drawn and copied by its range in the file (KEY-D14): every visible cell whose place falls between its
 ends, so one between two places in a wrapped table cell or a records table takes in that cell's text alone, not the
 other columns' text read in between. Copying gives those cells' drawn text, as today: row by row, each row's trailing

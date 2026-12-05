@@ -105,8 +105,20 @@ describe("the read view's keys that changed (KEY-D6), and the other way each old
     await h.keys("escape", "alt+shift+down"); // from the cursor, on "one", to the blank row after the paragraph
     expect(text()).toBe("one line\n");
     expect(text()).not.toContain("Head two");
-    await h.keys("escape", "g", "g", "ctrl+shift+down"); // to the last row, as G goes: its first character
-    expect(text()).toMatch(/^▌ Head one\n[\s\S]*a task\n\nt$/);
+    // To the note's bottom: the last row to its last character, by the text (G goes to its first).
+    await h.keys("escape", "g", "g", "ctrl+shift+down");
+    expect(text()).toMatch(/^▌ Head one\n[\s\S]*a task\n\nthird para \(a \[b\] c\)$/);
+    for (const key of ["ctrl+shift+end", "alt+shift+end", "ctrl+shift+down", "shift+cmd+down"]) {
+      await h.keys("escape");
+      await onRow("para one line");
+      await h.keys("w", key);
+      expect([key, text()]).toEqual([
+        key,
+        "one line\n\nHead two\n\nsecond para with a link and other.\n\na task\n\nthird para (a [b] c)",
+      ]);
+    }
+    await h.keys("escape", "shift+g");
+    expect(rowText(h).slice(v.cur.col)).toStartWith("third para");
     await h.keys("escape", "shift+g", "ctrl+shift+up");
     expect(text()).toContain("Head one");
     // alt+shift+end / home as ctrl+shift+end / home, which Windows Terminal keeps for its scrolling.

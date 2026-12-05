@@ -29,7 +29,15 @@ export function viewActions(): Record<string, Run> {
     "cursor.first_nonblank": motion((a, v) => C.firstNonBlank(lay(a, v), v.cur)),
     // gg and G; with a count in source mode (3gg, 5G), that line of the note, as vim.
     "cursor.top": motion((a, v) => countedLine(a, v) ?? C.top(lay(a, v))),
-    "cursor.bottom": motion((a, v) => countedLine(a, v) ?? (editable(v) ? lastLine(a, v) : C.bottom(lay(a, v)))),
+    // G goes to the last row's first character; selecting to the note's bottom (ctrl+shift+end) in the read view takes
+    // the last row to its last drawn character, so the selection ends on the text (KEY-D14).
+    "cursor.bottom": (a, arg) =>
+      withView(a, (v) => {
+        const extend = arg === "extend";
+        const last = extend && !editable(v) ? lastDrawn(a, v) : null;
+        const to = last ?? countedLine(a, v) ?? (editable(v) ? lastLine(a, v) : C.bottom(lay(a, v)));
+        extendOrMove(a, v, to, extend);
+      }),
     "cursor.heading_prev": motion((a, v) => C.headingPrev(lay(a, v), v.cur)),
     "cursor.heading_next": motion((a, v) => C.headingNext(lay(a, v), v.cur)),
     "cursor.paragraph_prev": motion((a, v) => C.paragraphPrev(lay(a, v), v.cur)),
@@ -251,6 +259,13 @@ function extendOrMove(a: App, v: View, to: C.Pos, extend: boolean, keepGoal?: bo
 
 /** A count typed before gg or G: that source line's first non-blank, as G; in the read view, that line (KEY-D5). Past
  *  the note's last line, its last line, as SOURCE view goes. */
+/** In a read view by places, the cell of the last character it draws; else null. */
+function lastDrawn(a: App, v: View): C.Pos | null {
+  if (!readsByPlace(a, v)) return null;
+  const text = v.buf.source;
+  return text ? cellOfOffset(a, v, E.prevBoundary(text, text.length), "prev") : null;
+}
+
 function countedLine(a: App, v: View): C.Pos | null {
   if (!a.vim.count) return null;
   if (editable(v)) return lastLine(a, v, V.takeCount(a));

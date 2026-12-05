@@ -116,6 +116,11 @@ across a lens's every opening.
 > line's next; while typing, the one just after the cursor, else the one just before. The guide and the manual say which
 > rule each view uses. They become one rule in the second phase, when the read view drops its vim keys (notes.md).
 
+> **Amended (2026-12-05), from the review of the two tracks combined:** in the read view, selecting to the note's
+> bottom (`ctrl+shift+end`, `alt+shift+end`, and `ctrl+shift+down` and `shift+cmd+down`, the same command) goes to the
+> last row's last character with a place, as the docs' "to the note's bottom" says. It went as `shift+g` goes, to the
+> last row's first character, so the last row's text was left out but its first letter.
+
 ## KEY-D7: While typing, a key typing doesn't use goes on to the normal keys (2026-12-01)
 
 **Decision:** Typing owns printable characters and its own keys (DF-D15 and KEY-D6's); every other key goes on to the
