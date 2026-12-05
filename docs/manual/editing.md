@@ -224,7 +224,7 @@ While you type, the chip reads `INSERT` and most keys put text in. These keys do
 | `ctrl+left` / `ctrl+right` | To the line's start / end (also `cmd+left` / `cmd+right`; `ctrl+a` on a Mac, `ctrl+e`) |
 | `ctrl+up` / `ctrl+down` | To the note's start / end (also `ctrl+home` / `ctrl+end`, and `cmd+up` / `cmd+down`) |
 | `alt+up` / `alt+down` | To the previous / next paragraph |
-| `ctrl+\`, `ctrl+shift+\` | To the matching bracket |
+| `ctrl+\`, `ctrl+shift+\` | To the match of the bracket just after the cursor, or else of the one just before it |
 | `shift` with any of these moves | Selects ([below](#selecting-while-you-type)) |
 | `ctrl+l` | Selects the line, and again the next one too |
 | `cmd+a`, and `ctrl+a` on a PC | Selects everything ([`input.keyboard`](configuration.md): which keyboard you have) |

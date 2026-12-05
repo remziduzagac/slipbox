@@ -105,6 +105,11 @@ across a lens's every opening.
 > beside `ctrl+shift+home` / `ctrl+shift+end`, which stay: Windows Terminal always keeps those for its scrolling, and
 > no terminal read takes the `alt+shift` pair while slipbox runs.
 
+> **Amended (2026-12-05), from the review of the two tracks combined:** `ctrl+\` and `ctrl+shift+\` go to the matching
+> bracket in both views, but by two rules for now: in the read view `%`'s, the bracket under the cursor, else the
+> line's next; while typing, the one just after the cursor, else the one just before. The guide and the manual say which
+> rule each view uses. They become one rule in the second phase, when the read view drops its vim keys (notes.md).
+
 ## KEY-D7: While typing, a key typing doesn't use goes on to the normal keys (2026-12-01)
 
 **Decision:** Typing owns printable characters and its own keys (DF-D15 and KEY-D6's); every other key goes on to the

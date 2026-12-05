@@ -108,6 +108,11 @@ KEY-T6's review found two places where the design's own rule gave a result worth
 
 design.md § The cursor is written from these.
 
+## The two tracks combined: left for the second phase (2026-12-05)
+
+- `ctrl+\` keeps two rules, `%`'s in the read view and the bracket just after or before the cursor while typing: unify
+  them in phase 2, when the read view drops its vim keys (KEY-D6's note).
+
 ## The decisions it reopens
 
 Raised with the maintainer while the items were settled; each gets a dated note at consolidation (KEY-T8):

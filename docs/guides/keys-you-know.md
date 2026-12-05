@@ -45,7 +45,9 @@ shows the whole note as Markdown and types at once.
 | To a line by its number | `ctrl+g` |
 | To the matching bracket | `ctrl+\`, or `ctrl+shift+\` |
 
-These keys move the same way while you read and while you type.
+These keys move the same way while you read and while you type, but for the matching bracket. While you read, it's the
+bracket under the cursor's match, or else the match of the next bracket on its line, as `%` goes. While you type, it's
+the match of the bracket just after the cursor, or else of the one just before it.
 
 A click puts the cursor where you click. The wheel scrolls.
 
