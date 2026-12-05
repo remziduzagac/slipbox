@@ -265,6 +265,13 @@ describe("what the read view gains (KEY-D6)", () => {
     await onRow("para one line");
     await h.keys("ctrl+c");
     expect(h.copied.at(-1)).toBe("para one line");
+    // The row as drawn, what maps to no character too: a heading's bar, a task's box.
+    await h.keys("g", "g", "ctrl+c");
+    expect(h.copied.at(-1)).toBe("▌ Head one");
+    await onRow("a task");
+    await h.keys("ctrl+c");
+    expect(h.copied.at(-1)).toBe("☐ a task");
+    await onRow("para one line");
     await h.keys("w", "shift+ctrl+right", "ctrl+c");
     expect(h.copied.at(-1)).toBe("one line");
     expect(v.sel).toBeTruthy();

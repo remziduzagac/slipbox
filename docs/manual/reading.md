@@ -101,11 +101,12 @@ The status line's `L18:1` is the line and column of the text under the cursor.
 You select and copy on the page as you would in the Markdown:
 
 1. Select with `v`, `shift` with an arrow, `ctrl+l` (the row; again, the next one too), or a drag.
-2. Copy with `y y` or `ctrl+c`. With nothing selected, they copy the cursor's row.
+2. Copy with `y y` or `ctrl+c`. With nothing selected, they copy the cursor's row as it's drawn: a heading's bar, a
+   task's box, a diagram's row or a code block's frame comes too.
 
-What you copy is the text as you see it, not the Markdown under it. A diagram, a picture and a code block's frame
-aren't copied, and the blank rows around them become one empty line. A picture's caption is copied, as it's the note's
-text.
+What you copy of a selection is the text as you see it, not the Markdown under it. A diagram, a picture and a code
+block's frame aren't copied, and the blank rows around them become one empty line. A picture's caption is copied, as
+it's the note's text.
 
 `alt+o` selects the word under the cursor. Each `alt+o` after it selects the next thing around the selection: its
 paragraph, then its list item, its list, its section. `alt+i` goes back a step, and from the word, to the cursor alone.
