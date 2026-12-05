@@ -79,7 +79,7 @@ export function editActions(): Record<string, Run> {
     // Operators wait for a motion or a text object (vim.ts reads what follows).
     "edit.op_delete": (a) => sourceEdit(a, () => V.startOperator(a, "d")),
     "edit.op_change": (a) => sourceEdit(a, () => V.startOperator(a, "c")),
-    "edit.op_yank": (a) => sourceEdit(a, () => V.startOperator(a, "y"), false),
+    "edit.op_yank": (a) => sourceEdit(a, () => V.startOperator(a, "y"), { edits: false }),
     "edit.op_indent": (a) => sourceEdit(a, () => V.startOperator(a, ">")),
     "edit.op_comment": (a) => sourceEdit(a, () => V.startOperator(a, "gc")),
     "edit.comment_line": (a) =>
@@ -96,8 +96,8 @@ export function editActions(): Record<string, Run> {
     "edit.unwrap": (a, arg) => reflowCommand(a, "join", arg),
     // Surround (EG-D8): y s an operator whose range then waits for a mark; d s and c s wait for theirs.
     "edit.surround_add": (a) => sourceEdit(a, () => V.startOperator(a, "ys")),
-    "edit.surround_delete": (a) => sourceEdit(a, (v) => deleteSurround(a, v)),
-    "edit.surround_change": (a) => sourceEdit(a, (v) => changeSurround(a, v)),
+    "edit.surround_delete": (a) => selectionEdit(a, (v) => deleteSurround(a, v)),
+    "edit.surround_change": (a) => selectionEdit(a, (v) => changeSurround(a, v)),
     "edit.delete_to_end": (a) =>
       sourceEdit(a, (v) => {
         const r = toLineEnd(a, v, V.takeCount(a));
@@ -136,7 +136,7 @@ export function editActions(): Record<string, Run> {
     // With a selection, made while typing (KEY-D10) or in visual mode: the lines it covers, the selection gone once
     // they're joined.
     "edit.join": (a) =>
-      sourceEdit(a, (v) => {
+      selectionEdit(a, (v) => {
         const count = V.takeCount(a);
         const lines = E.selectionLines(a, v);
         const n = Math.max(2, lines ? lines[1] - lines[0] + 1 : count);
@@ -176,7 +176,7 @@ export function editActions(): Record<string, Run> {
     // Picked while typing (KEY-D10): the selection whole, kept; else the character after the cursor, typing on past it.
     // A visual selection whole, the cursor then at its start, out of visual mode.
     "edit.toggle_case": (a) =>
-      sourceEdit(a, (v) => {
+      selectionEdit(a, (v) => {
         const sel = E.typedSelection(a, v);
         const vis = !sel && v.sel && v.visual ? selectionRange(a, v).range : null;
         const r = sel ? { from: sel[0], to: sel[1] } : (vis ?? charsRange(a, v, V.takeCount(a)));
@@ -299,16 +299,28 @@ const noRange: V.Range = { from: 0, to: 0, linewise: false };
 
 /**
  * An editing command: in a source window (switching a rendered one first — the lens's first press only opens it), on
- * an editable note. One that doesn't edit (a yank) goes on at once. From a selection in the read view (the palette's
- * `'<,'>`), on that text, selected in the editing view as typing selects it (KEY-D10).
+ * an editable note. One that doesn't edit (a yank) goes on at once. A selection in the read view is let go as the view
+ * switches, unless the command acts on one made while typing (`carry`, `selectionEdit`).
  */
-function sourceEdit(a: App, run: (v: View) => void | Promise<void>, edits = true): Promise<void> | void {
+function sourceEdit(
+  a: App,
+  run: (v: View) => void | Promise<void>,
+  { edits = true, carry = false }: { edits?: boolean; carry?: boolean } = {},
+): Promise<void> | void {
   return withView(a, (v) => {
     const why = E.cannotEdit(v);
     if (edits && why) return a.message("warn", `${why} — not editing`);
-    if (!carrySelection(a, v) && !E.toEditing(a, v) && edits) return;
+    if (!(carry && carrySelection(a, v)) && !E.toEditing(a, v) && edits) return;
     return run(v);
   });
+}
+
+/**
+ * An editing command that acts on a selection made while typing (KEY-D10): from a selection in the read view (the
+ * palette's `'<,'>`), on that text, selected in the editing view as typing selects it. The others act at the cursor.
+ */
+function selectionEdit(a: App, run: (v: View) => void | Promise<void>): Promise<void> | void {
+  return sourceEdit(a, run, { carry: true });
 }
 
 /** `n` characters from the cursor, on its line; null on an empty line or at its end. */

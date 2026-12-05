@@ -529,13 +529,19 @@ describe.each(MODES)("from the palette on a selection in the read view, %s", (mo
       await h.keys("enter");
       expect(h.app.overlay).toBeNull();
     };
+    const ran: string[] = [];
+    const run = h.app.run.bind(h.app);
+    h.app.run = async (spec: string) => {
+      ran.push(spec);
+      return run(spec);
+    };
     /** Typing in the editing view `edit_in` names, the selection's text. */
     const typingOn = () => {
       expect([v.insert, mode === "lens" ? v.live : v.source]).toEqual([true, true]);
       const r = typedSelection(h.app, v);
       return r ? v.buf.source.slice(r[0], r[1]) : null;
     };
-    return { h, v, onText, pick, typingOn };
+    return { h, v, onText, pick, typingOn, ran };
   }
   const LIST = "# Title\n\n- one\n- two\n- three\n- four\n";
 
@@ -565,6 +571,22 @@ describe.each(MODES)("from the palette on a selection in the read view, %s", (mo
     await r.pick("move line down");
     expect(r.v.buf.source).toBe("# Title\n\n- three\n- one\n- two\n- four\n");
     expect(r.typingOn()).toBe("one\n- two");
+  });
+
+  test("the commands that act at the cursor don't carry it: no selection left to type over", async () => {
+    for (const [name, id] of [
+      ["delete the character", "edit.delete_char"],
+      ["yank operator", "edit.op_yank"],
+    ] as const) {
+      const r = await reading(NOTE);
+      r.onText("gamma");
+      await r.h.keys("alt+o");
+      await r.pick(name);
+      expect([r.ran.at(-1), !!r.v.insert, r.v.sel]).toEqual([id, false, null]);
+      // In SOURCE view the character the cursor was on (gamma's last); the lens's first press only opens it.
+      if (id === "edit.delete_char")
+        expect(r.v.buf.source).toBe(mode === "source" ? NOTE.replace("gamma)", "gamm)") : NOTE);
+    }
   });
 
   test("select all on a note longer than the lens: toggle case on all of it, the lens holding every line", async () => {

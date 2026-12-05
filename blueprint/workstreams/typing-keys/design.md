@@ -156,9 +156,10 @@ editing view before such a command runs (`carry.ts`): the window switches by `ed
 selection's text is selected as typing selects it, so the command takes it and typing goes on after, as above. The text
 is the selection's range where both its ends have a place (KEY-D14), else from the first character with a place among
 the cells it covers to the last (`ctrl+l`'s and `shift+v`'s rows take their lines). The lens opens on all the lines it
-takes, however many: taller than its maximum, it scrolls inside (§ The lens: live preview). A lens grown or shrunk after
-typing is laid out again first, for the blocks the step goes by. A command that ends typing's undo step (its own
-`endStep`: moving, joining, reflowing, the surrounding marks) leaves typing in a new one, as `ctrl+z` does
+takes, however many: taller than its maximum, it scrolls inside (§ The lens: live preview). Only these commands carry
+it: the others (deleting a character, a yank) act at the cursor, the read view's selection let go as it switches. A lens
+grown or shrunk after typing is laid out again first, for the blocks the step goes by. A command that ends typing's undo
+step (its own `endStep`: moving, joining, reflowing, the surrounding marks) leaves typing in a new one, as `ctrl+z` does
 (`settleTyping`): what's typed after it is one step, the command's before it (until KEY-T7's rule).
 
 **Typing's keys in detail** (KEY-T1). With nothing selected, `ctrl+c` copies the line with its break and `ctrl+x` cuts
