@@ -279,6 +279,12 @@ export const EDITING_SPECS: CommandSpec[] = [
   { id: "edit.undo", title: "Undo", cli: I, desc: "Undoes the last change (a whole insert session is one)" },
   { id: "edit.redo", title: "Redo", cli: I, desc: "Redoes what undo undid" },
   {
+    id: "edit.select_all",
+    title: "Select all",
+    cli: I,
+    desc: "The whole text selected, the cursor at its end: cmd+a, and ctrl+a with a PC's keyboard ([input] keyboard)",
+  },
+  {
     id: "file.save",
     title: "Save",
     cli: "slipbox write <note> --stdin",

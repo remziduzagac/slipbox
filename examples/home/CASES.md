@@ -2784,6 +2784,8 @@ Notes being written today: lists, tasks, tables, quotes, code to change.
   (catalog.ts)
 - `edit.redo` — Redo — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`, `notes/daily/2026-10-05.md`
   (catalog.ts)
+- `edit.select_all` — Select all — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
+  `notes/daily/2026-10-05.md` (catalog.ts)
 
 ### history
 

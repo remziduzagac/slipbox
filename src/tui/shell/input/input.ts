@@ -24,6 +24,7 @@ import {
   FOOTNOTE_ACTION_INFO,
   INFO_ACTION_INFO,
   RESIZE_ACTIONS,
+  ctrlTwin,
   keyChar,
   prettyKey,
 } from "./keys.ts";
@@ -50,11 +51,12 @@ export class Input {
   private ownKey = false;
 
   // -------------------------------------------------------------------------------------------
-  // Input. Dispatch order (decision 3.11, KEY-D7): a paste → overlay → a pane's filter → typing's own keys (the
-  // completion popup's first; with no sequence pending), a key typing doesn't own going on to resize mode, a pending
-  // sequence and the keymaps → a character awaited (f, t, r) → jump labels (labels.ts) → (in source and the lens:
-  // counts and an operator's motion around the rest, vim.ts) → resize mode → pending sequence → the focused pane's
-  // keys → visual mode's → source mode's → the normal keymap. The which-key popup shows while a sequence is pending.
+  // Input. Dispatch order (decision 3.11, KEY-D7): a paste → overlay → a pane's filter → (a `cmd` key with nothing of
+  // its own here taken as its `ctrl` twin, KEY-D11) → typing's own keys (the completion popup's first; with no sequence
+  // pending), a key typing doesn't own going on to resize mode, a pending sequence and the keymaps → a character
+  // awaited (f, t, r) → jump labels (labels.ts) → (in source and the lens: counts and an operator's motion around the
+  // rest, vim.ts) → resize mode → pending sequence → the focused pane's keys → visual mode's → source mode's → the
+  // normal keymap. The which-key popup shows while a sequence is pending.
 
   /**
    * Pasted text (bracketed paste): into the text while typing, after the cursor in normal mode
@@ -385,10 +387,12 @@ export class Input {
       !this.app.pending.length
     )
       return this.app.problems.filterKey(key);
+    // A `cmd` key with nothing of its own here: its `ctrl` twin's (KEY-D11).
+    key = this.twinned(key);
     // Typing: keys are text, or typing's own (editing.ts); a key it doesn't own goes on to the keymaps (KEY-D7).
     const iv = this.app.view;
     if (this.app.region === "content" && iv?.insert) {
-      if (!this.app.pending.length && typingOwns(key)) {
+      if (this.typingTakes(key)) {
         this.ownKey = true;
         if (key === "ctrl+s") return void this.app.run("file.save");
         // Undo and redo as a desktop editor has them (DF-D15): typing goes on after them.
@@ -448,6 +452,48 @@ export class Input {
   }
 
   /**
+   * A `cmd` key as its `ctrl` twin (KEY-D11, `ctrlTwin`) when it does nothing of its own here and the twin does: in
+   * typing, resize mode, or the keymaps consulted (a pane's, visual or source mode's, the normal one), on its own or
+   * after the sequence pending. `cmd+left` and every `cmd` key bound, by default or in the config, keep theirs. A key
+   * awaited as a character and a jump label take neither.
+   */
+  private twinned(key: string): string {
+    const twin = ctrlTwin(key);
+    if (!twin) return key;
+    const maps = this.maps();
+    return !this.acts(key, maps) && this.acts(twin, maps) ? twin : key;
+  }
+
+  /** Whether a key does something here: typing's own while typing, resize mode's, or what the keymaps run or wait on
+   *  (`resolve`, as `dispatchMapped` has it). */
+  private acts(key: string, maps: ReturnType<Input["maps"]>): boolean {
+    if (this.typingTakes(key)) return true;
+    if (this.app.panels.resizeMode && !this.app.pending.length && this.app.resizeKeys.lookup(key)) return true;
+    const { hit, prefixAt } = this.resolve([...this.app.pending, key].join(" "), maps);
+    return !!hit || prefixAt >= 0;
+  }
+
+  /** Whether typing takes a key as its own: typing, with no sequence pending, a key it owns (KEY-D7). */
+  private typingTakes(key: string): boolean {
+    const typing = this.app.region === "content" && !!this.app.view?.insert && !this.app.pending.length;
+    return typing && typingOwns(key, this.app.settings.keyboard);
+  }
+
+  /**
+   * What the keymaps do with a sequence: the binding they run, and the first keymap it's a prefix in. Only keymaps at or
+   * above the one holding the binding may turn the key into a prefix: visual mode's `y` must not wait for the normal
+   * keymap's `y y`; and a prefix in a keymap above the binding's is that keymap's own: the explorer's `n n` isn't the
+   * note's `n` (find next) after a pause.
+   */
+  private resolve(seq: string, maps: ReturnType<Input["maps"]>) {
+    const at = maps.findIndex((m) => m.map.lookup(seq) !== undefined);
+    const prefixAt = maps.slice(0, at >= 0 ? at + 1 : maps.length).findIndex((m) => m.map.isPrefix(seq));
+    const hit =
+      at >= 0 && !(prefixAt >= 0 && prefixAt < at) ? { ...maps[at]!, spec: maps[at]!.map.lookup(seq) } : undefined;
+    return { hit, prefixAt };
+  }
+
+  /**
    * Typing after a key has acted, and before the next (KEY-D7): whatever moved it — the key, a palette's command run as
    * it closes, a binding run once its pause passed, a reply that jumped. Typing ends in a view the focus left (another
    * window, a tab, a side pane, the floating editor) or that closed, as a click ends it, and so does the change `.`
@@ -499,15 +545,7 @@ export class Input {
       return;
     }
     const seq = [...this.app.pending, key].join(" ");
-    const maps = this.maps();
-    const at = maps.findIndex((m) => m.map.lookup(seq) !== undefined);
-    // Only keymaps at or above the one holding the binding may turn the key into a prefix:
-    // visual mode's `y` must not wait for the normal keymap's `y y`.
-    const prefixAt = maps.slice(0, at >= 0 ? at + 1 : maps.length).findIndex((m) => m.map.isPrefix(seq));
-    // …and a prefix in a keymap above the binding's is that keymap's own: the explorer's `n n`
-    // isn't the note's `n` (find next) after a pause.
-    const hit =
-      at >= 0 && !(prefixAt >= 0 && prefixAt < at) ? { ...maps[at]!, spec: maps[at]!.map.lookup(seq) } : undefined;
+    const { hit, prefixAt } = this.resolve(seq, this.maps());
     // An operator's key starts it at once: what follows is the vim grammar's, which reads the bindings that go on from
     // it (`y s`, or a user's `d x y`: vim/operators.ts) as it reads a motion.
     if (prefixAt >= 0 && !hit?.spec?.startsWith("edit.op_")) {

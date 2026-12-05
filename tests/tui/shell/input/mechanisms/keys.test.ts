@@ -88,6 +88,9 @@ describe("keymap and registry (0.8, 3.12)", () => {
     expect(DEFAULT_KEYS["ctrl+h"]).toBeUndefined();
     expect(DEFAULT_KEYS["ctrl+r"]).toBe("find.replace");
     expect(k("left", "\x1b[1;9D", { super: true })).toBe("cmd+left");
+    // Two escapes in one read, a quick double press without the protocol: one escape. The protocol's alt+escape stays.
+    expect(k("escape", "\x1b\x1b", { meta: true })).toBe("escape");
+    expect(k("escape", "\x1b[27;3u", { meta: true })).toBe("alt+escape");
     expect(k("w", "\x1b\x17", { ctrl: true, meta: true })).toBe("ctrl+alt+w");
     expect(k("space", " ")).toBe("space");
     expect(k("$", "$")).toBe("$");

@@ -240,14 +240,20 @@ const TYPING_KEYS = new Set(["backspace", "delete", "ctrl+w"]);
 const KEY =
   /^(?:(?:ctrl|alt|shift|cmd)\+)*(?:[a-z0-9/\\?]|left|right|up|down|home|end|page(?:up|down)|tab|enter|esc|backspace|delete)$/;
 
-/** The keys a doc shows in backticks that slipbox hasn't: bound in no mode, and not a key of typing (its chords and
- *  named keys, as `typingOwns` has them: `alt+backspace`, `shift+tab`; a character only where a mode binds it). */
+/** The keys a doc shows in backticks that slipbox hasn't: bound in no mode, and not a key of typing on either keyboard
+ *  (its chords and named keys, as `typingOwns` has them: `alt+backspace`, `shift+tab`; a character only where a mode
+ *  binds it). */
 function keysUnbound(text: string): string[] {
   const bound = new Set(Object.values(KEY_TABLES).flatMap((table) => Object.keys(table).map(asWritten)));
   return [...prose(text).matchAll(/`([^`\n]+)`/g)]
     .map((m) => m[1]!)
     .filter((k) => k !== "space" && k.split(" ").every((t) => t === "space" || KEY.test(t)))
-    .filter((k) => !bound.has(k) && !TYPING_KEYS.has(k) && !([...k].length > 1 && typingOwns(k)));
+    .filter(
+      (k) =>
+        !bound.has(k) &&
+        !TYPING_KEYS.has(k) &&
+        !([...k].length > 1 && (["mac", "pc"] as const).some((kb) => typingOwns(k, kb))),
+    );
 }
 
 /** The test files that read the docs, the blueprint or the site: the ones `bun run test:docs` runs, as package.json says. */

@@ -66,6 +66,7 @@ history_limit = 250
 leader = "\\"                   # the key `leader` means below; backslash, because nothing else uses it
 which_key = true
 which_key_delay_ms = 300
+keyboard = "mac"                # the team's Linux machines are reached from Macs: ctrl+a stays the line's start
 
 [trust]
 roots = ["~/work/kestrel", "~/work/infra"]   # the team's own repositories: their tools run as they would anywhere
@@ -448,6 +449,7 @@ sidebar_vault = { bold = true, underline = true }
 "leader ; 7 a" = "visual.select_line"
 "leader ; a z" = "edit.undo"
 "leader ; a A" = "edit.redo"
+"leader ; a B" = "edit.select_all"
 "leader ; d a" = "file.save"
 "leader ; d b" = "file.save_all"
 "leader ; d c" = "file.save_force"

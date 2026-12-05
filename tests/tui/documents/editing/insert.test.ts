@@ -42,6 +42,9 @@ describe("editing: insert mode, undo, save (step 3b)", () => {
   });
   test("macOS's cmd keys, as other Mac apps: cmd+← / cmd+→ (ctrl+a / ctrl+e, what its terminals send) to a line's start and end, cmd+↑ / cmd+↓ to the top and bottom — reading and typing", async () => {
     const { h, v } = await setup("one two\nthree four\n");
+    // A Mac's keyboard (`[input] keyboard`), whatever the system the test runs on: on a PC's, ctrl+a selects all.
+    h.app.config.input.keyboard = "mac";
+    h.app.settings.applyKeys();
     await h.keys("space", "n", "v", "j", "w"); // source mode, on "four"
     const at = () => offsetOf(h.app, v);
     const seen: number[] = [];

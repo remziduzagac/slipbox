@@ -110,14 +110,15 @@ The keys the editing view's Normal mode had that the read view doesn't (KEY-D2, 
 | normal | everything else; a count before a move, in the read view | cursor, links, tabs |
 
 The other layers (overlay, filter, resize, pending, pane, floating) stay as they are. **Dispatch order:** a paste first,
-then an overlay, then a pane's filter while typing in it, then — with no sequence pending — typing's keys (the
-completion popup's and a snippet's first), a key typing doesn't own going on to the layers below; then a key awaited as
-a character, then — in the read view — a count before the rest, then resize mode's keys, then a pending sequence (so
-`ctrl+w h` while typing reaches the window keys, not the text), then the focused pane's keymap, then visual mode's, else
-a floating window's own keys, then the normal keymap. A key typing doesn't own is one with `ctrl`, `alt` or `cmd` that
-typing's keys don't name, or a function key; printable characters, `space`, `enter`, `tab`, `backspace`, `delete`,
-`escape` and the moves are typing's. `[keys.source]` goes: its keys are typing's own or the normal keymap's. Editing
-keys still do nothing in the render; the keys that start typing are the read view's (KEY-D3).
+then an overlay, then a pane's filter while typing in it, then a `cmd` key with nothing of its own taken as its `ctrl`
+twin (§ Editing), then — with no sequence pending — typing's keys (the completion popup's and a snippet's first), a key
+typing doesn't own going on to the layers below; then a key awaited as a character, then — in the read view — a count
+before the rest, then resize mode's keys, then a pending sequence (so `ctrl+w h` while typing reaches the window keys,
+not the text), then the focused pane's keymap, then visual mode's, else a floating window's own keys, then the normal
+keymap. A key typing doesn't own is one with `ctrl`, `alt` or `cmd` that typing's keys don't name, or a function key;
+printable characters, `space`, `enter`, `tab`, `backspace`, `delete`, `escape` and the moves are typing's.
+`[keys.source]` goes: its keys are typing's own or the normal keymap's. Editing keys still do nothing in the render; the
+keys that start typing are the read view's (KEY-D3).
 
 ## MODIFIED design/tui.md § Editing (plans `4.3`, `4.4`, `4.5`)
 
@@ -148,17 +149,36 @@ which ends typing there, and `.`'s record of it as `esc` would (`.` ends the typ
 text it changes, is a move: the insert starts again there and the completion popup closes. Either is settled once the
 key has acted, wherever it acted from: the palette or find's prompt as it closes, a binding once its pause passes. The
 window keys that resize (`ctrl+w >` …) resize a step without resize mode, whose keys are typing's.
-Until KEY-T7, `escape` and `ctrl+[` still go to Normal mode, and `ctrl+c` no longer does.
+Until KEY-T7, `escape` and `ctrl+[` still go to Normal mode, and `ctrl+c` no longer does. Two escapes in one read
+(`ESC ESC`, a quick double press from a terminal without the newer keyboard protocol, which sends `alt+escape` so too)
+are one `escape` (`keyName`), so they stop typing as one does; the protocol's `alt+escape` (`CSI 27;3u`) stays itself.
 
-**Select all** (KEY-D12, KEY-T2): `edit.select_all` selects the whole text, keeping the cursor at its end.
-`cmd+a` runs it, and `ctrl+a` when `[input] keyboard` (a proposal) is `"pc"`; with `"mac"`, `ctrl+a` is the line's start
-(D128). The default, `"auto"`, is `"mac"` when slipbox runs on macOS, else `"pc"`; a Linux machine or VM reached from a
-Mac sets `"mac"`.
+**Select all** (KEY-D12, KEY-T2): `edit.select_all` selects the whole text, keeping the cursor at its end: while typing
+as typing selects, to the last line's end (a final line break ends that line); in the read view as visual mode selects
+by character, from the first row's start to the last row's end. `cmd+a` runs it, the palette too, and `ctrl+a` when
+`[input] keyboard` is `"pc"`: the normal keymap's defaults bind it, and typing passes it on to them. Its `shift` pair,
+`ctrl+shift+a`, is then no move's: the keymap's defaults leave it out, and typing passes it on. With `"mac"`, `ctrl+a`
+is the line's start (D128), and `ctrl+shift+a` selects to it. The default, `"auto"`, is `"mac"` when slipbox runs on
+macOS, else `"pc"`; a Linux machine or VM reached from a Mac sets `"mac"`. A change to it takes effect with the config's
+reload.
 
-**`cmd` keys** (KEY-D11, KEY-T2): each `ctrl` key of the normal keymap and of typing is bound with `cmd` in its place
-too, unless that `cmd` key is already bound (`cmd+left` and the other arrows) or a Mac terminal sends a `ctrl` key for
-it. The terminal reports Cmd as `super` through the newer keyboard protocol slipbox turns on; a terminal that keeps a
-`cmd` key, or speaks no such protocol, never sends it, and its `ctrl` key works.
+**`cmd` keys** (KEY-D11, KEY-T2): each `ctrl` key of the keymaps (the normal one, and a pane's, visual and source
+mode's) and of typing works with `cmd` in its place too. The dispatcher, after an overlay and a pane's filter, takes a
+`cmd` key that does nothing of its own there, neither typing's, resize mode's, nor bound or a sequence's start in the
+keymaps consulted (by default or in `[keys]`, as the keymaps would run or wait on it), as its `ctrl` twin, when the twin
+does something: `cmd+left` and the other arrows, `cmd+a`, and a user's `cmd` binding keep theirs, and a `cmd` key with
+no twin is not bound by its own name. A `cmd` key a Mac terminal sends as a `ctrl` key (Ghostty's `cmd+left` `^A`,
+`cmd+right` `^E`, `cmd+backspace` `^U`) arrives as that key there; sent as itself, it twins as any other:
+`cmd+backspace` is `ctrl+backspace`, which deletes to the line's start while typing, as `ctrl+u` does, and is bound
+nowhere else. `ctrl` keys standing for something else have no `cmd` version: `ctrl+a` and `ctrl+e` (the `cmd` arrows)
+and `ctrl+[`, `ctrl+h`, `ctrl+i`, `ctrl+m`, `ctrl+j` (a terminal's escape, backspace, tab, enter and line feed), so
+`cmd+[` isn't escape. Overlays (lists, prompts) take no twins. The terminal reports Cmd as `super` through the newer
+keyboard protocol slipbox turns on; a terminal that keeps a `cmd` key, or speaks no such protocol, never sends it, and
+its `ctrl` key works. Which keys kitty, Ghostty, WezTerm and iTerm2 keep is in
+[research/terminal-cmd-keys.md](../../research/terminal-cmd-keys.md). Whether the terminal speaks the protocol is its
+answer to slipbox's question for it, not a sequence's form: the protocol keeps the arrows', `home`'s, `end`'s and the
+page keys' older form (`CSI 1;9D` is `cmd+left`). Without it, xterm's modifier codes 9 to 16 are Meta, which iTerm2
+sends for Option with those keys (`CSI 1;10H` is option+shift+home): `alt`, never `cmd` (`keyName`).
 
 ## MODIFIED design/tui.md § The lens: live preview (plan `4.14`)
 

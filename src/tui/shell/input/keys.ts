@@ -3,7 +3,7 @@
 // `[keys.explorer]`, `[keys.outline]`, the leader, which-key `[groups]` and `:` `[aliases]`.
 // Sequences are written in config notation; `leader` stands for the configured leader key.
 
-export { MOVE_COMMANDS, DEFAULT_KEYS } from "./keys/bindings.ts";
+export { MOVE_COMMANDS, DEFAULT_KEYS, defaultKeysFor, keyboardOf } from "./keys/bindings.ts";
 export {
   DEFAULT_SOURCE_KEYS,
   DEFAULT_VISUAL_KEYS,
@@ -38,4 +38,4 @@ export {
   parseGroup,
 } from "./keys/help.ts";
 export { DEFAULT_ALIASES } from "./keys/aliases.ts";
-export { type KeyLike, keyName, keyChar, spellKey, prettyKey } from "./keys/decoding.ts";
+export { type KeyLike, ctrlTwin, keyName, keyChar, spellKey, prettyKey } from "./keys/decoding.ts";

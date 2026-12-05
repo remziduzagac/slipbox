@@ -220,12 +220,13 @@ While you type, the chip reads `INSERT` and most keys put text in. These keys do
 | `pageup` / `pagedown` | Move a page up / down, the note scrolling with the cursor. In the lens, as far as its edge |
 | `alt+pageup` / `alt+pagedown` | Move half a page up / down |
 | `alt+left` / `alt+right` | Move by word (also `alt+b` / `alt+f`) |
-| `ctrl+left` / `ctrl+right` | To the line's start / end (also `cmd+left` / `cmd+right`, and `ctrl+a` / `ctrl+e`) |
+| `ctrl+left` / `ctrl+right` | To the line's start / end (also `cmd+left` / `cmd+right`; `ctrl+a` on a Mac, `ctrl+e`) |
 | `ctrl+up` / `ctrl+down` | To the note's start / end (also `ctrl+home` / `ctrl+end`, and `cmd+up` / `cmd+down`) |
 | `alt+up` / `alt+down` | To the previous / next paragraph |
 | `ctrl+\`, `ctrl+shift+\` | To the matching bracket |
 | `shift` with any of these moves | Selects ([below](#selecting-while-you-type)) |
 | `ctrl+l` | Selects the line, and again the next one too |
+| `cmd+a`, and `ctrl+a` on a PC | Selects everything ([`input.keyboard`](configuration.md): which keyboard you have) |
 | `alt+o` / `alt+i` | Grows the selection by the text's structure / shrinks it back |
 | `ctrl+z` / `ctrl+y` | Undoes / redoes, and you go on typing |
 | `ctrl+c` / `ctrl+x` | Copies / cuts the line, with nothing selected |
@@ -240,6 +241,9 @@ Any other key with `ctrl`, `alt` or `cmd`, and the `f` keys, do what they do whi
 `ctrl+w h` goes to the window on the left, `ctrl+p` opens the switcher, `ctrl+k` shows the note rendered, `f12` goes to
 a definition. Typing stops only when the key takes you to another window. `ctrl+w >` and the other resizing keys resize
 a step, without resize mode.
+
+Each `ctrl` key works with `cmd` in its place too, where your terminal passes `cmd` on: `cmd+s` saves, `cmd+z` undoes
+([Keys](keys.md#platform-notes)).
 
 Your terminal's own paste (`cmd+v`, `ctrl+shift+v`) types the text it pastes.
 

@@ -1,6 +1,6 @@
 // The commands that move and view (`cursor.*`, `scroll.*`, `picture.*`, `visual.*`, `view.*`, `lens.*`): the cursor's
-// motions, with vim's counts in source mode; scrolling; a picture's size; visual mode; the view's mode and the lens's
-// size.
+// motions, with vim's counts in source mode; scrolling; a picture's size; visual mode and select all; the view's mode
+// and the lens's size.
 
 import { type Run, lay, withView } from "../actions.ts";
 import * as C from "../../documents/editing/cursor.ts";
@@ -114,6 +114,18 @@ export function viewActions(): Record<string, Run> {
         if (v.insert) return E.selectLine(a, v);
         if (v.visual === "line" && v.sel) return a.run("cursor.down");
         return a.run("visual.line");
+      }),
+    // cmd+a, and ctrl+a with a PC's keyboard (KEY-D12): the whole text, the cursor at its end; while typing as typing
+    // selects, else by character as visual mode does, from the first row's start to the last row's end.
+    "edit.select_all": (a) =>
+      withView(a, (v) => {
+        // To the last line's end: a final line break ends it and starts none (as ctrl+end goes).
+        if (v.insert)
+          return E.selectTyped(a, v, 0, v.buf.source.length - (/\r?\n$/.exec(v.buf.source)?.[0].length ?? 0));
+        const layout = lay(a, v);
+        v.visual = "char";
+        a.views.select(v, C.lineStart(layout, { row: 0, col: 0 }), false);
+        a.moveCursor(v, C.lineEnd(layout, { row: C.lastRow(layout), col: 0 }));
       }),
     "visual.swap": (a) =>
       withView(a, (v) => {

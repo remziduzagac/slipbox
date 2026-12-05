@@ -7,6 +7,8 @@ export interface KeyLike {
   shift: boolean;
   option?: boolean;
   super?: boolean;
+  /** Which form the parser read: "kitty" for the keyboard protocol's own (`CSI … u`). */
+  source?: string;
   sequence: string;
 }
 
@@ -28,11 +30,21 @@ const RENAME: Record<string, string> = {
   kpdelete: "delete",
 };
 
-/** Name a key event canonically, so it compares equal to config notation (see canonKey). */
-export function keyName(k: KeyLike): string {
+/**
+ * Name a key event canonically, so it compares equal to config notation (see canonKey). `kittyKeys`: whether the
+ * terminal speaks the kitty keyboard protocol (it answered slipbox's question for it). The protocol's super is Cmd, in
+ * its own form (`CSI 115;9u`, cmd+s) and in the arrows' older one it keeps (`CSI 1;9D`, cmd+left). Without it, xterm's
+ * modifier codes 9 to 16 are Meta, which iTerm2 sends for Option with the arrows, home, end and the page keys
+ * (`CSI 1;10H`, option+shift+home): `alt`, never `cmd`.
+ */
+export function keyName(k: KeyLike, kittyKeys = true): string {
   const seq = k.sequence ?? "";
-  const alt = k.meta || !!k.option;
-  const cmd = !!k.super;
+  // Two escapes in one read: what a terminal without the protocol sends for a quick double press (and for alt+escape,
+  // which the protocol sends apart, `CSI 27;3u`). One escape, so typing stops as with one.
+  if (seq === "\x1b\x1b") return "escape";
+  const meta = !!k.super && !kittyKeys && k.source !== "kitty";
+  const alt = k.meta || !!k.option || meta;
+  const cmd = !!k.super && !meta;
   // Printable text with no modifier names itself: `$`, `{`, `?`, `G` (→ shift+g), `é`.
   if (!k.ctrl && !alt && !cmd && seq && [...seq].length === 1 && !/[\x00-\x1f\x7f]/.test(seq)) {
     if (seq === " ") return k.shift ? "shift+space" : "space";
@@ -50,6 +62,32 @@ export function keyName(k: KeyLike): string {
   if (k.shift) mods.push("shift");
   if (cmd) mods.push("cmd");
   return canonKey([...mods, name.length === 1 ? name.toLowerCase() : name].join("+"));
+}
+
+/** `ctrl` keys with no `cmd` version: the ones standing for a Mac's Cmd arrows (D128), and a terminal's other names for
+ *  escape, backspace, tab, enter and a line feed. `cmd+[` isn't escape, nor `cmd+e` the line's end. */
+const NO_TWIN = new Set([
+  "ctrl+a",
+  "ctrl+e",
+  "ctrl+shift+a",
+  "ctrl+shift+e",
+  "ctrl+[",
+  "ctrl+h",
+  "ctrl+i",
+  "ctrl+m",
+  "ctrl+j",
+]);
+
+/**
+ * The `ctrl` key a `cmd` key stands for (KEY-D11): `ctrl` in `cmd`'s place (`cmd+s` → `ctrl+s`, `shift+cmd+p` →
+ * `ctrl+shift+p`, `cmd+backspace` → `ctrl+backspace`, which deletes to the line's start while typing as the `ctrl+u`
+ * Ghostty sends for it does). Null for a key without `cmd`, one with `ctrl` too, and a twin in `NO_TWIN`. The
+ * dispatcher runs it only where the `cmd` key does nothing of its own (input.ts).
+ */
+export function ctrlTwin(key: string): string | null {
+  if (!/(^|\+)cmd\+/.test(key) || /(^|\+)ctrl\+/.test(key)) return null;
+  const twin = canonKey(`ctrl+${key.replace(/(^|\+)cmd\+/, "$1")}`);
+  return NO_TWIN.has(twin) ? null : twin;
 }
 
 /**

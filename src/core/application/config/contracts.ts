@@ -130,6 +130,9 @@ export interface Config {
     which_key: boolean;
     /** Delay before the popup appears for prefixes other than the leader. */
     which_key_delay_ms: number;
+    /** The keyboard's conventions (KEY-D12): "pc" makes `ctrl+a` select all, "mac" keeps it the line's start; "auto"
+     *  is "mac" on macOS, else "pc". */
+    keyboard: "auto" | "mac" | "pc";
   };
   /**
    * The lint surface (3.21): your markdownlint-cli2's findings in notes — slipbox ships no linter.

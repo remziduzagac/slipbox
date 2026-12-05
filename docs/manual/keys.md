@@ -58,7 +58,11 @@ links, `space /` for finding, `space n` for what only a note has, `space f` for 
 - `alt+b` and `alt+f` for option+left and option+right
 - `ctrl+a` and `ctrl+e` for cmd+left and cmd+right
 
-They do what those keys do in any Mac app.
+They do what those keys do in any Mac app. On a PC's keyboard, `ctrl+a` selects everything instead
+([Selecting](#selecting)), and `ctrl+shift+a` does nothing.
+
+**Every `ctrl` key has a `cmd` version**, for a Mac's keyboard: `cmd+s` saves, `cmd+z` undoes, `shift+cmd+p` opens the
+palette ([Platform notes](#platform-notes)).
 
 **Every `ctrl` chord has another way**, usually under the leader. Terminals and multiplexers keep some `ctrl` keys for
 themselves. For example, zellij takes `ctrl+t`, `ctrl+p`, `ctrl+o` and `ctrl+q`. Nothing takes `space`.
@@ -110,7 +114,8 @@ window's edge. [Reading](reading.md) says more.
 | up / down a row | `k` / `j` | `up` / `down` |
 | previous / next word | `b` / `w` | `alt+left` / `alt+right`, `alt+b` / `alt+f` |
 | the end of the word | `e` | |
-| the row's start / end | `0` / `$` | `home` / `end`, `ctrl+left` / `ctrl+right`, `ctrl+a` / `ctrl+e` |
+| the row's start / end | `0` / `$` | `home` / `end`, `ctrl+left` / `ctrl+right` |
+| … the same, as a Mac terminal sends `cmd` | | `ctrl+a` / `ctrl+e` (on a PC's keyboard, `ctrl+a` selects all) |
 | … the same, with `cmd` | | `cmd+left` / `cmd+right` |
 | the row's first character that isn't a space | `^` | |
 | the note's top / bottom | `g g` / `shift+g` | `ctrl+home` / `ctrl+end`, `ctrl+up` / `ctrl+down` |
@@ -157,13 +162,14 @@ operator, they're motions: `d ] f` deletes up to the next function.
 | … by word | `alt+shift+left` / `alt+shift+right` |
 | … to the row's start / end | `shift+home` / `shift+end`, `ctrl+shift+left` / `ctrl+shift+right` |
 | … the same, with `cmd` | `shift+cmd+left` / `shift+cmd+right` |
-| … the same, as a Mac terminal sends it | `ctrl+shift+a` / `ctrl+shift+e` |
+| … the same, as a Mac terminal sends it | `ctrl+shift+a` (on a Mac's keyboard) / `ctrl+shift+e` |
 | … by paragraph | `alt+shift+up` / `alt+shift+down` |
 | … to the note's top / bottom | `ctrl+shift+home` / `ctrl+shift+end`, `ctrl+shift+up` / `ctrl+shift+down` |
 | … the same, with `cmd` | `shift+cmd+up` / `shift+cmd+down` |
 | … by page | `shift+pageup` / `shift+pagedown` |
 | visual mode, by character / by whole rows (then any move selects) | `v` / `shift+v` |
 | the cursor's row, by whole rows; again, the next row too | `ctrl+l` |
+| everything, the cursor at the end | `cmd+a`; `ctrl+a` on a PC's keyboard |
 | in visual mode, go to the selection's other end | `o` |
 | in visual mode, copy the selection and leave | `y` |
 | in visual mode, leave and copy nothing (the same `v` or `shift+v` too) | `esc` |
@@ -678,12 +684,14 @@ While you type, the status chip reads `INSERT`. Keys are text, except these:
 | `ctrl+c` / `ctrl+x` | copy / cut the line, when nothing is selected |
 | `ctrl+v` | paste the clipboard; a line copied or cut whole goes in above the cursor's line |
 | `ctrl+l` | select the line; again, the next one too |
+| `cmd+a`, and `ctrl+a` on a PC's keyboard | select everything, the cursor at the end |
 | `alt+o` / `alt+i` | grow the selection by the text's structure / back a step |
 | `ctrl+z` / `ctrl+y` | undo / redo, and go on typing |
 | `left`, `right`, `up`, `down` | move |
 | `pageup` / `pagedown` | a page up / down, the view with it (in the lens, as far as its edge) |
 | `alt+pageup` / `alt+pagedown` | half a page up / down |
-| `home` / `end`, `ctrl+left` / `ctrl+right`, `cmd+left` / `cmd+right`, `ctrl+a` / `ctrl+e` | the line's start / end |
+| `home` / `end`, `ctrl+left` / `ctrl+right`, `cmd+left` / `cmd+right` | the line's start / end |
+| `ctrl+a` / `ctrl+e` | the same, as a Mac terminal sends `cmd+left` / `cmd+right`; a PC's `ctrl+a` selects all |
 | `ctrl+up` / `ctrl+down`, `cmd+up` / `cmd+down`, `ctrl+home` / `ctrl+end` | the note's start / end |
 | `alt+left` / `alt+right`, `alt+b` / `alt+f` | a word back / forward |
 | `alt+up` / `alt+down` | the previous / next paragraph |
@@ -1269,6 +1277,32 @@ it back to the terminal.
 **Mac.** By default, `ctrl+left`, `ctrl+right`, `ctrl+up` and `ctrl+down` switch desktops and open Mission Control. So
 they never reach slipbox. `cmd` keys arrive only if the terminal passes them on. Their other keys always work.
 
+**`cmd` keys.** Each `ctrl` key, while you read and while you type, also works with `cmd` in its place: `cmd+s` saves,
+`cmd+z` undoes, `cmd+p` opens the switcher. A `cmd` key that means something of its own keeps it: `cmd+left` and the
+other arrows, `cmd+a`, and any you bind in `[keys]`. `cmd+backspace` deletes to the line's start while you type, as
+`ctrl+backspace` does; Ghostty sends it as `ctrl+u`, which does the same there. `cmd+e` and `cmd+[` do nothing: `ctrl+e`
+stands for `cmd+right`, and `ctrl+[` for `esc`.
+
+A `cmd` key reaches slipbox only through the kitty keyboard protocol, which slipbox turns on, and only when the terminal
+doesn't keep it for itself. Out of the box:
+
+- kitty keeps `cmd+c`, `cmd+v`, `cmd+f`, `cmd+h`, `cmd+k`, `cmd+l`, `cmd+m`, `cmd+n`, `cmd+q`, `cmd+r`, `cmd+t`,
+  `cmd+w`, the digits, and `cmd+up` / `cmd+down`. `cmd+s`, `cmd+z`, `cmd+a` and `cmd+p` arrive.
+- Ghostty keeps `cmd+a`, `cmd+d`, `cmd+e`, `cmd+f`, `cmd+g`, `cmd+j`, `cmd+k`, `cmd+n`, `cmd+q`, `cmd+t`, `cmd+w`,
+  `cmd+z`, `cmd+[`, `cmd+]`, `shift+cmd+p` and the digits, a few of them only when it has something to do with them.
+  It sends `cmd+left`, `cmd+right` and `cmd+backspace` as `ctrl+a`, `ctrl+e` and `ctrl+u`. `cmd+s`, `cmd+o` and
+  `cmd+p` arrive.
+- WezTerm keeps `cmd+c`, `cmd+v`, `cmd+f`, `cmd+h`, `cmd+k`, `cmd+m`, `cmd+n`, `cmd+r`, `cmd+t`, `cmd+w` and the
+  digits. It passes the rest on only with `enable_kitty_keyboard = true` in its config.
+- iTerm2's menus take nearly every `cmd` letter.
+
+Where a `cmd` key doesn't arrive, its `ctrl` key does.
+
+**A Mac's keyboard or a PC's.** On a PC's keyboard, `ctrl+a` selects everything, as in any PC app. On a Mac's, it goes
+to the line's start, since many Mac terminals send it for `cmd+left`, and `cmd+a` selects everything. slipbox takes a
+Mac's keyboard when it runs on macOS, and a PC's otherwise. On a Linux machine you reach from a Mac, say so with
+[`input.keyboard = "mac"`](configuration.md).
+
 **Same key, two names.**
 
 - A terminal without the kitty keyboard protocol sends `ctrl+h` as `backspace`, and many send `ctrl+backspace` as it
@@ -1276,6 +1310,10 @@ they never reach slipbox. `cmd` keys arrive only if the terminal passes them on.
 - `ctrl+/` arrives as `ctrl+_`, so both comment a line.
 - `ctrl+i` arrives as `tab`.
 - A terminal without the kitty keyboard protocol sends `ctrl+j` as a line feed, which slipbox reads as `ctrl+j`.
+- Without the kitty keyboard protocol, iTerm2 sends `option` with an arrow, `home`, `end`, `pageup` or `pagedown` as
+  xterm's Meta. slipbox reads it as `alt`: `option+shift+left` selects the word before the cursor.
+- A terminal without the kitty keyboard protocol sends `esc` pressed twice quickly as `alt+esc`. slipbox reads it as
+  one `esc`, so it stops typing.
 
 **Older terminals** can't tell some keys from the same keys without `shift` or `ctrl`. These are `ctrl+shift+f`,
 `ctrl+shift+h`, `ctrl+shift+p`, `ctrl+shift+n`, `ctrl+shift+o`, `ctrl+shift+s`, `ctrl+shift+tab`, `ctrl+tab`,

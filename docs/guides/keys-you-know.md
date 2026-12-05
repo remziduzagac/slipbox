@@ -125,8 +125,10 @@ A changed note saves itself after 30 seconds without a key pressed.
 
 A few keys do something else here than in a desktop editor.
 
-- **`ctrl+a` doesn't select everything.** It goes to the row's start, since a Mac terminal sends it for `cmd+left`. To
-  select the whole note, press `ctrl+home`, then `ctrl+shift+end`.
+- **On a Mac, `ctrl+a` doesn't select everything.** It goes to the row's start, since a Mac terminal sends it for
+  `cmd+left`. `cmd+a` selects the whole note where your terminal passes it on, and so do `ctrl+home`, then
+  `ctrl+shift+end`. On a Linux machine you reach from a Mac, set [`input.keyboard`](../manual/configuration.md) to
+  `"mac"` for this; elsewhere, `ctrl+a` selects everything.
 - **`ctrl+w` doesn't close the tab.** It starts the window keys, while you type too. `q` closes.
 - **`ctrl+left` and `ctrl+right` go to the row's ends**, as on a Mac. `alt+left` and `alt+right` move by word.
 - **`tab` doesn't step through links.** While you type it indents; `] l` goes to the next link.

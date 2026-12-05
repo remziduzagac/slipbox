@@ -5,6 +5,8 @@ import { offsetOf, placeAt, typedSelection } from "../../../../src/tui/documents
 import { typingOwns } from "../../../../src/tui/documents/editing/editing.ts";
 import type { Config } from "../../../../src/core/application/config/config.ts";
 import { makeSandbox, makeVault, harness } from "../../../tui-harness.ts";
+import { parseKeypress } from "@opentui/core";
+import { keyName } from "../../../../src/tui/shell/input/keys.ts";
 
 // The model harness applies the file-local timeout and sandbox policy.
 makeSandbox();
@@ -65,47 +67,52 @@ async function typing(mode: Mode, text = NOTE, name = "t.md", height = 30, other
 
 describe("which keys typing owns (KEY-D7)", () => {
   test("text, the moves and typing's own chords are typing's; other chords and the function keys go on", () => {
-    for (const k of ["a", "shift+a", "space", "enter", "tab", "backspace", "delete", "escape", "shift+enter"])
-      expect([k, typingOwns(k)]).toEqual([k, true]);
-    for (const k of [
-      "ctrl+left",
-      "ctrl+shift+right",
-      "alt+shift+up",
-      "alt+pagedown",
-      "ctrl+l",
-      "ctrl+d",
-      "alt+delete",
-      "ctrl+enter",
-      "ctrl+]",
-      "ctrl+\\",
-      "ctrl+shift+\\",
-      "ctrl+n",
-      "alt+/",
-      "alt+o",
-    ])
-      expect([k, typingOwns(k)]).toEqual([k, true]);
-    for (const k of [
-      "ctrl+w",
-      "ctrl+t",
-      "ctrl+p",
-      "ctrl+k",
-      "ctrl+f",
-      "ctrl+r",
-      "ctrl+g",
-      "ctrl+q",
-      "ctrl+shift+f",
-      "ctrl+tab",
-      "alt+1",
-      "alt+z",
-      "f1",
-      "f3",
-      "shift+f3",
-      "f12",
-      "ctrl+.",
-    ])
-      expect([k, typingOwns(k)]).toEqual([k, false]);
+    for (const kb of ["mac", "pc"] as const) testOwns(kb);
   });
 });
+
+/** Typing's keys, alike on either keyboard: only `ctrl+a` and its `shift` pair differ (KEY-D12). */
+function testOwns(kb: "mac" | "pc"): void {
+  for (const k of ["a", "shift+a", "space", "enter", "tab", "backspace", "delete", "escape", "shift+enter"])
+    expect([kb, k, typingOwns(k, kb)]).toEqual([kb, k, true]);
+  for (const k of [
+    "ctrl+left",
+    "ctrl+shift+right",
+    "alt+shift+up",
+    "alt+pagedown",
+    "ctrl+l",
+    "ctrl+d",
+    "alt+delete",
+    "ctrl+enter",
+    "ctrl+]",
+    "ctrl+\\",
+    "ctrl+shift+\\",
+    "ctrl+n",
+    "alt+/",
+    "alt+o",
+  ])
+    expect([kb, k, typingOwns(k, kb)]).toEqual([kb, k, true]);
+  for (const k of [
+    "ctrl+w",
+    "ctrl+t",
+    "ctrl+p",
+    "ctrl+k",
+    "ctrl+f",
+    "ctrl+r",
+    "ctrl+g",
+    "ctrl+q",
+    "ctrl+shift+f",
+    "ctrl+tab",
+    "alt+1",
+    "alt+z",
+    "f1",
+    "f3",
+    "shift+f3",
+    "f12",
+    "ctrl+.",
+  ])
+    expect([kb, k, typingOwns(k, kb)]).toEqual([kb, k, false]);
+}
 
 for (const mode of ["source", "lens"] as const) {
   describe(`typing's keys in ${mode === "lens" ? "the lens" : "SOURCE view"} (KEY-D6)`, () => {
@@ -176,6 +183,19 @@ for (const mode of ["source", "lens"] as const) {
       to(src().lastIndexOf("]") + 1); // just after a bracket: the one before the cursor
       await h.keys("ctrl+\\");
       expect(at()).toBe(src().lastIndexOf("["));
+    });
+
+    test("two escapes arriving together, a quick double press without the keyboard protocol, stop typing as one does", async () => {
+      // What such a terminal sends: both in one read, `ESC ESC`, named as slipbox names it there.
+      const k = parseKeypress("\x1b\x1b", { useKittyKeyboard: false });
+      const twice = keyName(k!, false);
+      const a = await typing(mode);
+      const b = await typing(mode);
+      for (const t of [a, b]) await t.h.keys("x", "y");
+      await a.h.keys(twice);
+      await b.h.keys("escape");
+      expect(a.v.insert).toBe(false);
+      expect([a.v.cur, a.v.source, a.v.live, a.src()]).toEqual([b.v.cur, b.v.source, b.v.live, b.src()]);
     });
 
     test("ctrl+l selects the line, its break too; again, the next line too", async () => {

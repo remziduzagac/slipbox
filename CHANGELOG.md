@@ -6,8 +6,18 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 
 ## [Unreleased]
 
+### Added
+
+- Every `ctrl` key works with `cmd` in its place too, while you read and while you type, where your terminal passes
+  `cmd` on: `cmd+s` saves, `cmd+z` undoes, `cmd+p` opens the switcher. A `cmd` key with a meaning of its own keeps it.
+- **Select all**: `cmd+a` and the palette, in the rendered note and while you type. The new setting `input.keyboard`
+  says which keyboard you have, a Mac's or a PC's; it follows the system slipbox runs on.
+
 ### Changed
 
+- **Breaking:** off macOS, `ctrl+a` selects everything, in the rendered note and while you type; it went to the row's
+  start, and `ctrl+shift+a` no longer selects to it. To keep both, set `input.keyboard = "mac"`, as on a Linux machine
+  you reach from a Mac. The row's start is also `home`, or `ctrl+left`.
 - **Breaking:** a key means the same while you read and while you type, and typing has a desktop editor's keys. Your
   own key bindings stay yours: `[keys]` in your configuration binds an old key back. In the rendered note, the keys
   that changed, and the other way to what each did:
@@ -46,6 +56,10 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 
 ### Fixed
 
+- In a terminal without the kitty keyboard protocol, `esc` pressed twice quickly while you type stops typing, as once
+  does. The two arrived as `alt+esc`, and typing went on.
+- In iTerm2 without the kitty keyboard protocol, `option` with an arrow, `home`, `end`, `pageup` or `pagedown` is `alt`:
+  `option+shift+left` selects the word before the cursor. It was read as `cmd`, and selected to the line's start.
 - `o` on an empty list item opens the next item below it. It ended the list, as `enter` there does, and opened no line.
 
 ## [0.6.0] - 2026-11-27

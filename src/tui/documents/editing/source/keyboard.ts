@@ -131,10 +131,12 @@ const TYPING_CHORDS = new Set([
 /**
  * Whether a key is typing's while typing (KEY-D7, design/tui.md § Modes and dispatch): printable characters, `space`,
  * `enter`, `tab`, `backspace`, `delete`, `escape` and the moves — any key without `ctrl`, `alt` or `cmd` that isn't a
- * function key — and typing's own chords. A key it doesn't own goes on to the keymaps, as in the read view.
+ * function key — and typing's own chords. A key it doesn't own goes on to the keymaps, as in the read view: `ctrl+a`
+ * too on a PC's keyboard, where the keymap has it select all (KEY-D12), and its `shift` pair, then no move's.
  */
-export function typingOwns(key: string): boolean {
+export function typingOwns(key: string, keyboard: "mac" | "pc"): boolean {
   if (/(^|\+)f\d{1,2}$/.test(key)) return false;
+  if (keyboard === "pc" && (key === "ctrl+a" || key === "ctrl+shift+a")) return false;
   if (!/(^|\+)(ctrl|alt|cmd)\+/.test(key)) return true;
   return MOVING.has(key) || TYPING_CHORDS.has(key) || selectingMove(key) !== null;
 }
