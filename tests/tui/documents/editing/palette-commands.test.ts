@@ -589,6 +589,19 @@ describe.each(MODES)("from the palette on a selection in the read view, %s", (mo
     }
   });
 
+  test("the switch refused: said once, the command going no further, nothing kept for a later lens", async () => {
+    for (const name of ["toggle case", "move line down"]) {
+      const r = await reading(LIST);
+      r.onText("two");
+      await r.h.keys("alt+o");
+      r.h.app.lens.refusal = () => ({ level: "warn", text: "no switch here" });
+      const said = r.h.app.messages.length;
+      await r.pick(name);
+      expect(r.h.app.messages.slice(said).map((m) => m.text)).toEqual(["no switch here"]);
+      expect([r.v.lensRange, r.v.buf.source, !!r.v.insert]).toEqual([undefined, LIST, false]);
+    }
+  });
+
   test("select all on a note longer than the lens: toggle case on all of it, the lens holding every line", async () => {
     const lines = Array.from({ length: 40 }, (_, k) => `Para ${k} has words`);
     const text = `# Title\n\n${lines.join("\n\n")}\n`;

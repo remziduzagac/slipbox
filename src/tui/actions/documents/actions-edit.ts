@@ -25,13 +25,11 @@ export function editActions(): Record<string, Run> {
     // From the read view's selection (the palette's '<,'>): its lines, as typing would have selected them (KEY-D10).
     "edit.move_line_up": (a) =>
       withView(a, (v) => {
-        carrySelection(a, v);
-        E.moveLines(a, v, -1);
+        if (carrySelection(a, v) !== false) E.moveLines(a, v, -1);
       }),
     "edit.move_line_down": (a) =>
       withView(a, (v) => {
-        carrySelection(a, v);
-        E.moveLines(a, v, 1);
+        if (carrySelection(a, v) !== false) E.moveLines(a, v, 1);
       }),
     "edit.insert_last": (a) =>
       withView(a, (v) => {
@@ -310,7 +308,9 @@ function sourceEdit(
   return withView(a, (v) => {
     const why = E.cannotEdit(v);
     if (edits && why) return a.message("warn", `${why} — not editing`);
-    if (!(carry && carrySelection(a, v)) && !E.toEditing(a, v) && edits) return;
+    // Carried, or its switch refused and said: not tried again.
+    const carried = carry ? carrySelection(a, v) : null;
+    if (carried === false || (!carried && !E.toEditing(a, v) && edits)) return;
     return run(v);
   });
 }
