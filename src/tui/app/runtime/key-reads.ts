@@ -144,25 +144,51 @@ export class KeyReads {
     return this.statted(abs, name, view, (st) => ("error" in st ? otherwise?.() : then()));
   }
 
+  /** The buffers a key is loading again from their files (`reload`), while its read is out: each with whether a
+   *  question about it was held back meanwhile (`holdBack`). */
+  private readonly reloads = new Map<NoteBuffer, { heldBack: boolean }>();
+
+  /** Whether a key is loading `buf` again from its file, its read out (`:e!`, loading theirs): the file's text is about
+   *  to be the buffer's, so nothing asks which to keep meanwhile (`Saving.conflictPrompt`). Held back, the question is
+   *  asked once the read settles, if it isn't taken (`reload`). */
+  holdBack(buf: NoteBuffer): boolean {
+    const out = this.reloads.get(buf);
+    if (out) out.heldBack = true;
+    return !!out;
+  }
+
   /**
    * `buf` loaded again from its file (`:e!`, loading theirs over yours), read as a key's own, `reading` said in the
    * window showing it; `then` with whether its file is there (false: gone, `load`'s answer). Neither when the read gave
-   * up, or the buffer moved meanwhile (a reload of the watcher's took it first).
+   * up, or the buffer moved meanwhile (a reload of the watcher's took it first). Taken, the file is looked at once
+   * more: written again after it was read, it's read again. Not taken, a question held back meanwhile (`holdBack`: the
+   * watcher's, autosave's) is asked then.
    */
   reload(buf: NoteBuffer, then: (there: boolean) => unknown): Promise<void> | void {
     if (!this.offThread || buf.virtual) return void then(buf.load());
     const version = buf.version;
     const view = this.app.view?.buf === buf ? this.app.view : null;
     const loaded = async (): Promise<void> => {
+      const out = { heldBack: false };
+      this.reloads.set(buf, out);
       const read = await this.ask(
         this.app.displayName(buf),
         view,
         (t, stop) => t.read(buf.abs, "key", stop),
         "not reloaded",
-      );
-      if (!read || buf.version !== version) return;
+      ).finally(() => this.reloads.delete(buf));
+      // The watcher tells a change once, and autosave asks again only after a key: what came meanwhile is met here.
+      if (!read || buf.version !== version) {
+        if (out.heldBack && (buf.dirty || buf.newFile)) this.app.saving.conflictPrompt(buf);
+        return;
+      }
       if ("error" in read) buf.deleted = true;
       await then(!("error" in read) && buf.took(read));
+      // Written again after it was read: the watcher's word of it held back meanwhile, or its text read before this was
+      // taken and so dropped as older (`Texts.unchanged`). Read again, as the watcher would have — on a disk thread.
+      if ("error" in read || !buf.changedOnDisk()) return;
+      if (this.app.watch.texts.offThread) this.app.watch.texts.reload(buf);
+      else this.app.watch.reloadBuffer(buf);
     };
     return this.hold(loaded());
   }

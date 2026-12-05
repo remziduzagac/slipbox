@@ -2407,7 +2407,9 @@ changed that is still as the note was read or saved — its text, its BOM, wheth
 nothing (a folder it only now watches, a link followed, says each of its files came). It is neither reloaded nor asked
 about, and is left as a reload leaves it: no conflict kept or waiting over a change the file no longer has.
 
-- **(l) Load theirs** — the file's version; yours is one `u` away.
+- **(l) Load theirs** — the file's version; yours is one `u` away. While it's read (a key's read, on a slow disk a
+  while), nothing asks again: the note is the file's once it's read, and is read again if the file changed after the
+  read. `esc` giving the read up leaves both as they were, and what would have asked meanwhile asks then.
 - **(k) Keep yours** — the status line says `⚠ differs from disk`; autosave stays off for it, and
   saving asks first (**y** write over it, **n** not now, **d** see the diff). `esc` does the same. Answered, the
   prompt doesn't nag: after (k) Keep yours, later changes on disk don't open it again, since saving is where it asks;

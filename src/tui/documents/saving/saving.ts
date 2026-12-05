@@ -91,6 +91,10 @@ export class Saving {
   conflictPrompt(buf: NoteBuffer): void {
     // Theirs is read through the link, which isn't followed now (VV-D6): nothing to compare until it is (it's lifted).
     if (buf.throughLink && this.app.following.blocked(buf.abs, true)) return;
+    // Theirs being read in for a key (`l`, `:e!`): the note is the file's once it's read, so nothing to ask meanwhile —
+    // as the look each second finds it changed still. Held back, it's asked once the read settles if the read isn't
+    // taken; taken, the note is read again if the file changed since (`KeyReads.reload`).
+    if (this.app.reads.holdBack(buf)) return;
     // Not while you type, into it or any note: letters meant for the text would pick l, k, d or m.
     // It opens once typing has stopped (processKey).
     if (this.app.allViews().some((v) => v.insert)) {
