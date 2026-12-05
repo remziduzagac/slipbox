@@ -78,7 +78,13 @@ function rowTextOf(layout: Layout, row: number): string {
 /** The top row for an anchor in a (possibly re-laid-out, possibly edited) layout. */
 export function rowFor(layout: Layout, anchor: Anchor): number {
   if (!layout.lines.length) return 0;
-  let targetSrc = anchor.line;
+  if (!anchor.heading && anchor.line <= 1) return 0;
+  return rowForSource(layout, lineFor(layout, anchor));
+}
+
+/** The source line an anchor names in a (possibly re-laid-out, possibly edited) layout: its line, moved with the
+ *  heading it's under. */
+export function lineFor(layout: Layout, anchor: Anchor): number {
   if (anchor.headingText !== undefined && anchor.nth !== undefined && anchor.nthFromEnd !== undefined) {
     // A repeated heading: counted from the top, or from the bottom — whichever still has the row.
     const same = layout.headings.filter((h) => h.text === anchor.headingText);
@@ -87,16 +93,17 @@ export function rowFor(layout: Layout, anchor: Anchor): number {
     );
     for (const h of tries) {
       const row = rowForSource(layout, h.src + anchor.offset);
-      if (anchor.rowText && rowTextOf(layout, row + (anchor.rowAfter ?? 0)).startsWith(anchor.rowText)) return row;
+      if (anchor.rowText && rowTextOf(layout, row + (anchor.rowAfter ?? 0)).startsWith(anchor.rowText))
+        return h.src + anchor.offset;
     }
-    if (tries[0]) return rowForSource(layout, tries[0].src + anchor.offset);
+    if (tries[0]) return tries[0].src + anchor.offset;
   }
   if (anchor.heading) {
     const matches = layout.headings.filter((h) => h.slug === anchor.heading);
     const h = matches[anchor.headingIndex] ?? matches[0];
-    if (h) targetSrc = h.src + anchor.offset;
-  } else if (anchor.line <= 1) return 0;
-  return rowForSource(layout, targetSrc);
+    if (h) return h.src + anchor.offset;
+  }
+  return anchor.line;
 }
 
 /**
@@ -116,16 +123,25 @@ export function rowForSource(layout: Layout, src: number): number {
 }
 
 /** Where the reading cursor is, in source terms: an anchor for its row, which of that source
- *  line's wrapped rows it is on, and its display column. */
+ *  line's wrapped rows it is on, and its display column; and where the rendered view's character under it is written
+ *  (KEY-D14), its line and its column there, which a resize or a reload puts it back on. */
 export interface CursorAnchor {
   anchor: Anchor;
   sub: number;
   col: number;
+  place?: { line: number; column: number };
 }
 
 export function isCursorAnchor(v: unknown): v is CursorAnchor {
   const c = v as CursorAnchor;
-  return !!c && typeof c === "object" && isAnchor(c.anchor) && Number.isInteger(c.sub) && Number.isInteger(c.col);
+  return (
+    !!c &&
+    typeof c === "object" &&
+    isAnchor(c.anchor) &&
+    Number.isInteger(c.sub) &&
+    Number.isInteger(c.col) &&
+    (c.place === undefined || (!!c.place && Number.isInteger(c.place.line) && Number.isInteger(c.place.column)))
+  );
 }
 
 type PositionEntry = Anchor & { at: string; cursor?: CursorAnchor /** The root it was read from. */; root?: string };

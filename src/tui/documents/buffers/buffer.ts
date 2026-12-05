@@ -22,6 +22,7 @@ import { newParseCache, type ParsedNote, parseMarkdown } from "../../../core/doc
 import { BACKGROUND_PARSE, parseInBackground, unparsed } from "../../../core/documents/markdown/parse-pool.ts";
 import { countWords } from "../../../core/foundation/text/words.ts";
 import { readerFor } from "../../../core/documents/model/readers.ts";
+import { changedStretch, type Stretch } from "../../../core/workspace/session/reload-stretch.ts";
 import type {
   CodeModel,
   CodeStructure,
@@ -246,14 +247,10 @@ export class NoteBuffer {
       // A reload is one more undo step (4.5): the new text replaces the old where they differ,
       // so `u` brings back what was here — an agent's rewrite, or :e! dropping your changes.
       this.endStep(0);
-      let head = 0;
-      const a = this.source;
-      const b = d.text;
-      while (head < a.length && head < b.length && a[head] === b[head]) head++;
-      let tail = 0;
-      while (tail < a.length - head && tail < b.length - head && a[a.length - 1 - tail] === b[b.length - 1 - tail])
-        tail++;
-      this.edit(head, a.length - head - tail, b.slice(head, b.length - tail), head);
+      const s = changedStretch(this.source, d.text)!;
+      const before = this.version;
+      this.edit(s.at, s.length, s.text, s.at);
+      this.reloaded = { from: before, to: this.version, stretch: s };
     } else if (!this.loaded) {
       this.source = d.text;
       this.version++;
@@ -408,6 +405,8 @@ export class NoteBuffer {
   changeAt = 0;
   /** Where the last insert session ended (`gi`). */
   lastInsert: number | null = null;
+  /** The last reload's change, and the versions before and after it: a view's cursor is moved through it (KEY-T5). */
+  reloaded: { from: number; to: number; stretch: Stretch } | null = null;
   /** The last selection's first and last lines (`'<` `'>`), as the offsets of their starts kept in
    *  step with later edits — vim's marks, which move with the text: `:'<,'>s` works on them. */
   visualMarks: [number, number] | null = null;

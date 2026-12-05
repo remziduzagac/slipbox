@@ -123,9 +123,10 @@ function tableRecords(node: Table, cells: Span[][][], ctx: Ctx, width: number): 
     const src = srcOf(node.children[ri + 1]!);
     out.push(rule(src));
     row.forEach((spans, c) => {
-      // The header's own spans, so a link in it stays a link (placed at its first record).
+      // The header's own spans, so a link in it stays a link (placed at its first record). Repeated for each record,
+      // they point at nothing, as a bullet does (KEY-D14): the cursor on one goes by its record's line.
       const head = header[c]?.some((sp) => sp.text.trim())
-        ? header[c]!.map((sp) => ({
+        ? header[c]!.map(({ at: _at, map: _map, ends: _ends, ...sp }) => ({
             ...sp,
             role: sp.link !== undefined ? sp.role : ("table_header" as Role),
             attrs: sp.attrs | A_BOLD,

@@ -24,6 +24,14 @@ export interface Span {
   link?: number;
   /** 1-based source line this text came from. */
   src?: number;
+  /** Where the text is written, where it's the line's as written (KEY-D14): the column in line `src` of its first
+   *  unit (UTF-16, as the parse counts), each unit after it the next. Text slipbox draws has none. */
+  at?: number;
+  /** Where the text is written, where it isn't as written (an escape, an entity, a part of a wikilink): the column of
+   *  each unit in line `src`, -1 for none. */
+  map?: number[];
+  /** With `map`, where a unit's source is longer than one (an entity, `&amp;`): the column after it, else -1. */
+  ends?: number[];
   /** A task item's checkbox: the item's first and last source lines (plan 4.11). */
   task?: { line: number; end: number; checked: boolean };
   /** A button (a code cell's, 24.13): what it does, `action:line` — drawn as a button, clicked to do it. */

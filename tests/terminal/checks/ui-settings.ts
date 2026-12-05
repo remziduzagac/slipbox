@@ -52,9 +52,14 @@ export const UI_SETTINGS: Check[] = [
       await s.until(() => rows() > before, 3000, "readable width: the paragraph on more rows");
       await toggle("shift+w", "Readable width", "off");
       await s.until(() => rows() === before, 3000, "readable width off: its rows as before");
-      // Wrapping off: the paragraph one row, its end past the window's edge.
+      // Wrapping off: the paragraph one row, its end past the window's edge. The cursor stays on its character, the
+      // link's first word at the window's right, and the page scrolls sideways to show it (KEY-D14).
       await toggle("w", "Wrap long lines", "off");
-      await s.until(() => s.rowOf(LAST) < 0 && s.rowOf(FIRST) >= 0, 3000, "wrapping off: the paragraph's end cut");
+      await s.until(
+        () => s.rowOf(LAST) < 0 && s.rowOf("month-to-month") >= 0 && s.rowOf("month-to-month") === s.rowOf("See the"),
+        3000,
+        "wrapping off: the paragraph one row, its end cut, the cursor's word shown",
+      );
       await toggle("w", "Wrap long lines", "on");
       await s.until(() => rows() === before, 3000, "wrapping on: its rows as before");
       // Line numbers: the source line's number before the paragraph's first row.

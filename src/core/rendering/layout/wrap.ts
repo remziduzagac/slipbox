@@ -3,6 +3,7 @@
 
 import { graphemes, graphemeWidth } from "../../foundation/text/width.ts";
 import type { Span } from "./ir.ts";
+import { joined, sliceSpan, sliced } from "./places.ts";
 
 interface G {
   g: string;
@@ -97,8 +98,13 @@ function toSpans(gs: G[], spans: Span[]): Span[] {
     const text = src.text.slice(first.o, end);
     const last = out[out.length - 1];
     // A space dropped between two runs of one span: the text joins, as before.
-    if (last && (last as Span & { _s?: number })._s === first.s) last.text += text;
-    else out.push({ ...src, text, _s: first.s } as Span);
+    if (last && (last as Span & { _s?: number })._s === first.s) {
+      // Its places joined too: the dropped space has none.
+      const both = joined(last, sliced(src, first.o, end), text.length);
+      delete last.at;
+      Object.assign(last, both);
+      last.text += text;
+    } else out.push({ ...sliceSpan(src, first.o, end), _s: first.s } as Span);
     i = j;
   }
   for (const sp of out) delete (sp as Span & { _s?: number })._s;
@@ -212,7 +218,7 @@ function wrapAscii(spans: Span[], w: number): Span[][] | null {
       const st = starts[k]!;
       const from = Math.max(x, st);
       const to = Math.min(y, st + sp.text.length);
-      if (from < to) out.push({ ...sp, text: sp.text.slice(from - st, to - st) });
+      if (from < to) out.push(sliceSpan(sp, from - st, to - st));
     }
     return out;
   });

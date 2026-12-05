@@ -1,7 +1,9 @@
 // Fenced/indented code rows, labels, source maps and sideways-scroll metadata.
 import { expandTabs, sanitize } from "../../../../foundation/text/sanitize.ts";
-import { stringWidth, truncate } from "../../../../foundation/text/width.ts";
+import { graphemes, graphemeWidth, stringWidth, truncate } from "../../../../foundation/text/width.ts";
 import { highlight } from "../highlight.ts";
+import { mapOf } from "../../places.ts";
+import { place } from "../placing.ts";
 import type { CodeScroll, Line, Span } from "../../ir.ts";
 import { type Ctx, breakHard } from "../render-context.ts";
 
@@ -44,11 +46,27 @@ export function codeBlock(
   const padded = !!label || !!scroll;
   if (padded)
     out.push({ spans: top, src, fill: "code_block", ...(scroll ? { scroll: { ...scroll, part: "top" } } : {}) });
+  const raws = value.split("\n");
   sourceLines.forEach((text, i) => {
     const lineSrc = originalLines?.[i] ?? src + firstLine + i;
+    // Where it's written (KEY-D14); HTML's `<pre>` keeps lines of its own, not placed.
+    const places = originalLines ? null : codeLinePlaces(text, raws[i] ?? "", ctx.opts.lines?.[lineSrc - 1]);
+    let q = 0;
+    const placedAt = (t: string): Partial<Span> => {
+      const a = q;
+      q += t.length;
+      if (!places) return {};
+      return places.map ? { map: places.map.slice(a, a + t.length) } : { at: places.at + a };
+    };
     const spans: Span[] = tokens?.[i]?.length
-      ? tokens[i]!.map((t) => ({ text: t.text, role: t.role ?? "code_block", attrs: 0, src: lineSrc }))
-      : [{ text, role: "code_block", attrs: 0, src: lineSrc }];
+      ? tokens[i]!.map((t) => ({
+          text: t.text,
+          role: t.role ?? "code_block",
+          attrs: 0,
+          src: lineSrc,
+          ...placedAt(t.text),
+        }))
+      : [{ text, role: "code_block", attrs: 0, src: lineSrc, ...placedAt(text) }];
     const gutter: Span = { text: " ", role: "code_gutter", attrs: 0 };
     if (scroll) {
       out.push({ spans: [gutter, ...spans], src: lineSrc, fill: "code_block", scroll });
@@ -71,4 +89,36 @@ export function codeBlock(
       ...(scroll ? { scroll: { ...scroll, part: "bar" } } : {}),
     });
   return out;
+}
+
+/**
+ * Where a code line drawn as `text` is written: the end of its source line `line`, after a container's prefix and the
+ * fence's indent, which the parse took off to give `raw`. Its start there, or a column per unit where it isn't as
+ * written: an expanded tab's cells each take the tab's column, what sanitizing removed is skipped. Null where the line
+ * doesn't end with it.
+ */
+function codeLinePlaces(text: string, raw: string, line: string | undefined): { at: number; map?: number[] } | null {
+  if (line?.endsWith("\r")) line = line.slice(0, -1);
+  if (line === undefined || !line.endsWith(raw)) return null;
+  const base = line.length - raw.length;
+  if (text === raw) return { at: base };
+  // What sanitizing took out, skipped by the walk; with a tab too, nothing: the walk can't tell a tab's cells apart.
+  if (sanitize(raw) !== raw)
+    return raw.includes("\t") ? null : { at: base, map: mapOf(place(text, line, base), text.length) };
+  // Tabs to their stops, by display columns as `expandTabs` counts them.
+  const map: number[] = [];
+  let col = 0;
+  let k = 0;
+  for (const g of graphemes(raw)) {
+    if (g === "\t") {
+      const n = 4 - (col % 4);
+      for (let j = 0; j < n; j++) map.push(base + k);
+      col += n;
+    } else {
+      for (let j = 0; j < g.length; j++) map.push(base + k + j);
+      col += graphemeWidth(g);
+    }
+    k += g.length;
+  }
+  return { at: base, map };
 }

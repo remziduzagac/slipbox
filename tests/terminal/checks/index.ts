@@ -10,6 +10,7 @@ import { DATA_FILES } from "./data-files.ts";
 import { DIAGRAMS } from "./diagrams.ts";
 import { DOCUMENT_STRUCTURE } from "./document-structure.ts";
 import { EDITING, LEFT_OUT_EDITING } from "./editing.ts";
+import { READ_CURSOR } from "./read-cursor.ts";
 import { ELSEWHERE } from "./elsewhere.ts";
 import { EXPLORER_MARKS } from "./explorer-marks.ts";
 import { EXPORT_ENTRY } from "./export-entry.ts";
@@ -104,6 +105,8 @@ export const CHECK_FILES: Record<string, Check[]> = {
   surround: SURROUND,
   // Typing's keys as a desktop editor's, the read view's the same (KEY-T1): the editing area's, in a file of their own.
   "typing-keys": TYPING_KEYS,
+  // The read view's cursor on a character (KEY-D14): `i` and `a` there; the editing area's, in a file of its own.
+  "read-cursor": READ_CURSOR,
   "new-file": NEW_FILE,
   // The screen and navigation: panes, tabs, windows, the palette, which-key, find, replace, search, tags, the
   // explorer, settings, and the terminal's own behaviour: keys as sent, pastes, the session, resizes, signals (TT-T5).

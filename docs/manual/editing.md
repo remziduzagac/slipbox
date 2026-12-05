@@ -28,8 +28,9 @@ While you edit, slipbox is in one of two states: typing, or not typing.
 
 Three keys are all you need to go between the two:
 
-- `i` starts typing at the cursor. On a rendered note, the first `i` opens the lens. The lens shows the Markdown around
-  the cursor, as it is written, with the rest of the note still rendered. The second `i` types into it.
+- `i` starts typing at the cursor. On a rendered note, the first `i` opens the lens, its cursor on the character yours
+  was on. The lens shows the Markdown around the cursor, as it is written, with the rest of the note still rendered.
+  The second `i` types into it, before that character. `a` does the same, typing after it.
 - `esc` stops typing. Your keys are commands again. A second `esc` closes the lens.
 - `ctrl+s` saves, typing or not.
 

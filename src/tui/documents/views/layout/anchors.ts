@@ -1,7 +1,14 @@
 // Source-row and cursor anchor conversions below the view controller.
 
 import type { Layout } from "../../../../core/rendering/layout/ir.ts";
-import { type Anchor, anchorAt, type CursorAnchor, rowFor } from "../../../../core/workspace/session/position.ts";
+import { cellOfPlace, placeOfCell } from "../../../../core/rendering/layout/places.ts";
+import {
+  type Anchor,
+  anchorAt,
+  type CursorAnchor,
+  lineFor,
+  rowFor,
+} from "../../../../core/workspace/session/position.ts";
 import { cells, clampPos, type Pos } from "../../editing/cursor.ts";
 
 /** The row `sub` rows into the line an anchor names (as far as that line has rows). */
@@ -14,6 +21,13 @@ export function rowFromAnchor(layout: Layout, anchor: Anchor, sub: number): numb
 }
 
 export function cursorFromAnchor(layout: Layout, c: CursorAnchor, insert = false): Pos {
+  // On its character (KEY-D14): its line moved as the anchor's is, the cell that draws it, or, where a resize dropped
+  // it (a space at a row's edge), the next one on its line. Where its line draws neither, the row and column below.
+  if (c.place) {
+    const line = c.place.line + lineFor(layout, c.anchor) - c.anchor.line;
+    const cell = cellOfPlace(layout, { line, column: c.place.column }, "next", true);
+    if (cell) return cell;
+  }
   const first = rowFor(layout, c.anchor);
   const src = layout.lines[first]?.src;
   let row = first;
@@ -31,5 +45,6 @@ export function cursorAnchorFor(layout: Layout, p: Pos): CursorAnchor {
   const src = layout.lines[p.row]?.src;
   let sub = 0;
   while (p.row - sub - 1 >= 0 && layout.lines[p.row - sub - 1]?.src === src) sub++;
-  return { anchor: anchorAt(layout, p.row - sub), sub, col: p.col };
+  const place = placeOfCell(layout.lines[p.row], p.col);
+  return { anchor: anchorAt(layout, p.row - sub), sub, col: p.col, ...(place ? { place } : {}) };
 }

@@ -24,6 +24,7 @@ export { taskMarkAt } from "./layout/tasks.ts";
 export { selectedText } from "./layout/selection.ts";
 
 import { rowFromAnchor, cursorFromAnchor, cursorAnchorFor } from "./layout/anchors.ts";
+import { cursorThrough } from "../../../core/workspace/session/reload-stretch.ts";
 
 /** Views: layout, anchors, cursor and selection, scrolling. */
 export class Views {
@@ -131,6 +132,10 @@ export class Views {
     const key = `${view.source ? "s" : view.live ? "l" : "r"}${block}:${width}:${this.app.glyphs.mode}:${this.app.ui.urls}:${layout.lines.length}:${view.buf.version}:${view.height}:${view.live ? (view.liveBase?.pictures ?? "") : (pictures?.key ?? "")}`;
     if (view.layoutKey !== key) {
       view.layoutKey = key;
+      // Reloaded since its anchor was taken: the cursor moved through the reload's change (design.md § Positions).
+      const r = view.buf.reloaded;
+      if (r && r.to === view.buf.version && view.anchorVersion === r.from)
+        view.curAnchor = cursorThrough(view.curAnchor, r.stretch);
       view.cur = this.cursorFromAnchor(layout, view.curAnchor, view.insert);
       // Re-derive the anchor from where the cursor landed, so its fallback line tracks the file:
       // after an insertion above, a later removal of the heading must not use a stale line. Only

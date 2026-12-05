@@ -292,6 +292,8 @@ function embedFrame(w: EmbedRef, e: Embedded, src: number, ctx: Ctx, width: numb
     const inner: Ctx = {
       opts: {
         ...ctx.opts,
+        // Another note's text: not placed in this one's lines (KEY-D14).
+        lines: undefined,
         resolveLink: e.resolveLink ?? ctx.opts.resolveLink,
         embed: e.embed,
         picture: embeddedPictures(ctx.opts.picture, e.locate),
@@ -321,7 +323,7 @@ function embedFrame(w: EmbedRef, e: Embedded, src: number, ctx: Ctx, width: numb
     ...l,
     src,
     heading: undefined,
-    spans: l.spans.map((s) => ({ ...s, src: undefined })),
+    spans: l.spans.map((s) => ({ ...s, src: undefined, at: undefined, map: undefined, ends: undefined })),
   }));
   // Too narrow to indent: no bar, the body keeps the room (the title row still says whose it is).
   return [
@@ -344,19 +346,45 @@ function blockquote(children: RootContent[], src: number, ctx: Ctx, width: numbe
     const rest = lead.value.slice(m[0].length);
     const nl = rest.indexOf("\n");
     const titleText = (nl >= 0 ? rest.slice(0, nl) : rest).trim();
+    // The title and the body's first line are cut from one text node: each gets its place in the source, the title
+    // after `[!kind]` and its blanks, the body on the next line after the quote's markers (KEY-D14).
+    const lp = lead.position;
+    const at = (line: number, column: number, length: number) =>
+      lp ? { position: { start: { line, column }, end: { line, column: column + length } } } : {};
+    const bodyLine = lp ? lp.start.line + 1 : 0;
+    const bodyColumn = (/^[ \t>]*/.exec(ctx.opts.lines?.[bodyLine - 1] ?? "")?.[0].length ?? 0) + 1;
     const bodyFirst: PhrasingContent[] = [];
-    if (nl >= 0) bodyFirst.push({ type: "text", value: rest.slice(nl + 1) }, ...first.children.slice(1));
-    else if (!titleText) bodyFirst.push(...first.children.slice(1));
+    if (nl >= 0) {
+      const text = rest.slice(nl + 1);
+      bodyFirst.push(
+        {
+          type: "text",
+          value: text,
+          ...(lp ? { position: { start: { line: bodyLine, column: bodyColumn }, end: lp.end } } : {}),
+        },
+        ...first.children.slice(1),
+      );
+    } else if (!titleText) bodyFirst.push(...first.children.slice(1));
+    const titleColumn = lp ? lp.start.column + m[0].length : 0;
     const titleChildren: PhrasingContent[] = titleText
-      ? [{ type: "text", value: titleText }, ...(nl >= 0 ? [] : first.children.slice(1))]
+      ? [
+          { type: "text", value: titleText, ...at(lp?.start.line ?? 0, titleColumn, titleText.length) },
+          ...(nl >= 0 ? [] : first.children.slice(1)),
+        ]
       : [];
     const icon = g.callout[kind] ?? g.callout.note!;
     const titleSpans: Span[] = [{ text: `${icon} `, role, attrs: 0 }];
     if (titleChildren.length) titleSpans.push(...inline(titleChildren, ctx, { role, attrs: A_BOLD }, src));
     else titleSpans.push({ text: kind[0]!.toUpperCase() + kind.slice(1), role, attrs: A_BOLD });
     const body: RootContent[] = [];
+    // The body's text starts on the line after the title's: its paragraph there too, or its rows and spans would carry
+    // the title's line, each a line early after it.
+    const after =
+      nl >= 0 && first.position
+        ? { position: { ...first.position, start: { ...first.position.start, line: first.position.start.line + 1 } } }
+        : {};
     if (bodyFirst.length && textOf({ type: "paragraph", children: bodyFirst }).trim())
-      body.push({ ...first, children: bodyFirst });
+      body.push({ ...first, children: bodyFirst, ...after });
     body.push(...children.slice(1));
     // Too narrow to indent, as a quote: no bar, the title and the text keep the room.
     const narrow = width - 2 < MIN_NESTED;
