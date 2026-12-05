@@ -495,7 +495,7 @@ A selection made with `shift` and a move, or with a drag, starts visual mode too
 thing around it. In a note, that's the link, the paragraph, the list item, the list, the section, then the section
 around it. In code, it's the next piece of the code's syntax: an argument, the call, the statement, the block, the
 function. `alt+i` goes back a step, and from the word to the cursor alone. A move or an edit starts over. Growing
-works in SOURCE view and the lens. While reading, `alt+o` says where it works.
+works while you read too ([Reading](reading.md#selecting-and-copying)).
 
 [Keys](keys.md) lists every key, and they can be changed. SOURCE view's keys are `[keys.source]` in your configuration,
 and visual mode's are `[keys.visual]` ([Configuration](configuration.md)).

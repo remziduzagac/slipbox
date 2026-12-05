@@ -3,6 +3,7 @@
 import { describe, expect, test } from "bun:test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { COMMAND_SPECS } from "../../../../src/core/application/commands/catalog.ts";
 import { type Config, DEFAULT_CONFIG } from "../../../../src/core/application/config/config.ts";
 import { stringWidth } from "../../../../src/core/foundation/text/width.ts";
 import { placeOfCell } from "../../../../src/core/rendering/layout/places.ts";
@@ -286,6 +287,8 @@ describe("the read view's keys by the text (KEY-T6)", () => {
     expect([v.cur, h.app.messages.length]).toEqual([before, said]);
   });
   test("alt+o grows from the word to its paragraph, its section; alt+i back each step to the cursor", async () => {
+    // Its description, in the palette and help, says nothing of where it works: here too.
+    expect(COMMAND_SPECS.find((c) => c.id === "visual.grow")?.desc).not.toMatch(/SOURCE view|the lens/);
     const { h, v } = await open();
     onText(h, "words one");
     const start = at(h);
