@@ -105,9 +105,10 @@ describe("the read view's keys that changed (KEY-D6), and the other way each old
     await h.keys("escape", "alt+shift+down"); // from the cursor, on "one", to the blank row after the paragraph
     expect(text()).toBe("one line\n");
     expect(text()).not.toContain("Head two");
-    // To the note's bottom: the last row to its last character, by the text (G goes to its first).
+    // To the note's bottom: the last row to its last character, by the text (G goes to its first); from g g's heading
+    // bar, which maps to nothing, the selection starts on the text all the same.
     await h.keys("escape", "g", "g", "ctrl+shift+down");
-    expect(text()).toMatch(/^▌ Head one\n[\s\S]*a task\n\nthird para \(a \[b\] c\)$/);
+    expect(text()).toMatch(/^Head one\n[\s\S]*a task\n\nthird para \(a \[b\] c\)$/);
     for (const key of ["ctrl+shift+end", "alt+shift+end", "ctrl+shift+down", "shift+cmd+down"]) {
       await h.keys("escape");
       await onRow("para one line");

@@ -119,7 +119,10 @@ across a lens's every opening.
 > **Amended (2026-12-05), from the review of the two tracks combined:** in the read view, selecting to the note's
 > bottom (`ctrl+shift+end`, `alt+shift+end`, and `ctrl+shift+down` and `shift+cmd+down`, the same command) goes to the
 > last row's last character with a place, as the docs' "to the note's bottom" says. It went as `shift+g` goes, to the
-> last row's first character, so the last row's text was left out but its first letter.
+> last row's first character, so the last row's text was left out but its first letter. Where the last row draws no
+> text (a picture, a table's border), the cursor goes onto it, the view showing it, and the selection's range still ends
+> on the last character with a place: an end on a cell that maps to nothing stands for the nearest one inside it that
+> has one.
 
 ## KEY-D7: While typing, a key typing doesn't use goes on to the normal keys (2026-12-01)
 

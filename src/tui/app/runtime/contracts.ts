@@ -61,6 +61,10 @@ export interface Selection {
   line: boolean;
   /** The anchor in source terms, so a re-layout (resize, a pane toggled) keeps the same text. */
   src?: CursorAnchor;
+  /** Made by selecting to the note's top or bottom in the read view (KEY-D14): an end on a cell that maps to nothing (a
+   *  heading's bar, a picture, a table's border) stands for the nearest character inside it that has a place, so the
+   *  selection still goes by its range in the file. */
+  inward?: boolean;
 }
 
 export interface FindState {

@@ -200,6 +200,35 @@ describe("the read view's keys by the text (KEY-T6)", () => {
     await h.keys("g", "g", "d", "4", "ctrl+end");
     expect(v.buf.source).not.toContain("Last paragraph");
   });
+  test("selecting to the bottom past what draws no text (a picture, a table's border): onto the last row, shown; copied to the text", async () => {
+    const paras = Array.from({ length: 30 }, (_, k) => `Para ${k} words.`).join("\n\n");
+    for (const [end, copied] of [
+      ["![](pic.png)", "Para 29 words."],
+      ["| A | B |\n| --- | --- |\n| x | y |", "x │ y"],
+    ] as const) {
+      const { h, v } = await open(`${paras}\n\n${end}\n`, 80, DRAWN);
+      const lines = h.app.currentLayout(v).lines;
+      const last = lines.length - 1;
+      expect(Array.from({ length: 80 }, (_, x) => placeOfCell(lines[last], x)).every((p) => !p)).toBe(true);
+      // The last row the cursor goes to, as G goes (a picture's frame below it isn't one).
+      await h.keys("shift+g");
+      const bottom = v.cur.row;
+      for (const key of ["ctrl+shift+end", "alt+shift+end"]) {
+        onText(h, "Para 0");
+        await h.keys(key);
+        expect([key, v.cur.row, v.top <= last && last < v.top + v.height]).toEqual([key, bottom, true]);
+        expect(selected(h).startsWith("Para 0 words.")).toBe(true);
+        expect([key, selected(h).endsWith(copied)]).toEqual([key, true]);
+        await h.keys("escape");
+      }
+      // In visual mode too; `o` swaps its ends, the same text selected.
+      onText(h, "Para 0");
+      await h.keys("v", "ctrl+shift+end");
+      const text = selected(h);
+      await h.keys("o");
+      expect([v.cur.row, selected(h)]).toEqual([0, text]);
+    }
+  });
   test("a click drops a count typed before it: 5, a click into a SOURCE split, then j goes one line", async () => {
     const { h } = await open();
     const reading = h.app.view!;

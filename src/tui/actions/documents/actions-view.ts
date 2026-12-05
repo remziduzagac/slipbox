@@ -12,6 +12,8 @@ import * as V from "../../shell/input/vim.ts";
 import { visualOp, visualSurround } from "./actions-edit.ts";
 import { cellOfOffset, offsetOfCell, readsByPlace, selectText } from "../../documents/editing/reading-text.ts";
 import type { ViewMode } from "../../documents/editing/lens.ts";
+import type { Layout } from "../../../core/rendering/layout/ir.ts";
+import { rowPlaces } from "../../../core/rendering/layout/places.ts";
 
 /** Moving and viewing: the cursor's motions, scrolling, visual mode, the view's mode and the lens. */
 export function viewActions(): Record<string, Run> {
@@ -29,14 +31,15 @@ export function viewActions(): Record<string, Run> {
     "cursor.first_nonblank": motion((a, v) => C.firstNonBlank(lay(a, v), v.cur)),
     // gg and G; with a count in source mode (3gg, 5G), that line of the note, as vim.
     "cursor.top": motion((a, v) => countedLine(a, v) ?? C.top(lay(a, v))),
-    // G goes to the last row's first character; selecting to the note's bottom (ctrl+shift+end) in the read view takes
-    // the last row to its last drawn character, so the selection ends on the text (KEY-D14).
+    // G goes to the last row's first character; selecting to the note's bottom (ctrl+shift+end) in the read view, onto
+    // the last row, the selection ending on the text (KEY-D14).
     "cursor.bottom": (a, arg) =>
       withView(a, (v) => {
         const extend = arg === "extend";
-        const last = extend && !editable(v) ? lastDrawn(a, v) : null;
-        const to = last ?? countedLine(a, v) ?? (editable(v) ? lastLine(a, v) : C.bottom(lay(a, v)));
+        const edge = extend && !editable(v) && readsByPlace(a, v) ? edgeCell(lay(a, v), "bottom") : null;
+        const to = edge ?? countedLine(a, v) ?? (editable(v) ? lastLine(a, v) : C.bottom(lay(a, v)));
         extendOrMove(a, v, to, extend);
+        if (edge && v.sel) v.sel.inward = true;
       }),
     "cursor.heading_prev": motion((a, v) => C.headingPrev(lay(a, v), v.cur)),
     "cursor.heading_next": motion((a, v) => C.headingNext(lay(a, v), v.cur)),
@@ -150,8 +153,9 @@ export function viewActions(): Record<string, Run> {
     "visual.swap": (a) =>
       withView(a, (v) => {
         if (!v.sel) return;
-        const anchor = v.sel.anchor;
+        const { anchor, inward } = v.sel;
         a.views.select(v, { ...v.cur }, v.sel.line);
+        if (inward) v.sel!.inward = true;
         a.moveCursor(v, anchor);
       }),
     // Growing the selection by syntax and back (EG-D7; structure.ts).
@@ -257,15 +261,25 @@ function extendOrMove(a: App, v: View, to: C.Pos, extend: boolean, keepGoal?: bo
   if (extend && v.sel && !v.visual && !v.insert && editable(v)) v.visual = "char";
 }
 
-/** A count typed before gg or G: that source line's first non-blank, as G; in the read view, that line (KEY-D5). Past
- *  the note's last line, its last line, as SOURCE view goes. */
-/** In a read view by places, the cell of the last character it draws; else null. */
-function lastDrawn(a: App, v: View): C.Pos | null {
-  if (!readsByPlace(a, v)) return null;
-  const text = v.buf.source;
-  return text ? cellOfOffset(a, v, E.prevBoundary(text, text.length), "prev") : null;
+/**
+ * Where selecting to the note's top or bottom goes in the read view: its first or last row, on that row's first or last
+ * character with a place; where the row has none (a heading's bar, a picture, a table's border), as gg and G go there,
+ * the selection's end standing for the nearest character inside it (`Selection.inward`).
+ */
+function edgeCell(layout: Layout, edge: "top" | "bottom"): C.Pos {
+  const at = edge === "top" ? C.top(layout) : C.bottom(layout);
+  const row = layout.lines[at.row];
+  if (!row) return at;
+  const p = rowPlaces(row);
+  let x = -1;
+  for (let k = 0; k < p.line.length; k++) if (p.line[k]! > 0 && (edge === "bottom" || x < 0)) x = k;
+  // A wide character's first cell.
+  while (x > 0 && p.line[x - 1] === p.line[x] && p.from[x - 1] === p.from[x]) x--;
+  return x < 0 ? at : { row: at.row, col: x };
 }
 
+/** A count typed before gg or G: that source line's first non-blank, as G; in the read view, that line (KEY-D5). Past
+ *  the note's last line, its last line, as SOURCE view goes. */
 function countedLine(a: App, v: View): C.Pos | null {
   if (!a.vim.count) return null;
   if (editable(v)) return lastLine(a, v, V.takeCount(a));
