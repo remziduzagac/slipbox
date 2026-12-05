@@ -92,6 +92,22 @@ right. The maintainer chose:
 
 design.md § Positions and § The layout IR are written from these.
 
+## KEY-T6's review: what the maintainer chose (2026-12-02)
+
+KEY-T6's review found two places where the design's own rule gave a result worth a second look. The maintainer chose:
+
+1. **A count before `%` is ignored:** `%`, `ctrl+\` and `ctrl+shift+\` after a number (`3 %`) make one jump to the
+   matching bracket, in the read view, SOURCE view, visual mode and after an operator. Not chosen: the count repeating
+   the jump, as built, which bounces between the two brackets and lands by whether the number is odd; the key doing
+   nothing after a count; vim's line at that percentage of the file, a second meaning for one key.
+2. **Blank rows around rows left out of a copy are one gap:** in a copy, the empty rows on both sides of rows left out
+   (a picture, a diagram, a code block's frame) make one gap, so paragraph, diagram, paragraph copies as the first, one
+   empty line, the second. Empty rows with nothing left out between them, such as two in a code block, stay as they
+   are. Not chosen: each empty row kept, as built, which gave two empty lines across a diagram and, since a picture's
+   own rows draw no text, one for each of its rows.
+
+design.md § The cursor is written from these.
+
 ## The decisions it reopens
 
 Raised with the maintainer while the items were settled; each gets a dated note at consolidation (KEY-T8):

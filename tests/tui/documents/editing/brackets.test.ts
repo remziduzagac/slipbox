@@ -37,6 +37,20 @@ describe("brackets in the editor (25.3)", () => {
     expect(h.app.view!.buf.source).toBe("if  {\n  c();\n}\n");
   });
 
+  test("a count before %: one jump to the match, in normal mode, visual mode and after an operator", async () => {
+    const h = await open({ "a.ts": "if (a(b)) {\n  c();\n}\n" }, "a.ts", 1);
+    const v = h.app.view!;
+    // Two jumps would come back to the opening bracket at column 3.
+    await h.keys("2", "%");
+    expect([v.cur.col, h.app.vim.count]).toEqual([8, ""]);
+    await h.keys("0", "v", "2", "%");
+    expect([v.cur.col, h.app.views.selectionText(v), h.app.vim.count]).toEqual([8, "if (a(b))", ""]);
+    await h.keys("escape", "f", "(", "d", "2", "%");
+    expect(v.buf.source).toBe("if  {\n  c();\n}\n");
+    await h.keys("u", "0", "f", "(", "2", "d", "%");
+    expect(v.buf.source).toBe("if  {\n  c();\n}\n");
+  });
+
   test("the bracket at the cursor and its match marked, typing too the one before it; none elsewhere, none in the render", async () => {
     const h = await open({ "a.ts": "f(x, [y]);\n" }, "a.ts", 1);
     await h.keys("f", "[");

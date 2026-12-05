@@ -17,6 +17,9 @@ const LINEWISE = new Set([
 
 const INCLUSIVE = new Set(["cursor.word_end", "cursor.line_end", "cursor.match_bracket"]);
 
+/** Moves a count doesn't repeat (KEY-D5): the matching bracket, one jump whatever the number (`3 %`, `d 3 %`). */
+export const ONCE = new Set(["cursor.match_bracket"]);
+
 /** Where a motion goes (run `count` times, then the cursor put back), as a text range. */
 export async function motionRange(app: App, view: View, spec: string, count: number, op: Op): Promise<Range | null> {
   // (A shifted motion, `d shift+right`, selects as it goes: the selection, none, put back too.)
@@ -72,7 +75,7 @@ export async function motionRange(app: App, view: View, spec: string, count: num
     const to = text.replace(/\s+$/, "").length;
     return to > from ? { from, to, linewise: false } : null;
   }
-  for (let k = 0; k < count; k++) await app.run(motion);
+  for (let k = 0; k < (ONCE.has(motion) ? 1 : count); k++) await app.run(motion);
   const to = E.offsetOf(app, view);
   Object.assign(view, saved);
   // dj on the last line, dk on the first: nowhere to go, so nothing (vim fails, it deletes nothing).

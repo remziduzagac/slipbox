@@ -9,6 +9,8 @@ import { button } from "../../../shell/screen/controls.ts";
 import { drawWindowHeader } from "../draw-header.ts";
 import { truncate, stringWidth, truncateStart } from "../../../../core/foundation/text/width.ts";
 import { ordered } from "../../editing/cursor.ts";
+import { selectsByRange } from "../../editing/reading-text.ts";
+import { rangeRows, rangeRuns, selectionRange } from "../layout/selection.ts";
 import { type Problem, SEVERITIES, atLeast, worst } from "../../../../core/documents/diagnostics/diagnostics.ts";
 import { snippetMark } from "../../editing/snippets.ts";
 import { type Spot, spellSpots } from "../../diagnostics/spelling.ts";
@@ -214,6 +216,9 @@ export function drawPane(
   const underCursor = showCursor ? app.linking.linkUnderCursor(view) : -1;
   const cursorBg = app.ui.cursorline && showCursor ? (theme.roles.cursor_line.bg ?? null) : null;
   const sel = view.sel ? { range: ordered(view.sel.anchor, view.cur), line: view.sel.line } : null;
+  // The read view's, by its range in the file (KEY-D14): its cells whose place is between its ends, on any row.
+  const byRange = view.sel && selectsByRange(app, view) ? selectionRange(layout, view.sel, view.cur) : null;
+  const byRangeRows = byRange ? rangeRows(layout, byRange) : null;
   const textW = Math.max(1, body.x + body.w - 1 - signsRight - textX);
   // Wrapping off: never scrolled past what this width can show (after a resize, say).
   view.left = app.ui.wrap ? 0 : Math.max(0, Math.min(view.left, Math.max(0, extentOf(layout) - textW)));
@@ -352,7 +357,10 @@ export function drawPane(
           marks.push({ from: m.col, to: m.col + m.len, role: k === find.current ? "link_focus" : "selection" });
       });
     }
-    if (sel && row >= sel.range[0].row && row <= sel.range[1].row) {
+    if (byRange) {
+      if (byRangeRows && row >= byRangeRows[0] && row <= byRangeRows[1])
+        for (const u of rangeRuns(line, byRange)) marks.push({ ...u, role: "selection" });
+    } else if (sel && row >= sel.range[0].row && row <= sel.range[1].row) {
       const from = sel.line || row !== sel.range[0].row ? 0 : sel.range[0].col;
       // While typing the cursor sits between characters: the one after the selection's end isn't in it (DF-D15).
       const to = sel.line || row !== sel.range[1].row ? 1e9 : sel.range[1].col + (view.insert ? 0 : 1);

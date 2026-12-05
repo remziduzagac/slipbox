@@ -11,6 +11,7 @@ import { DIAGRAMS } from "./diagrams.ts";
 import { DOCUMENT_STRUCTURE } from "./document-structure.ts";
 import { EDITING, LEFT_OUT_EDITING } from "./editing.ts";
 import { READ_CURSOR } from "./read-cursor.ts";
+import { READING_KEYS } from "./reading-keys.ts";
 import { ELSEWHERE } from "./elsewhere.ts";
 import { EXPLORER_MARKS } from "./explorer-marks.ts";
 import { EXPORT_ENTRY } from "./export-entry.ts";
@@ -107,6 +108,8 @@ export const CHECK_FILES: Record<string, Check[]> = {
   "typing-keys": TYPING_KEYS,
   // The read view's cursor on a character (KEY-D14): `i` and `a` there; the editing area's, in a file of its own.
   "read-cursor": READ_CURSOR,
+  // The read view's counts, brackets, growing and text objects (KEY-D5): the editing area's, in a file of its own.
+  "reading-keys": READING_KEYS,
   "new-file": NEW_FILE,
   // The screen and navigation: panes, tabs, windows, the palette, which-key, find, replace, search, tags, the
   // explorer, settings, and the terminal's own behaviour: keys as sent, pastes, the session, resizes, signals (TT-T5).

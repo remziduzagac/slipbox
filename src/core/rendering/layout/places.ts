@@ -128,6 +128,19 @@ function lineRows(layout: Layout): LineRows {
   return out;
 }
 
+/** The first and last rows whose spans carry a place on lines `from` to `to`; null where none does. */
+export function rowsOfLines(layout: Layout, from: number, to: number): [number, number] | null {
+  const index = lineRows(layout);
+  let first = Number.POSITIVE_INFINITY;
+  let last = -1;
+  for (let line = Math.max(1, from); line <= Math.min(to, index.first.length - 1); line++) {
+    if (!index.first[line]) continue;
+    first = Math.min(first, index.first[line]! - 1);
+    last = Math.max(last, index.last[line]! - 1);
+  }
+  return last < 0 ? null : [first, last];
+}
+
 /**
  * The cell of a place (§ The cursor): the cell whose source holds it, so any place in `&amp;` is the `&` drawn from
  * it; else, on a character not drawn (a link's brackets, `**`, an escape's backslash), the next drawn cell (`next`:

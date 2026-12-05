@@ -25,8 +25,6 @@ export const DEFAULT_SOURCE_KEYS: Record<string, string> = {
   "y s": "edit.surround_add",
   "d s": "edit.surround_delete",
   "c s": "edit.surround_change",
-  // Growing the selection by syntax (EG-D7): from the cursor's word; `ctrl+space` stays the user's.
-  "alt+o": "visual.grow",
   "ctrl+/": "edit.comment_line",
   "ctrl+_": "edit.comment_line",
   // The matching bracket, as while typing (KEY-D6); the read view gets them with the character mapping (KEY-T6).

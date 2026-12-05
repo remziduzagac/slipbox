@@ -186,13 +186,13 @@ describe("the read view's keys that changed (KEY-D6), and the other way each old
     expect(ran[0]).toBe("find.replace");
   });
 
-  test("ctrl+\\ no longer splits; ctrl+w v does", async () => {
+  test("ctrl+\\ no longer splits: it goes to the matching bracket, as the read view's keys have it (KEY-T6); ctrl+w v splits", async () => {
     const { h, ran, said } = await reading();
     const windows = () => h.app.tab!.views.length;
     await h.keys("ctrl+\\");
     expect(windows()).toBe(1);
-    expect(ran).toEqual([]);
-    expect(said()).toContain("is not bound");
+    expect(ran).toEqual(["cursor.match_bracket"]);
+    expect(said()).not.toContain("is not bound");
     await h.keys("ctrl+w", "v");
     expect(windows()).toBe(2);
   });

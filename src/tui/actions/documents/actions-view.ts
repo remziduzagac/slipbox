@@ -10,6 +10,7 @@ import { bracketFrom, matchBracket } from "../../../core/documents/editing/brack
 import * as E from "../../documents/editing/editing.ts";
 import * as V from "../../shell/input/vim.ts";
 import { visualOp, visualSurround } from "./actions-edit.ts";
+import { cellOfOffset, offsetOfCell, readsByPlace } from "../../documents/editing/reading-text.ts";
 import type { ViewMode } from "../../documents/editing/lens.ts";
 
 /** Moving and viewing: the cursor's motions, scrolling, visual mode, the view's mode and the lens. */
@@ -36,16 +37,25 @@ export function viewActions(): Record<string, Run> {
     "cursor.screen_top": motion((a, v) => C.firstNonBlank(lay(a, v), a.views.screenRow(v, "top"))),
     "cursor.screen_middle": motion((a, v) => C.firstNonBlank(lay(a, v), a.views.screenRow(v, "middle"))),
     "cursor.screen_bottom": motion((a, v) => C.firstNonBlank(lay(a, v), a.views.screenRow(v, "bottom"))),
-    // % (25.3): from the bracket at the cursor, or the line's next one, to its match — the text's, so source mode's.
+    // % (25.3): from the bracket at the cursor, or the line's next one, to its match — by the text. In the read view
+    // (KEY-D5) from the character the cursor's cell draws, onto the match's cell; on a cell that maps to nothing,
+    // nothing.
     "cursor.match_bracket": (a) =>
       withView(a, (v) => {
-        if (!editable(v)) return a.message("info", "% goes by the text: in source mode (space n v) or live preview");
+        const read = !editable(v) && readsByPlace(a, v);
+        if (!editable(v) && !read)
+          return a.message("info", "% goes by the text: in source mode (space n v) or live preview");
+        const at = read ? offsetOfCell(a, v) : E.offsetOf(a, v);
+        if (at === null) return;
         const text = v.buf.source;
-        const from = bracketFrom(text, E.offsetOf(a, v));
+        const from = bracketFrom(text, at);
         if (from < 0) return a.message("info", "no bracket here or after it on the line");
         const to = matchBracket(text, from);
         if (to < 0) return a.message("info", `no ${text[from]} to match this one`);
-        E.placeAt(a, v, to);
+        if (!read) return E.placeAt(a, v, to);
+        // A bracket the read view doesn't draw (a link's): the next drawn cell (KEY-D14).
+        const cell = cellOfOffset(a, v, to, "next");
+        if (cell) extendOrMove(a, v, cell, false);
       }),
     // Jump labels (EG-D3): the words and links on screen labelled; the keys after are the labels' (labels.ts).
     "cursor.jump": (a) => a.labels.start(),
@@ -237,10 +247,13 @@ function extendOrMove(a: App, v: View, to: C.Pos, extend: boolean, keepGoal?: bo
   if (extend && v.sel && !v.visual && !v.insert && editable(v)) v.visual = "char";
 }
 
-/** A count typed before gg or G, in an editable window: that source line's first non-blank, as G. */
+/** A count typed before gg or G: that source line's first non-blank, as G; in the read view, that line (KEY-D5). Past
+ *  the note's last line, its last line, as SOURCE view goes. */
 function countedLine(a: App, v: View): C.Pos | null {
-  if (!editable(v) || !a.vim.count) return null;
-  return lastLine(a, v, V.takeCount(a));
+  if (!a.vim.count) return null;
+  if (editable(v)) return lastLine(a, v, V.takeCount(a));
+  a.placeAtLine(v, Math.min(V.takeCount(a), lines(v)));
+  return { ...v.cur };
 }
 
 /**
@@ -249,10 +262,14 @@ function countedLine(a: App, v: View): C.Pos | null {
  * would take the wrong line.)
  */
 function lastLine(a: App, v: View, upTo = Infinity): C.Pos {
-  const starts = v.buf.lineStarts();
-  const n = Math.min(upTo, Math.max(1, starts.length - (v.buf.source.endsWith("\n") ? 1 : 0)));
-  E.placeAt(a, v, (starts[n - 1] ?? 0) + /^\s*/.exec(E.lineText(v, n))![0].length);
+  const n = Math.min(upTo, lines(v));
+  E.placeAt(a, v, (v.buf.lineStarts()[n - 1] ?? 0) + /^\s*/.exec(E.lineText(v, n))![0].length);
   return { ...v.cur };
+}
+
+/** The note's lines, the empty one after a final line break not counted. */
+function lines(v: View): number {
+  return Math.max(1, v.buf.lineStarts().length - (v.buf.source.endsWith("\n") ? 1 : 0));
 }
 
 function lensStep(a: App, step: 1 | -1): void {

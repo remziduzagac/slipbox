@@ -19,6 +19,11 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   selection, a command's name typed after the palette's `'<,'>` is found: `'<,'>Toggle case`.
 - `alt+shift+home` and `alt+shift+end` select to the note's top and bottom, while you read and while you type, beside
   `ctrl+shift+home` and `ctrl+shift+end`, which Windows Terminal keeps for scrolling.
+- On a rendered note, a number before a move goes that many times: `3 j`, `5 w`, `4 g g` to the fourth line. `%`,
+  `ctrl+\` and `ctrl+shift+\` go to the matching bracket, once whatever the number before them, in SOURCE view too.
+  `alt+o` and `alt+i` grow and shrink the selection, and after `v`, `i` or `a` select a text object such as `v i w` or
+  `v a p`. They go by the note's text. On a bullet, a table's border, a picture or a diagram, a text object selects the
+  whole block.
 
 ### Changed
 
@@ -45,8 +50,7 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   - `ctrl+n` no longer makes a note: `space f n`, or `:new`.
   - `ctrl+r` finds and replaces; redo is `shift+u` or `ctrl+y`.
   - `ctrl+h` and `ctrl+backspace` no longer find and replace: `ctrl+r`, or `space / r`.
-  - `ctrl+\` no longer splits the window: `ctrl+w v`, or `space w v`. In SOURCE view and the lens, it goes to the
-    matching bracket.
+  - `ctrl+\` goes to the matching bracket, and no longer splits the window: `ctrl+w v`, or `space w v`.
 
   New in the rendered note: `alt+pagedown` / `alt+pageup` move half a page, `ctrl+c` with nothing selected copies the
   row, `f3` / `shift+f3` go to the next and previous match, `f1` opens the palette, `ctrl+shift+o` a heading of the
@@ -62,6 +66,8 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   `up`; `ctrl+c` no longer stops typing, `esc` does. A key typing doesn't use does what it does while you read, and you
   go on typing. In a terminal without the kitty keyboard protocol, `ctrl+h` deletes the character before the cursor, and
   so does `ctrl+backspace` where the terminal sends it as `ctrl+h`.
+- A selection on a rendered note takes in the note's text between its ends: in a table cell that wraps over several
+  rows, that cell's text alone, not the other columns' beside it.
 - On a rendered note, `i` and `a` open the lens with its cursor on the character yours was on, not just on its line: the
   second `i` types before it, the second `a` after it. `ctrl+k` opens SOURCE view on that character too. The cursor
   stays on its character when the window changes width, when you come back from the lens or SOURCE view, and when the
@@ -87,6 +93,8 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 - A front matter key written twice shows its last value, but its row counted as the first one's line: `space n e` from
   it opened your editor there.
 - A row starting inside inline code that runs over two lines counted as the code's first line.
+- Copying across a picture on a rendered note gave an empty line for each of the picture's rows. A picture, a diagram
+  or a code block's frame now leaves one empty line where it was.
 
 ## [0.6.0] - 2026-11-27
 

@@ -701,6 +701,7 @@ export const EDITABLE_CLIENTS = [
   "src/tui/workspace/git/views/review/mergescreen.ts",
   "src/tui/workspace/explorer/files.ts",
   "src/tui/shell/input/input.ts",
+  "src/tui/shell/input/paste.ts",
   "src/tui/shell/input/mouse.ts",
   "src/tui/app/scratch/scratch.ts",
   "src/tui/actions/documents/actions-view.ts",

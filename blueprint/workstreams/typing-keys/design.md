@@ -230,8 +230,13 @@ typing at once, its Read button disabled as today.
 (KEY-T5, KEY-T6.) **Position:** a (row, column) pair as now, and the place in the source it shows (KEY-D4): its line
 and its column in that line, read from the row's spans (design/rendering.md, below); on a cell that maps to nothing, no
 place, and the cursor behaves as today. The motions gain a count: the number typed before a move runs it that many
-times, `0` a move when no count has begun. `%` goes to the matching bracket by the text (`brackets.ts`), and lands on
-the cell its place maps to.
+times, `0` a move when no count has begun; before `g g` or `shift+g`, the note's line by that number, and `f`, `t`,
+`;` and `,` read it as in SOURCE view. `%`, `ctrl+\` and `ctrl+shift+\` go to the matching bracket by the text
+(`brackets.ts`), from the cursor's place as SOURCE view goes from its offset, and land on the cell the match's place
+maps to (snapped inward, below); on a cell that maps to nothing they do nothing. `ctrl+\` no longer splits, anywhere.
+They are the exception to a count: one before them is ignored, one jump to the match, in SOURCE view and after an
+operator too (`3 %`, `d 3 %`), not vim's line at that percentage of the file.
+These go by a Markdown note's text: a data file's read view keeps its messages pointing to SOURCE view.
 
 **Into the lens and SOURCE view** (KEY-T5): a switch of view from a rendered row keeps the cursor's place, as a row of
 the file's text keeps its character: `i`, `a` and the other editing keys, `ctrl+k` and `space n l` open the lens or
@@ -246,14 +251,23 @@ table's delimiter row) snaps inward: the cursor and a selection's start to the n
 the previous one, on the nearest line that has one when its own line has none that way (KEY-D14).
 
 **Selection:** `alt+o` / `alt+i` grow and shrink it by the text's structure (`visual.grow`, EG-D7), its ends taken to
-cells as above; text objects after `v` select by the text (`structure.ts`), and on a cell mapping to nothing select the
-block's whole rows. A selection is drawn and copied by its range in the file (KEY-D14): every visible cell whose place
-falls between its ends, so one between two places in a wrapped table cell or a records table takes in that cell's text
-alone, not the other columns' text read in between. Copying gives those cells' drawn text, as today: row by row, each
-row's trailing blanks dropped, the rows joined by line breaks. A cell slipbox draws between two selected cells of its
-row (a wikilink's ` › `) is selected with them; a selection with an end on a cell that maps to nothing, and a line-wise
-one (`shift+v`, `ctrl+l`), keep today's rows and columns (proposals, KEY-T6's). `ctrl+d` / `ctrl+u` stay for this phase
-(KEY-D6).
+cells as above. Each step grows past any node that draws no more than is selected (a list item draws what its
+paragraph does: its bullet maps to nothing). Text objects after `v` and `shift+v` select
+by the text (`structure.ts`), those taken by whole lines in SOURCE view (a section, a list item, a fenced block, a
+function) by whole rows. On a cell mapping to nothing, a text object and `alt+o` select the whole rows of the top-level
+block whose lines hold it (a list, a table, a picture, a diagram); `alt+i` from there is the cursor alone again. A
+selection is drawn and copied by its range in the file (KEY-D14): every visible cell whose place falls between its
+ends, so one between two places in a wrapped table cell or a records table takes in that cell's text alone, not the
+other columns' text read in between. Copying gives those cells' drawn text, as today: row by row, each row's trailing
+blanks dropped, the rows joined by line breaks, an empty row between two that have selected cells kept as an empty
+line, and a row of decoration (a code block's frame) left out, as is a row drawn empty for a line with text (a
+picture's own rows, a code block's closing frame). Empty rows on both sides of rows left out (a picture, a diagram, a
+code block's frame) make one gap, as many empty lines as their longest run: paragraph, diagram, paragraph copies as
+the first, one empty line, the second. Empty rows with nothing left out between them, such as two in a code block,
+stay as they are. A cell slipbox draws between two selected cells of its row (a wikilink's ` › `, a table's padding and
+inner border) is selected with them; one before the first or after the last on its row (a bullet, a table's outer
+border) isn't. A selection with an end on a cell that maps to nothing, and a line-wise one (`shift+v`, `ctrl+l`), keep
+today's rows and columns. `ctrl+d` / `ctrl+u` stay for this phase (KEY-D6).
 
 ## MODIFIED design/tui.md § Positions (plans `3.4`, `3.5`, `3.15`)
 

@@ -126,12 +126,16 @@ window's edge. [Reading](reading.md) says more.
 | previous / next argument | `[ a` / `] a` | |
 | previous / next block; in a note, fenced block | `[ o` / `] o` | |
 | the window's top / middle / bottom row | `shift+h` / `shift+m` / `shift+l` | |
-| the matching bracket (SOURCE view and the lens) | `%` | `ctrl+\`, `ctrl+shift+\` |
+| the matching bracket | `%` | `ctrl+\`, `ctrl+shift+\` |
 | onto the next / previous character you type, on the row | `f` / `shift+f` | |
 | up to the next / previous character you type | `t` / `shift+t` | |
 | the last `f` or `t` again / the other way | `;` / `,` | |
-| a line by its number | `42 g g`, `42 shift+g` (SOURCE view) | `ctrl+g`, `space / l`, `:42` |
+| a line by its number | `42 g g`, `42 shift+g` | `ctrl+g`, `space / l`, `:42` |
 | a word or a link on screen, by its label | | `s` (reading), `g w` |
+
+A number before a move goes that many times: `3 j`, `5 w`, `2 }`, but `%` goes to the matching bracket once whatever
+the number. The status bar shows the digits as you type them.
+`0` is the row's start unless a number has begun. A click drops a number typed before it.
 
 `s` (or `g w`) puts a label of one or two letters on every word of two letters or more and every link the windows of the
 tab show. Each Chinese, Japanese or Korean character counts as a word; punctuation, single letters and icons get none.
@@ -171,6 +175,8 @@ operator, they're motions: `d ] f` deletes up to the next function.
 | visual mode, by character / by whole rows (then any move selects) | `v` / `shift+v` |
 | the cursor's row, by whole rows; again, the next row too | `ctrl+l` |
 | everything, the cursor at the end | `cmd+a`; `ctrl+a` on a PC's keyboard |
+| in visual mode, select a text object ([Normal mode in source](#normal-mode-in-source)) | `i` or `a`, then the object |
+| select the word at the cursor; again, the next thing around it / back a step | `alt+o` / `alt+i` |
 | in visual mode, go to the selection's other end | `o` |
 | in visual mode, copy the selection and leave | `y` |
 | in visual mode, leave and copy nothing (the same `v` or `shift+v` too) | `esc` |
