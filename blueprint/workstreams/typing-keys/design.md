@@ -113,18 +113,19 @@ The keys the editing view's Normal mode had that the read view doesn't (KEY-D2, 
 | Mode | Owns keys | Examples |
 | --- | --- | --- |
 | typing | text, and typing's own keys; any other key goes on (KEY-D7) | the lens, SOURCE view |
-| a character | the next key, as a character, in the read view | after `f`, `t` |
+| a character | the next key, as a character | `f`, `t` while reading; a surrounding mark (KEY-D10) |
 | visual | selection keys and text objects; movement extends; the read view only | `v`, `shift+v` |
 | normal | everything else; a count before a move, in the read view | cursor, links, tabs |
 
 The other layers (overlay, filter, resize, pending, pane, floating) stay as they are. **Dispatch order:** a paste first,
 then an overlay, then a pane's filter while typing in it, then a `cmd` key with nothing of its own taken as its `ctrl`
-twin (§ Editing), then — with no sequence pending — typing's keys (the completion popup's and a snippet's first), a key
-typing doesn't own going on to the layers below; then a key awaited as a character, then — in the read view — a count
-before the rest, then resize mode's keys, then a pending sequence (so `ctrl+w h` while typing reaches the window keys,
-not the text), then the focused pane's keymap, then visual mode's, else a floating window's own keys, then the normal
-keymap. A key typing doesn't own is one with `ctrl`, `alt` or `cmd` that typing's keys don't name, or a function key;
-printable characters, `space`, `enter`, `tab`, `backspace`, `delete`, `escape` and the moves are typing's.
+twin (§ Editing), then a key awaited as a character (while typing, a surrounding mark: `escape` cancels it, and another
+key that isn't a character cancels it and goes on), then — with no sequence pending — typing's keys (the completion
+popup's and a snippet's first), a key typing doesn't own going on to the layers below; then — in the read view — a
+count before the rest, then resize mode's keys, then a pending sequence (so `ctrl+w h` while typing reaches the window
+keys, not the text), then the focused pane's keymap, then visual mode's, else a floating window's own keys, then the
+normal keymap. A key typing doesn't own is one with `ctrl`, `alt` or `cmd` that typing's keys don't name, or a function
+key; printable characters, `space`, `enter`, `tab`, `backspace`, `delete`, `escape` and the moves are typing's.
 `[keys.source]` goes: its keys are typing's own or the normal keymap's. Editing keys still do nothing in the render; the
 keys that start typing are the read view's (KEY-D3).
 
