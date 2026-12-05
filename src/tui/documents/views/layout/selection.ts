@@ -9,6 +9,8 @@ import type { Selection } from "../../../app/runtime/app.ts";
 export interface PlaceRange {
   from: Place;
   to: Place;
+  /** The column after `to`'s character's source, on its line: all of an entity or an escape drawn as one character. */
+  end: number;
 }
 
 /**
@@ -44,10 +46,17 @@ export function selectedText(layout: Layout, sel: Selection, cur: Pos, note?: st
  */
 export function selectionRange(layout: Layout, sel: Selection, cur: Pos): PlaceRange | null {
   if (sel.line) return null;
-  const a = placeOfCell(layout.lines[sel.anchor.row], sel.anchor.col);
-  const b = placeOfCell(layout.lines[cur.row], cur.col);
+  const a = cellPlace(layout.lines[sel.anchor.row], sel.anchor.col);
+  const b = cellPlace(layout.lines[cur.row], cur.col);
   if (!a || !b) return null;
-  return compare(a, b) <= 0 ? { from: a, to: b } : { from: b, to: a };
+  const [x, y] = compare(a, b) <= 0 ? [a, b] : [b, a];
+  return { from: { line: x.line, column: x.column }, to: { line: y.line, column: y.column }, end: y.end };
+}
+
+/** The place of the cell at `col` of `row`, and the column after its character's source; null for none. */
+function cellPlace(row: Line | undefined, col: number): (Place & { end: number }) | null {
+  const place = placeOfCell(row, col);
+  return place && { ...place, end: rowPlaces(row!).to[col]! };
 }
 
 /** The rows a range's cells can be on: from the first row of its first line to the last of its last. */

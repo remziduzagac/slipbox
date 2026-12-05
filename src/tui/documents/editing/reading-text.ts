@@ -78,7 +78,7 @@ function drawnEnds(app: App, view: View, from: number, to: number): [Pos, Pos] |
 }
 
 /**
- * The text a selection in the read view takes, as offsets (`to` after its last character): its range in the file where
+ * The text a selection in the read view takes, as offsets (`to` after its last character's source): its range where
  * both its ends have a place (KEY-D14); else (by whole rows, or an end on a cell that maps to nothing) from the first
  * character with a place among the cells it covers to the last. Null where it covers none, or the view isn't by places.
  */
@@ -89,24 +89,24 @@ export function selectedRange(app: App, view: View): { from: number; to: number 
   const starts = view.buf.lineStarts();
   const offset = (line: number, column: number) => Math.min(view.buf.source.length, (starts[line - 1] ?? 0) + column);
   const range = selectionRange(layout, sel, view.cur);
+  // The last character's whole source (an entity, an escape), not its first unit.
   let first = range ? offset(range.from.line, range.from.column) : Number.POSITIVE_INFINITY;
-  let last = range ? offset(range.to.line, range.to.column) : -1;
+  let end = range ? offset(range.to.line, range.end) : -1;
   if (!range) {
     const [a, b] = ordered(sel.anchor, view.cur);
     for (let r = a.row; r <= b.row; r++) {
       const row = layout.lines[r];
       if (!row) continue;
       const p = rowPlaces(row);
-      const end = sel.line || r !== b.row ? p.line.length - 1 : Math.min(b.col, p.line.length - 1);
-      for (let x = sel.line || r !== a.row ? 0 : a.col; x <= end; x++) {
+      const lastCol = sel.line || r !== b.row ? p.line.length - 1 : Math.min(b.col, p.line.length - 1);
+      for (let x = sel.line || r !== a.row ? 0 : a.col; x <= lastCol; x++) {
         if (p.line[x]! <= 0) continue;
-        const at = offset(p.line[x]!, p.from[x]!);
-        first = Math.min(first, at);
-        last = Math.max(last, at);
+        first = Math.min(first, offset(p.line[x]!, p.from[x]!));
+        end = Math.max(end, offset(p.line[x]!, p.to[x]!));
       }
     }
   }
-  return last < 0 ? null : { from: first, to: E.nextBoundary(view.buf.source, last) };
+  return end < 0 ? null : { from: first, to: end };
 }
 
 /**

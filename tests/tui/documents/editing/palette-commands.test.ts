@@ -573,6 +573,25 @@ describe.each(MODES)("from the palette on a selection in the read view, %s", (mo
     expect(r.typingOn()).toBe("one\n- two");
   });
 
+  // typos: off
+  test("the selection's last character drawn from several (an entity): carried whole, so typing over it leaves none", async () => {
+    const text = "caf&Eacute; au lait &amp;\n";
+    // By its range (v over "café"), and by its row (ctrl+l, ending on the drawn "&").
+    for (const [keys, left] of [
+      [["v", "l", "l", "l"], "x au lait &amp;\n"],
+      [["ctrl+l"], "x\n"],
+    ] as const) {
+      const r = await reading(text);
+      r.onText("caf");
+      await r.h.keys(...keys);
+      await r.pick("toggle case");
+      expect(r.typingOn()).toBe(keys.length > 1 ? "CAF&eACUTE;" : "CAF&eACUTE; AU LAIT &AMP;");
+      await r.h.keys("x");
+      expect(r.v.buf.source).toBe(left);
+    }
+  });
+  // typos: on
+
   test("the commands that act at the cursor don't carry it: no selection left to type over", async () => {
     for (const [name, id] of [
       ["delete the character", "edit.delete_char"],
