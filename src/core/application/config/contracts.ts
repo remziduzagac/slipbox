@@ -131,7 +131,7 @@ export interface Config {
     /** Delay before the popup appears for prefixes other than the leader. */
     which_key_delay_ms: number;
     /** The keyboard's conventions (KEY-D12): "pc" makes `ctrl+a` select all, "mac" keeps it the line's start; "auto"
-     *  is "mac" on macOS, else "pc". */
+     *  is "mac" on macOS and over SSH, else "pc". */
     keyboard: "auto" | "mac" | "pc";
   };
   /**

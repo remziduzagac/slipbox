@@ -22,9 +22,9 @@ the discussion's table aren't kept: the actions are named.
   a page; `ctrl+g` go to a line; `ctrl+\` and `ctrl+shift+\` the matching bracket.
 - **Selecting:** `shift` with a move selects as far as it moves (KEY-D6): `ctrl+shift+left` / `ctrl+shift+right` to the
   row's ends (by word, `alt+shift+left` / `alt+shift+right`), `ctrl+shift+up` / `ctrl+shift+down` to the note's top and
-  bottom, `alt+shift+up` / `alt+shift+down` by paragraph; `ctrl+l` the line; `alt+o` / `alt+i` grow and shrink by the
-  text's structure;
-  select all (KEY-D12).
+  bottom, as `ctrl+shift+home` / `ctrl+shift+end` and `alt+shift+home` / `alt+shift+end` (Windows Terminal keeps the
+  `ctrl+shift` pair for its scrolling), `alt+shift+up` / `alt+shift+down` by paragraph; `ctrl+l` the line; `alt+o` /
+  `alt+i` grow and shrink by the text's structure; select all (KEY-D12).
 - **Editing:** `ctrl+d` and `ctrl+delete` delete to the line's end; `ctrl+backspace` to its start, as `ctrl+u` does;
   `alt+delete` the word after; `ctrl+enter` / `ctrl+shift+enter` open a line below and above; `tab` / `shift+tab` indent
   and outdent the selection, and `ctrl+]` indents it, or the line with nothing selected; `ctrl+/` comments the
@@ -32,8 +32,16 @@ the discussion's table aren't kept: the actions are named.
 - **The clipboard:** with nothing selected, `ctrl+c` copies the line and `ctrl+x` cuts it.
 - **Finding:** `ctrl+f` find, `ctrl+r` find and replace, `f3` / `shift+f3` the next and previous match.
 - **Completing:** `ctrl+n` and `alt+/` open the suggestions the list shows by itself, when it hasn't opened; where
-  nothing would open by itself, the open files' words, as `ctrl+n` offers today; in the list, the
-  arrows move, and `ctrl+n` / `alt+/` step to the next, back to the first after the last; `escape` closes it.
+  nothing would open by itself, the open files' words, as `ctrl+n` offers today. Where a language server has the file
+  open and offers nothing for them (no answer, no items, or none the word typed keeps), the open files' words too, as VS
+  Code falls back to its word list; and the same when no answer has come within a second (a request may take ten), the
+  late answer then dropped where they open: it never replaces a list that's showing. Where no word fits what's typed,
+  that's said, and the server's answer is still shown when it comes; empty, nothing more is said. Their ask stands while
+  typing is in the word it was made for: typing on in it leaves the answer, or the words, to be for what's typed by
+  then, no pause's ask in its place; after `escape`, a move and typing again, neither opens there. A list the server's
+  answer would open by itself, after a pause or a trigger character, waits for that answer as before, and closes
+  silently when it's empty. In the list, the arrows move, and `ctrl+n` / `alt+/` step to the next, back to the first
+  after the last; `escape` closes it.
 - **Code:** `f12` the definition, `shift+f12` the references, `f2` rename, `ctrl+.` and `alt+.` the code actions,
   `alt+shift+f` format the file, `f8` / `shift+f8` the next and previous problem.
 - **Everything else:** `ctrl+p` the switcher, `ctrl+shift+p` and `f1` the palette, `ctrl+shift+o` a heading of the note,
@@ -174,7 +182,9 @@ by character, from the first row's start to the last row's end. `cmd+a` runs it,
 `[input] keyboard` is `"pc"`: the normal keymap's defaults bind it, and typing passes it on to them. Its `shift` pair,
 `ctrl+shift+a`, is then no move's: the keymap's defaults leave it out, and typing passes it on. With `"mac"`, `ctrl+a`
 is the line's start (D128), and `ctrl+shift+a` selects to it. The default, `"auto"`, is `"mac"` when slipbox runs on
-macOS, else `"pc"`; a Linux machine or VM reached from a Mac sets `"mac"`. A change to it takes effect with the config's
+macOS or over SSH (`SSH_CONNECTION`, `SSH_CLIENT` or `SSH_TTY` set, as slipbox tells SSH elsewhere: the host then says
+nothing of the keyboard), else `"pc"`; a PC reaching slipbox over SSH sets `"pc"` for `ctrl+a` to select all, and until
+then has `cmd+a`, the palette and `ctrl+home` then `shift+ctrl+end`. A change to it takes effect with the config's
 reload.
 
 **`cmd` keys** (KEY-D11, KEY-T2): each `ctrl` key of the keymaps (the normal one, and a pane's, visual and source

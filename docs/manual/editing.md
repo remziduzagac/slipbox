@@ -295,7 +295,7 @@ such as an arrow or `ctrl+s`, cancels too, and does what it does. The cursor, an
 | `alt+shift+left` and `alt+shift+right` | A word |
 | `alt+shift+up` and `alt+shift+down` | A paragraph |
 | `shift+home` and `shift+end`, `ctrl+shift+left` and `ctrl+shift+right` | To the line's start and end |
-| `ctrl+shift+up` and `ctrl+shift+down` | To the note's start and end |
+| `ctrl+shift+up` and `ctrl+shift+down`, `alt+shift+home` and `alt+shift+end` | To the note's start and end |
 | `shift+pageup` and `shift+pagedown` | A page |
 
 Then:
@@ -630,7 +630,8 @@ From the command line, `slipbox task inbox.md` lists a note's tasks. `slipbox ta
 
 While you type, `ctrl+n` or `alt+/` shows the list of completions that shows by itself as you type: in a link's
 target, the files it could reach; in code, the language server's. Anywhere else, it completes the word you are typing
-from the words in your open files.
+from the words in your open files, and so it does in code when the language server has nothing to offer, or hasn't
+answered within a second.
 
 A list shows under the cursor. While it shows:
 

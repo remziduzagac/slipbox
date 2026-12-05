@@ -165,6 +165,7 @@ operator, they're motions: `d ] f` deletes up to the next function.
 | … the same, as a Mac terminal sends it | `ctrl+shift+a` (on a Mac's keyboard) / `ctrl+shift+e` |
 | … by paragraph | `alt+shift+up` / `alt+shift+down` |
 | … to the note's top / bottom | `ctrl+shift+home` / `ctrl+shift+end`, `ctrl+shift+up` / `ctrl+shift+down` |
+| … the same, where the terminal keeps those (Windows Terminal) | `alt+shift+home` / `alt+shift+end` |
 | … the same, with `cmd` | `shift+cmd+up` / `shift+cmd+down` |
 | … by page | `shift+pageup` / `shift+pagedown` |
 | visual mode, by character / by whole rows (then any move selects) | `v` / `shift+v` |
@@ -726,7 +727,8 @@ Completion shows under the cursor as you type. It offers:
 - the open files' words, after `ctrl+n` or `alt+/` where nothing else would show
 
 `ctrl+n` and `alt+/` show the list when it hasn't shown by itself: in a link's target, the files to link to; in a code
-file, its language server's completions.
+file, its language server's completions, or the open files' words when it has none or hasn't answered within a
+second.
 
 While it shows, these keys are its own:
 
@@ -1300,8 +1302,8 @@ Where a `cmd` key doesn't arrive, its `ctrl` key does.
 
 **A Mac's keyboard or a PC's.** On a PC's keyboard, `ctrl+a` selects everything, as in any PC app. On a Mac's, it goes
 to the line's start, since many Mac terminals send it for `cmd+left`, and `cmd+a` selects everything. slipbox takes a
-Mac's keyboard when it runs on macOS, and a PC's otherwise. On a Linux machine you reach from a Mac, say so with
-[`input.keyboard = "mac"`](configuration.md).
+Mac's keyboard when it runs on macOS or you reach it over SSH, and a PC's otherwise. From a PC over SSH, say so with
+[`input.keyboard = "pc"`](configuration.md).
 
 **Same key, two names.**
 

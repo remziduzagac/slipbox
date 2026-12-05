@@ -144,8 +144,11 @@ export function typingOwns(key: string, keyboard: "mac" | "pc"): boolean {
 /** A key that selects while typing: one of typing's moves with `shift` added (`shift+left`, `ctrl+shift+right`,
  *  `shift+end`, `shift+pagedown`), as the move without it; null for any other key. Not alt+b / alt+f with it: they're
  *  what a Mac's terminal sends for option+← / option+→, which with shift it sends as alt+shift+arrows; and
- *  alt+shift+f formats (KEY-D6). */
+ *  alt+shift+f formats (KEY-D6). alt+shift+home / end select to the note's top and bottom, as ctrl+shift+home / end:
+ *  Windows Terminal keeps those for its scrolling. */
 export function selectingMove(key: string): string | null {
+  const note = NOTE_ENDS[key];
+  if (note) return note;
   if (!/(^|\+)shift\+/.test(key) || BRACKET_KEYS.has(key)) return null;
   const move = key.replace(/(^|\+)shift\+/, "$1");
   return MOVING.has(move) || (WORD_KEYS[move] && move !== "alt+b" && move !== "alt+f") ? move : null;
@@ -221,6 +224,9 @@ function selectionKey(app: App, view: View, key: string): boolean {
   else view.sel = null;
   return false;
 }
+
+/** The note's top and bottom selected with `alt+shift`, beside `ctrl+shift` (KEY-D6). */
+const NOTE_ENDS: Record<string, string> = { "alt+shift+home": "ctrl+home", "alt+shift+end": "ctrl+end" };
 
 /** Typing, by words: alt+← / alt+→ (macOS's option+arrows), alt+b / alt+f (what its terminals send); ctrl+← / ctrl+→
  *  go to the line's ends (KEY-D6). */

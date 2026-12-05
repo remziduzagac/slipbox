@@ -239,6 +239,33 @@ describe("select all and the keyboard setting (KEY-D12)", () => {
     expect(keyboardOf("pc", "darwin")).toBe("pc");
   });
 
+  test('"auto" over SSH is a Mac\'s: the host says nothing of the keyboard; "pc" set by hand stays a PC\'s', () => {
+    const ssh = { SSH_CONNECTION: "192.0.2.1 50000 192.0.2.2 22" };
+    expect(keyboardOf("auto", "linux", ssh)).toBe("mac");
+    expect(keyboardOf("auto", "win32", ssh)).toBe("mac");
+    expect(keyboardOf("auto", "linux", {})).toBe("pc");
+    expect(keyboardOf("pc", "linux", ssh)).toBe("pc");
+    expect(keyboardOf("mac", "linux", {})).toBe("mac");
+  });
+
+  test('over SSH with "auto", ctrl+a is the line\'s start, in the read view and while typing', async () => {
+    process.env.SSH_CONNECTION = "192.0.2.1 50000 192.0.2.2 22";
+    try {
+      const { h, v, ran, typeAt, selected } = await app((c) => (c.input.keyboard = "auto"));
+      expect(h.app.settings.keyboard).toBe("mac");
+      await h.keys("j", "j", "l", "l");
+      await h.keys(sent(CTRL_A));
+      expect(ran.at(-1)).toBe("cursor.line_start");
+      await typeAt("second line");
+      placeAt(h.app, v, v.buf.source.indexOf("second line") + 8, true);
+      await h.keys(sent(CTRL_A));
+      expect(offsetOf(h.app, v)).toBe(v.buf.source.indexOf("second line"));
+      expect(selected()).toBeNull();
+    } finally {
+      delete process.env.SSH_CONNECTION;
+    }
+  });
+
   test('ctrl+a is the line\'s start with "mac", in the read view and while typing', async () => {
     const { h, v, ran, typeAt, selected } = await app((c) => (c.input.keyboard = "mac"));
     await h.keys("j", "j", "l", "l");

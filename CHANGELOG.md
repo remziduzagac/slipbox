@@ -17,12 +17,15 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   **Move line down** move the selected lines and keep them selected, and **Delete the surrounding marks** and **Change
   the surrounding marks** ask for the mark next, around the cursor or the whole selection; `esc` cancels. From a
   selection, a command's name typed after the palette's `'<,'>` is found: `'<,'>Toggle case`.
+- `alt+shift+home` and `alt+shift+end` select to the note's top and bottom, while you read and while you type, beside
+  `ctrl+shift+home` and `ctrl+shift+end`, which Windows Terminal keeps for scrolling.
 
 ### Changed
 
 - **Breaking:** off macOS, `ctrl+a` selects everything, in the rendered note and while you type; it went to the row's
-  start, and `ctrl+shift+a` no longer selects to it. To keep both, set `input.keyboard = "mac"`, as on a Linux machine
-  you reach from a Mac. The row's start is also `home`, or `ctrl+left`.
+  start, and `ctrl+shift+a` no longer selects to it. To keep both, set `input.keyboard = "mac"`. Over SSH, `ctrl+a`
+  stays the row's start, as the host can't tell the keyboard: from a PC, set `input.keyboard = "pc"`. The row's start is
+  also `home`, or `ctrl+left`.
 - **Breaking:** a key means the same while you read and while you type, and typing has a desktop editor's keys. Your
   own key bindings stay yours: `[keys]` in your configuration binds an old key back. In the rendered note, the keys
   that changed, and the other way to what each did:
@@ -54,10 +57,11 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   `ctrl+backspace` deletes to the line's start, as `ctrl+u` does, `ctrl+d` and `ctrl+delete` to its end, `alt+delete`
   the word after; `ctrl+enter` / `ctrl+shift+enter` open a line below and above; with nothing selected, `ctrl+c` /
   `ctrl+x` copy and cut the line and `ctrl+v` puts it back above the cursor's line; `ctrl+l` selects the line; `tab`,
-  `shift+tab` and `ctrl+/` act on the selected lines; `ctrl+n` and `alt+/` open the completions; `ctrl+p` opens the
-  switcher, and the previous completion is `up`; `ctrl+c` no longer stops typing, `esc` does. A key typing doesn't use
-  does what it does while you read, and you go on typing. In a terminal without the kitty keyboard protocol, `ctrl+h`
-  deletes the character before the cursor, and so does `ctrl+backspace` where the terminal sends it as `ctrl+h`.
+  `shift+tab` and `ctrl+/` act on the selected lines; `ctrl+n` and `alt+/` open the completions, the open files' words
+  where a language server has none or takes over a second; `ctrl+p` opens the switcher, and the previous completion is
+  `up`; `ctrl+c` no longer stops typing, `esc` does. A key typing doesn't use does what it does while you read, and you
+  go on typing. In a terminal without the kitty keyboard protocol, `ctrl+h` deletes the character before the cursor, and
+  so does `ctrl+backspace` where the terminal sends it as `ctrl+h`.
 
 ### Fixed
 

@@ -31,6 +31,28 @@ describe("selection", () => {
     await h.keys("escape", "0", "shift+ctrl+right", "ctrl+c");
     expect(h.copied.at(-1)).toBe("Back to index and on to beta.");
   });
+  test("Normal mode in SOURCE view: alt+shift+end / home go to the note's ends selecting, as ctrl+shift+end / home", async () => {
+    const root = makeVault();
+    writeFileSync(join(root, "s.md"), "# Top\n\nalpha beta gamma\n\nlast line\n");
+    const h = await harness({ root, open: "s.md" });
+    const v = h.app.view!;
+    await h.keys("space", "n", "v");
+    expect([v.source, !!v.insert]).toEqual([true, false]);
+    for (const [ctrl, alt] of [
+      ["ctrl+shift+end", "alt+shift+end"],
+      ["ctrl+shift+home", "alt+shift+home"],
+    ]) {
+      await h.app.run("cursor.goto_line 3");
+      await h.keys("w", ctrl!);
+      const want = [{ ...v.cur }, v.visual, h.app.views.selectionText(v)];
+      expect(v.cur.row).toBe(ctrl === "ctrl+shift+end" ? 4 : 0);
+      await h.keys("escape");
+      await h.app.run("cursor.goto_line 3");
+      await h.keys("w", alt!);
+      expect([alt, { ...v.cur }, v.visual, h.app.views.selectionText(v)]).toEqual([alt, ...want]);
+      await h.keys("escape");
+    }
+  });
   test("a shift selection in source mode or the lens: backspace and delete delete it, as a desktop editor's", async () => {
     const root = makeVault();
     writeFileSync(join(root, "s.md"), "alpha beta gamma\n");

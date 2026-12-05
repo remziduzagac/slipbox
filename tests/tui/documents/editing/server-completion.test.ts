@@ -192,6 +192,126 @@ describe("completion while typing (19.16)", () => {
     await h.app.languages.servers!.stopAll();
   });
 
+  test("ctrl+n and alt+/ where the server offers nothing: the open files' words; an ask by itself closes silently", async () => {
+    const words = (h: Harness) => (h.app.completion?.words ? shown(h) : []);
+    for (const [marker, key] of [
+      ["EMPTY", "ctrl+n"],
+      ["NOANSWER", "alt+/"],
+    ] as const) {
+      const root = makeVault();
+      writeFileSync(join(root, "a.fk"), `${marker} alpha alpine\n`);
+      const h = await harness({ root, open: "a.fk", config: served });
+      await ready(h);
+      // A word begun asks by itself after a pause: nothing comes, nothing opens, nothing's said.
+      const said = h.app.messages.length;
+      await h.keys("o", "a", "l");
+      await Bun.sleep(400);
+      expect([marker, h.app.completion, h.app.messages.length]).toEqual([marker, null, said]);
+      await h.keys(key);
+      expect(await until(() => words(h).length > 0)).toBe(true);
+      expect([marker, words(h)]).toEqual([marker, ["alpha", "alpine"]]);
+      // A word found nowhere: said, as without a server.
+      await h.keys("escape", "o", "q", "q", key);
+      expect(await until(() => h.app.messages.at(-1)?.text === "no word in the open files starts with qq")).toBe(true);
+      await h.app.languages.servers!.stopAll();
+    }
+    // Items, none of them the word typed keeps: the words too (the server offers words of three letters or more).
+    const root = makeVault();
+    writeFileSync(join(root, "a.fk"), "alpha beta qx\n");
+    const h = await harness({ root, open: "a.fk", config: served });
+    await ready(h);
+    await h.keys("o", "q", "ctrl+n");
+    expect(await until(() => words(h).length > 0)).toBe(true);
+    expect(words(h)).toEqual(["qx"]);
+    await h.app.languages.servers!.stopAll();
+  });
+
+  test("ctrl+n waits a second for the server, then the open files' words, its late answer dropped; by itself it waits", async () => {
+    const words = (h: Harness) => (h.app.completion?.words ? shown(h) : []);
+    const root = makeVault();
+    // The server answers in a second and a half.
+    writeFileSync(join(root, "a.fk"), "OVERASECOND alpha alpine\n");
+    const h = await harness({ root, open: "a.fk", config: served });
+    await ready(h);
+    // A word begun asks by itself: its list waits for the answer, however late.
+    await h.keys("o", "a", "l");
+    await Bun.sleep(1000);
+    expect(h.app.completion).toBeNull();
+    expect(await until(() => shown(h).length > 0, 5000)).toBe(true);
+    expect([h.app.completion?.words, shown(h)]).toEqual([undefined, ["alpha", "alpine"]]);
+    // ctrl+n asks too: nothing before a second, then the words, and the server's answer coming after leaves them.
+    await h.keys("escape", "o", "a", "l", "ctrl+n");
+    await Bun.sleep(300);
+    expect(h.app.completion).toBeNull();
+    expect(await until(() => words(h).length > 0, 5000)).toBe(true);
+    expect(words(h)).toEqual(["alpha", "alpine"]);
+    await Bun.sleep(1500);
+    expect([h.app.completion?.words, words(h)]).toEqual([true, ["alpha", "alpine"]]);
+    await h.keys("escape");
+    await h.app.languages.servers!.stopAll();
+  });
+
+  test("ctrl+n's second passed with no word for what's typed: said, and the server's answer still shown when it comes", async () => {
+    const root = makeVault();
+    // The server answers in a second and a half, with the file's words: the one typed among them, which the open files'
+    // words leave out (it's the one being completed).
+    writeFileSync(join(root, "a.fk"), "OVERASECOND alpha\n");
+    const h = await harness({ root, open: "a.fk", config: served });
+    await ready(h);
+    await h.keys("o", "z", "q", "x", "ctrl+n");
+    expect(await until(() => h.app.messages.at(-1)?.text === "no word in the open files starts with zqx", 5000)).toBe(
+      true,
+    );
+    expect(h.app.completion).toBeNull();
+    expect(await until(() => shown(h).length > 0, 5000)).toBe(true);
+    expect([h.app.completion?.words, shown(h)]).toEqual([undefined, ["zqx"]]);
+    await h.keys("escape");
+    await h.app.languages.servers!.stopAll();
+    // Its answer empty when it comes: nothing more, the words not looked for, nor said, again.
+    const empty = makeVault();
+    writeFileSync(join(empty, "a.fk"), "OVERASECOND EMPTY alpha\n");
+    const e = await harness({ root: empty, open: "a.fk", config: served });
+    await ready(e);
+    await e.keys("o", "z", "q", "x", "ctrl+n");
+    expect(await until(() => e.app.messages.at(-1)?.text === "no word in the open files starts with zqx", 5000)).toBe(
+      true,
+    );
+    const said = e.app.messages.length;
+    await Bun.sleep(1200);
+    expect([e.app.completion, e.app.messages.length]).toEqual([null, said]);
+    await e.app.languages.servers!.stopAll();
+  });
+
+  test("ctrl+n, then esc, a move and typing again within the second: no words there, nor the server's answer", async () => {
+    const root = makeVault();
+    writeFileSync(join(root, "a.fk"), "OVERASECOND alpha alpine\nsecond line\n");
+    const h = await harness({ root, open: "a.fk", config: served });
+    await ready(h);
+    await h.keys("A", "space", "a", "l", "ctrl+n", "escape", "j", "i");
+    expect(h.app.view!.insert).toBe(true);
+    // Past the second, then past the server's answer: nothing opened on the line typing went on at.
+    await Bun.sleep(1200);
+    expect(h.app.completion).toBeNull();
+    await Bun.sleep(800);
+    expect(h.app.completion).toBeNull();
+    await h.keys("escape");
+    await h.app.languages.servers!.stopAll();
+  });
+
+  test("ctrl+n, then the word typed on before the answer: the keys' ask answers for it, its words where it has none", async () => {
+    const words = (h: Harness) => (h.app.completion?.words ? shown(h) : []);
+    const root = makeVault();
+    // The server answers nothing, 300 ms late: after the next letter, and the pause's ask that letter would make.
+    writeFileSync(join(root, "a.fk"), "SLOW EMPTY alpha alpine\n");
+    const h = await harness({ root, open: "a.fk", config: served });
+    await ready(h);
+    await h.keys("o", "a", "ctrl+n", "l");
+    expect(await until(() => words(h).length > 0, 3000)).toBe(true);
+    expect(words(h)).toEqual(["alpha", "alpine"]);
+    await h.keys("escape");
+    await h.app.languages.servers!.stopAll();
+  });
+
   test("the last ask's answer stands: a pause's ask gives way to a trigger's, an older answer arriving late is dropped", async () => {
     const root = makeVault();
     writeFileSync(join(root, "a.fk"), "SLOW start\n");

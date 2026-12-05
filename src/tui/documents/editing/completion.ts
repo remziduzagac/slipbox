@@ -6,7 +6,7 @@
 // their path as shown (21.9) and their full path; the one picked written as the root's convention writes it
 // (21.5) — a markdown link's path as its path and extension say, a wikilink's (`[[`) by name or path.
 // ctrl+n / alt+/ with no popup open the list that opens by itself there, or else a word from the open files' words,
-// no server asked (25.5, KEY-D6).
+// no server asked (25.5, KEY-D6); where a server answers them with nothing, the open files' words.
 
 import { pathToFileURL } from "node:url";
 import type { CompletionItem, CompletionList, SignatureHelp, TextEdit } from "vscode-languageserver-protocol";
@@ -59,6 +59,8 @@ export function completionKey(app: App, view: View, key: string): boolean {
 let timer: ReturnType<typeof setTimeout> | null = null;
 /** Each ask's number: an answer to an older one than the last is dropped. */
 let asked = 0;
+/** ctrl+n / alt+/'s ask under way: its number, and the word it was made for. */
+let keysAsk: { mine: number; view: View; from: number } | null = null;
 /** Each signature help ask's number, likewise — and `)` closing it drops the answer on its way. An answer for an
  *  older text stands (the server's for the text at the `(`, the argument typed since): only the last ask's counts. */
 let signatureAsked = 0;
@@ -80,8 +82,6 @@ const WORDS = /[\p{L}\p{N}_$]{2,}/gu;
  * no word has closes it.
  */
 function completeWords(app: App, view: View): void {
-  // Asked for these: a server's ask waiting on a pause, or its answer on the way, would put its own in their place.
-  dropAsk();
   const src = view.buf.source;
   const at = offsetOf(app, view);
   const from = wordStart(src, at);
@@ -105,7 +105,10 @@ function completeWords(app: App, view: View): void {
   const c: CompletionState = { view, from, items, shown: [], selected: 0, incomplete: false, words: true };
   app.completion = c;
   narrow(app, c);
-  if (!app.completion)
+  // Shown: a server's ask waiting on a pause, or its answer on the way, would put its own in their place. None: a
+  // server's answer still to come is still welcome (ctrl+n's after its second's wait).
+  if (app.completion) dropAsk();
+  else
     app.message(
       "info",
       from < at ? `no word in the open files starts with ${src.slice(from, at)}` : "no words in the open files",
@@ -151,6 +154,9 @@ export function afterInsertKey(app: App, view: View, key: string): void {
       return;
     }
     if (c && c.view === view && c.from === from && !c.incomplete) return narrow(app, c);
+    // ctrl+n's ask under way for this word answers for what's typed since, or its words do: a pause's ask in its place
+    // would close silently on nothing.
+    if (keysAsk?.mine === asked && keysAsk.view === view && keysAsk.from === from) return;
     // A word begun: asked once typing pauses, not per key.
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
@@ -208,7 +214,8 @@ function linkList(app: App, view: View): boolean {
 
 /**
  * ctrl+n / alt+/ while typing with no popup (KEY-D6): the list that opens by itself, opened now — a link's targets in
- * a note, the language server's in a file one serves — else the open files' words (25.5).
+ * a note, the language server's in a file one serves, the open files' words where it offers nothing — else the open
+ * files' words (25.5).
  */
 export function openSuggestions(app: App, view: View): void {
   view.sel = null;
@@ -216,7 +223,7 @@ export function openSuggestions(app: App, view: View): void {
     if (!app.completion?.shown.length) app.message("info", "no file to link to starts so");
     return;
   }
-  if (app.languages.servers?.isOpen(view.buf.abs)) return void ask(app, view, null);
+  if (app.languages.servers?.isOpen(view.buf.abs)) return void ask(app, view, null, true);
   completeWords(app, view);
 }
 
@@ -229,19 +236,48 @@ export function afterPaste(app: App): void {
   app.completion = null;
 }
 
-/** Asked of the file's servers: what goes at the cursor (`trigger`, the character that asked). */
-async function ask(app: App, view: View, trigger: string | null): Promise<void> {
+/** How long ctrl+n / alt+/ wait for a server's answer before the open files' words (a request may take ten seconds). */
+const KEYS_WAIT_MS = 1000;
+
+/**
+ * Asked of the file's servers: what goes at the cursor (`trigger`, the character that asked). `byKeys`: asked for with
+ * ctrl+n / alt+/, where nothing offered (no answer, no items, none the word typed keeps) gives the open files' words in
+ * its place, as VS Code falls back to its word list, and so does no answer within a second, the late one then dropped
+ * where they opened (none for the word typed, its answer is still awaited, and the words not offered twice); an ask
+ * that opened by itself waits for its answer, and closes on nothing, saying nothing.
+ */
+async function ask(app: App, view: View, trigger: string | null, byKeys = false): Promise<void> {
   const s = app.languages.servers!;
   // This ask stands for any waiting: a word's pause then a `.` asks once, for the `.`.
   if (timer) clearTimeout(timer);
   timer = null;
   const mine = ++asked;
+  // The keys' ask stands while typing is in the word it was made for: not after `esc`, a move and typing again.
+  const from = wordStart(view.buf.source, offsetOf(app, view));
+  const stands = () =>
+    view.insert &&
+    app.view === view &&
+    mine === asked &&
+    (!byKeys || wordStart(view.buf.source, offsetOf(app, view)) === from);
+  if (byKeys) keysAsk = { mine, view, from };
   app.languages.sync(view.buf);
   const params = {
     textDocument: { uri: pathToFileURL(view.buf.abs).href },
     position: app.languages.position(view),
     context: trigger ? { triggerKind: 2, triggerCharacter: trigger } : { triggerKind: 1 },
   };
+  // The keys' ask waits a second: then the words, which drop the answer on its way where they open (it never replaces
+  // them); where they don't, it's still awaited.
+  let tried = false;
+  const wait = byKeys
+    ? setTimeout(() => {
+        if (!stands()) return;
+        tried = true;
+        completeWords(app, view);
+        app.host.requestRender();
+      }, KEYS_WAIT_MS)
+    : null;
+  (wait as { unref?: () => void } | null)?.unref?.();
   const r = await s.request<CompletionItem[] | CompletionList>(
     view.buf.abs,
     "textDocument/completion",
@@ -249,22 +285,24 @@ async function ask(app: App, view: View, trigger: string | null): Promise<void> 
     "completionProvider",
     "completion",
   );
-  if (!view.insert || app.view !== view || mine !== asked) return;
+  if (wait) clearTimeout(wait);
+  if (keysAsk?.mine === mine) keysAsk = null;
+  if (!stands()) return;
   const list = r ? (Array.isArray(r.result) ? { items: r.result, isIncomplete: false } : r.result) : null;
-  if (!list?.items.length) {
-    app.completion = null;
-    return app.host.requestRender();
+  app.completion = null;
+  if (list?.items.length) {
+    const at = offsetOf(app, view);
+    app.completion = {
+      view,
+      from: wordStart(view.buf.source, at),
+      items: list.items,
+      shown: [],
+      selected: 0,
+      incomplete: list.isIncomplete,
+    };
+    narrow(app, app.completion);
   }
-  const at = offsetOf(app, view);
-  app.completion = {
-    view,
-    from: wordStart(view.buf.source, at),
-    items: list.items,
-    shown: [],
-    selected: 0,
-    incomplete: list.isIncomplete,
-  };
-  narrow(app, app.completion);
+  if (!app.completion && byKeys && !tried) completeWords(app, view);
   app.host.requestRender();
 }
 

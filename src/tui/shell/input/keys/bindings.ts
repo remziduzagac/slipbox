@@ -1,4 +1,6 @@
 // Reading movement and command bindings; window/tab additions retain their original ordered mutations.
+import { overSsh } from "../../../../core/application/distribution/report.ts";
+
 /** Movement commands: bound plain to move, and with `shift+` (or in visual mode) to extend. */
 const MOVES: [id: string, keys: string[], extendKeys: string[]][] = [
   ["cursor.left", ["h", "left"], ["shift+left"]],
@@ -24,11 +26,16 @@ const MOVES: [id: string, keys: string[], extendKeys: string[]][] = [
     ["shift+end", "shift+cmd+right", "shift+ctrl+e", "shift+ctrl+right"],
   ],
   ["cursor.first_nonblank", ["^"], []],
-  ["cursor.top", ["g g", "ctrl+home", "cmd+up", "ctrl+up"], ["shift+ctrl+home", "shift+cmd+up", "shift+ctrl+up"]],
+  // alt+shift+home / end select to them too: Windows Terminal keeps ctrl+shift+home / end for its scrolling (KEY-D6).
+  [
+    "cursor.top",
+    ["g g", "ctrl+home", "cmd+up", "ctrl+up"],
+    ["shift+ctrl+home", "shift+alt+home", "shift+cmd+up", "shift+ctrl+up"],
+  ],
   [
     "cursor.bottom",
     ["shift+g", "ctrl+end", "cmd+down", "ctrl+down"],
-    ["shift+ctrl+end", "shift+cmd+down", "shift+ctrl+down"],
+    ["shift+ctrl+end", "shift+alt+end", "shift+cmd+down", "shift+ctrl+down"],
   ],
   ["cursor.heading_prev", ["[ ["], []],
   ["cursor.heading_next", ["] ]"], []],
@@ -405,10 +412,17 @@ for (let i = 1; i <= 9; i++) {
   DEFAULT_KEYS[`alt+${i}`] = `tab.goto ${i}`; // VS Code's (and browsers' on Linux)
 }
 
-/** The keyboard whose conventions the keys follow (KEY-D12): `[input] keyboard`, its "auto" a Mac's on macOS. */
-export function keyboardOf(setting: string, platform: string = process.platform): "mac" | "pc" {
+/**
+ * The keyboard whose conventions the keys follow (KEY-D12): `[input] keyboard`, its "auto" a Mac's on macOS and over
+ * SSH, where the host says nothing of the keyboard (`ctrl+a` the row's start then, until "pc" is set), a PC's elsewhere.
+ */
+export function keyboardOf(
+  setting: string,
+  platform: string = process.platform,
+  env: Record<string, string | undefined> = process.env,
+): "mac" | "pc" {
   if (setting === "mac" || setting === "pc") return setting;
-  return platform === "darwin" ? "mac" : "pc";
+  return platform === "darwin" || overSsh(env) ? "mac" : "pc";
 }
 
 /** The normal keymap's defaults for a keyboard: on a PC's, `ctrl+a` selects all, and its `shift` pair is no move's; on a
