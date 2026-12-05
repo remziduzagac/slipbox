@@ -124,6 +124,11 @@ across a lens's every opening.
 > on the last character with a place: an end on a cell that maps to nothing stands for the nearest one inside it that
 > has one.
 
+> **Amended (2026-12-05), from the review of those fixes:** selecting to the note's top (`ctrl+shift+home`,
+> `alt+shift+home`, `ctrl+shift+up`, `shift+cmd+up`) does the same at its start: onto the first row's first character
+> with a place, past a heading's bar, or onto the first row where it has none (a table's border), the selection's range
+> starting on the text. From a heading's bar, it went by rows and copied the bar.
+
 ## KEY-D7: While typing, a key typing doesn't use goes on to the normal keys (2026-12-01)
 
 **Decision:** Typing owns printable characters and its own keys (DF-D15 and KEY-D6's); every other key goes on to the

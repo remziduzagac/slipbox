@@ -29,18 +29,10 @@ export function viewActions(): Record<string, Run> {
     "cursor.line_start": motion((a, v) => C.lineStart(lay(a, v), v.cur)),
     "cursor.line_end": motion((a, v) => C.lineEnd(lay(a, v), v.cur)),
     "cursor.first_nonblank": motion((a, v) => C.firstNonBlank(lay(a, v), v.cur)),
-    // gg and G; with a count in source mode (3gg, 5G), that line of the note, as vim.
-    "cursor.top": motion((a, v) => countedLine(a, v) ?? C.top(lay(a, v))),
-    // G goes to the last row's first character; selecting to the note's bottom (ctrl+shift+end) in the read view, onto
-    // the last row, the selection ending on the text (KEY-D14).
-    "cursor.bottom": (a, arg) =>
-      withView(a, (v) => {
-        const extend = arg === "extend";
-        const edge = extend && !editable(v) && readsByPlace(a, v) ? edgeCell(lay(a, v), "bottom") : null;
-        const to = edge ?? countedLine(a, v) ?? (editable(v) ? lastLine(a, v) : C.bottom(lay(a, v)));
-        extendOrMove(a, v, to, extend);
-        if (edge && v.sel) v.sel.inward = true;
-      }),
+    // gg and G; with a count in source mode (3gg, 5G), that line of the note, as vim. Selecting to the note's top or
+    // bottom (ctrl+shift+home / end) in the read view: onto the first or last row, the selection on the text (KEY-D14).
+    "cursor.top": (a, arg) => withView(a, (v) => toEdge(a, v, "top", arg === "extend")),
+    "cursor.bottom": (a, arg) => withView(a, (v) => toEdge(a, v, "bottom", arg === "extend")),
     "cursor.heading_prev": motion((a, v) => C.headingPrev(lay(a, v), v.cur)),
     "cursor.heading_next": motion((a, v) => C.headingNext(lay(a, v), v.cur)),
     "cursor.paragraph_prev": motion((a, v) => C.paragraphPrev(lay(a, v), v.cur)),
@@ -259,6 +251,20 @@ function motion(target: (a: App, v: View) => C.Pos, opts: { keepGoal?: boolean }
 function extendOrMove(a: App, v: View, to: C.Pos, extend: boolean, keepGoal?: boolean): void {
   a.moveCursor(v, to, { extend, keepGoal });
   if (extend && v.sel && !v.visual && !v.insert && editable(v)) v.visual = "char";
+}
+
+/**
+ * gg and G, and the note's other top and bottom keys: the first row's first non-blank, the last line's in editable text
+ * or the last row's (KEY-D6), a count's line; selecting (`extend`, their `shift` forms) in the read view, `edgeCell`.
+ */
+function toEdge(a: App, v: View, edge: "top" | "bottom", extend: boolean): void {
+  const layout = lay(a, v);
+  const cell = extend && !editable(v) && readsByPlace(a, v) ? edgeCell(layout, edge) : null;
+  // Each asked only when the one before has nothing (a count's line and the last line move the cursor to find it).
+  const to =
+    cell ?? countedLine(a, v) ?? (edge === "top" ? C.top(layout) : editable(v) ? lastLine(a, v) : C.bottom(layout));
+  extendOrMove(a, v, to, extend);
+  if (cell && v.sel) v.sel.inward = true;
 }
 
 /**

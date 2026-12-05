@@ -124,8 +124,9 @@ A selection takes in the note's text between its two ends:
 - A selection by whole rows, such as `shift+v`'s, takes the rows as you see them, and so does one that starts or ends
   on a bullet, a border or a picture.
 - Select all (`cmd+a`, or `ctrl+a` on a PC's keyboard) takes the note's text from its first character to its last.
-- Selecting to the note's bottom (`ctrl+shift+end`, `alt+shift+end`) takes the text to its last character. Below a
-  picture or a table at the end, the cursor goes to the bottom row, and what's copied still ends on the text.
+- Selecting to the note's top or bottom (`ctrl+shift+home` / `ctrl+shift+end`, `alt+shift+home` / `alt+shift+end`)
+  takes the text to its first or last character. With a picture or a table at the end, the cursor goes to the bottom
+  row, and what's copied still ends on the text; a heading's bar, or a table's border at the top, isn't copied either.
 [Undo, redo and the clipboard](editing.md#undo-redo-and-the-clipboard) has the keys and the clipboard.
 
 ## How a note is drawn

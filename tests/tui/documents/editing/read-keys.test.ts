@@ -229,6 +229,22 @@ describe("the read view's keys by the text (KEY-T6)", () => {
       expect([v.cur.row, selected(h)]).toEqual([0, text]);
     }
   });
+  test("selecting to the top past what draws no text (a heading's bar, a table's border): onto the first row; copied from the text", async () => {
+    const paras = Array.from({ length: 30 }, (_, k) => `Para ${k} words.`).join("\n\n");
+    for (const [start, copied] of [
+      ["# Title", "Title\n\nPara 0"],
+      ["| A | B |\n| --- | --- |\n| x | y |", "A │ B\nx │ y\n\nPara 0"],
+    ] as const) {
+      const { h, v } = await open(`${start}\n\n${paras}\n`, 80);
+      for (const key of ["ctrl+shift+home", "alt+shift+home"]) {
+        onText(h, "Para 20");
+        await h.keys(key);
+        expect([key, v.cur.row, v.top]).toEqual([key, 0, 0]);
+        expect([key, selected(h).startsWith(copied)]).toEqual([key, true]);
+        await h.keys("escape");
+      }
+    }
+  });
   test("a click drops a count typed before it: 5, a click into a SOURCE split, then j goes one line", async () => {
     const { h } = await open();
     const reading = h.app.view!;
