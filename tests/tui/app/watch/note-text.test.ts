@@ -2,13 +2,15 @@
 // the watcher's batch applied once its texts come, an open note reloaded from what was read, the background parse
 // going on with the notes that answer, and a key that needs every note waiting for them, `esc` giving it up. What waits
 // is told by the hold (`Hold`): the disk threads' reads of a `held` folder held, and this thread's too, so a read put
-// back here holds the test past the hold's deadline (`gaveUp`), and it fails.
+// back here holds the test past the hold's deadline (`gaveUp`), and it fails. A key's read made, its answer not taken
+// yet, waits for its test the same way (`keyAnswersKept`).
 
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { stamp } from "../../../../src/core/foundation/platform/fsutil.ts";
 import type { WatchChange } from "../../../../src/core/workspace/graph/watch.ts";
+import { diskThreads } from "../../../../src/core/workspace/walk/walk-thread.ts";
 import { BACKGROUND_PARSE, type NoteBuffer } from "../../../../src/tui/documents/buffers/buffer.ts";
 import type { ListOverlay } from "../../../../src/tui/app/runtime/app.ts";
 import { HELD_MS, type Hold } from "../../../fixtures/walk/slow.ts";
@@ -82,6 +84,18 @@ async function askedWhichToKeep(): Promise<{ h: Harness; buf: NoteBuffer }> {
   return { h, buf };
 }
 
+/** A note the graph knows, typed into and rewritten by an agent: the watcher's word of it applied, and which to keep
+ *  asked. */
+async function askedOfKnownNote(rel: string): Promise<{ h: Harness; buf: NoteBuffer }> {
+  const h = await vaultWith({ [rel]: "# N\n" }, rel);
+  const buf = h.app.view!.buf;
+  await h.keys("A", "x", "escape");
+  writeFileSync(buf.abs, "# N, theirs\n");
+  told(h, rel);
+  await until(() => h.app.overlay?.kind === "list", "the conflict prompt");
+  return { h, buf };
+}
+
 /** `fn`, the texts the watch reads for it read here, at once: answered before a disk thread's read held. Read where
  *  they were read before, after. */
 async function readHere(h: Harness, fn: () => unknown): Promise<void> {
@@ -98,6 +112,61 @@ async function readHere(h: Harness, fn: () => unknown): Promise<void> {
 /** The look finding `buf` changed, what it reads read here. */
 const lookedHere = (h: Harness, buf: NoteBuffer) =>
   readHere(h, () => h.app.watch.polled([{ buf, at: stamp(buf.abs) }]));
+
+/** The watcher's word that `rel` changed given to the feed, what it reads read here; applied once the graph's note is
+ *  titled `title`. */
+const toldHere = (h: Harness, rel: string, title: string) =>
+  readHere(h, async () => {
+    told(h, rel);
+    await until(() => h.app.graph.notes.get(rel)?.title === title, "the watcher's word applied");
+  });
+
+/** Answers of the disk threads kept from what asked for them till `go` (`keep`): `answered` once one is made. */
+interface Kept {
+  answered: Promise<void>;
+  go: () => void;
+  undo: () => void;
+}
+
+/** A keeper of answers (`Kept`), its spy undone by `undo`. */
+function keeper(undo: () => void): Kept & { keep: <T>(answer: T) => Promise<T> } {
+  let came = () => {};
+  const answered = new Promise<void>((resolve) => (came = resolve));
+  let go = () => {};
+  const gate = new Promise<void>((resolve) => (go = resolve));
+  const keep = async <T>(answer: T): Promise<T> => {
+    came();
+    await gate;
+    return answer;
+  };
+  return { answered, go: () => go(), undo, keep };
+}
+
+/** The disk threads' answers to a key's reads kept from it: each read made, not taken yet. */
+function keyAnswersKept(): Kept {
+  const pool = diskThreads();
+  const read = pool.read.bind(pool);
+  const spy = spyOn(pool, "read");
+  const k = keeper(() => spy.mockRestore());
+  spy.mockImplementation(async (path, by, stop) => {
+    const answer = await read(path, by, stop);
+    return by === "key" ? k.keep(answer) : answer;
+  });
+  return k;
+}
+
+/** The disk threads' answers to the texts of the watcher's batches kept from the feed: each read, not applied yet. */
+function batchTextsKept(): Kept {
+  const pool = diskThreads();
+  const look = pool.look.bind(pool);
+  const spy = spyOn(pool, "look");
+  const k = keeper(() => spy.mockRestore());
+  spy.mockImplementation(async (ask) => {
+    const answer = await look(ask);
+    return ask.jobs?.some((j) => j.op === "notes") ? k.keep(answer) : answer;
+  });
+  return k;
+}
 
 /** A key handled, and drawn, while a disk thread waits in `held`. */
 async function keyMeanwhile(h: Harness, held: Hold): Promise<void> {
@@ -216,6 +285,67 @@ describe("a changed note's text read on a disk thread (SD-T6)", () => {
     await h.keys("escape");
     await h.app.reads.settled();
     await lookedHere(h, buf);
+    expect((h.app.overlay as ListOverlay | null)?.title).toBe(
+      "held/n.md changed on disk, and you have unsaved changes",
+    );
+    expect(buf.source).toBe("# Nx\n");
+  });
+
+  test("theirs loaded (`l`) for a note the graph knows, written again once theirs is read — the watcher's word held back while the read's answer is out; the note then the file as it is now", async () => {
+    const { h, buf } = await askedOfKnownNote("n.md");
+    const kept = keyAnswersKept();
+    try {
+      await h.keys("l");
+      await kept.answered;
+      // Theirs read, its answer not taken yet: written again, and the watcher's word of it applied meanwhile.
+      writeFileSync(buf.abs, "# N, theirs again\n");
+      told(h, "n.md");
+      await until(() => h.app.graph.notes.get("n.md")?.title === "N, theirs again", "the watcher's word applied");
+      expect(h.app.overlay).toBeNull();
+      kept.go();
+      await h.app.reads.settled();
+    } finally {
+      kept.undo();
+    }
+    await until(() => buf.source === "# N, theirs again\n", "the file as it is now");
+    expect(buf.dirty).toBe(false);
+    expect(h.app.overlay).toBeNull();
+    expect(said(h)).toContain("↻ n.md changed on disk — reloaded");
+  });
+
+  test("theirs loaded (`l`) for a note the graph knows, written again once theirs is read — the watcher's word read before theirs is taken, applied after it; the note then the file as it is now", async () => {
+    const { h, buf } = await askedOfKnownNote("n.md");
+    const key = keyAnswersKept();
+    const batch = batchTextsKept();
+    try {
+      await h.keys("l");
+      await key.answered;
+      writeFileSync(buf.abs, "# N, theirs again\n");
+      told(h, "n.md");
+      await batch.answered;
+      // Theirs taken, then the watcher's word applied: its text, read before theirs was taken, dropped as older.
+      key.go();
+      await h.app.reads.settled();
+      batch.go();
+    } finally {
+      key.undo();
+      batch.undo();
+    }
+    await until(() => buf.source === "# N, theirs again\n", "the file as it is now");
+    expect(buf.dirty).toBe(false);
+    expect(h.app.overlay).toBeNull();
+  });
+
+  test("held: theirs' read given up (`esc`) for a note the graph knows, the watcher's word of a change held back meanwhile — asked then", async () => {
+    const { h, buf } = await askedOfKnownNote("held/n.md");
+    const held = holding(() => false);
+    await h.keys("l");
+    await untilHeld(held);
+    writeFileSync(buf.abs, "# N, theirs again\n");
+    await toldHere(h, "held/n.md", "N, theirs again");
+    expect(h.app.overlay).toBeNull();
+    await h.keys("escape");
+    await h.app.reads.settled();
     expect((h.app.overlay as ListOverlay | null)?.title).toBe(
       "held/n.md changed on disk, and you have unsaved changes",
     );
