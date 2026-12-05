@@ -25,8 +25,9 @@ import {
 import type { Span } from "../../../core/documents/editing/structure.ts";
 import type { App, View } from "../../app/runtime/app.ts";
 import { startInsert } from "./source/lifecycle.ts";
-import { lineOf, offsetOf, placeAt } from "./source/position.ts";
-import { typedSelection } from "./source/selection.ts";
+import { replaceKeeping } from "./source/lines.ts";
+import { lineOf, offsetAtPos, offsetOf, placeAt } from "./source/position.ts";
+import { selectTyped, typedSelection } from "./source/selection.ts";
 
 /** Whether the buffer is a Markdown note, whose tree finds emphasis, code and links. */
 const markdown = (view: View) => view.buf.kind.group === "note" && view.buf.kind.format === "markdown";
@@ -42,25 +43,42 @@ export function markTyped(app: App, ch: string): Mark | null {
 }
 
 /** The edits as one undo step; then the cursor on the opening mark, or typing in a link's target (the step goes on
- *  with what's typed, as `c`'s does). */
+ *  with what's typed, as `c`'s does). While typing (KEY-D10), the cursor and a selection stay on the same text. */
 export function applySurround(app: App, view: View, s: Surrounded): void {
   const buf = view.buf;
+  // While typing: the selection's anchor and the cursor, moved with the edits.
+  const keep = view.insert ? [view.sel ? offsetAtPos(app, view, view.sel.anchor) : offsetOf(app, view)] : null;
+  keep?.push(offsetOf(app, view));
   buf.beginStep(offsetOf(app, view));
-  for (const e of [...s.edits].reverse()) buf.edit(e.from, e.to - e.from, e.text);
+  for (const e of [...s.edits].reverse()) {
+    if (keep) replaceKeeping(view, e.from, e.to - e.from, e.text, keep);
+    else buf.edit(e.from, e.to - e.from, e.text);
+  }
   if (s.target !== null) return startInsert(app, view, () => s.target!);
-  buf.endStep(s.start);
-  placeAt(app, view, s.start);
+  buf.endStep(keep ? keep[1]! : s.start);
+  if (!keep) return placeAt(app, view, s.start);
+  if (view.sel) selectTyped(app, view, keep[0]!, keep[1]!);
+  else placeAt(app, view, keep[1]!, true);
 }
 
-/** The nearest pair of `m` around the cursor, or null, said why. */
+/** The nearest pair of `m` around the cursor, or null, said why; while typing, around all of the selection. */
 function pairHere(app: App, view: View, m: Mark): Pair | null {
   const tree = treeOf(view);
   if (!tree && NOTE_MARKS.has(m)) {
     app.message("info", `${m} (${MARK_NAMES[m]}) is found in Markdown notes — this file isn't one`);
     return null;
   }
-  const pair = pairAt(view.buf.source, offsetOf(app, view), m, tree, view.buf.lineStarts());
-  if (!pair) app.message("info", `no ${MARK_NAMES[m]} around the cursor`);
+  const source = view.buf.source;
+  const sel = typedSelection(app, view);
+  let pair = pairAt(source, sel ? sel[0] : offsetOf(app, view), m, tree, view.buf.lineStarts());
+  // A selection a pair at its start doesn't hold all of: the next pair out, while there is one.
+  while (sel && pair && pair.outer.to < sel[1]) {
+    const out = pair.outer.from > 0 ? pairAt(source, pair.outer.from - 1, m, tree, view.buf.lineStarts()) : null;
+    pair = out && out.outer.from < pair.outer.from ? out : null;
+  }
+  // Never a pair after the selection's start: the next pair of quotes on the line, found from before them.
+  if (sel && pair && pair.outer.from > sel[0]) pair = null;
+  if (!pair) app.message("info", `no ${MARK_NAMES[m]} around the ${sel ? "selection" : "cursor"}`);
   return pair;
 }
 
@@ -92,9 +110,10 @@ export function surrounding(app: App, view: View, span: Stretch, ch: string): Su
   return s;
 }
 
-/** `d s`: the mark is the next key, then the nearest pair of it around the cursor is taken out. */
+/** `d s`, or picked while typing: the mark is the next key, then the nearest pair of it around the cursor (the
+ *  selection) is taken out. */
 export function deleteSurround(app: App, view: View): void {
-  app.vim.awaitKey = "ds";
+  app.vim.awaitKey = view.insert ? "mark to delete?" : "ds";
   app.vim.awaitChar = (ch) => {
     const m = markTyped(app, ch);
     const pair = m && pairHere(app, view, m);
@@ -102,13 +121,14 @@ export function deleteSurround(app: App, view: View): void {
   };
 }
 
-/** `c s`: the mark there is the next key, then the one wanted; the nearest pair of the first changed to the second. */
+/** `c s`, or picked while typing: the mark there is the next key, then the one wanted; the nearest pair of the first
+ *  changed to the second. */
 export function changeSurround(app: App, view: View): void {
-  app.vim.awaitKey = "cs";
+  app.vim.awaitKey = view.insert ? "mark to change?" : "cs";
   app.vim.awaitChar = (ch) => {
     const from = markTyped(app, ch);
     if (!from || !pairHere(app, view, from)) return;
-    app.vim.awaitKey = `cs${ch}`;
+    app.vim.awaitKey = view.insert ? `${ch} to what?` : `cs${ch}`;
     app.vim.awaitChar = (next) => {
       const to = markTyped(app, next);
       const pair = to && pairHere(app, view, from);

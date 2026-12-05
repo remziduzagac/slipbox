@@ -724,8 +724,8 @@ export const EDITING: Check[] = [
           order(s).join(" ") === want.join(" ");
       await s.until(is("Morning", "Afternoon", "Lunch", "Evening", "Tomorrow"), 3000, "Lunch moved below Afternoon");
       await s.keys("shift+v", "j");
-      // From a selection the palette has its lines' range typed ('<,'>); ctrl+w takes it away for a command's name.
-      await s.keys(":", "ctrl+w");
+      // From a selection the palette has its lines' range typed ('<,'>), and a command's name after it is matched.
+      await s.keys(":");
       await s.type("Move line up");
       await s.keys("enter");
       await s.until(is("Morning", "Lunch", "Evening", "Afternoon", "Tomorrow"), 3000, "V j: two lines moved up");

@@ -76,14 +76,31 @@ const FREE_ARG = new Set([
   "edit.reflow",
 ]);
 
-/** Commands a line range may come before, as `:'<,'>reflow` (EG-D12): the range is given them first in their argument. */
-const RANGED = new Set(["edit.reflow", "edit.unwrap"]);
+/** A line range: the selection's lines, the note's, the cursor's, or two line numbers. */
+const RANGE = String.raw`('<,'>|%|\.|\d+\s*,\s*\d+)`;
 
-/** `:'<,'>reflow 72`, `:%unwrap`: a range, then an alias of a command that takes one, then the rest; null otherwise. */
-function ranged(a: App, input: string): { alias: string; spec: string; arg: string } | null {
-  const m = /^\s*('<,'>|%|\.|\d+\s*,\s*\d+)\s*([^\s\d'%.,][^\s]*)(?:\s+(.*))?$/.exec(input);
+/**
+ * Commands a line range may come before, as `:'<,'>reflow` (EG-D12): the range is given them first in their argument.
+ * Each with the argument it reads (`reflowCommand`): a range, then reflow's width. Other words after its alias are a
+ * command's name, matched ("reflow paragraphs"), or, matching none, the command's own to say what it takes.
+ */
+const RANGED: Record<string, RegExp> = {
+  "edit.reflow": new RegExp(String.raw`^\s*${RANGE}?\s*\d*\s*$`),
+  "edit.unwrap": new RegExp(String.raw`^\s*${RANGE}?\s*$`),
+};
+
+/** A range, an alias, the rest. */
+const RANGED_INPUT = new RegExp(String.raw`^\s*${RANGE}\s*([^\s\d'%.,][^\s]*)(?:\s+(.*))?$`);
+
+/** `:'<,'>reflow 72`, `:%unwrap`: a range, then an alias of a command that takes one, then the rest, and whether the
+ *  command takes it (`fits`); null otherwise. */
+function ranged(a: App, input: string): { alias: string; spec: string; arg: string; fits: boolean } | null {
+  const m = RANGED_INPUT.exec(input);
   const spec = m ? a.aliases[m[2]!] : undefined;
-  return m && spec && RANGED.has(spec) ? { alias: m[2]!, spec, arg: `${m[1]} ${m[3]?.trim() ?? ""}`.trim() } : null;
+  const takes = spec ? RANGED[spec] : undefined;
+  if (!m || !spec || !takes) return null;
+  const rest = m[3]?.trim() ?? "";
+  return { alias: m[2]!, spec, arg: `${m[1]} ${rest}`.trim(), fits: takes.test(rest) };
 }
 
 /** Commands in the order of core/application/commands/catalog.ts, which follows docs/manual/keys.md. */
@@ -217,14 +234,22 @@ export function openPalette(a: App, typed = ""): void {
               }
             : { label: "Run in the shell", detail: bang.command, keys: ["", ":!"], data: `shell.run ${bang.command}` },
         ];
-      // A range, then a command that takes one (:'<,'>reflow): one entry, run by enter.
+      // A range, then a command that takes one (:'<,'>reflow): one entry, run by enter. From a selection, its range
+      // typed, then a name (KEY-D10): the commands, run on the selection, unless it's that alias with what it takes
+      // ('<,'>reflow 72). The alias with words it doesn't take, matching no name, is its entry still, to say why.
       const range = ranged(a, input);
-      if (range) {
+      const named = /^\s*'<,'>\s*(\S.*)$/.exec(input);
+      const byName =
+        named && !range?.fits
+          ? rank(named[1]!.trim(), commandItems, (i) => [i.label, i.detail ?? ""]).map((r) => r.item)
+          : [];
+      if (range && (range.fits || !byName.length)) {
         const title = a.registry.get(range.spec)?.title ?? range.spec;
         return [
           { label: title, detail: input.trim(), keys: ["", `:${range.alias}`], data: `${range.spec} ${range.arg}` },
         ];
       }
+      if (named) return byName;
       const m = /^(\S+)\s(.*)$/.exec(input);
       const aliasSpec = m ? a.aliases[m[1]!] : undefined;
       if (aliasSpec) {
@@ -275,8 +300,9 @@ export function openPalette(a: App, typed = ""): void {
         void a.run(`cursor.goto_line ${input.trim()}`).then(() => a.host.requestRender());
         return true;
       }
+      // With what it takes; with other words, the list's entry runs: a name, or the command to say what it takes.
       const range = ranged(a, input);
-      if (range) {
+      if (range?.fits) {
         a.overlay = null;
         runChosen(a, `${range.spec} ${range.arg}`);
         return true;
@@ -297,12 +323,17 @@ export function openPalette(a: App, typed = ""): void {
         return true;
       }
       // An argument the command doesn't take: the typing is probably a title ("zen mode"), which the
-      // list picks; when nothing there matches either (:w other.md), it's said, never dropped.
-      if (arg && !argCandidates(a, spec.split(" ")[0]!) && !FREE_ARG.has(spec) && !spec.includes(" ")) {
+      // list picks; when nothing there matches either (:w other.md), it's said, never dropped: by reflow and unwrap
+      // themselves, which say what they take (:reflow wide).
+      const takes = RANGED[spec];
+      const free = FREE_ARG.has(spec) && (takes?.test(arg ?? "") ?? true);
+      if (arg && !argCandidates(a, spec.split(" ")[0]!) && !free && !spec.includes(" ")) {
         if (a.overlay?.kind === "list" && a.overlay.filtered.some((e) => !e.item.header)) return false;
-        a.overlay = null;
-        a.message("warn", `:${m[1]} takes no argument (${arg} ignored)`);
-        return true;
+        if (!takes) {
+          a.overlay = null;
+          a.message("warn", `:${m[1]} takes no argument (${arg} ignored)`);
+          return true;
+        }
       }
       a.overlay = null;
       runChosen(a, arg ? `${spec} ${arg}` : spec);

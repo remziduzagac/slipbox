@@ -86,4 +86,50 @@ export const SURROUND: Check[] = [
       await saved(s, after(7), "v e e e shift+s ~ around three words");
     },
   },
+  {
+    area: "editing",
+    name: "surround while typing, from the palette: the mark read after, escape cancelling; a selection's case toggled",
+    covers: {
+      cases: ["editing"],
+      commands: ["edit.insert", "palette.open", "edit.surround_delete", "edit.toggle_case", "file.save"],
+    },
+    options: at(WEEK),
+    run: async (s) => {
+      const before = s.read(WEEK);
+      const was = "(Priya: later, if the cap is not enough)";
+      s.expect(before.includes(was), `the week has "${was}"`);
+      await ready(s);
+      await s.keys("ctrl+k");
+      await s.status("SOURCE");
+      await findText(s, "Priya");
+      await s.keys("i");
+      await s.status("INSERT");
+      /** The palette (f1), a command's name typed after what it has, picked. */
+      const pick = async (name: string) => {
+        await s.keys("f1");
+        await s.type(name);
+        await s.keys("enter");
+      };
+      // The mark is asked for (KEY-D10): escape cancels it, the text as it was, typing going on.
+      await pick("Delete the surrounding marks");
+      await s.see("mark to delete?");
+      await s.keys("escape");
+      await s.until(() => !s.statusLine().includes("mark to delete?"), 3000, "escape: the mark no longer asked for");
+      await s.status("INSERT");
+      // Then the mark: the brackets go, and typing goes on where it was.
+      await pick("Delete the surrounding marks");
+      await s.keys("(");
+      await s.type("said ");
+      // A selection made with shift+right: the palette has '<,'> typed, the name after it; its case toggled whole.
+      for (const _ of "Priya") await s.keys("shift+right");
+      await pick("Toggle case");
+      await s.status("INSERT");
+      await s.keys("ctrl+s");
+      await s.file(
+        WEEK,
+        (t) => t === before.replace(was, "said pRIYA: later, if the cap is not enough"),
+        "the brackets taken out, then the selection's case toggled, typing all along",
+      );
+    },
+  },
 ];

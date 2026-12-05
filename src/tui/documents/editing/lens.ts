@@ -308,7 +308,9 @@ export class Lens {
     // cursor less; the size it comes to is kept.
     const step = view.lensStep;
     view.lensStep = undefined;
-    if (step && base.renderedVersion === buf.version) {
+    // Typed in, the note around the lens is as it was: laid out again first, for the blocks the step goes by (KEY-D10).
+    if (step && base.renderedVersion !== buf.version) base = fresh(base.active);
+    if (step) {
       const bl = base.blocks;
       let lo = bl.findIndex((b) => b[0] === base!.active[0]);
       let hi = bl.findIndex((b) => b[1] === base!.active[1]);
