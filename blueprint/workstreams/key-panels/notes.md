@@ -1,0 +1,74 @@
+# Notes
+
+## How it came up
+
+KEY-D1 split the keys' redesign in two: typing first, then the which-key panels and the read view without vim keys.
+From 2026-12-01 the maintainer went through the actions of a file's content, an inventory of moving, selecting,
+typing, the clipboard, completion, finding, the language server, spelling, code cells, pictures, what a note holds and
+the views, each with its keys of that day, and grouped them into panels. On 2026-12-06 the three panels were settled
+one after the other, `ctrl+f`, then `ctrl+l`, then `ctrl+k`, with the rules every panel follows growing as each was
+settled; a letter pass the same day fixed their letters (PNL-D16). The same day the maintainer set out the views and
+modes that KEY-T7 builds (KEY-D17 to KEY-D22), in which the panels are modes beside READ and EDIT, and the build order:
+the modes and the chips first, the panels after.
+
+## What was weighed
+
+- **The CONTENT review** (2026-12-06): two separate reviewers, one against the panel rules and one through the code,
+  each entry walked through today's code. The maintainer took their recommended answers, folded into PNL-D3, PNL-D6,
+  PNL-D7 and design.md § `ctrl+k`: every copy leaves its panel; which window a panel acts on; editing entries refuse
+  first; `f` by source lines, with the cursor's move when its body folds; `h` in the editing views; the pictures'
+  entries on any of their rows; renaming saving first; counts for stepping only; the first cursor; no panel inside
+  lists and prompts. "Edit the cell" was cut: any block opens the lens, and the cell's edit button keeps the command.
+- **Trim candidates, not cut:** `ctrl+k c u` runs the same query as `ctrl+f g u`; `ctrl+k e d` and `ctrl+k h` both open
+  a window about the cursor's place.
+- **`shift+f` beside `f`** in CONTENT: the letter pass kept format one `shift` from fold, since formatting is one undo
+  step, and it mirrors `alt+shift+f`.
+- **The name CONTENT**, the maintainer's word (PNL-D10, its rejected names).
+- **`ctrl+a` for SELECT** was turned down: with a Mac keyboard it's the row's start (PNL-D9).
+- **Reading's letters:** `ctrl+f space`'s `j`, `k` and `g` hide jump to a label, links and go to while you're in it;
+  `backspace` reaches them (design.md § How a panel behaves).
+
+## The inventory
+
+The panels' actions came from the inventory of 2026-12-01, which numbered each action as the key table did (239 and
+on were new there). Every action with a panel entry is in a tree of design.md, under the letters the letter pass
+settled; the inventory's actions that exist only for vim's way of editing are in design.md § READ's keys, with what
+does their work now: the end of a word (`alt+right` with a Mac keyboard), the first non-blank (`home`), a move to a
+character and its repeat (jump to a label, find), inserting where you last did (stepping back to the last change),
+Visual mode (SELECT), inserting at the line's start or end (`home` or `end`, then `i`), the operators with a move
+(select, then act), substituting and replacing a character (select, then type), putting (paste), and repeating the last
+change, which has no counterpart.
+
+## Later
+
+- The other panels and their chords (PNL-D1): tabs (`ctrl+t`) and windows (`ctrl+w`), with the maintainer's plans;
+  then problems (the list and its switches), git, the scratch, the views (the lens and its size), the notes folder as
+  a whole (vaults, reindex, trust), slipbox itself, Settings, and a place for running a command and stopping it. Each
+  gets its letters with its design, by PNL-D4's rules.
+- Whether toggling a task gets a direct key (design.md § Open points, item 6).
+- `q` to close and `escape` to change mode, everywhere: postponed by the maintainer, for a thorough analysis first;
+  READ's `q` touches it (design.md § Open points, item 3).
+- Copying as Markdown (`ctrl+l y m`) waits for the feature.
+
+## Where it meets other work
+
+- **KEY:** KEY-T7 is built first and brings the modes and chips the panels need; KEY's open points for KEY-T7 (the
+  chips short of room, a drag in SOURCE · READ) shape the panels' chip and SELECT's copies.
+- **EG:** EG-T17's several selections (EG-D14) and SELECT's several cursors are one feature twice; EG's open tasks
+  propose new vim keys for the read view (design.md § Open points, item 9).
+
+## The decisions it reopens
+
+Each gets a dated note at consolidation (PNL-T7):
+
+- **D106:** vim's keys first, the desktop editors' `ctrl` keys next, the leader for the rest. After this workstream
+  READ has no vim keys; the leader keeps only the actions whose panels are still to come; `ctrl+o` loses its vim
+  meaning (PNL-D2, PNL-D12, PNL-D13).
+- **D99 and D105:** the order keys go to modes in. The panel layer joins it, after an overlay; the visual layer and
+  READ's counts leave it (design.md § MODIFIED § Modes and dispatch).
+- **D136:** modal, vim-style keys for editing, already reopened by KEY. No vim modes remain; the panels are modes that
+  show themselves (PNL-D3).
+- **D274:** the `space` groups by what they act on. Its groups shrink as the panels take their actions, as design.md §
+  Open points, item 2, settles.
+- **DF-D31:** the `z`, `[` and `]` popups say what they hold. Those prefixes go with the vim keys (PNL-D12).
+- **KEY-D3, KEY-D5 and KEY-D8:** their notes (../typing-keys/decisions.md); KEY-D22 names this workstream as its end.

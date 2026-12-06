@@ -49,6 +49,9 @@ Left to the design by the decisions and settled there, for the maintainer to con
 - `ctrl+n` and `alt+/` where no list would open by itself: the open files' words, as `ctrl+n` offers today.
 - `space n l` and the header's Lens button open the lens typing at the cursor, as `i` does.
 
+Two of these changed with the views and modes (2026-12-06): `escape`'s last step goes back to READ, which in the lens
+closes it (KEY-D19), and the chip shows the view and the mode (KEY-D20).
+
 ## The mapping's shape (2026-12-02)
 
 KEY-T4's research (research/rendered-offsets.md) measured three shapes for the read view's cells' places on the
@@ -113,6 +116,18 @@ design.md § The cursor is written from these.
 - `ctrl+\` keeps two rules, `%`'s in the read view and the bracket just after or before the cursor while typing: unify
   them in phase 2, when the read view drops its vim keys (KEY-D6's note).
 
+## The views and modes (2026-12-04 and 2026-12-06)
+
+On 2026-12-04, with the typing track's answers, the maintainer took the recommended answer on two points for KEY-T7:
+the lens's counters go, and SOURCE view's relative line numbers with them (KEY-D15); a drag only selects in the lens
+and SOURCE view (KEY-D16).
+
+On 2026-12-06, trying the first two tracks on `dev`, the maintainer found the lens still opening in Normal mode, which
+KEY-T7 was to end, and set out a model of views and modes in its place: RENDER and SOURCE, each in READ or EDIT, the
+panels of the second phase modes too (KEY-D17 to KEY-D22). It replaces the model of 2026-11-30 that KEY-D2 built on,
+in which SOURCE view typed every key from the moment it opened. Left open by it, with a proposal each, for KEY-T7 to
+settle: design.md § Open points for KEY-T7.
+
 ## The decisions it reopens
 
 Raised with the maintainer while the items were settled; each gets a dated note at consolidation (KEY-T8):
@@ -120,10 +135,12 @@ Raised with the maintainer while the items were settled; each gets a dated note 
 - **D146:** editing as a vim-shaped layer. SOURCE view stays another layout of the note; editing on it is typing alone
   (KEY-D2).
 - **D147 and D224:** the lens still opens with the editing keys and closes on `escape`, but types at once: no Normal
-  mode in it, no second press (KEY-D2, KEY-D3).
+  mode in it, no second press (KEY-D2, KEY-D3). It is EDIT in RENDER, and `escape` from it goes back to READ
+  (KEY-D17, KEY-D19); the editing keys' second press goes (D224).
 - **D105:** editing's layers. The operator and source layers go from the editing view; typing passes on what it doesn't
   use (KEY-D7).
-- **D136:** modal, vim-style keys for editing. Modal in the read view alone (KEY-D2, KEY-D3).
+- **D136:** modal, vim-style keys for editing. Modal in READ alone, in both views, until the second phase (KEY-D2,
+  KEY-D3, KEY-D22).
 - **D99 and D106:** vim's meaning first, the desktop editors' `ctrl` keys next. So while reading; while typing, the
   desktop editor's keys, a key meaning the same in both (KEY-D6). The palette is the other route for typing's chords.
 - **D128:** `ctrl+a` and `ctrl+e` as a line's start and end. They stay so on a Mac's keyboard; on a PC's, `ctrl+a`
@@ -134,4 +151,9 @@ Raised with the maintainer while the items were settled; each gets a dated note 
   (KEY-D4).
 - **D134 and D97, in part:** the read view's cursor gets a place in the source, for moving and selecting; nothing is
   typed into the rendered text, and nothing under the cursor un-renders (KEY-D4).
-- **VB-D1:** the status chip's mode segment, the read view's alone (design.md).
+- **VB-D1:** views and vim modes are separate. The views keep their pair, READ renamed RENDER; the modes are READ and
+  EDIT, the lens EDIT in RENDER, no longer a toggle inside it; the chip shows `RENDER` or `SOURCE` beside `READ` or
+  `EDIT` (KEY-D17, KEY-D20). Its compact form and the chip without a window: design.md § Open points for KEY-T7.
+- **HDR-D2:** the header's Read button is named Render (KEY-D17); what the buttons do under the modes is in design.md §
+  Open points for KEY-T7.
+- **D224 and VB-D2:** `edit_in` stays, `"source"` opening SOURCE · EDIT from RENDER (KEY-D21).

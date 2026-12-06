@@ -8,17 +8,19 @@ created: "2026-12-01"
 slipbox's editing view has modes: the lens and SOURCE view open in Normal mode, vim's keys move and edit there, and `i`
 or `a` starts typing, whose keys are a desktop editor's (DF-D15). The maintainer set two goals: typing as capable as a
 desktop editor's, so nothing sends you back to Normal mode to get something done; and the read view as capable as the
-editing view, short of changing the text. This workstream is the first of two phases toward them. The lens and SOURCE
-view lose Normal mode and type every key, with the keys VS Code's users know; the read view keeps vim's keys and Normal
-and Visual mode, and gains what Normal mode had that doesn't edit: counts, `%`, growing and shrinking the selection, and
-text objects, for which its cursor learns the character of the file it's on. Settled with the maintainer on 2026-12-01,
-item by item, over a table of every action's keys in slipbox's three columns, VS Code, Neovim and Emacs; accepted, not
-built yet.
+editing view, short of changing the text. This workstream is the first of two phases toward them. Normal mode leaves
+the editing view: each view, RENDER (until now the read view) and SOURCE, has two modes, READ, the default, which types
+nothing, and EDIT, which types every key with the keys VS Code's users know; the lens is EDIT in RENDER. READ keeps the
+read view's vim keys and its Visual mode, in both views, and gains what Normal mode had that doesn't edit: counts, `%`,
+growing and shrinking the selection, and text objects, for which the rendered view's cursor learns the character of the
+file it's on. Settled with the maintainer on 2026-12-01, item by item, over a table of every action's keys in slipbox's
+three columns, VS Code, Neovim and Emacs; the views and modes on 2026-12-06 (KEY-D17 to KEY-D22). Built but its last
+two tasks: KEY-T7, Normal mode out and the modes in, comes next, before any of the second phase.
 
 - [requirements.md](requirements.md): its goals, what it builds on, its acceptance criteria, its changes to the root's
   requirements.
 - [design.md](design.md): its changes to the root's design, and the keys after it.
-- [decisions.md](decisions.md): KEY-D1 to KEY-D14.
+- [decisions.md](decisions.md): KEY-D1 to KEY-D22.
 - [notes.md](notes.md): how it came up, what was settled in writing the design, and the decisions it reopens.
 - [tasks/](tasks/README.md): the work, a task per file.
 
@@ -27,25 +29,27 @@ The decisions it reopens): D146 (editing as a vim-shaped layer), D147 and D224 (
 editing key's first press, closed by `esc` from it), D105 (editing's layers), D99, D106 and D128 (the keys'
 conventions), D136 (modal keys), DF-D15 (typing's keys: `ctrl+w` and `ctrl+c` change), D98 (the cursor's anchor gains
 its offset), and D97 and D134 in part (the
-read view's cursor gets a place in the source, for moving and selecting, not for typing there). VB-D1's status chip
-changes with them.
+read view's cursor gets a place in the source, for moving and selecting, not for typing there). VB-D1's views, modes and
+status chip change with them (KEY-D17, KEY-D20), and HDR-D2's Read button is named Render.
 
 ## Goal
 
-Typing in the lens and SOURCE view needs no mode: every key types or does what a desktop editor's does, and every
-command the editing view reaches today is still reached from it. The read view keeps reading as it reads today, with
-vim's keys, and adds counts, `%`, growing and shrinking the selection and text objects on the file's own characters.
+Typing needs no mode inside it: in EDIT, in the lens or SOURCE view, every key types or does what a desktop editor's
+does, and every command the editing view reaches today is still reached from it, `escape` back to READ away. READ keeps
+reading as the read view reads today, with vim's keys, in both views, and adds counts, `%`, growing and shrinking the
+selection and text objects on the file's own characters.
 
 ## Scope
 
-In: the keys of the lens, SOURCE view and the read view; the dispatch that routes them; the read view's cursor mapped to
-the file's characters; the commands that only make sense from the palette while typing; select all's keyboard setting;
-the `cmd` versions of the `ctrl` keys; the docs, the design and the terminal checks that go with them.
+In: the keys of the lens, SOURCE view and the read view; the views' two modes, READ and EDIT, and the status chips that
+show them; the dispatch that routes them; the read view's cursor mapped to the file's characters; the commands that only
+make sense from the palette while typing; select all's keyboard setting; the `cmd` versions of the `ctrl` keys; the
+docs, the design and the terminal checks that go with them.
 
 Out:
 
-- The which-key panels that replace the `space` leader, the `ctrl+k` chords (`ctrl+k ctrl+i` and the like), and the read
-  view without vim keys: the second phase, a workstream of its own (KEY-D1).
+- The which-key panels that replace the `space` leader, `ctrl+k` opening one of them, and READ without vim keys: the
+  second phase, a workstream of its own (KEY-D1): [PNL](../key-panels/README.md).
 - Each side pane's keys: they keep their single-key shortcuts, discussed one pane at a time later.
 - `q` closing and `escape` changing mode everywhere: postponed for a thorough analysis.
 - Multiple cursors, adding the next match to them, and folding a section while editing: new features, each its own piece

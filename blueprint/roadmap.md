@@ -776,12 +776,23 @@ Items 5 and 7 are consolidated as CIW. The remaining work is tracked in the root
 
 ## Typing as in a desktop editor, vim keys in the read view only
 
-*Not a phase. Settled 2026-12-01, item by item with the maintainer; accepted, not built yet.*
+*Not a phase. Settled 2026-12-01, item by item with the maintainer, the views and modes on 2026-12-06; built but its
+last two tasks, KEY-T7 next.*
 
-- [ ] **[Typing as in a desktop editor, vim keys in the read view only](workstreams/typing-keys/README.md)** (KEY): the
-  lens and SOURCE view type every key, with VS Code's keys and their `cmd` versions, no Normal mode; a key the typing
-  keys use means the same in the read view; the read view keeps vim's keys and gains counts, `%`, growing and shrinking
-  and text objects, its cursor on the file's characters. The first of two phases; the which-key panels are the second.
+- [ ] **[Typing as in a desktop editor, vim keys in the read view only](workstreams/typing-keys/README.md)** (KEY): two
+  views, RENDER and SOURCE, each in READ or EDIT; EDIT types every key, with VS Code's keys and their `cmd` versions,
+  no Normal mode; a key the typing keys use means the same in READ; READ keeps the read view's vim keys and gains
+  counts, `%`, growing and shrinking and text objects, its cursor on the file's characters. The first of two phases;
+  the which-key panels are the second.
+
+## Which-key panels, and READ without vim keys
+
+*Not a phase. Settled 2026-12-06 with the maintainer, letters included; not built yet, after KEY-T7.*
+
+- [ ] **[Which-key panels, and READ without vim keys](workstreams/key-panels/README.md)** (PNL): which-key popups that
+  stay open as modes, each on its own `ctrl` chord: `ctrl+f` to find and go, `ctrl+l` to select, with several cursors,
+  `ctrl+k` for the content's operations; READ without vim keys but `i`, `a`, `o` and `shift+o`. The second of two
+  phases; the other panels later, each with its own design.
 
 ## Later
 
