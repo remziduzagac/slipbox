@@ -1,6 +1,7 @@
 import { cpSync, existsSync, readdirSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import {
+  CHIP,
   type Check,
   explorerOpen,
   explorerRow,
@@ -226,13 +227,13 @@ export const WATCHING: Check[] = [
       // The lens on a block: an append at the end of the note leaves its lines and size as they were.
       await s.keys("]", "]", "j", "j");
       await leader(s, "n", "l");
-      await s.status("LENS");
-      const lens = () => /source · lines? (\d+(?:–\d+)?)/.exec(s.text())?.[1] ?? "";
+      await s.status(CHIP.lens);
+      const lens = () => /editing · lines? (\d+(?:–\d+)?)/.exec(s.text())?.[1] ?? "";
       await s.until(() => lens() !== "", 3000, "the lens's lines");
       const lines = lens();
       append(s, "Appended by an agent.");
       await s.status("↻ reloaded", 5000);
-      await s.status("LENS");
+      await s.status(CHIP.lens);
       s.expect(lens() === lines, `the lens still on lines ${lines} (now ${lens()})`);
     },
   },

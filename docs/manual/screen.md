@@ -24,7 +24,7 @@ From the top:
 - **The explorer**, on the left, shows the folder's notes and files as a tree. The column of buttons at the left edge
   is the **left rail**.
 - **The window**, in the middle, shows the note. Above the note is its **window header**: the **breadcrumb**, the
-  headings the cursor is under, and the **Read**, **Lens** and **Source** buttons, which switch how the window shows
+  headings the cursor is under, and the **Render**, **Lens** and **Source** buttons, which switch how the window shows
   the note. The numbers down its left side are the note's line numbers. Its last column is its scrollbar.
 - **The outline**, on the right, shows the note's headings. The buttons at the right edge are the **right rail**.
 - **The status line**, at the bottom, shows the mode, the file, and where you are in it.
@@ -355,7 +355,7 @@ Each window has a header, a row between two lines above the note. From the left,
 
 - in a split, the window's file name, bright in the active window
 - the breadcrumb: the headings the cursor is under
-- the **Read**, **Lens** and **Source** buttons
+- the **Render**, **Lens** and **Source** buttons
 - in the window at the top right, without the right rail, the outline's `▤`
 
 To hide the breadcrumb alone, turn off **Breadcrumb** in `space u u`, or set `ui.breadcrumb = false`. The header stays,
@@ -365,26 +365,28 @@ with its buttons. To hide the whole header and give its row to the note, turn of
 A window shorter than 8 rows has no header, and neither does zen mode, nor a floating window (a peek, the floating
 scratch, a diff).
 
-### Read, Lens and Source
+<a id="read-lens-and-source"></a>
+
+### Render, Lens and Source
 
 The header has three compact buttons, `R`, `L` and `S`, each padded for clicking:
 
 | Button | Action | Keys |
 | --- | --- | --- |
-| **R** (READ) | Shows the file rendered, closing the lens | `esc` closes the lens; `ctrl+k` leaves SOURCE |
-| **L** (LENS) | Toggles the lens within READ | `space n l` |
-| **S** (SOURCE) | Shows the file as written | `ctrl+k`, `space n v` |
+| **R** (RENDER) | Shows the file rendered, keeping READ or EDIT | `ctrl+k` from SOURCE; `esc` closes the lens |
+| **L** (LENS) | Opens the lens at the cursor, typing | `i`, `a` or `o` on a rendered note, `space n l` |
+| **S** (SOURCE) | Shows the file as written, keeping READ or EDIT | `ctrl+k`, `space n v` |
 
-READ and SOURCE are a radio pair: one stays selected. With the lens open, both READ and LENS are lit.
-Clicking LENS in SOURCE opens READ with the lens on. Clicking LENS again closes it, leaving READ.
-The view stays visible while you type or select. A click stops typing first; your unsaved changes stay.
-Successful switches are silent. An unavailable READ or lens button is dim and italic; clicking it explains why.
+RENDER and SOURCE are a radio pair: one stays selected. With the lens open, both RENDER and LENS are lit, LENS in
+typing's colour. Clicking LENS in SOURCE opens the lens on the rendered file. A click on a button keeps typing: from
+the lens, SOURCE goes on typing at the same place.
+Successful switches are silent. An unavailable RENDER or lens button is dim and italic; clicking it explains why.
 Plain text, unsupported code and data that does not parse have only SOURCE. A rendering default set to false
-opens SOURCE while keeping supported READ and its lens available.
+opens SOURCE while keeping supported RENDER and its lens available.
 
 In a narrow window the breadcrumb folds, then only the selected view's letter remains. Button positions depend
 on the window's width and file name, keeping them steady as you move the cursor.
-The command palette has Read view, Toggle lens and Source view too.
+The command palette has Render view, Open the lens and Source view too.
 
 ### The breadcrumb
 
@@ -401,13 +403,13 @@ In a data file, the breadcrumb shows its sections and keys. In a code file, it s
 
 The status line describes the file in the focused window. From the left:
 
-- **The view and mode**, in two coloured segments: `READ │ NORMAL`, `READ·LENS │ INSERT` or `SOURCE │ VISUAL`.
-  The first segment stays visible while typing or selecting. The second is vim's `NORMAL`, `INSERT`, `VISUAL` or
-  `V-LINE`. In ASCII the divider is `|` and the lens label is `READ-LENS`. Panel focus (`FILES`, `GIT`, `INFO`,
-  `OUTLINE`, `FOOTNOTES`, `PROBLEMS`), `RESIZE`, `JUMP` (while jump labels show) and pending keys appear alongside
-  them.
-  Short of room, the view becomes `R`, `R·L` or `S`, then the mode becomes `N`, `I`, `V` or `V-L`, before the
-  file name shortens. Without a window, the chip says `NORMAL`.
+- **The view and mode**, in two coloured segments: `RENDER │ READ`, `RENDER │ EDIT` (the lens) or `SOURCE │ VISUAL`.
+  The first is the view, `RENDER` or `SOURCE`. The second is the mode: `READ`, `EDIT`, or `VISUAL` and `V-LINE` while
+  you select in READ. In ASCII the divider is `|`. A third segment appears only when it has something to say: a
+  count or the keys waiting for the next (`3`, `g`), `RESIZE`, `JUMP` (while jump labels show), or the focused panel
+  (`FILES`, `GIT`, `INFO`, `OUTLINE`, `FOOTNOTES`, `PROBLEMS`).
+  Short of room, the view becomes `R` or `S`, then the mode `R`, `E`, `V` or `V-L`, before the file name shortens.
+  Without a window, the chip says `READ`.
 - **The file's path**, between `‹` and `›`. These two go back and forward in the window's history, as a browser's
   arrows do. Each is bright when there's somewhere to go. Hovering over one says where. Clicking the path lists the
   window's history above it, with **Copy path** first.
@@ -616,7 +618,7 @@ change it.
 | Wrap long lines | `space u w`, `alt+z` | off, a note keeps its own width and scrolls sideways |
 | Show link URLs | `space u r` | prints a web link's address after its text |
 | Mouse | `space u m` | off, the terminal has the mouse |
-| Window header | (only in the list) | the row atop each window: a split's name, the breadcrumb, Read, Lens, Source |
+| Window header | (only in the list) | the row atop each window: a split's name, the breadcrumb, Render, Lens, Source |
 | Breadcrumb | (only in the list) | the heading path on each window's header |
 | Problems bar | `space u d` | a column beside the text with each line's problems |
 | Spelling | `space u s` | misspelt words marked |

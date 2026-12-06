@@ -2,7 +2,7 @@
 
 import { chmodSync, existsSync, lstatSync, mkdirSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Check, explorerOpen, explorerRow, inSwitcher, leader, mode, opened } from "../check.ts";
+import { CHIP, type Check, explorerOpen, explorerRow, inSwitcher, leader, mode, opened } from "../check.ts";
 import { Skipped, sleep } from "../session.ts";
 import { lastMessage, toLink } from "../support/links.ts";
 import { asked, markOf, rowEnd, shelf, symlinkOnce, WIDE } from "../support/vaults.ts";
@@ -130,11 +130,7 @@ export const LINKED: Check[] = [
       );
       await s.keys("escape");
       await s.keys("i");
-      await s.until(
-        () => /^(?: SOURCE │ INSERT| READ·LENS │ (?:NORMAL|INSERT))\b/.test(s.statusLine()),
-        3000,
-        "i to edit: writable now",
-      );
+      await s.until(() => CHIP.edit.test(s.statusLine()), 3000, "i to edit: writable now");
       await s.keys("escape");
     },
   },
@@ -172,11 +168,7 @@ export const LINKED: Check[] = [
       await opened(s, "shelf/far.md");
       await s.see("Rewritten on the shelf.", 10_000);
       await s.keys("i");
-      await s.until(
-        () => /^(?: SOURCE │ INSERT| READ·LENS │ (?:NORMAL|INSERT))\b/.test(s.statusLine()),
-        3000,
-        "i to edit: writable again",
-      );
+      await s.until(() => CHIP.edit.test(s.statusLine()), 3000, "i to edit: writable again");
       await s.keys("escape");
     },
   },
@@ -247,11 +239,9 @@ export const LINKED: Check[] = [
       await opened(s, "shelf/big.md");
       // Opened through the link followed, the vault not taking it: typed into, saved — refused, as a note the vault
       // takes through a link is.
-      // Typed on a new line at its end: the lens, then typing in it.
+      // Typed on a new line at its end, in the lens.
       await s.keys("G", "o");
-      await s.status("LENS");
-      await s.keys("o");
-      await s.status("INSERT");
+      await s.status(CHIP.lens);
       await s.type("Typed here.");
       // The shelf watched once followed, its files said to have come, this one among them: as it was read, nothing to
       // settle. A conflict's prompt would take the keys below (#73).
@@ -306,11 +296,9 @@ export const LINKED: Check[] = [
       await s.see(asked("~/shelf"));
       await s.keys("f");
       await opened(s, "shelf/tasks.md");
-      // Typed on a new line at its end: the lens, then typing in it.
+      // Typed on a new line at its end, in the lens.
       await s.keys("G", "o");
-      await s.status("LENS");
-      await s.keys("o");
-      await s.status("INSERT");
+      await s.status(CHIP.lens);
       await s.type("Typed here.");
       await s.keys("escape");
       await forget();
@@ -394,9 +382,7 @@ export const LINKED: Check[] = [
       await inSwitcher(s, "far-link", "far-link.md");
       await s.keys("escape");
       await s.keys("G", "o");
-      await s.status("LENS");
-      await s.keys("o");
-      await s.status("INSERT");
+      await s.status(CHIP.lens);
       await s.keys("escape");
     },
   },

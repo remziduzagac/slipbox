@@ -77,17 +77,16 @@ slipbox ~/slipbox-tour/inbox.md
 This opens Inbox directly. Opening a folder instead can restore the note you last read there.
 
 The document is rendered on the right. The explorer lists files on the left. The tab names `inbox.md`, and the
-status chip says `READ │ NORMAL`. Click a row or use the arrow keys to put the reading cursor there.
+status chip says `RENDER │ READ`. Click a row or use the arrow keys to put the reading cursor there.
 
 ![slipbox open on Inbox in ~/slipbox-tour: the explorer on the left, inbox.md rendered with its two tasks and the coffee
-link, the status chip reading READ and NORMAL](../images/getting-started-first.png)
+link, the status chip reading RENDER and READ](../images/getting-started-first.png)
 
 The top bar keeps your place, background work count and running version visible. `space b` opens the work list;
 `space a` opens version and upgrade information. You can leave both for later in this tour.
 
-The first time slipbox starts on a machine, a box on the screen says how to begin: `i` to start typing (twice from the
-rendered view, where the first `i` opens the lens), `space` for the menu, `?` for the keys and `:` for a command. It
-goes at the first key and never comes back.
+The first time slipbox starts on a machine, a box on the screen says how to begin: `i` to start typing, `space` for
+the menu, `?` for the keys and `:` for a command. It goes at the first key and never comes back.
 
 Two discovery keys are worth trying now: `space` opens the action groups, and `?` lists bindings. Press `esc` to
 close either. There is no need to memorize the full keymap.
@@ -116,13 +115,14 @@ press `space / s` and type `coffee`. `esc` leaves the results without opening on
 
 Return to `inbox.md` with `ctrl+p`. Find `Try the new` with `ctrl+f` and press `enter`.
 
-1. Press `i` to open the lens around the task.
-2. Press `o` to insert a new line below it. You are now typing; the status says `INSERT`.
-3. Type `Order more beans`. A list can continue its marker for you; inspect the source in the lens.
-4. Press `esc` to stop typing, then `ctrl+s` to save.
-5. Look for `saved inbox.md` and check that the tab's unsaved mark disappears. Press `esc` to close the lens.
+1. Press `o` to start typing on a new line below the task. The lens opens around it, showing its Markdown, and the
+   status says `RENDER │ EDIT`: you are typing.
+2. Type `Order more beans`. The list continues its marker for you.
+3. Press `ctrl+s` to save.
+4. Look for `saved inbox.md` and check that the tab's unsaved mark disappears. Press `esc` to close the lens and go
+   back to reading.
 
-![inbox.md with the lens open, a new task, Order more beans, typed in it, the status line reading INSERT and
+![inbox.md with the lens open, a new task, Order more beans, typed in it, the status line reading RENDER │ EDIT and
 unsaved](../images/getting-started-editing.png)
 
 The next guide explains the lens, SOURCE view and typing as separate parts of the workflow. For now, check that

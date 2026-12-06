@@ -401,8 +401,8 @@ export class Lens {
       this.setViewMode(view, "source");
     }
     if (refused) return this.app.message(refused.level, refused.text);
-    // To RENDER · READ: typing ends first, and from the lens that is the switch itself.
-    // To RENDER · READ: typing ends first, the cursor stepping back onto a character (KEY-D19).
+    // To RENDER · READ: typing ends first, the cursor stepping back onto a character (KEY-D19); from the lens, that is
+    // the switch itself.
     if (view.insert && mode === "rendered") leaveTyping(this.app, view);
     this.app.history.remember(view);
     // On a row of the file's text, the cursor keeps its character, not its column (a code cell's rows are framed); on

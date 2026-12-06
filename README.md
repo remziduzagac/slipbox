@@ -121,7 +121,7 @@ everything else, and `?` lists every key. These are the keys to start with:
 | Return to the note from the explorer or the outline | `esc` |
 | Split the window | `ctrl+w v` |
 | Open a new tab | `ctrl+t c` |
-| Open the lens, then start typing there | `i`, `a` or `o`, then the same key again |
+| Start typing in the lens, then stop | `i`, `a` or `o`, then `esc` |
 | Show the whole note as Markdown (SOURCE view), and back | `ctrl+k` (or `space n v`) |
 | Open the git panel: review, commit, pull and push | `space g g` |
 | Save | `ctrl+s` |
@@ -132,8 +132,9 @@ everything else, and `?` lists every key. These are the keys to start with:
 
 Everything is clickable too.
 
-The lens shows the Markdown around the cursor between two rules, with the rest left rendered. The vim commands work
-(`dw`, `ciw`, `p`, `u`, `.`), and autosave saves after a pause. When you quit, slipbox remembers where you were.
+The lens shows the Markdown around the cursor between two rules, with the rest left rendered. Every file opens for
+reading, where vim's moves, counts and searches work and no key you press changes the text; you type with a desktop
+editor's keys, and autosave saves after a pause. When you quit, slipbox remembers where you were.
 [Reading and editing in slipbox][guides/lens] walks through it with examples.
 
 [Keys you already know][guides/keys-you-know] lists the shortcuts from other editors. Every key is in

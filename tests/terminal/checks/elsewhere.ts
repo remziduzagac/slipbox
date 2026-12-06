@@ -2,7 +2,7 @@
 
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Check, downloadsElsewhere, goInto, open, opened } from "../check.ts";
+import { CHIP, type Check, downloadsElsewhere, goInto, open, opened } from "../check.ts";
 import { sleep } from "../session.ts";
 import { lastMessage } from "../support/links.ts";
 import { symlinkOnce, tab } from "../support/vaults.ts";
@@ -76,11 +76,7 @@ export const ELSEWHERE: Check[] = [
       await s.keys("f");
       await s.message("following", 5000);
       await s.keys("i");
-      await s.until(
-        () => /^(?: SOURCE │ INSERT| READ·LENS │ (?:NORMAL|INSERT))\b/.test(s.statusLine()),
-        3000,
-        "i to edit: writable now",
-      );
+      await s.until(() => CHIP.edit.test(s.statusLine()), 3000, "i to edit: writable now");
       await s.keys("escape");
     },
   },
@@ -121,11 +117,7 @@ export const ELSEWHERE: Check[] = [
       await s.keys("f");
       await s.message("following", 5000);
       await s.keys("i");
-      await s.until(
-        () => /^(?: SOURCE │ INSERT| READ·LENS │ (?:NORMAL|INSERT))\b/.test(s.statusLine()),
-        3000,
-        "i to edit: writable now",
-      );
+      await s.until(() => CHIP.edit.test(s.statusLine()), 3000, "i to edit: writable now");
       await s.type("Z");
       await s.keys("escape");
       await sleep(1500);
@@ -161,11 +153,9 @@ export const ELSEWHERE: Check[] = [
       await s.see("Just look", 5000);
       await s.keys("f");
       await s.message("following", 5000);
-      // Typed on a new line at its end: the lens, then typing in it.
+      // Typed on a new line at its end, in the lens.
       await s.keys("G", "o");
-      await s.status("LENS");
-      await s.keys("o");
-      await s.status("INSERT");
+      await s.status(CHIP.lens);
       await s.type("Typed.");
       await s.keys("escape");
       await s.ex("symlinks");

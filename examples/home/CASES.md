@@ -1748,9 +1748,10 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 
 ### status
 
-- status line: mode chips (READ SOURCE LENS INSERT VISUAL V-LINE FILES OUTLINE RESIZE), pending keys, markers (unsaved,
-  differs from disk, reloaded, deleted), link under cursor with status, words, tab N/M, L:col, percentage, narrow
-  dropping order — `notes/projects/kestrel-v2-3.md`, `work/kestrel/docs/qa/render-torture.md` (The status line)
+- status line: view and mode chips (RENDER SOURCE, READ EDIT VISUAL V-LINE; FILES OUTLINE RESIZE), pending keys,
+  markers (unsaved, differs from disk, reloaded, deleted), link under cursor with status, words, tab N/M, L:col,
+  percentage, narrow dropping order — `notes/projects/kestrel-v2-3.md`, `work/kestrel/docs/qa/render-torture.md`
+  (The status line)
 - where you are, the top bar's middle: a vault by name or path, home `~` and a folder of it by name (`~ › household`),
   Elsewhere, a worktree's `name@branch`, a detached head, ahead/behind, a merge or rebase under way; centred, cut to
   fit in order, clear of the chip and the right end; the vault clicked lists the named folders, the branch the
@@ -3139,9 +3140,9 @@ The same notes, one per tab.
   (catalog.ts)
 - `view.live` — Lens / rendered — `work/kestrel/docs/qa/render-torture.md`, `work/kestrel/docs/qa/theme-showcase.md`
   (catalog.ts)
-- `view.mode_read` — Read view — `work/kestrel/docs/qa/render-torture.md`, `work/kestrel/config/app.toml`
-  (catalog.ts; the window header's Read)
-- `view.mode_lens` — Toggle lens — `work/kestrel/docs/qa/render-torture.md`, `work/kestrel/config/app.toml`
+- `view.mode_read` — Render view — `work/kestrel/docs/qa/render-torture.md`, `work/kestrel/config/app.toml`
+  (catalog.ts; the window header's Render)
+- `view.mode_lens` — Open the lens — `work/kestrel/docs/qa/render-torture.md`, `work/kestrel/config/app.toml`
   (catalog.ts; the window header's Lens)
 - `view.mode_source` — Source view — `work/kestrel/docs/qa/render-torture.md`, `work/kestrel/config/app.toml`
   (catalog.ts; the window header's Source)

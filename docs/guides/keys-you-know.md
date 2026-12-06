@@ -17,20 +17,20 @@ Four keys have no match in a desktop editor. Learn these, and the rest of this p
 
 | Key | What it does |
 | --- | --- |
-| `i` | Starts typing at the cursor. On a rendered note, the first `i` opens the lens, and the second types |
-| `esc` | Stops typing. A second `esc` closes the lens |
+| `i` | Starts typing at the cursor. On a rendered note, the lens opens around it |
+| `esc` | Stops typing, and closes the lens |
 | `space` | Opens a menu of everything else, in groups, and shows which key comes next |
 | `?` | Lists every key. Type to filter the list |
 
 slipbox shows a note rendered, and a key there is a command, not a letter typed. For example, `q` closes the tab. To
-type, press `i` first. A letter that does nothing says so, and says which keys type from the view you are in. The
-chip at the left of the status line shows the view beside `INSERT` while you type.
+type, press `i` first. A letter that does nothing says so, and says which key types. The chip at the left of the
+status line shows the view and the mode: `RENDER │ READ` while you read, `EDIT` while you type.
 
 The lens shows the Markdown around the cursor, with the rest of the note still rendered. [Editing](../manual/editing.md)
 says more about it.
 
-To type at the first `i`, set `editor.edit_in = "source"` ([Configuration](../manual/configuration.md)). Then `i`
-shows the whole note as Markdown and types at once.
+To type in the whole note's Markdown instead, set `editor.edit_in = "source"`
+([Configuration](../manual/configuration.md)). Then `i` shows the whole note as Markdown and types there.
 
 ## Moving
 

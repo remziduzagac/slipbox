@@ -12,8 +12,8 @@ export const NEW_FILE: Check[] = [
       const path = join(s.vault, "new-folder/2027/coffee.md");
       await s.see("new-folder/2027/coffee.md [new]");
       s.expect(!existsSync(join(s.vault, "new-folder")), "no folder made before save");
-      await s.keys("i", "i"); // the first opens the lens, the second starts typing
-      await s.status("INSERT");
+      await s.keys("i"); // the lens, typing at once
+      await s.status("EDIT");
       await s.type("Coffee for the morning.");
       await s.keys("escape", "ctrl+s");
       await s.until(() => existsSync(path), undefined, "first save to make the file");

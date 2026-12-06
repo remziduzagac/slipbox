@@ -112,9 +112,9 @@ it's the note's text.
 paragraph, then its list item, its list, its section. `alt+i` goes back a step, and from the word, to the cursor alone.
 
 After `v` or `shift+v`, `i` or `a` and a letter select a part of the note, as in SOURCE view: `v i w` a word, `v a p` a
-paragraph, `v i (` the text in brackets, `v i h` a section, `v i k` a link's text. [Normal mode in
-source](keys.md#normal-mode-in-source) lists them all. On a bullet, a table's border, a picture or a diagram, they select
-the whole list, table, picture or diagram. Outside visual mode, `i` and `a` still open the lens.
+paragraph, `v i (` the text in brackets, `v i h` a section, `v i k` a link's text. [Text objects](keys.md#text-objects)
+lists them all. On a bullet, a table's border, a picture or a diagram, they select the whole list, table, picture or
+diagram. Outside visual mode, `i` and `a` start typing in the lens.
 
 A selection takes in the note's text between its two ends:
 
