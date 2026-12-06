@@ -69,7 +69,7 @@ describe("the properties editor: a note's frontmatter in a floating window (3.20
     await h.keys("escape", "ctrl+s");
     expect(read()).toBe("---\ntitle: Fresh\n---\n# Plain\n\nBody.\n");
     expect(h.app.floating).not.toBeNull(); // still open
-    await h.keys("g", "g", "d", "d");
+    await h.keys("g", "g", "i", "ctrl+x", "escape");
     await h.keys(":", "q", "enter");
     expect(h.app.floating).toBeNull();
     expect(read()).toBe("# Plain\n\nBody.\n");
@@ -85,7 +85,7 @@ describe("the properties editor: a note's frontmatter in a floating window (3.20
     expect(ask(h)).toMatchObject({ confirm: true, label: expect.stringMatching(/^The properties don't parse/) });
     await h.keys("n");
     expect(h.app.floating).not.toBeNull(); // still editing
-    await h.keys("d", "d", "o");
+    await h.keys("i", "ctrl+x", "escape", "o");
     await type(h, "draft = true");
     await h.keys("escape", "escape");
     expect(read()).toBe('+++\ntitle = "T"\ndraft = true\n+++\n# T\n');

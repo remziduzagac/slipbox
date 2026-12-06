@@ -91,25 +91,26 @@ describe("the read view's cursor on a character (KEY-D14)", () => {
     ["footnote", "The footnote"],
   ];
   const at = (drawn: string, after: string) => NOTE.indexOf(drawn, NOTE.indexOf(after));
-  test("i and a open the lens with its cursor on the character, on each kind of text", async () => {
+  test("i and a open the lens typing before the character (i) or after it (a), on each kind of text", async () => {
     for (const key of ["i", "a"])
       for (const [drawn, after] of ON) {
         const { h, v } = await open();
         onText(h, drawn);
         expect(cursorOffset(h)).toBe(at(drawn, after));
         await h.keys(key);
-        expect([drawn, key, v.live, v.insert ?? false]).toEqual([drawn, key, true, false]);
-        expect([drawn, key, offsetOf(h.app, v)]).toEqual([drawn, key, at(drawn, after)]);
+        expect([drawn, key, v.live, v.insert ?? false]).toEqual([drawn, key, true, true]);
+        const want = at(drawn, after) + (key === "a" ? 1 : 0);
+        expect([drawn, key, offsetOf(h.app, v)]).toEqual([drawn, key, want]);
       }
   });
-  test("the key again types before the character (i) or after it (a)", async () => {
+  test("one press types before the character (i) or after it (a)", async () => {
     for (const [key, want] of [
       ["i", "Para with **Zbold**"],
       ["a", "Para with **bZold**"],
     ] as const) {
       const { h, v } = await open();
       onText(h, "bold");
-      await h.keys(key, key, "Z", "escape", "escape");
+      await h.keys(key, "Z", "escape");
       expect(v.buf.source).toContain(want);
     }
   });
@@ -207,7 +208,8 @@ describe("the read view's cursor on a character (KEY-D14)", () => {
   test("back from the lens, the read view's cursor is on the character the lens's was on", async () => {
     const { h, v } = await open();
     onText(h, "quote text");
-    await h.keys("i", "l", "l", "escape");
+    // Typing before the "t" of "ote", escape steps back onto the "o" (KEY-D19).
+    await h.keys("i", "right", "right", "right", "escape");
     expect(v.live).toBe(false);
     expect(cursorOffset(h)).toBe(NOTE.indexOf("ote text"));
   });

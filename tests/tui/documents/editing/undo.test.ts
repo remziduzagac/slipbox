@@ -29,6 +29,23 @@ describe("review cycle 2 (TUI editing)", () => {
     await h.keys("u");
     expect(v.buf.source).toBe("agent\n"); // one u: the whole session, not just the z
   });
+  test("a palette command run while typing is an undo step of its own, apart from the typing around it (KEY-D26)", async () => {
+    const { h, v } = await src("one\n");
+    const { copyText } = await import("../../../../src/core/foundation/platform/clipboard.ts");
+    const { stateDir } = await import("../../../../src/core/foundation/platform/paths.ts");
+    copyText("Q", { osc52: () => false, fallbackDir: stateDir(h.app.loc) });
+    await h.keys("shift+a", "x", "y");
+    await h.app.run("edit.paste"); // as the palette runs it, typing on
+    expect(v.insert).toBe(true);
+    await h.keys("z");
+    expect(v.buf.source).toBe("onexyQz\n");
+    await h.keys("ctrl+z");
+    expect(v.buf.source).toBe("onexyQ\n"); // what's typed after it: a step of its own
+    await h.keys("ctrl+z");
+    expect(v.buf.source).toBe("onexy\n"); // the paste alone, the typing before it kept
+    await h.keys("ctrl+z");
+    expect(v.buf.source).toBe("one\n");
+  });
 });
 
 describe("the key map as agreed (vim first, desktop editors' ctrl keys, space for the rest)", () => {

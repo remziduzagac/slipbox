@@ -8,7 +8,6 @@ import { reflow, type ReflowMode } from "../../../core/documents/editing/reflow.
 import { type TextWidth, textWidthFor } from "../../../core/documents/editing/reflow-width.ts";
 import type { App, View } from "../../app/runtime/app.ts";
 import { exLines } from "../search/replacing.ts";
-import { editable } from "./editable.ts";
 import * as E from "./editing.ts";
 
 /** Where a width came from, as a message says it: a config's path from the vault's top. */
@@ -81,9 +80,9 @@ export function reflowCommand(app: App, mode: ReflowMode, arg = ""): void {
   }
   const span = exLines(app, view, range);
   if (typeof span === "string") return app.message("warn", span);
-  // Out of visual mode, as vim's `:` leaves it; a rendered window to editing, as a filter's is.
+  // Out of visual mode, as vim's `:` leaves it; from READ into EDIT, as a filter goes (KEY-D10).
   view.sel = null;
   view.visual = null;
-  if (!editable(view)) app.lens.setViewMode(view, app.lens.editMode(view));
+  if (!E.editingFor(app, view)) return;
   reflowLines(app, view, span[0], span[1], mode, width === null ? undefined : { width, from: `:reflow ${width}` });
 }

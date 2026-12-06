@@ -67,11 +67,13 @@ describe("task toggle (space n t, a click on [ ])", () => {
     await h.keys("space", "n", "t");
     expect(readFileSync(file, "utf8")).toBe(before);
     expect(h.app.transient!.text).toContain("no task here");
-    // The lens, with unsaved changes: in the text, the file left alone.
+    // The lens, with unsaved changes: in the text, the file left alone; from the palette while typing (space types).
     await h.app.run("view.source");
-    await h.keys("space", "n", "l", "g", "g", "j", "j");
-    expect(v.live).toBe(true);
-    await h.keys("shift+a", "!", "escape", "space", "n", "t");
+    await h.app.run("cursor.goto_line 3");
+    await h.keys("space", "n", "l");
+    expect([v.live, v.insert]).toEqual([true, true]);
+    await h.keys("end", "!");
+    await h.app.run("task.toggle");
     expect(v.buf.source).toBe(before.replace("- [x] parent task", "- [ ] parent task!"));
     expect(h.app.transient!.text).toBe("not done (unsaved)");
     expect(readFileSync(file, "utf8")).toBe(before);

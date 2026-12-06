@@ -7,7 +7,6 @@ import { type Band, mid } from "../geometry.ts";
 import type { Geometry } from "../geometry/contracts.ts";
 import { pageBg, roleStyle, CHANGE_MARKER_MS } from "../style.ts";
 import { keyText } from "../controls.ts";
-import { keyChar } from "../../input/keys.ts";
 import { stringWidth, truncate, truncateStart, splitAtWidth } from "../../../../core/foundation/text/width.ts";
 import { srcAt } from "../../../../core/rendering/layout/ir.ts";
 import { countWords } from "../../../../core/foundation/text/words.ts";
@@ -27,10 +26,9 @@ export function drawStatus(app: App, c: Canvas, band: Band, geo: Geometry): void
   const vim = app.vim;
   const chip = app.pending.length
     ? ` ${app.pending.map((k) => keyText(app, k)).join(" ")} `
-    : vim.op || vim.count || vim.awaitChar
-      ? // An operator (or a count, or r, f, t waiting for a character): what's been typed so far, as
-        // in vim's showcmd — `dT`, not `dshift+t`.
-        ` ${vim.op ? `${vim.op.count > 1 ? vim.op.count : ""}${vim.op.op}${vim.count}${vim.op.object ?? ""}${vim.op.keys.map((k) => keyChar(k) ?? k).join("")}` : vim.awaitChar ? (vim.awaitKey ?? "r") : vim.count} `
+    : vim.count || vim.awaitChar
+      ? // A count, or f, t or a surrounding mark waiting for a character: what's been typed so far, as in vim's showcmd.
+        ` ${vim.awaitChar ? (vim.awaitKey ?? "") : vim.count} `
       : app.panels.resizeMode
         ? " RESIZE "
         : view?.visual === "char" && !app.labels.shown // labels in visual mode: JUMP beside VISUAL, as below

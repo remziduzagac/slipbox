@@ -26,7 +26,6 @@ import {
   DEFAULT_RESIZE_KEYS,
   DEFAULT_REVIEW_KEYS,
   DEFAULT_VISUAL_KEYS,
-  DEFAULT_SOURCE_KEYS,
   defaultKeysFor,
   EXPLORER_ACTIONS,
   GIT_ACTIONS,
@@ -73,10 +72,9 @@ export class Settings {
     }
     this.app.leader = leader;
     this.keyboard = keyboardOf(c.input.keyboard);
-    const { visual, explorer, git, outline, footnotes, info, resize, source, ...normal } = c.keys;
+    const { visual, explorer, git, outline, footnotes, info, resize, ...normal } = c.keys;
     this.app.keymap = new Keymap(defaultKeysFor(this.keyboard), normal as Record<string, string>, this.app.leader);
     this.app.visualKeys = new Keymap(DEFAULT_VISUAL_KEYS, visual ?? {}, this.app.leader);
-    this.app.sourceKeys = new Keymap(DEFAULT_SOURCE_KEYS, source ?? {}, this.app.leader);
     this.app.explorerKeys = new Keymap(DEFAULT_EXPLORER_KEYS, explorer ?? {}, this.app.leader);
     this.app.gitKeys = new Keymap(DEFAULT_GIT_KEYS, git ?? {}, this.app.leader);
     this.app.problemsKeys = new Keymap(
@@ -102,7 +100,7 @@ export class Settings {
     for (const [k, v] of Object.entries({ ...DEFAULT_GROUPS, ...c.groups }))
       this.app.groups.set(canonSeq(k, this.app.leader), parseGroup(v));
     const ids = new Set(this.app.registry.list().map((x) => x.id));
-    const bad = [...this.app.keymap.entries(), ...this.app.visualKeys.entries(), ...this.app.sourceKeys.entries()]
+    const bad = [...this.app.keymap.entries(), ...this.app.visualKeys.entries()]
       .map(([, v]) => v.split(" ")[0]!)
       .filter((id) => !ids.has(id));
     for (const id of new Set(bad)) this.app.message("warn", `config: [keys] binds unknown command "${id}"`);
@@ -110,7 +108,7 @@ export class Settings {
       if (!ids.has(v.split(" ")[0]!)) this.app.message("warn", `config: [aliases] ${a} = unknown command "${v}"`);
     // Keys with a modifier slipbox doesn't know can never be pressed: say so.
     const tables: [string, Record<string, unknown>][] = [["keys", c.keys as Record<string, unknown>]];
-    for (const sub of ["visual", "source", "explorer", "git", "outline", "footnotes", "info", "resize"]) {
+    for (const sub of ["visual", "explorer", "git", "outline", "footnotes", "info", "resize"]) {
       const t = (c.keys as Record<string, unknown>)[sub];
       if (t && typeof t === "object") tables.push([`keys.${sub}`, t as Record<string, unknown>]);
     }

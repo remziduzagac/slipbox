@@ -5,7 +5,6 @@
 
 export { MOVE_COMMANDS, DEFAULT_KEYS, defaultKeysFor, keyboardOf } from "./keys/bindings.ts";
 export {
-  DEFAULT_SOURCE_KEYS,
   DEFAULT_VISUAL_KEYS,
   DEFAULT_EXPLORER_KEYS,
   EXPLORER_ACTIONS,

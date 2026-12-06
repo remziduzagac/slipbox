@@ -135,13 +135,10 @@ export function registerActions(app: App): void {
       if (!v) return;
       const floating = a.floating && v === a.floating.view;
       if (v.sel || v.visual) Object.assign(v, { visual: null, sel: null });
-      // The floating scratch is a window like any (#43): esc leaves its lens, and never closes it — `q` does, so a press
-      // too many doesn't shut what you're writing in.
-      else if (floating && a.floating?.kind === "scratch" && v.live) a.lens.setViewMode(v, "rendered");
+      // The floating scratch is a window like any (#43): esc in READ never closes it — `q` does, so a press too many
+      // doesn't shut what you're writing in.
       else if (floating && a.floating?.kind !== "scratch" && !v.find)
         return a.overlays.leaveFloating(); // the floating editor: closed, written back (3.20); a diff's, back where it was opened
-      else if (v.live)
-        a.lens.setViewMode(v, "rendered"); // esc in normal mode closes the lens
       else if (v.find) v.find = null;
       else if (a.region !== "content") a.region = "content";
     },

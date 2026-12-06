@@ -24,7 +24,6 @@ import {
   DEFAULT_DIFF_KEYS,
   DEFAULT_RESIZE_KEYS,
   DEFAULT_REVIEW_KEYS,
-  DEFAULT_SOURCE_KEYS,
   DEFAULT_VISUAL_KEYS,
 } from "../src/tui/shell/input/keys.ts";
 import { MOUSE_HELP } from "../src/tui/shell/input/mouse-help.ts";
@@ -210,7 +209,6 @@ const asWritten = (key: string) =>
 /** Every mode's default keys, by the table's name. */
 const KEY_TABLES = {
   DEFAULT_KEYS,
-  DEFAULT_SOURCE_KEYS,
   DEFAULT_VISUAL_KEYS,
   DEFAULT_EXPLORER_KEYS,
   DEFAULT_GIT_KEYS,

@@ -380,7 +380,7 @@ export const EDITING: Check[] = [
     name: "typing: as in a desktop editor — shift+arrows select, typing replaces, ctrl+z and ctrl+y while typing, pagedown; shift+right then d in normal mode (DF-D15)",
     covers: {
       cases: ["selection", "editing"],
-      commands: ["view.source", "edit.insert", "cursor.right", "visual.delete", "file.save"],
+      commands: ["view.source", "edit.insert", "cursor.right", "file.save"],
     },
     options: at("~/notes/projects/kestrel-v2-3.md"),
     run: async (s) => {
@@ -509,25 +509,7 @@ export const EDITING: Check[] = [
     name: "normal mode: x d c y > < D C s S r ~ J p P, as vim leaves the text",
     covers: {
       cases: ["editing", "source-mode"],
-      commands: [
-        "cursor.bottom",
-        "edit.open_below",
-        "edit.delete_char",
-        "edit.op_delete",
-        "edit.op_change",
-        "edit.op_yank",
-        "edit.paste_after",
-        "edit.paste_before",
-        "edit.op_indent",
-        "edit.op_outdent",
-        "edit.delete_to_end",
-        "edit.change_to_end",
-        "edit.substitute",
-        "edit.substitute_line",
-        "edit.replace_char",
-        "edit.toggle_case",
-        "edit.join",
-      ],
+      commands: ["cursor.bottom", "edit.open_below", "edit.toggle_case", "edit.join"],
     },
     options: { open: MEETING },
     run: async (s) => {
@@ -566,7 +548,7 @@ export const EDITING: Check[] = [
     name: "visual mode in source: V > and V < indent and outdent, V d deletes, v c changes",
     covers: {
       cases: ["selection", "source-mode"],
-      commands: ["visual.line", "visual.indent", "visual.outdent", "visual.delete", "visual.char", "visual.change"],
+      commands: ["visual.line", "visual.char"],
     },
     options: { open: MEETING },
     run: async (s) => {
@@ -604,13 +586,8 @@ export const EDITING: Check[] = [
         "view.source",
         "cursor.word_next",
         "cursor.find_char",
-        "edit.delete_char",
         "visual.char",
-        "visual.delete",
-        "edit.op_delete",
         "find.word_next",
-        "edit.op_change",
-        "edit.repeat",
         "edit.open_below",
         "file.save",
       ],
@@ -664,7 +641,7 @@ export const EDITING: Check[] = [
     name: "repeat: . after an o begun in the render opens the same line again; . after a terminal's paste in normal mode puts it again, not the x before",
     covers: {
       cases: ["editing", "lens"],
-      commands: ["edit.open_below", "edit.repeat", "view.source", "edit.delete_char", "file.save"],
+      commands: ["edit.open_below", "view.source", "file.save"],
     },
     options: at(OCT5),
     run: async (s) => {
@@ -820,7 +797,7 @@ export const EDITING: Check[] = [
     name: "comments: ctrl+/ comments a line out and back in; g c with a motion; V's lines with g c",
     covers: {
       cases: ["editing"],
-      commands: ["view.live", "edit.comment_line", "edit.op_comment", "visual.line", "visual.comment", "file.save"],
+      commands: ["view.live", "visual.line", "file.save"],
     },
     options: at(SEPT1),
     run: async (s) => {

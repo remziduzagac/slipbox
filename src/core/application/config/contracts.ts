@@ -280,13 +280,11 @@ export interface Config {
   };
   /**
    * key sequence → command spec, e.g. `"leader l n" = "link.next"`; `""` unbinds a default.
-   * Sub-tables `visual`, `source`, `explorer`, `git`, `outline`, `footnotes`, `info` and `resize` hold the
-   * keymaps of those contexts.
+   * Sub-tables `visual`, `explorer`, `git`, `outline`, `footnotes`, `info` and `resize` hold the keymaps of those
+   * contexts.
    */
   keys: Record<string, string> & {
     visual?: Record<string, string>;
-    /** Source mode's own keys, before the reading ones (`x` deletes a character there). */
-    source?: Record<string, string>;
     explorer?: Record<string, string>;
     /** The git panel's own keys (GIT-D12): staging, discarding, committing, the remote's, the branches'. */
     git?: Record<string, string>;

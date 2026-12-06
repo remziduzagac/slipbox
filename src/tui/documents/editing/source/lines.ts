@@ -66,9 +66,9 @@ function linesOf(view: View, x: number, y: number): [number, number] {
   return view.insert ? selectedLines(view, r) : [lineOf(view, r[0]), lineOf(view, r[1])];
 }
 
-/** The lines a selection covers, made while typing or in visual mode; null without one. */
+/** The lines a selection made while typing covers; null without one. */
 export function selectionLines(app: App, view: View): [number, number] | null {
-  if (!view.sel || !(view.insert || view.visual)) return null;
+  if (!view.sel || !view.insert) return null;
   return linesOf(view, offsetAtPos(app, view, view.sel.anchor), offsetOf(app, view));
 }
 
@@ -154,7 +154,7 @@ export function moveLines(app: App, view: View, dir: -1 | 1): void {
   const lines = src.split("\n");
   const real = src.endsWith("\n") ? lines.length - 1 : lines.length; // the empty string after a final newline is no line
   const cur = offsetOf(app, view);
-  const anchor = view.sel && (view.visual || view.insert) ? offsetAtPos(app, view, view.sel.anchor) : cur;
+  const anchor = view.sel && view.insert ? offsetAtPos(app, view, view.sel.anchor) : cur;
   const [a, b] = linesOf(view, cur, anchor);
   if (dir < 0 ? a <= 1 : b >= real) return;
   const starts = buf.lineStarts();
@@ -176,9 +176,5 @@ export function moveLines(app: App, view: View, dir: -1 | 1): void {
   buf.endStep(cur + moveBy);
   // A selection made while typing, kept on the lines: an end at the start of the line after them, too.
   if (view.insert && view.sel) return selectTyped(app, view, anchor + moveBy, cur + moveBy);
-  if (view.sel && view.visual) {
-    placeAt(app, view, anchor + moveBy);
-    view.sel = { ...view.sel, anchor: { ...view.cur } };
-  }
-  placeAt(app, view, cur + moveBy);
+  placeAt(app, view, cur + moveBy, view.insert);
 }

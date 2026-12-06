@@ -125,8 +125,9 @@ They lose operator and source, insert becomes typing, which is EDIT, and normal 
 The other layers (overlay, filter, resize, pending, pane, floating) stay as they are. **Dispatch order:** a paste first,
 then an overlay, then a pane's filter while typing in it, then a `cmd` key with nothing of its own taken as its `ctrl`
 twin (§ Editing), then a key awaited as a character (while typing, a surrounding mark: `escape` cancels it, and another
-key that isn't a character cancels it and goes on), then — with no sequence pending — typing's keys (the completion
-popup's and a snippet's first), a key typing doesn't own going on to the layers below; then — in READ — a
+key that isn't a character cancels it and goes on), then jump labels while they show (run from the palette while
+typing, a label isn't text), then — with no sequence pending — typing's keys (the completion popup's and a snippet's
+first), a key typing doesn't own going on to the layers below; then — in READ — a
 count before the rest, then resize mode's keys, then a pending sequence (so `ctrl+w h` while typing reaches the window
 keys, not the text), then the focused pane's keymap, then visual mode's, else a floating window's own keys, then the
 normal keymap. A key typing doesn't own is one with `ctrl`, `alt` or `cmd` that typing's keys don't name, or a function
@@ -155,27 +156,29 @@ next out until one holds it, never one after its start (quotes further on the li
 on the same text. From a selection the palette starts with `'<,'>` typed, and a command's name after it is matched
 against all the commands, run on the selection; reflow's and unwrap's aliases, after a range or alone, take what the
 command reads (a range, then reflow's width): other words after them are a command's name, matched
-(`reflow paragraphs`), or, matching none, the command's to say what it takes. Visual mode's selection, while that mode
-lasts (KEY-T7), is the selection too: joining takes its lines, toggling case its text (then out of visual mode), moving
-lines its lines (`selectionLines`). A selection made in the read view is carried into the editing view before such a
-command runs (`carry.ts`): the window switches by `edit_in`, typing starts there, and the selection's text is selected
-as typing selects it, so the command takes it and typing goes on after, as above. The text is the selection's range
+(`reflow paragraphs`), or, matching none, the command's to say what it takes. Run from READ, in either view, such a
+command goes into EDIT at the cursor first (`editingFor`), its edits a step of their own. A selection made in READ is
+carried into EDIT before such a command runs (`carry.ts`): from RENDER the window switches by `edit_in`, in SOURCE view
+it stays, typing starts there, and the selection's text is selected as typing selects it, so the command takes it and
+typing goes on after, as above. SOURCE view's is its characters, from the first to after the last, a line-wise one's
+lines whole. RENDER's is the selection's range
 where both its ends have a place (KEY-D14), else from the first character with a place among the cells it covers to the
 last, the last one's source whole (an entity, an escape: `&Eacute;` for `é`), so `ctrl+l`'s and `shift+v`'s rows take
 their lines. The lens opens on all the lines it takes, however many: taller than its maximum, it scrolls inside (§ The
-lens: live preview). Only these commands carry it: the others (deleting a character, a yank) act at the cursor, the read
-view's selection let go as it switches. A lens grown or shrunk after typing is laid out again first, for the blocks the
+lens: live preview). Only these commands carry it: the others go into EDIT at the cursor, the selection let go as
+typing starts. A lens grown or shrunk after typing is laid out again first, for the blocks the
 step goes by. A command that ends typing's undo step (its own `endStep`: moving, joining, reflowing, the surrounding
 marks) leaves typing in a new one, as `ctrl+z` does (`settleTyping`): what's typed after it is one step, the command's
-before it (until KEY-T7's rule).
+before it; `App.run` closes typing's step before any command, so a command is a step apart from the typing around it
+(KEY-D26).
 
 **Typing's keys in detail** (KEY-T1). With nothing selected, `ctrl+c` copies the line with its break and `ctrl+x` cuts
 it (a last line without a break takes the break before it instead), the cursor on the line that takes its place, or on
 the line before when none does; `ctrl+v` then puts that whole line above the cursor's, the cursor keeping its character,
 as desktop editors paste a copied line, and over a selection the text alone. `ctrl+l` (`visual.select_line`) selects the
 line from its start to the next line's, and again the next line too; a selection grows to the lines it covers, which for
-one ending at a line's start, as for `tab` and `ctrl+/`, leaves that line out. In READ, in either view (and in the
-editing view's Normal mode until it goes), it starts visual line mode and again goes a row down. `ctrl+enter` and
+one ending at a line's start, as for `tab` and `ctrl+/`, leaves that line out. In READ, in either view, it starts visual
+line mode and again goes a row down. `ctrl+enter` and
 `ctrl+shift+enter` open a line as `o` and `O` do (`openLine`): on an empty list item, `enter` ends the list, while they
 keep the item and open the next below it. `tab` / `shift+tab` and `ctrl+]` indent and outdent a selection's lines, a
 blank line left alone, and `ctrl+/` comments them, the same text staying selected. `ctrl+d`, `ctrl+delete` and
@@ -183,11 +186,12 @@ blank line left alone, and `ctrl+/` comments them, the same text staying selecte
 blank lines, then the paragraph, onto the blank line after it. `ctrl+\` and `ctrl+shift+\` match the bracket just after
 the cursor, else the one just before it; the read view keeps `%`'s rule for them, the bracket under the cursor, else the
 line's next (§ The cursor), until the second phase (notes.md). A key typing passes on leaves typing on, unless it takes
-the focus from the window, which ends typing there, and `.`'s record of it as `esc` would (`.` ends the typing it
-repeats). A cursor it moves, or text it changes, is a move: the insert starts again there and the completion popup
-closes. Either is settled once the key has acted, wherever it acted from: the palette or find's prompt as it closes, a
+the focus from the window, which ends typing there: READ, the lens closing. A cursor it moves, or text it changes, is a
+move: the insert starts again there and the completion popup closes. Either is settled once the key has acted, wherever
+it acted from: the palette or find's prompt as it closes, a
 binding once its pause passes. The window keys that resize (`ctrl+w >` …) resize a step without resize mode, whose keys
-are typing's. Until KEY-T7, `escape` and `ctrl+[` still go to Normal mode, and `ctrl+c` no longer does. Two escapes in
+are typing's. `escape` and `ctrl+[` close the completion popup or end a snippet's stops, then let go of the selection
+and find's highlights together, then go back to READ (KEY-D19); `ctrl+c` copies. Two escapes in
 one read (`ESC ESC`, a quick double press from a terminal without the newer keyboard protocol, which sends `alt+escape`
 so too) are one `escape` (`keyName`), so they stop typing as one does; the protocol's `alt+escape` (`CSI 27;3u`) stays
 itself.
@@ -238,6 +242,13 @@ note opens in it, typing after the title, as now (KEY-D18). A note reached from 
 and forward, opens in READ, so the lens doesn't stay open on it (KEY-D25): "Another note in the window", which keeps the
 lens open on the new note's cursor block, goes.
 
+**Its edits and its moves:** an edit inside it (typing, a palette command) keeps its lines as now; `dd`, `cgn` and the
+other Normal-mode edits in the paragraph go with Normal mode. A change from elsewhere, read in as a reload (an agent's
+write), reopens it on the cursor's block at its opening size, though typing goes on: it no longer waits for typing to
+stop, since the lens always types. Moving while it's open: the lens always types, so the arrows stop at its rules, as
+insert mode's did; a jump (a search, the outline, `ctrl+home` / `ctrl+end`, a click, `cursor.goto_line`) moves it, the
+rest of that paragraph as now.
+
 **Its mode** becomes **its look** (KEY-D19): the lens is always typing, so it always looks as typing does today: the top
 rule's label `editing · lines 8–13`, its rules and label in `lens_edit`, its rows tinted `lens_band_edit`. The viewing
 look goes: the label `source · lines …`, the rules in the `lens` role and the rows in `lens_band`; the two roles stay
@@ -272,8 +283,8 @@ These go by a Markdown note's text: a data file's read view keeps its messages p
 
 **Into the lens and SOURCE view** (KEY-T5): a switch of view from a rendered row keeps the cursor's place, as a row of
 the file's text keeps its character: `i`, `a` and the other editing keys, `ctrl+k` and `space n l` open the lens or
-SOURCE view with its cursor on that character. Until KEY-T7 the first press opens the lens in Normal mode, as before;
-the second types before the character with `i`, after it with `a`; from KEY-T7, one press goes into EDIT (KEY-D19). Back
+SOURCE view with its cursor on that character. One press goes into EDIT (KEY-D19): `i` types before the character, `a`
+after it. Back
 in the read view, the cursor goes to the cell of the place the lens's or SOURCE view's cursor was on, or the next drawn
 cell on its line; where its line draws none after it, to its line, as before. A cell that maps to nothing switches by
 the cursor's line, as before.
@@ -388,5 +399,5 @@ rendered: EDIT in RENDER.
 
 ## MODIFIED design/how-it-works.md
 
-(KEY-T7.) The file map's `vim.ts` row: counts and text objects for READ, in both views, no operators, register or `.`;
-`editing.ts`: typing.
+(KEY-T7.) The file map's `vim.ts` row: counts and text objects for READ, in both views, no operators, named register
+or `.`; the last copy kept for a paste where the clipboard can't be read back; `editing.ts`: typing.
