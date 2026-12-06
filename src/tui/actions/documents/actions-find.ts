@@ -3,7 +3,6 @@
 
 import { cancelRegex, matchText, retryRegex } from "../../../core/workspace/search/regex-jobs.ts";
 import { type Run, withView, lay } from "../actions.ts";
-import * as V from "../../shell/input/vim.ts";
 import { computeFind, computeFindReady } from "../../documents/search/find.ts";
 import { compilePattern } from "../../../core/documents/editing/replace.ts";
 import type { FindState, ListItem, PromptOverlay, App, View } from "../../app/runtime/app.ts";
@@ -41,7 +40,7 @@ export function findActions(): Record<string, Run> {
             // An empty search clears the find rather than leaving "/ 0/0" behind.
             if (!text) {
               v.find = null;
-              return V.finishSearchOp(a, v, false);
+              return;
             }
             retryRegex(v); // asked for again: one that failed is tried afresh
             const ready = await settledFind(a, v, text, v.find?.current ?? 0);
@@ -50,8 +49,6 @@ export function findActions(): Record<string, Run> {
             if (v.find.error) a.message("warn", `${v.find.failed ? "search failed" : "not a regex"}: ${v.find.error}`);
             else if (!v.find.matches.length) a.message("info", `not found: ${text}`);
             if (v.find.error || !v.find.matches.length) a.moveCursor(v, start);
-            // After an operator (d/foo): it covers the text up to the match.
-            V.finishSearchOp(a, v, v.find.matches.length > 0);
           },
           async (text) => {
             const ready = await settledFind(a, v, text, 0);
@@ -72,7 +69,6 @@ export function findActions(): Record<string, Run> {
             cancelRegex(v);
             v.find = prev;
             a.moveCursor(v, start);
-            V.finishSearchOp(a, v, false);
           },
           v, // typed in this window's find row
         );

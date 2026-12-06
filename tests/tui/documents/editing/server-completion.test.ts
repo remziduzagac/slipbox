@@ -63,7 +63,7 @@ describe("completion while typing (19.16)", () => {
     await h.keys("ctrl+n");
     expect(await until(() => shown(h).length === 2)).toBe(true);
     expect(h.app.completion?.words).not.toBe(true);
-    await h.keys("escape", "o", "alt+/");
+    await h.keys("escape", "escape", "o", "alt+/"); // the list closed, then READ (KEY-D19)
     expect(await until(() => shown(h).length === 2)).toBe(true);
     await h.keys("escape");
     await h.app.languages.servers!.stopAll();
@@ -97,9 +97,6 @@ describe("completion while typing (19.16)", () => {
     expect(h.app.snippet).toBeNull();
     await h.keys("x", "escape");
     expect(text()).toBe("SNIPPETS\nfor (k = 0; k < len; k++) {\n  x\n}\n");
-    // A snippet's typing can't be repeated as keys: . has nothing.
-    await h.keys(".");
-    expect(text()).toBe("SNIPPETS\nfor (k = 0; k < len; k++) {\n  x\n}\n");
     await h.app.languages.servers!.stopAll();
   });
 
@@ -114,7 +111,10 @@ describe("completion while typing (19.16)", () => {
     await h.keys("tab", "right", "q");
     // The move kept "ix": q went in after its i, the mirrors following.
     expect(text()).toBe("SNIPPETS\nfor (iqx = 0; iqx < n; iqx++) {\n  \n}\n");
-    await h.keys("escape", "u");
+    // The snippet ended, then READ; the move closed an undo step (KEY-D26): q, then the snippet.
+    await h.keys("escape", "escape", "u");
+    expect(text()).toBe("SNIPPETS\nfor (ix = 0; ix < n; ix++) {\n  \n}\n");
+    await h.keys("u");
     expect(text()).toBe("SNIPPETS\n");
     await h.keys("o", "n", "e");
     expect(await until(() => shown(h)[0] === "nest")).toBe(true);
@@ -150,10 +150,11 @@ describe("completion while typing (19.16)", () => {
     // On to the variable's stop; a backspace takes its placeholder.
     await h.keys("tab", "backspace", "b");
     expect(text()).toBe("SNIPPETS\npick(one, b)\n");
-    await h.keys("escape");
+    await h.keys("escape"); // the snippet ends, typing going on (KEY-D19)
     expect(h.app.snippet).toBeNull();
-    // Insert again: tab indents, no stop to go to.
-    await h.keys("o", "i", "m");
+    expect(h.app.view!.insert).toBe(true);
+    // Typing again: tab indents, no stop to go to.
+    await h.keys("escape", "o", "i", "m");
     expect(await until(() => shown(h)[0] === "imp")).toBe(true);
     await h.keys("tab");
     expect(text()).toBe("import x\nSNIPPETS\npick(one, b)\nuse(it)\n");
@@ -167,7 +168,7 @@ describe("completion while typing (19.16)", () => {
     await h.app.languages.servers!.stopAll();
   });
 
-  test("after a trigger character at once: ctrl+n moves, enter puts it in with its import; escape closes and leaves insert", async () => {
+  test("after a trigger character at once: ctrl+n moves, enter puts it in with its import; escape closes, the next leaves typing", async () => {
     const root = makeVault();
     writeFileSync(join(root, "a.fk"), "start\n");
     const h = await harness({ root, open: "a.fk", config: served });
@@ -188,6 +189,8 @@ describe("completion while typing (19.16)", () => {
     expect(await until(() => shown(h).length === 2)).toBe(true);
     await h.keys("escape");
     expect(h.app.completion).toBeNull();
+    expect(h.app.view!.insert).toBe(true); // the popup first (KEY-D19)
+    await h.keys("escape");
     expect(h.app.view!.insert).toBe(false);
     await h.app.languages.servers!.stopAll();
   });
@@ -211,7 +214,7 @@ describe("completion while typing (19.16)", () => {
       expect(await until(() => words(h).length > 0)).toBe(true);
       expect([marker, words(h)]).toEqual([marker, ["alpha", "alpine"]]);
       // A word found nowhere: said, as without a server.
-      await h.keys("escape", "o", "q", "q", key);
+      await h.keys("escape", "escape", "o", "q", "q", key);
       expect(await until(() => h.app.messages.at(-1)?.text === "no word in the open files starts with qq")).toBe(true);
       await h.app.languages.servers!.stopAll();
     }
@@ -240,7 +243,7 @@ describe("completion while typing (19.16)", () => {
     expect(await until(() => shown(h).length > 0, 5000)).toBe(true);
     expect([h.app.completion?.words, shown(h)]).toEqual([undefined, ["alpha", "alpine"]]);
     // ctrl+n asks too: nothing before a second, then the words, and the server's answer coming after leaves them.
-    await h.keys("escape", "o", "a", "l", "ctrl+n");
+    await h.keys("escape", "escape", "o", "a", "l", "ctrl+n");
     await Bun.sleep(300);
     expect(h.app.completion).toBeNull();
     expect(await until(() => words(h).length > 0, 5000)).toBe(true);

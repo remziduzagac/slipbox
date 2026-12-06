@@ -2,12 +2,13 @@ import { describe, expect, test } from "bun:test";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { makeSandbox, makeVault, harness } from "../../../tui-harness.ts";
+import { placeAt } from "../../../../src/tui/documents/editing/editing.ts";
 
 // The model harness applies the file-local timeout and sandbox policy.
 makeSandbox();
 
 describe("review cycle 2 (TUI navigation)", () => {
-  test("enter follows a link in source mode and in the lens", async () => {
+  test("enter follows a link in SOURCE · READ; in the lens, where enter types, the palette's Follow link — the note in READ", async () => {
     for (const mode of ["v", "l"]) {
       const root = makeVault();
       writeFileSync(join(root, "s.md"), "# S\n\nSee [alpha](notes/alpha.md) and [beta](notes/beta.md).\n");
@@ -25,8 +26,15 @@ describe("review cycle 2 (TUI navigation)", () => {
         ),
         col: 0,
       });
-      await h.keys("f", "[", "enter");
+      if (mode === "v") await h.keys("f", "[", "enter");
+      else {
+        expect(v.insert).toBe(true);
+        placeAt(h.app, v, v.buf.source.indexOf("[alpha"), true);
+        await h.app.run("link.follow");
+      }
       expect(h.app.view!.buf.rel).toBe("notes/alpha.md");
+      // A note reached from the lens opens in READ (KEY-D25).
+      expect([mode, h.app.view!.live ?? false, h.app.view!.insert ?? false]).toEqual([mode, false, false]);
     }
   });
 });

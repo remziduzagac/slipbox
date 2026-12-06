@@ -22,11 +22,30 @@ import { commentLine, commentSelection, indentLine, indentSelection } from "./li
 import { copyLine, cutLine, openLine, pasteLine, selectLine } from "./line-actions.ts";
 
 /**
- * Keys in insert mode: text goes in; the arrows and friends move; esc leaves. As in a desktop editor (DF-D15), a move
- * with `shift` selects, and what's typed next replaces the selection (`selectionKey`). Only the keys `typingOwns` are
- * sent here; the rest go on to the keymaps (KEY-D7).
+ * Keys while typing (EDIT): text goes in; the arrows and friends move; `escape` goes back to READ. As in a desktop editor
+ * (DF-D15), a move with `shift` selects, and what's typed next replaces the selection (`selectionKey`). Only the keys
+ * `typingOwns` are sent here; the rest go on to the keymaps (KEY-D7).
  */
 export async function insertKey(app: App, view: View, key: string): Promise<void> {
+  const move = selectingMove(key);
+  const moving = move ?? key;
+  // A move closes typing's undo step (KEY-D26): what's typed after it is a step of its own. The selection's growing and
+  // shrinking moves too.
+  const closes = MOVING.has(moving) || !!WORD_KEYS[moving] || BRACKET_KEYS.has(moving) || GROWING.has(key);
+  const from = closes ? offsetOf(app, view) : 0;
+  await typingKey(app, view, key, move);
+  if (!closes || !view.insert) return;
+  // Moving the cursor starts the insert again there, as vim's does: ctrl+u and ctrl+backspace stop at it.
+  const at = offsetOf(app, view);
+  view.buf.endStep(from);
+  view.buf.beginStep(at);
+  view.insertFrom = at;
+}
+
+/** The selection grown or shrunk by the text's structure (EG-D7). */
+const GROWING = new Set(["alt+o", "alt+i"]);
+
+async function typingKey(app: App, view: View, key: string, move: string | null): Promise<void> {
   if (key === "ctrl+v") {
     const version = view.buf.version;
     const reg = await app.pasteText();
@@ -50,13 +69,8 @@ export async function insertKey(app: App, view: View, key: string): Promise<void
     else app.structure.shrink(view);
     return;
   }
-  const move = selectingMove(key);
   if (move) selectTo(app, view, move);
   else if (!view.sel || !selectionKey(app, view, key)) insertKeyNow(app, view, key);
-  // Moving the cursor starts the insert again there, as vim's does: ctrl+u and ctrl+backspace stop at it.
-  const moved = move ?? key;
-  if (view.insert && (MOVING.has(moved) || WORD_KEYS[moved] || BRACKET_KEYS.has(moved)))
-    view.insertFrom = offsetOf(app, view);
 }
 
 /** Typing's moves: the arrows, home and end, the page keys — and macOS's cmd+arrows, cmd+← / cmd+→ arriving as ctrl+a
@@ -166,11 +180,17 @@ function selectTo(app: App, view: View, move: string): void {
  * A key while typing with a selection (DF-D15), as a desktop editor has it: a character typed, `enter` or a paste
  * replaces it; `backspace`, `delete` and the other deleting keys delete it; `ctrl+c` copies it and `ctrl+x` cuts it;
  * `tab`, `shift+tab` and `ctrl+]` indent its lines, `ctrl+/` comments them (KEY-D6); `left` and `right` go to its
- * start and end; with closing pairs on, a bracket or a quote typed wraps it (EG-D8). Any other key lets it go, then
- * does what it does. True when the key is spent here.
+ * start and end; `escape` lets it go, find's highlights too; with closing pairs on, a bracket or a quote typed wraps it (EG-D8). Any other key
+ * lets it go, then does what it does. True when the key is spent here.
  */
 function selectionKey(app: App, view: View, key: string): boolean {
   switch (key) {
+    // escape lets it go, and find's highlights with it, typing on: READ is the next escape's (KEY-D19).
+    case "escape":
+    case "ctrl+[":
+      view.sel = null;
+      view.find = null;
+      return true;
     case "backspace":
     case "ctrl+h":
     case "delete":
@@ -314,8 +334,14 @@ function bracketWhileTyping(app: App, view: View): void {
 function insertKeyNow(app: App, view: View, key: string): void {
   const typed = keyChar(key);
   switch (key) {
+    // Find's highlights first, then back to READ (KEY-D19): from the lens to RENDER · READ, from SOURCE · EDIT to
+    // SOURCE · READ. A popup (the completion list, a snippet's stops) and the selection went before (input.ts).
     case "escape":
     case "ctrl+[":
+      if (view.find) {
+        view.find = null;
+        return;
+      }
       return stopInsert(app, view);
     // With nothing selected, the line (KEY-D6).
     case "ctrl+c":

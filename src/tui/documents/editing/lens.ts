@@ -1,7 +1,7 @@
 // The lens and source mode (4.13–4.15): a window shows its note rendered, as its markdown, or as live preview — the
 // render with the cursor's block as its markdown, in a lens that sizes and pins itself as it moves.
 
-import { offsetOf, placeAt, stopInsert } from "./editing.ts";
+import { endTyping, leaveTyping, offsetOf, placeAt } from "./editing.ts";
 import { offsetOfCell } from "./reading-text.ts";
 import { cellBlocks } from "../../../core/rendering/layout/code/code.ts";
 import {
@@ -288,12 +288,14 @@ export class Lens {
         edgeKept;
       const grew = lineCount - base.lineCount;
       const active: Block = [base.active[0], Math.max(base.active[0], base.active[1] + grew)];
+      // A change from elsewhere (an agent's, read in as a reload) says nothing about where the lens should be: it opens
+      // on the cursor's block again, the size it would open at. The lens always types (KEY-D17), so typing alone
+      // can't tell it from your own.
+      const reloaded = buf.reloaded?.to === buf.version && buf.reloaded.from >= base.version;
       if (view.insert && untouched) base = { ...base, version: buf.version, active, lineCount, composed: undefined };
-      // Your own edit (typing across an edge, dd, a replace inside it): the lens keeps its lines,
-      // grown or shrunk by it, and typing extends it to wherever the cursor goes (below). A change
-      // from elsewhere while you're not typing (an agent's, a :%s) says nothing about where the
-      // lens should be: it opens on the cursor's block again, the size it would open at.
-      else base = view.insert || untouched ? fresh(active) : fresh();
+      // Your own edit (typing across an edge, a replace inside it): the lens keeps its lines, grown or shrunk by it,
+      // and typing extends it to wherever the cursor goes (below).
+      else base = (view.insert && !reloaded) || untouched ? fresh(active) : fresh();
     } else if (line < base.active[0] || line > base.active[1]) {
       if (base.renderedVersion === buf.version) {
         // A size set by hand (+, -) slides at that size: no unit to jump to.
@@ -389,16 +391,30 @@ export class Lens {
     return buf.kind.group === "data" ? "unparsed" : "unrendered";
   }
 
-  /** A window's mode: rendered, source (the markdown), or live preview. The cursor keeps its line. */
+  /**
+   * A window's view (KEY-D17, KEY-D21): RENDER, SOURCE, or the lens, which is EDIT in RENDER. The mode goes with it:
+   * the lens types, so opening it starts typing at the cursor; between the lens and SOURCE · EDIT typing goes on, at
+   * the same place, in an undo step of its own (KEY-D26); RENDER ends typing (`leaveTyping`), and SOURCE from RENDER ·
+   * READ stays READ. The cursor keeps its character, else its line.
+   */
   setViewMode(view: View, mode: ViewMode): void {
     if (viewMode(view) === mode) return;
     const refused = this.refusal(view, mode);
+    // The lens closed on data that stopped parsing (16.14): SOURCE · READ, the error said, as nothing renders it.
+    if (refused && view.live && mode === "rendered") {
+      if (view.insert) leaveTyping(this.app, view);
+      this.setViewMode(view, "source");
+    }
     if (refused) return this.app.message(refused.level, refused.text);
-    if (view.insert) stopInsert(this.app, view);
+    // To RENDER · READ: typing ends first, and from the lens that is the switch itself.
+    // To RENDER · READ: typing ends first, the cursor stepping back onto a character (KEY-D19).
+    if (view.insert && mode === "rendered") leaveTyping(this.app, view);
     this.app.history.remember(view);
     // On a row of the file's text, the cursor keeps its character, not its column (a code cell's rows are framed); on
     // a rendered row, the character it shows, by its place (KEY-D14): `i` opens the lens on it.
     const keep = this.keptOffset(view);
+    const typing = mode === "live" || !!view.insert;
+    if (view.insert) endTyping(this.app, view, keep ?? offsetOf(this.app, view));
     view.source = mode === "source";
     view.live = mode === "live";
     view.liveBase = undefined;
@@ -408,7 +424,12 @@ export class Lens {
     view.layoutKey = ""; // re-derive the rows from the anchors: the same source line
     view.sel = null;
     view.visual = null;
-    if (keep !== null) placeAt(this.app, view, keep);
+    view.insert = typing;
+    if (keep !== null) placeAt(this.app, view, keep, typing);
+    if (!typing) return;
+    const at = offsetOf(this.app, view);
+    view.buf.beginStep(at);
+    view.insertFrom = at;
   }
 
   /** The offset of the cursor's character, for a switch of mode to keep: on a row of the file's text, its own; on a

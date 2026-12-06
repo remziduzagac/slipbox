@@ -28,15 +28,7 @@ export const SURROUND: Check[] = [
     name: "surround: y s i w b and ., c s * then a backtick, d s (, v … shift+s; a quote and * twice typed over a selection",
     covers: {
       cases: ["editing"],
-      commands: [
-        "edit.surround_add",
-        "edit.surround_change",
-        "edit.surround_delete",
-        "edit.repeat",
-        "visual.char",
-        "visual.surround",
-        "file.save",
-      ],
+      commands: ["edit.surround_change", "edit.surround_delete", "visual.char", "file.save"],
     },
     options: { ...at(WEEK), config: "[editor]\nauto_pairs = true\n" },
     run: async (s) => {

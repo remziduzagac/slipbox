@@ -66,16 +66,7 @@ export const REFLOW: Check[] = [
     name: "reflow: g q i p wraps an item, a quote and a paragraph to markdownlint's width; g shift+q i p joins each back",
     covers: {
       cases: ["editing"],
-      commands: [
-        "edit.op_reflow",
-        "edit.op_unwrap",
-        "visual.line",
-        "visual.reflow",
-        "visual.unwrap",
-        "edit.reflow",
-        "edit.unwrap",
-        "file.save",
-      ],
+      commands: ["visual.line", "edit.reflow", "edit.unwrap", "file.save"],
     },
     options: { home: true, startAt: "home/work/product/drafts/2.3-retro.md", size: { cols: 160, rows: 40 } },
     run: async (s) => {

@@ -7,7 +7,7 @@ import { makeSandbox, makeVault, harness, statusRow } from "../../../tui-harness
 makeSandbox();
 
 describe("review cycle 1 (TUI)", () => {
-  test("the status chip shows the key waiting for its character: f, t, 2f, r, dT — never r for all", async () => {
+  test("the status chip shows the key waiting for its character: f, t, 2f — in either view", async () => {
     const h = await harness({ open: "index.md", width: 120, height: 30 });
     for (const [keys, chip] of [
       [["f"], " f "],
@@ -19,9 +19,8 @@ describe("review cycle 1 (TUI)", () => {
     }
     await h.keys("space", "n", "v");
     for (const [keys, chip] of [
-      [["r"], " r "],
       [["2", "f"], " 2f "],
-      [["d", "shift+t"], " dT "],
+      [["t"], " t "],
     ] as const) {
       await h.keys(...keys);
       expect(statusRow(h.frame())).toContain(`NORMAL ${chip}`);

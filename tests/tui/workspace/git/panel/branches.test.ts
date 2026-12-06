@@ -829,7 +829,7 @@ describe("the branches (GIT-D9, GIT-D10, GIT-D13)", () => {
     app.pending.length = 0;
   });
 
-  test("Remove…'s question, git answering while a command of the note's waits for its next key (an operator, a count, f's character), in visual mode or resizing panes: not asked over it", async () => {
+  test("Remove…'s question, git answering while a command of the note's waits for its next key (a count, f's character), in visual mode or resizing panes: not asked over it", async () => {
     const root = repo();
     worktree(root, "agent/done", "main");
     const { app, frame, keys } = await panel(root);
@@ -847,14 +847,6 @@ describe("the branches (GIT-D9, GIT-D10, GIT-D13)", () => {
         return () => set(was);
       };
     const waits = [
-      {
-        make: () => keys("d"),
-        take: away(
-          () => vim.op,
-          (v) => (vim.op = v),
-          null,
-        ),
-      },
       {
         make: () => keys("3"),
         take: away(

@@ -53,9 +53,8 @@ test("view and vim mode stay visible together through Escape and selection", asy
     expect(chip()).toContain(`SOURCE ${divider} VISUAL`);
     await h.keys("shift+v");
     expect(chip()).toContain(`SOURCE ${divider} V-LINE`);
-    await h.keys("escape", "space", "n", "l");
-    expect(chip()).toContain(`READ${glyphs === "ascii" ? "-" : "·"}LENS ${divider} NORMAL`);
-    await h.keys("i");
+    // The lens types (KEY-D17).
+    await h.keys("escape", "ctrl+k", "space", "n", "l");
     expect(chip()).toContain(`READ${glyphs === "ascii" ? "-" : "·"}LENS ${divider} INSERT`);
   }
 });
@@ -79,7 +78,9 @@ test("rendering defaults open each kind in SOURCE without disabling READ or the 
     expect(h.app.view!.source).toBe(false);
     await h.app.run("view.mode_lens");
     expect(h.app.view!.live).toBe(true);
-    await h.app.run("view.mode_lens");
+    await h.app.run("view.mode_lens"); // in the lens, Lens changes nothing (KEY-D23)
+    expect(h.app.view!.live).toBe(true);
+    await h.app.run("view.mode_read"); // Render there closes it
     expect(h.app.view!.live).toBe(false);
     expect(h.app.messages.length).toBe(before);
     const c = h.canvas();

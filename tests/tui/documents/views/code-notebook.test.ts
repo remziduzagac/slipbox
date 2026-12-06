@@ -611,8 +611,10 @@ describe("code as a notebook (24.x, 24.13)", () => {
     h.app.placeAtLine(v, 16);
     await h.keys("space", "n", "l");
     expect(lens()).toEqual([16, 17]);
-    // Past its edge: the next cell, whole — the lens moves to it rather than gathering it.
-    await h.keys("j", "j");
+    // Past its edge by a jump (typing's arrows stop at its rules): the next cell, whole — the lens moves to it rather
+    // than gathering it.
+    h.app.placeAtLine(v, 18);
+    h.frame();
     expect(lens()).toEqual([18, 22]); // a method with its doc comment, and the blank line after it
     await h.keys("escape");
     // Too tall for the lens's most (lens_max of the window): its lines, as before — the cursor's and its neighbours.
@@ -627,7 +629,7 @@ describe("code as a notebook (24.x, 24.13)", () => {
     expect(rows[0]).toBeGreaterThan(4);
   });
 
-  test("the lens: the cursor's line as written, highlighted as code; esc esc back to the notebook", async () => {
+  test("the lens: the cursor's line as written, highlighted as code, typing at once; esc back to the notebook", async () => {
     const h = await open({ config: (c) => (c.editor.edit_in = "live") });
     const v = h.app.view!;
     h.app.placeAtLine(v, 19, 3);
@@ -638,7 +640,8 @@ describe("code as a notebook (24.x, 24.13)", () => {
     expect(lens.map(lineText)).toContain("    return this.notes.get(rel);");
     expect(lens.find((l) => l.src === 20)!.spans.find((sp) => sp.text.includes("return"))!.role).toBe("syn_keyword");
     expect(rows(h).some((x) => /^┌─ class: Graph ─/.test(x))).toBe(true); // around it, the notebook
-    await h.keys("i", "x", "escape", "escape");
+    expect(v.insert).toBe(true);
+    await h.keys("x", "escape");
     expect(v.live).toBeFalsy();
     for (let k = 0; k < 200 && v.buf.syntax?.version !== v.buf.version; k++) {
       h.frame();

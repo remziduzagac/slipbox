@@ -3,13 +3,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Config } from "../../../../src/core/application/config/config.ts";
 import { stringWidth } from "../../../../src/core/foundation/text/width.ts";
-import {
-  offsetAtPos,
-  offsetOf,
-  placeAt,
-  selectTyped,
-  typedSelection,
-} from "../../../../src/tui/documents/editing/editing.ts";
+import { offsetOf, placeAt, selectTyped, typedSelection } from "../../../../src/tui/documents/editing/editing.ts";
 import { makeSandbox, makeVault, harness, lineText } from "../../../tui-harness.ts";
 
 // The model harness applies the file-local timeout and sandbox policy.
@@ -47,8 +41,7 @@ async function typing(mode: Mode, text = NOTE, config?: (c: Config) => void) {
     },
   });
   const v = h.app.view!;
-  await h.keys("g", "g", "i");
-  if (mode === "lens") await h.keys("i");
+  await h.keys("g", "g", "i"); // one press into EDIT, the lens or SOURCE view's (KEY-D19)
   expect(v.insert).toBe(true);
   expect(mode === "lens" ? v.live : v.source).toBe(true);
   const src = () => v.buf.source;
@@ -455,8 +448,8 @@ describe.each(MODES)("typing's undo step around a palette command, %s", (mode) =
   });
 });
 
-describe("the palette opened from visual mode's selection: join, toggle case and move line on it", () => {
-  /** SOURCE view out of typing (visual mode is there until KEY-T7), the cursor before `at`. */
+describe("the palette opened from visual mode's selection in SOURCE · READ: carried into EDIT (KEY-D10)", () => {
+  /** SOURCE · READ, where visual mode is, the cursor before `at`. */
   const visual = async (at: string) => {
     const t = await typing("source");
     await t.h.keys("escape");
@@ -465,23 +458,23 @@ describe("the palette opened from visual mode's selection: join, toggle case and
     return t;
   };
 
-  test("join lines: V's lines, then out of visual mode", async () => {
+  test("join lines: V's lines, then typing, the selection gone", async () => {
     const t = await visual("gamma");
     await t.h.keys("shift+v", "j", "j");
     await t.pick("join lines");
     expect(t.ran.at(-1)).toBe("edit.join");
     expect(line(t.src(), 3)).toBe("alpha beta (gamma) delta second line here third");
-    expect(t.v.visual).toBeNull();
+    expect([t.v.visual, t.v.sel, t.v.insert]).toEqual([null, null, true]);
   });
 
-  test("toggle case: v's text whole, the cursor at its start, out of visual mode", async () => {
+  test("toggle case: v's text whole, its last character too, still selected while typing", async () => {
     const t = await visual("gamma");
     await t.h.keys("v", "j");
     await t.pick("toggle case");
     expect(t.ran.at(-1)).toBe("edit.toggle_case");
     expect(t.src()).toBe(NOTE.replace("gamma) delta\nsecond line here", "GAMMA) DELTA\nSECOND LINE Here"));
-    expect(t.v.visual).toBeNull();
-    expect(t.at()).toBe(t.src().indexOf("GAMMA"));
+    expect([t.v.visual, t.v.insert]).toEqual([null, true]);
+    expect(t.selected()).toBe("GAMMA) DELTA\nSECOND LINE H");
   });
 
   test("move line down: v's lines, the selection going with them", async () => {
@@ -494,9 +487,8 @@ describe("the palette opened from visual mode's selection: join, toggle case and
         "third\nalpha beta (gamma) delta\nsecond line here",
       ),
     );
-    expect(t.v.visual).toBe("char");
-    expect(t.at()).toBe(t.src().indexOf("second line") + 12);
-    expect(offsetAtPos(t.h.app, t.v, t.v.sel!.anchor)).toBe(t.src().indexOf("gamma"));
+    expect([t.v.visual, t.v.insert]).toEqual([null, true]);
+    expect(t.selected()).toBe("gamma) delta\nsecond line h");
   });
 });
 
@@ -593,19 +585,13 @@ describe.each(MODES)("from the palette on a selection in the read view, %s", (mo
   // typos: on
 
   test("the commands that act at the cursor don't carry it: no selection left to type over", async () => {
-    for (const [name, id] of [
-      ["delete the character", "edit.delete_char"],
-      ["yank operator", "edit.op_yank"],
-    ] as const) {
-      const r = await reading(NOTE);
-      r.onText("gamma");
-      await r.h.keys("alt+o");
-      await r.pick(name);
-      expect([r.ran.at(-1), !!r.v.insert, r.v.sel]).toEqual([id, false, null]);
-      // In SOURCE view the character the cursor was on (gamma's last); the lens's first press only opens it.
-      if (id === "edit.delete_char")
-        expect(r.v.buf.source).toBe(mode === "source" ? NOTE.replace("gamma)", "gamm)") : NOTE);
-    }
+    const r = await reading(NOTE);
+    r.onText("gamma");
+    await r.h.keys("alt+o");
+    await r.pick("insert before the cursor");
+    expect(r.ran.at(-1)).toBe("edit.insert");
+    expect(r.typingOn()).toBeNull();
+    expect(r.v.buf.source).toBe(NOTE);
   });
 
   test("the switch refused: said once, the command going no further, nothing kept for a later lens", async () => {

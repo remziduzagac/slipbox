@@ -75,7 +75,12 @@ export const FILE_SPECS: CommandSpec[] = [
     cli: I,
     desc: "Drops the lens's block farthest from the cursor; the lens keeps the size",
   },
-  { id: "lens.reset", title: "Lens to its own size", cli: I, desc: "Lets the lens size itself again, after + or -" },
+  {
+    id: "lens.reset",
+    title: "Lens to its own size",
+    cli: I,
+    desc: "Lets the lens size itself again, after it was grown or shrunk",
+  },
   {
     id: "file.send",
     title: "Send to your running editor",

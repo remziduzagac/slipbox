@@ -192,13 +192,11 @@ describe("the read view's keys by the text (KEY-T6)", () => {
       expect([key, v.cur.row, h.app.vim.count]).toEqual([key, bottom.row, ""]);
       await h.keys("escape");
     }
-    // The editing view's Normal mode, until it goes, and after an operator: the same.
+    // SOURCE · READ: the same.
     await h.keys("ctrl+k");
     expect(v.source).toBe(true);
     await h.keys("g", "g", "4", "ctrl+end");
     expect(h.app.cursorLine(v)).toBe(NOTE.split("\n").length - 1);
-    await h.keys("g", "g", "d", "4", "ctrl+end");
-    expect(v.buf.source).not.toContain("Last paragraph");
   });
   test("a count read as a line by g g and G alone: a key of your own bound to the note's bottom drops it too", async () => {
     const root = makeVault();
@@ -217,9 +215,9 @@ describe("the read view's keys by the text (KEY-T6)", () => {
     onText(h, "words one");
     await h.keys("4", "shift+g");
     expect(v.cur.row).toBeLessThan(bottom.row);
-    // After an operator, the same: to the note's end, not to line 4.
-    await h.keys("ctrl+k", "g", "g", "d", "4", "f9");
-    expect(v.buf.source).not.toContain("Last paragraph");
+    // In SOURCE · READ, the same: to the note's end, not to line 4.
+    await h.keys("ctrl+k", "g", "g", "4", "f9");
+    expect(h.app.cursorLine(v)).toBe(NOTE.split("\n").length - 1);
   });
   test("in visual mode the note's other top and bottom keys select as their shift forms; g g and G keep vim's ends", async () => {
     const { h, v } = await open();

@@ -1,12 +1,10 @@
-// Surround in the editor (EG-D8): `y s` with a motion or a text object, then a mark; `d s` and a mark; `c s`, the mark
-// there and the one wanted; a visual selection's `shift+s` and a mark; and, with `[editor] auto_pairs` on, a mark typed
-// over the selection made while typing. The pure work is core's `documents/editing/surround.ts`; here, the marks
-// awaited as characters, which text and tree, one undo step, and where the cursor goes: on the opening mark, or typing
-// in a new link's empty target. `.` repeats the keys.
+// Surround in the editor (EG-D8), while typing (KEY-D10): the surrounding marks deleted, the mark asked for next, or
+// changed, the mark there and the one wanted; and, with `[editor] auto_pairs` on, a mark typed over the selection. The
+// pure work is core's `documents/editing/surround.ts`; here, the marks awaited as characters, which text and tree, one
+// undo step, and where the cursor goes.
 
 import type { Root } from "mdast";
 import {
-  addPair,
   changePair,
   deletePair,
   MARK_KEYS,
@@ -17,16 +15,14 @@ import {
   type Pair,
   pairAt,
   type Surrounded,
-  textStart,
   TYPED_NOTE_WRAPS,
   TYPED_WRAPS,
   wrapTyped,
 } from "../../../core/documents/editing/surround.ts";
-import type { Span } from "../../../core/documents/editing/structure.ts";
 import type { App, View } from "../../app/runtime/app.ts";
 import { startInsert } from "./source/lifecycle.ts";
 import { replaceKeeping } from "./source/lines.ts";
-import { lineOf, offsetAtPos, offsetOf, placeAt } from "./source/position.ts";
+import { offsetAtPos, offsetOf, placeAt } from "./source/position.ts";
 import { selectTyped, typedSelection } from "./source/selection.ts";
 
 /** Whether the buffer is a Markdown note, whose tree finds emphasis, code and links. */
@@ -82,38 +78,10 @@ function pairHere(app: App, view: View, m: Mark): Pair | null {
   return pair;
 }
 
-/** A stretch of text to surround: whole lines (`linewise`) or characters. */
-type Stretch = Span & { linewise?: boolean };
-
-/** `y s` with its motion or object: the mark is the next key, then its pair goes around the text it covered. */
-export function awaitAddMark(app: App, view: View, span: Stretch, key = "ys"): void {
-  app.vim.awaitKey = key;
-  app.vim.awaitChar = (ch) => {
-    const s = surrounding(app, view, span, ch);
-    if (s) applySurround(app, view, s);
-  };
-}
-
-/** `ch`'s pair around `span` as edits, not yet made: the white space at its ends left outside, and whole lines of a
- *  Markdown note from their first line's text, its block's marks outside too (`- **milk**`). Null, said why, for no
- *  mark or no text. */
-export function surrounding(app: App, view: View, span: Stretch, ch: string): Surrounded | null {
-  const m = markTyped(app, ch);
-  if (!m) return null;
-  const tree = treeOf(view);
-  const source = view.buf.source;
-  const starts = view.buf.lineStarts();
-  const line = lineOf(view, span.from) - 1;
-  const from = span.linewise && tree ? Math.max(span.from, textStart(source, tree, line, starts)) : span.from;
-  const s = addPair(source, { from, to: Math.max(from, span.to) }, m);
-  if (!s) app.message("info", "nothing to surround: only white space");
-  return s;
-}
-
-/** `d s`, or picked while typing: the mark is the next key, then the nearest pair of it around the cursor (the
- *  selection) is taken out. */
+/** Picked while typing: the mark is the next key, then the nearest pair of it around the cursor (the selection) is taken
+ *  out. */
 export function deleteSurround(app: App, view: View): void {
-  app.vim.awaitKey = view.insert ? "mark to delete?" : "ds";
+  app.vim.awaitKey = "mark to delete?";
   app.vim.awaitChar = (ch) => {
     const m = markTyped(app, ch);
     const pair = m && pairHere(app, view, m);
@@ -121,14 +89,14 @@ export function deleteSurround(app: App, view: View): void {
   };
 }
 
-/** `c s`, or picked while typing: the mark there is the next key, then the one wanted; the nearest pair of the first
- *  changed to the second. */
+/** Picked while typing: the mark there is the next key, then the one wanted; the nearest pair of the first changed to
+ *  the second. */
 export function changeSurround(app: App, view: View): void {
-  app.vim.awaitKey = view.insert ? "mark to change?" : "cs";
+  app.vim.awaitKey = "mark to change?";
   app.vim.awaitChar = (ch) => {
     const from = markTyped(app, ch);
     if (!from || !pairHere(app, view, from)) return;
-    app.vim.awaitKey = view.insert ? `${ch} to what?` : `cs${ch}`;
+    app.vim.awaitKey = `${ch} to what?`;
     app.vim.awaitChar = (next) => {
       const to = markTyped(app, next);
       const pair = to && pairHere(app, view, from);

@@ -12,7 +12,7 @@ export function cannotEdit(view: Pick<View, "buf">): string | null {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Insert mode
+// EDIT
 /** What the lens shows of a file, as its messages say: a note's markdown, code, a data file's own format (`the YAML`). */
 export function lensWhat(buf: View["buf"]): string {
   const group = buf.kind.group;
@@ -20,13 +20,12 @@ export function lensWhat(buf: View["buf"]): string {
 }
 
 /**
- * An editing key on a rendered window switches it to editing (`[editor] edit_in`). To source mode: the key goes on and
- * edits. To the lens: the lens opens on the cursor's block as written, and the key's second press edits — as `esc esc`
- * leaves, the editing first, then the lens. True when the key goes on to edit.
+ * An editing key on a window in RENDER · READ switches it to editing first (`[editor] edit_in`, KEY-D19): to the lens,
+ * opened on the cursor's block and typing, or to SOURCE view; the key then types at once, no second press. True when
+ * the window can be typed in now; false when the switch was refused (said why).
  */
 export function toEditing(app: App, view: View): boolean {
   if (editable(view)) return true;
-  const mode = app.lens.editMode(view);
-  app.lens.setViewMode(view, mode);
-  return mode !== "live";
+  app.lens.setViewMode(view, app.lens.editMode(view));
+  return editable(view);
 }

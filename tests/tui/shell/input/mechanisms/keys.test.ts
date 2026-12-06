@@ -2,11 +2,7 @@ import { describe, expect, setDefaultTimeout, test } from "bun:test";
 import { canonKey, canonSeq } from "../../../../../src/core/application/commands/registry.ts";
 import { UNIT_TIMEOUT_MS } from "../../../../support/timeouts.ts";
 import { DEFAULT_KEYS, MOVE_COMMANDS } from "../../../../../src/tui/shell/input/keys/bindings.ts";
-import {
-  DEFAULT_SOURCE_KEYS,
-  DEFAULT_OUTLINE_KEYS,
-  DEFAULT_FOOTNOTE_KEYS,
-} from "../../../../../src/tui/shell/input/keys/contexts.ts";
+import { DEFAULT_OUTLINE_KEYS, DEFAULT_FOOTNOTE_KEYS } from "../../../../../src/tui/shell/input/keys/contexts.ts";
 import { DEFAULT_ALIASES } from "../../../../../src/tui/shell/input/keys/aliases.ts";
 import { DEFAULT_GROUPS, parseGroup } from "../../../../../src/tui/shell/input/keys/help.ts";
 import { keyChar, keyName, prettyKey } from "../../../../../src/tui/shell/input/keys/decoding.ts";
@@ -21,8 +17,7 @@ test("binding owners retain generated window and numbered tab chords beside exte
   expect(MOVE_COMMANDS.has("cursor.right")).toBe(true);
 });
 
-test("context bindings retain source operators and independent pane overrides", () => {
-  expect(DEFAULT_SOURCE_KEYS.d).toBe("edit.op_delete");
+test("context bindings retain independent pane overrides", () => {
   expect(DEFAULT_OUTLINE_KEYS.r).toBe("rename");
   expect(DEFAULT_FOOTNOTE_KEYS.r).toBe("rename");
   expect(DEFAULT_OUTLINE_KEYS).not.toBe(DEFAULT_FOOTNOTE_KEYS);

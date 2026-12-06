@@ -196,7 +196,7 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "z l": "picture.scroll_right",
   "ctrl+g": "cursor.goto_line",
   "leader / l": "cursor.goto_line",
-  // Jump labels (EG-D3): `s` while reading, where it's free; `g w` there and in SOURCE view, where `s` substitutes.
+  // Jump labels (EG-D3): `s` and `g w` in READ, in either view; while typing, the palette's.
   s: "cursor.jump",
   "g w": "cursor.jump",
   // the change list (vim's)
@@ -226,10 +226,6 @@ export const DEFAULT_KEYS: Record<string, string> = {
   f8: "problem.next",
   "shift+f8": "problem.prev",
   "leader c d": "problem.show",
-  // the lens's size, by hand
-  "+": "lens.grow",
-  "-": "lens.shrink",
-  "=": "lens.reset",
   // editing (source mode; from the render they switch the window to source first)
   i: "edit.insert",
   a: "edit.append",

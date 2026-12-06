@@ -101,13 +101,9 @@ describe("scratch (space s)", () => {
     const status = () => h.frame().split("\n").at(-1)!;
     expect([h.app.floating?.kind, status()]).toEqual(["scratch", expect.stringMatching(/^ READ /)]);
     expect(h.frame()).toContain("▌ Ideas");
-    // The lens, typing in it: esc stops typing, esc again leaves the lens, the scratch still open.
+    // The lens, typing in it at once: esc stops typing and leaves the lens, the scratch still open.
     await h.keys("j", "j", "i");
-    expect(status()).toMatch(/^ READ·LENS /);
-    await h.keys("i");
-    expect(status()).toMatch(/^ (?:SOURCE|READ·LENS) │ INSERT /);
-    await h.keys("escape");
-    expect([h.app.floating?.kind, status()]).toEqual(["scratch", expect.stringMatching(/^ READ·LENS /)]);
+    expect(status()).toMatch(/^ READ·LENS │ INSERT /);
     await h.keys("escape");
     expect([h.app.floating?.kind, status()]).toEqual(["scratch", expect.stringMatching(/^ READ /)]);
     // A find: esc ends it first.
@@ -124,7 +120,7 @@ describe("scratch (space s)", () => {
     expect([h.app.floating, h.app.view!.buf.key]).toEqual([null, "notes/alpha.md"]);
   });
 
-  test("a capture in the lens: typing in it at once; esc leaves the typing, q closes the scratch, saved (D229)", async () => {
+  test("a capture in the lens: typing in it at once; esc leaves the typing and the lens, q closes the scratch, saved (D229)", async () => {
     const h = await harness({ open: "notes/alpha.md", width: 120, config: (c) => (c.editor.edit_in = "live") });
     const status = () => h.frame().split("\n").at(-1)!;
     await h.keys("space", "s", "a");
@@ -135,7 +131,7 @@ describe("scratch (space s)", () => {
     // One message, saying how to go on: not the lens's own.
     expect(h.app.toasts.map((m) => m.text)).toEqual(["added to the scratch; add a note, esc then q closes it"]);
     await h.keys("d", "o", "escape");
-    expect([h.app.floating?.kind, status()]).toEqual(["scratch", expect.stringMatching(/^ READ·LENS /)]);
+    expect([h.app.floating?.kind, status()]).toEqual(["scratch", expect.stringMatching(/^ READ /)]);
     await h.keys("q");
     expect([h.app.floating, untimed(readFileSync(h.app.scratch.location().path, "utf8"))]).toEqual([
       null,
