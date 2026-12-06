@@ -202,7 +202,7 @@ export function viewActions(): Record<string, Run> {
     "view.mode_read": (a) => withView(a, (v) => switchMode(a, v, v.source ? rendered(v) : "rendered")),
     "view.mode_lens": (a) => withView(a, (v) => switchMode(a, v, "live")),
     "view.mode_source": (a) => withView(a, (v) => switchMode(a, v, "source")),
-    // The lens's size by hand: a block more or less, kept as it moves; `=` lets it size itself.
+    // The lens's size by hand, from the palette: a block more or less, kept as it moves; reset lets it size itself.
     "lens.grow": (a) => lensStep(a, 1),
     "lens.shrink": (a) => lensStep(a, -1),
     "lens.reset": (a) =>

@@ -378,7 +378,8 @@ second phase `FIND`, `SELECT` or `CONTENT` too (PNL). A third segment, as today,
 pending keys and a count typed so far (READ's, in this phase), `RESIZE`, `JUMP`, the focused pane's name (`FILES`,
 `GIT`, `PROBLEMS`, `OUTLINE`, `FOOTNOTES`, `INFO`); in the second phase, a count typed in a panel. The header's mode
 buttons read Render, Lens and Source: Render and Source switch the view as `ctrl+k` does, keeping the mode, Lens opens
-the lens in EDIT from either view, and Render clicked in the lens closes it to RENDER · READ (KEY-D23). Short of room,
+the lens in EDIT from either view, and Render clicked in the lens closes it to RENDER · READ (KEY-D23); the Lens button,
+selected, takes typing's role, `mode_insert`. Short of room,
 the view shortens to `R` or `S`, then the mode to its first letter (`R`, `E`; in the second phase `F`, `S`, `C`), the
 two segments told apart by their place and colours; with no window the mode segment says `READ`; while READ keeps vim's
 Visual mode, it reads `VISUAL` or `V-LINE`, in its role `mode_visual`, until SELECT takes its place (KEY-D24). The roles

@@ -30,23 +30,23 @@ test("source editor: the gutter its lines' own numbers (KEY-D15); a bar cursor t
   expect(h.app.view!.visual).toBeNull();
 });
 
-test("view and vim mode stay visible together through Escape and selection", async () => {
+test("the view and the mode stay visible together through escape and selection (KEY-D20)", async () => {
   for (const glyphs of ["nerd", "unicode", "ascii"] as const) {
     const h = await harness({ config: (c) => (c.render.glyphs = glyphs) });
     const divider = glyphs === "ascii" ? "|" : "│";
     const chip = () => h.canvas().line(h.app.height - 1);
-    expect(chip()).toContain(`READ ${divider} NORMAL`);
+    expect(chip()).toContain(` RENDER ${divider} READ `);
     await h.keys("ctrl+k", "i");
-    expect(chip()).toContain(`SOURCE ${divider} INSERT`);
+    expect(chip()).toContain(` SOURCE ${divider} EDIT `);
     await h.keys("escape");
-    expect(chip()).toContain(`SOURCE ${divider} NORMAL`);
+    expect(chip()).toContain(` SOURCE ${divider} READ `);
     await h.keys("v");
     expect(chip()).toContain(`SOURCE ${divider} VISUAL`);
     await h.keys("shift+v");
     expect(chip()).toContain(`SOURCE ${divider} V-LINE`);
-    // The lens types (KEY-D17).
+    // The lens is RENDER in EDIT (KEY-D17).
     await h.keys("escape", "ctrl+k", "space", "n", "l");
-    expect(chip()).toContain(`READ${glyphs === "ascii" ? "-" : "·"}LENS ${divider} INSERT`);
+    expect(chip()).toContain(` RENDER ${divider} EDIT `);
   }
 });
 
