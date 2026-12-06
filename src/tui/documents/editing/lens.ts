@@ -56,8 +56,8 @@ export class Lens {
   }
 
   /**
-   * A window now showing another buffer: the old one's lens and rows go (its render, size, place and
-   * inner scroll), so a lens left open opens again on the new note's cursor block; its code blocks' offsets too.
+   * A window now showing another buffer: the old one's lens and rows go (its render, size, place and inner scroll),
+   * and its code blocks' offsets. The new note opens in READ, typing ended before it came (KEY-D25).
    */
   resetForBuffer(view: View): void {
     Object.assign(view, {

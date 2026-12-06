@@ -61,8 +61,12 @@ describe("scratch (space s)", () => {
       "**At:** `notes/alpha.md:1`\\\n**Note:** fix\n\n---\n\n**At:** `notes/alpha.md:9`\n\n```\nBack\n```\n",
     );
     await h.keys("space", "s", "s");
-    expect([h.app.floating?.kind, h.app.displayName(h.app.view!.buf)]).toEqual(["scratch", "scratch"]);
-    await h.keys("space", "s", "y");
+    expect([h.app.floating?.kind, h.app.displayName(h.app.view!.buf), h.app.view!.insert]).toEqual([
+      "scratch",
+      "scratch",
+      true, // typing as it opens (KEY-D25)
+    ]);
+    await h.keys("escape", "space", "s", "y");
     expect(h.copied.at(-1)).toBe(text);
   });
 
@@ -80,7 +84,7 @@ describe("scratch (space s)", () => {
     expect(Math.abs(y - pane.y - (pane.y + pane.h - (y + rows)))).toBeLessThanOrEqual(3);
     expect([box.w - 4, rows >= Math.floor((pane.h * 2) / 3)]).toEqual([90, true]);
     expect(h.frame()).toContain("─ q closes, saved ");
-    await h.keys("i", "i", "d", "e", "a", "escape");
+    await h.keys("i", "d", "e", "a", "escape"); // typed at once (KEY-D25)
     expect(h.app.view!.buf.dirty).toBe(true);
     await h.keys("q");
     expect([h.app.floating, readFileSync(path, "utf8")]).toEqual([null, "idea"]);
@@ -99,9 +103,12 @@ describe("scratch (space s)", () => {
     writeFileSync(path, "# Ideas\n\nfirst idea\n\n- a list item\n");
     await h.keys("space", "s", "s");
     const status = () => h.frame().split("\n").at(-1)!;
+    // It opens typing, in the lens (KEY-D25): esc stops typing and leaves the lens, the scratch still open.
+    expect([h.app.floating?.kind, status()]).toEqual(["scratch", expect.stringMatching(/^ READ·LENS │ INSERT /)]);
+    await h.keys("escape");
     expect([h.app.floating?.kind, status()]).toEqual(["scratch", expect.stringMatching(/^ READ /)]);
     expect(h.frame()).toContain("▌ Ideas");
-    // The lens, typing in it at once: esc stops typing and leaves the lens, the scratch still open.
+    // The lens again, typing in it at once.
     await h.keys("j", "j", "i");
     expect(status()).toMatch(/^ READ·LENS │ INSERT /);
     await h.keys("escape");
@@ -184,8 +191,8 @@ describe("scratch (space s)", () => {
     await h.keys("escape");
     await h.app.run("ui.scratch_in");
     await h.keys("space", "s", "s");
-    expect(h.app.floating?.kind).toBe("scratch");
-    await h.keys("q", "space", "s", "r");
+    expect([h.app.floating?.kind, h.app.view!.insert]).toEqual(["scratch", true]);
+    await h.keys("escape", "q", "space", "s", "r");
     expect([h.app.floating, t.views.length, h.app.displayName(h.app.view!.buf)]).toEqual([null, 2, "scratch"]);
     // In a split already: its other window takes the scratch.
     await h.keys("q");

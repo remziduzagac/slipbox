@@ -500,10 +500,11 @@ describe("the buttons' hover, and what covers them", () => {
     await h.app.run("scratch.open");
     expect(h.app.floating?.kind).toBe("scratch");
     const f = h.app.floating!.view;
+    expect(viewMode(f)).toBe("source"); // typing as it opens (KEY-D25), SOURCE · EDIT by the harness's edit_in
     h.app.mouse.handle({ type: "down", x: stale.x + 1, y: stale.y, button: 0 });
     h.app.mouse.handle({ type: "up", x: stale.x + 1, y: stale.y, button: 0 });
     expect(h.app.floating?.view).toBe(f);
-    expect([viewMode(f), viewMode(h.app.tab!.views[0]!)]).toEqual(["rendered", "rendered"]);
+    expect([viewMode(f), viewMode(h.app.tab!.views[0]!)]).toEqual(["source", "rendered"]);
   });
 
   test("a floating window over the header: its buttons under it can't be clicked, nor act on the floating one", async () => {
