@@ -76,7 +76,7 @@ export const REPORTING: Check[] = [
       await s.see("Report a problem");
       await s.see(WINDOW);
       await s.see("### What happened");
-      await s.status("INSERT");
+      await s.status("EDIT");
       await s.type("It froze on opening");
       await s.see("It froze on opening");
       s.expect(!s.statusLine().includes("unsaved"), "a report is never unsaved: it's never saved anywhere");
@@ -122,7 +122,7 @@ export const REPORTING: Check[] = [
       await s.send(" rBurst title");
       await s.see(WINDOW);
       await s.see(/ 3 {2}Burst title/);
-      await s.status("INSERT");
+      await s.status("EDIT");
       await s.keys("escape", "escape");
       await s.notSee(WINDOW);
       await s.status("READ");
@@ -480,7 +480,7 @@ export const REPORTING: Check[] = [
       await s.ex("source");
       await s.status("SOURCE");
       await s.keys("g", "g", "shift+a");
-      await s.status("INSERT");
+      await s.status("EDIT");
       await s.type("!");
       await s.keys("escape");
       s.write("conflict.md", "one#\n");

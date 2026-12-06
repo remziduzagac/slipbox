@@ -1,6 +1,6 @@
 // Jump labels: `s` while reading and `g w` in SOURCE view label the words and links of both windows of a split.
 
-import { type Check, open, pos } from "../check.ts";
+import { CHIP, type Check, open, pos } from "../check.ts";
 import type { Session } from "../session.ts";
 
 /** Where `word` first shows on screen: its row, and where it starts among the row's characters as drawn. */
@@ -66,7 +66,7 @@ export const JUMP_LABELS: Check[] = [
           `nothing moved after ${key}: ${s.statusLine()}`,
         );
       }
-      // In SOURCE view g w labels (s substitutes there); esc leaves it.
+      // In SOURCE view g w labels too (s as well, now that it substitutes nowhere); esc leaves it.
       await s.keys("ctrl+k");
       await s.status("SOURCE");
       await s.keys("g", "w");
@@ -74,7 +74,7 @@ export const JUMP_LABELS: Check[] = [
       await s.keys("escape");
       await s.until(() => !s.statusLine().includes("JUMP"), 3000, "the labels gone");
       await s.keys("ctrl+k");
-      await s.status("READ");
+      await s.status(CHIP.read);
       // On a link: enter follows it, here.
       await jumpTo(s, placeOf(s, "home", "or start at "));
       await s.keys("enter");

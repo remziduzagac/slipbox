@@ -43,9 +43,9 @@ inset = 4                      # 0–40: columns kept clear right of the text (a
 max_width = 0                  # 0–1000: the TUI's text column at most this wide; 0, the whole window
 glyphs = "auto"                # icons and marks: auto (from the terminal) | nerd | unicode | ascii
 show_urls = "auto"             # a link's address after its text: auto (only without colour) | always | never
-notes = true                  # Markdown opens in READ; false opens SOURCE
-code = true                   # supported code opens in READ; false opens SOURCE
-data = true                   # data that parses opens in READ; false opens SOURCE
+notes = true                  # Markdown opens rendered; false opens SOURCE
+code = true                   # supported code opens rendered; false opens SOURCE
+data = true                   # data that parses opens rendered; false opens SOURCE
 code_cells = "box"             # the code view's cells: box (framed) | band (on a tint); space u c switches
 code_wrap = "scroll"           # a code block too wide, in the TUI: scroll (sideways, its lines whole) | wrap (↪)
 caption = "bottom"            # caption box below or above a drawn picture: bottom | top
@@ -232,7 +232,6 @@ require-marker = true          # …and only where there is one
 "g m" = "shell.run make"       # a command with its argument; one that runs a program, in your file only
 "ctrl+o" = ""                  # ctrl+o does nothing now
 
-[keys.source]                  # SOURCE view's own keys, tried before [keys] (x deletes a character there)
 [keys.visual]                  # visual mode (the moving keys extend the selection by themselves)
 "shift+y" = "visual.yank"
 
@@ -303,7 +302,6 @@ command that doesn't exist is reported too.
 
 Each of the other tables holds the keys of one place, and is tried before `[keys]` there:
 
-- `[keys.source]` holds SOURCE view's own keys.
 - `[keys.visual]` holds visual mode's.
 - `[keys.explorer]` holds the explorer's, and the Problems panel's. They are bound to its actions: `down`, `up`,
   `open_tab`, `expand`, `open`, `collapse`, `open_split`, `top`, `bottom`, `filter`, `all_files`, `toggle_hidden`,
@@ -668,6 +666,7 @@ Variables and their exact meanings are in [Environment and storage locations](en
 Paths for configuration, cache, state and data are listed in
 [Environment and storage locations](environment-and-storage.md#where-slipbox-keeps-things).
 
-Rendering settings choose the opening view; READ stays available for supported files when they are false.
+Rendering settings choose the opening view; RENDER stays available for supported files when they are false. Either
+way a file opens in READ.
 The legacy `render.code` values `"document"` and `"source"` are read as true and false.
 The old `editor.edit_in = "live"` is still read as `"lens"`.

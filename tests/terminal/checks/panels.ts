@@ -3,6 +3,7 @@
 // each press of a panel's key is seen taking effect before the next, and counted here from the trace.
 
 import {
+  CHIP,
   type Check,
   EXPLORER,
   explorerClosed,
@@ -53,7 +54,7 @@ export const PANELS: Check[] = [
       s.expect(!EXPLORER.test(s.screen()[line]!), "EXPLORER not on the popup's line");
       s.expect(s.rowOf(/Outline/) >= 0 && s.rowOf(OUTLINE) < 0, "OUTLINE not on the popup's line, the outline closed");
       // The leader pending: its chip, ␣, where the mode was.
-      s.expect(/NORMAL  ␣ /.test(s.statusLine()) && mode(s) === null, `the leader pending, no mode: ${s.statusLine()}`);
+      s.expect(/READ  ␣ /.test(s.statusLine()) && mode(s) === null, `the leader pending, no mode: ${s.statusLine()}`);
       await s.keys("escape");
       await inMode(s, "READ");
     },
@@ -131,22 +132,26 @@ export const PANELS: Check[] = [
   },
   {
     area: "navigating",
-    name: "status line: the mode's chip, and beside it keys waiting — F for its character, d then T — view and mode stay visible",
+    name: "status line: the mode's chip, and beside it keys waiting — F for its character, 2 then f — view and mode stay visible",
     covers: { cases: ["status", "source-mode"], commands: ["view.source"] },
     options: { open: HANDBOOK },
     run: async (s) => {
       await inMode(s, "READ");
       await s.keys("ctrl+k");
-      await inMode(s, "SOURCE");
+      await s.status(CHIP.sourceRead);
       for (const [keys, chip] of [
         [["F"], " F "],
-        [["d", "T"], " dT "],
+        [["2", "f"], " 2f "],
       ] as const) {
         await s.keys(...keys);
-        await s.until(() => s.statusLine().includes(`NORMAL ${chip}`), undefined, `${chip.trim()} on the status line`);
+        await s.until(
+          () => s.statusLine().includes(`SOURCE │ READ ${chip}`),
+          undefined,
+          `${chip.trim()} on the status line`,
+        );
         s.expect(mode(s) === null, `${chip.trim()} waiting, no mode: ${s.statusLine()}`);
         await s.keys("escape");
-        await inMode(s, "SOURCE");
+        await s.status(CHIP.sourceRead);
       }
     },
   },
@@ -162,7 +167,7 @@ export const PANELS: Check[] = [
       await s.keys("space");
       await s.see("Explorer: open, focus, close");
       s.expect(
-        /NORMAL  SPC /.test(s.statusLine()) && mode(s) === null,
+        /READ  SPC /.test(s.statusLine()) && mode(s) === null,
         `the leader pending as SPC beside view and mode: ${s.statusLine()}`,
       );
       s.expect(

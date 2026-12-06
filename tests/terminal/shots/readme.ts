@@ -21,7 +21,7 @@ export const SHOTS: Shot[] = [
       await s.type("Eat before hungry");
       await s.keys("enter", "escape", "z", "z");
       await leader(s, "n", "l");
-      await s.status("LENS");
+      await s.status("RENDER │ EDIT");
       await s.notSee("the lens: the markdown", 8000);
     },
   },
@@ -61,11 +61,9 @@ export const SHOTS: Shot[] = [
       await s.keys("ctrl+f");
       await s.type("behind the");
       await s.keys("enter", "escape");
-      await s.keys("i");
-      await s.status("LENS");
       await s.keys("shift+a");
+      await s.status("RENDER │ EDIT");
       await s.type(" Priya turns it on per device.");
-      await s.status("INSERT");
       // The messages fade: the reload's, and the lens's first-use hint.
       await s.notSee("changed on disk", 15000);
       await s.notSee("esc closes it", 15000);

@@ -34,7 +34,7 @@ try {
 }
 
 // A given pane must be at a shell prompt, not running slipbox (keys would edit notes there).
-if (given && /\b(READ|SOURCE|INSERT|LENS|VISUAL)\b/.test(pane.screen().at(-1) ?? "")) {
+if (given && /\b(RENDER|SOURCE|READ|EDIT|VISUAL)\b/.test(pane.screen().at(-1) ?? "")) {
   console.error(`pane ${given} is running slipbox; quit it first`);
   process.exit(2);
 }

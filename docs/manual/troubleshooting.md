@@ -198,7 +198,7 @@ Over SSH, the tool is the remote machine's. So the copy reaches you only through
   first.
 
 Pasting works the other way round. Your terminal's own paste (`cmd+v`, `ctrl+shift+v`) types the text into slipbox,
-over SSH too. When the system clipboard can't be read, `p` puts what you copied last in slipbox.
+over SSH too. When the system clipboard can't be read, `ctrl+v` puts what you copied last in slipbox.
 
 ## A language server isn't found
 

@@ -29,7 +29,7 @@ async function copied(s: Session, ok: (text: string) => boolean, what: string): 
 export const SYNTAX_STRUCTURE: Check[] = [
   {
     area: "editing",
-    name: "structure: ] o, ] f, ] a and back in a note's fenced blocks; alt+o grows a word to its section, alt+i back; d a h, c i k, y a l, v i o, d a f",
+    name: "structure: ] o, ] f, ] a and back in a note's fenced blocks; alt+o grows a word to its section, alt+i back; v i k, v a l, v a h, v i o, v a f select and y copies, changing nothing",
     covers: {
       cases: ["editing", "cursor", "selection"],
       commands: [
@@ -42,7 +42,6 @@ export const SYNTAX_STRUCTURE: Check[] = [
         "visual.grow",
         "visual.shrink",
         "view.source",
-        "file.save",
       ],
     },
     options: at(NOTE),
@@ -92,51 +91,47 @@ export const SYNTAX_STRUCTURE: Check[] = [
         `alt+i from the word: no selection, the cursor on branch (${s.statusLine()})`,
       );
 
-      // The edits, from the bottom up so the lines above stay where they were.
-      // c i k: the link's text, typed over.
+      // The text objects select after v, and y copies: READ changes no text, `d` and `c` gone with Normal mode (KEY-D17).
+      const before = s.read(NOTE);
+      const yanked = async (keys: string[], ok: (t: string) => boolean, what: string) => {
+        await s.keys(...keys);
+        await s.until(() => ok(s.clipboard()), 3000, `${what}: copied ${JSON.stringify(s.clipboard().slice(0, 80))}`);
+      };
+      // v i k: the link's text.
       await line(s, 182);
-      await s.keys("c", "i", "k");
-      await s.status("INSERT");
-      await s.type("Her page");
-      await s.keys("escape");
-      await s.see("[Her page](../people/aiko-tanaka.md)");
-      // y a l: a list item, its whole line; p puts it under.
+      await yanked(["v", "i", "k", "y"], (t) => t === "Aiko's page", "v i k y to copy the link's text");
+      // v a l: a list item, its whole line, its text alone (a visual selection, by characters).
       await line(s, 177);
-      await s.keys("y", "a", "l");
-      await s.until(
-        () => s.clipboard() === '- Bramble the dashboard: "Bramble queue", owned by Malik.\n',
-        3000,
-        "y a l to copy the item's line",
+      await yanked(
+        ["v", "a", "l", "y"],
+        (t) => t === '- Bramble the dashboard: "Bramble queue", owned by Malik.',
+        "v a l y to copy the item's line",
       );
-      await s.keys("p");
-      // d a h: the Queue states section, its heading to the next of its level.
+      // v a h: the Queue states section, its heading to the next of its level.
       await line(s, 131);
-      await s.keys("d", "a", "h");
-      await s.notSee("## Queue states");
-      // v i o: the Python's lines, as rows (V-LINE); d deletes them.
+      await yanked(
+        ["v", "a", "h", "y"],
+        (t) => t.startsWith("## Queue states\n") && t.includes("The columns are all unbreakable tokens"),
+        "v a h y to copy the section",
+      );
+      // v i o: the Python's lines, as rows (V-LINE); y copies them.
       await line(s, 75);
       await s.keys("v", "i", "o");
       await s.status("V-LINE");
-      await s.keys("d");
-      await s.status("SOURCE");
-      // d a f: the TypeScript's delay method, by the fence's language.
-      await line(s, 59);
-      await s.keys("d", "a", "f");
-      await s.notSee("Math.random");
-
-      await s.keys("ctrl+s");
-      await s.file(
-        NOTE,
-        (t) =>
-          t.includes("[Her page](../people/aiko-tanaka.md) has her review notes.") &&
-          t.split('- Bramble the dashboard: "Bramble queue", owned by Malik.\n').length === 3 &&
-          t.includes("The stall was never about timing.\n\n## Release name") &&
-          !t.includes("## Queue states") &&
-          t.includes("```python\n```\n") &&
-          !t.includes("delay(attempt") &&
-          t.includes("  shouldPark(attempt: number): boolean {"),
-        "the link's text changed, the item doubled, the section gone, the Python emptied, delay gone; written",
+      await copied(
+        s,
+        (t) => t.startsWith("async def apply_batch(") && !t.includes("```"),
+        "v i o then y: the Python's lines",
       );
+      // v a f: the TypeScript's delay method, by the fence's language.
+      await line(s, 59);
+      await yanked(
+        ["v", "a", "f", "y"],
+        (t) => t.includes("delay(attempt: number): number {") && t.includes("Math.random") && !t.includes("shouldPark"),
+        "v a f y to copy the delay method",
+      );
+      s.expect(s.read(NOTE) === before, "nothing written: the text objects only copied");
+      await s.status("SOURCE │ READ");
     },
   },
 ];
