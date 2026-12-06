@@ -55,10 +55,10 @@ function buttons(h: Harness, w = 0): Button[] {
     });
 }
 
-/** The selected button's label, and every button's state, as `Read:selected Lens:enabled …`. */
+/** The selected button's label, and every button's state, as `Render:selected Lens:enabled …`. */
 const states = (h: Harness, w = 0) =>
   buttons(h, w)
-    .map((b) => `${({ R: "Read", L: "Lens", S: "Source" } as Record<string, string>)[b.label] ?? b.label}:${b.state}`)
+    .map((b) => `${({ R: "Render", L: "Lens", S: "Source" } as Record<string, string>)[b.label] ?? b.label}:${b.state}`)
     .join(" ");
 
 /** A click (down and up) on window `w`'s button for `which`. */
@@ -95,35 +95,35 @@ function spyModes(h: Harness): ViewMode[] {
 describe("the window header's mode buttons (HDR-D2)", () => {
   test("READ and SOURCE radio pair, LENS toggle, following ctrl+k, space n l, esc and the editing keys", async () => {
     const h = await harness({ open: NOTE, width: 120, height: 30, config: (c) => (c.editor.edit_in = "live") });
-    expect(states(h)).toBe("Read:selected Lens:enabled Source:enabled");
+    expect(states(h)).toBe("Render:selected Lens:enabled Source:enabled");
     await h.keys("ctrl+k");
-    expect(states(h)).toBe("Read:enabled Lens:enabled Source:selected");
+    expect(states(h)).toBe("Render:enabled Lens:enabled Source:selected");
     await h.keys("ctrl+k");
-    expect(states(h)).toBe("Read:selected Lens:enabled Source:enabled");
+    expect(states(h)).toBe("Render:selected Lens:enabled Source:enabled");
     await h.keys("space", "n", "l");
-    expect(states(h)).toBe("Read:selected Lens:selected Source:enabled");
+    expect(states(h)).toBe("Render:selected Lens:selected Source:enabled");
     await h.keys("escape"); // back to READ: the lens closes (KEY-D19)
-    expect(states(h)).toBe("Read:selected Lens:enabled Source:enabled");
+    expect(states(h)).toBe("Render:selected Lens:enabled Source:enabled");
     // An editing key opens the lens (edit_in = live), typing at once (KEY-D19).
     await h.keys("i");
     expect(h.app.view!.insert).toBe(true);
-    expect(statusRow(h.frame())).toContain("INSERT");
-    expect(states(h)).toBe("Read:selected Lens:selected Source:enabled");
+    expect(statusRow(h.frame())).toContain(" RENDER │ EDIT ");
+    expect(states(h)).toBe("Render:selected Lens:selected Source:enabled");
     await h.keys("escape");
-    expect(states(h)).toBe("Read:selected Lens:enabled Source:enabled");
+    expect(states(h)).toBe("Render:selected Lens:enabled Source:enabled");
   });
   test("edit_in = source: an editing key selects Source, kept while typing", async () => {
     const h = await harness({ open: NOTE, width: 120, height: 30 });
     await h.keys("i");
     expect(h.app.view!.insert).toBe(true);
-    expect(states(h)).toBe("Read:enabled Lens:enabled Source:selected");
+    expect(states(h)).toBe("Render:enabled Lens:enabled Source:selected");
   });
 
   test("every switch by a click goes straight there silently, and the chip agrees", async () => {
     const h = await harness({ open: NOTE, width: 120, height: 30 });
     const v = h.app.view!;
     const asked = spyModes(h);
-    const CHIP = { rendered: "READ", live: "READ·LENS", source: "SOURCE" } as const;
+    const VIEW = { rendered: "RENDER", live: "RENDER", source: "SOURCE" } as const;
     const BUTTON = { rendered: "read", live: "lens", source: "source" } as const;
     const modes: ViewMode[] = ["rendered", "live", "source"];
     for (const from of modes)
@@ -136,9 +136,11 @@ describe("the window header's mode buttons (HDR-D2)", () => {
         asked.length = 0;
         click(h, BUTTON[to]);
         expect(viewMode(v)).toBe(to);
-        expect(asked).toEqual([to]); // Lens from Source never through Read, and so on
+        expect(asked).toEqual([to]); // Lens from Source never through Render, and so on
         expect(lastMessage(h)).toBeUndefined();
-        expect(statusRow(h.frame())).toContain(` ${CHIP[to]} `);
+        // The lens is RENDER in EDIT; Source from it keeps typing (KEY-D20, KEY-D23).
+        const typing = to === "live" || (from === "live" && to === "source");
+        expect(statusRow(h.frame())).toContain(` ${VIEW[to]} │ ${typing ? "EDIT" : "READ"} `);
       }
   });
 
@@ -183,7 +185,7 @@ describe("the window header's mode buttons (HDR-D2)", () => {
     expect(viewMode(t.views[other]!)).toBe("source");
     expect(viewMode(t.views[1 - other]!)).toBe("rendered");
     expect(statusRow(h.frame())).toContain(" SOURCE ");
-    // The first window's selected Read: focused, nothing else.
+    // The first window's selected Render: focused, nothing else.
     click(h, "read", 1 - other);
     expect(t.active).toBe(1 - other);
     expect(viewMode(t.views[1 - other]!)).toBe("rendered");
@@ -196,16 +198,16 @@ describe("the window header's mode buttons (HDR-D2)", () => {
     const t = h.app.tab!;
     expect(t.views[0]!.buf).toBe(t.views[1]!.buf);
     click(h, "source", 1);
-    expect(states(h, 1)).toBe("Read:enabled Lens:enabled Source:selected");
-    expect(states(h, 0)).toBe("Read:selected Lens:enabled Source:enabled");
+    expect(states(h, 1)).toBe("Render:enabled Lens:enabled Source:selected");
+    expect(states(h, 0)).toBe("Render:selected Lens:enabled Source:enabled");
   });
 });
 
 describe("modes a window can't switch to are disabled (HDR-D2)", () => {
-  test("a file with no rendered view: Source alone, Read and Lens disabled, a click saying why", async () => {
+  test("a file with no rendered view: Source alone, Render and Lens disabled, a click saying why", async () => {
     const h = await textHarness();
     const v = h.app.view!;
-    expect(states(h)).toBe("Read:disabled Lens:disabled Source:selected");
+    expect(states(h)).toBe("Render:disabled Lens:disabled Source:selected");
     for (const which of ["read", "lens"] as const) {
       click(h, which);
       expect(viewMode(v)).toBe("source");
@@ -215,7 +217,7 @@ describe("modes a window can't switch to are disabled (HDR-D2)", () => {
 
   test("code rendering default opens SOURCE while READ and its lens stay available", async () => {
     const doc = await harness({ open: PYTHON, width: 120, height: 30 });
-    expect(states(doc)).toBe("Read:selected Lens:enabled Source:enabled");
+    expect(states(doc)).toBe("Render:selected Lens:enabled Source:enabled");
     click(doc, "lens");
     expect(lastMessage(doc)).toBeUndefined();
     click(doc, "read");
@@ -223,7 +225,7 @@ describe("modes a window can't switch to are disabled (HDR-D2)", () => {
     click(doc, "source");
     expect(lastMessage(doc)).toBeUndefined();
     const src = await harness({ open: PYTHON, width: 120, height: 30, config: (c) => (c.render.code = false) });
-    expect(states(src)).toBe("Read:enabled Lens:enabled Source:selected");
+    expect(states(src)).toBe("Render:enabled Lens:enabled Source:selected");
     click(src, "read");
     expect(viewMode(src.app.view!)).toBe("rendered");
     expect(lastMessage(src)).toBeUndefined();
@@ -231,7 +233,7 @@ describe("modes a window can't switch to are disabled (HDR-D2)", () => {
 
   test("data that parses has all three; data that doesn't, Source alone, a click warning why", async () => {
     const ok = await harness({ open: YAML, width: 120, height: 30 });
-    expect(states(ok)).toBe("Read:selected Lens:enabled Source:enabled");
+    expect(states(ok)).toBe("Render:selected Lens:enabled Source:enabled");
     // The lens names the file's own format, by the button and by an editing key alike.
     click(ok, "lens");
     expect(lastMessage(ok)).toBeUndefined();
@@ -241,14 +243,14 @@ describe("modes a window can't switch to are disabled (HDR-D2)", () => {
     expect(lastMessage(ok)).toBeUndefined();
     await ok.keys("escape");
     const bad = await harness({ open: BROKEN, width: 120, height: 30 });
-    expect(states(bad)).toBe("Read:disabled Lens:disabled Source:selected");
+    expect(states(bad)).toBe("Render:disabled Lens:disabled Source:selected");
     click(bad, "lens");
     expect(viewMode(bad.app.view!)).toBe("source");
     expect(lastMessage(bad)?.level).toBe("warn");
     expect(lastMessage(bad)?.text).toMatch(/^broken-config\.json doesn't parse — .+: source mode$/);
   });
 
-  test("data that stops parsing while typed in the lens: Lens kept, Read by the last parse; Source once typing ends", async () => {
+  test("data that stops parsing while typed in the lens: Lens kept, Render by the last parse; Source once typing ends", async () => {
     // With the breadcrumb off too: nothing else asks for the layout before the buttons are drawn.
     for (const breadcrumb of [true, false]) {
       const h = await harness({
@@ -261,10 +263,10 @@ describe("modes a window can't switch to are disabled (HDR-D2)", () => {
       await h.keys("i", "i", ":", " ", "[", "x");
       expect(v.insert).toBe(true);
       // While it's typed into, the buttons go by the last parse (it parsed): never judged mid-typing.
-      expect(states(h)).toBe("Read:selected Lens:selected Source:enabled");
+      expect(states(h)).toBe("Render:selected Lens:selected Source:enabled");
       await h.keys("escape");
       expect(h.app.canRender(v.buf)).toBe(false);
-      expect(states(h)).toBe("Read:disabled Lens:disabled Source:selected");
+      expect(states(h)).toBe("Render:disabled Lens:disabled Source:selected");
     }
   });
 
@@ -275,10 +277,10 @@ describe("modes a window can't switch to are disabled (HDR-D2)", () => {
     await h.keys("ctrl+k");
     h.frame();
     const before = parsedAt();
-    // Typing, then out of it, then edits in normal mode: the text changes, no parse, Read and Lens not dimmed.
+    // Typing, then out of it, then edits from the palette: the text changes, no parse, Render and Lens not dimmed.
     await h.keys("o", "a", ":", " ", "[", "escape", "x", "x");
     expect(v.buf.version).toBeGreaterThan(before);
-    expect(states(h)).toBe("Read:enabled Lens:enabled Source:selected");
+    expect(states(h)).toBe("Render:enabled Lens:enabled Source:selected");
     expect(parsedAt()).toBe(before);
     // A split on it, both in source mode, typing in one: neither window's header parses (making the window did, once).
     await h.keys("ctrl+w", "v");
@@ -288,23 +290,23 @@ describe("modes a window can't switch to are disabled (HDR-D2)", () => {
     await h.keys("o", "b", ":", " ", "[");
     expect(t.views[1]!.insert).toBe(true);
     expect([states(h, 0), states(h, 1)]).toEqual([
-      "Read:enabled Lens:enabled Source:selected",
-      "Read:enabled Lens:enabled Source:selected",
+      "Render:enabled Lens:enabled Source:selected",
+      "Render:enabled Lens:enabled Source:selected",
     ]);
     expect(t.views[1]!.buf.version).toBeGreaterThan(split);
     expect(parsedAt()).toBe(split);
   });
 
-  test("a data file that opened broken, fixed in source mode: Read and Lens no longer dimmed; a click renders it", async () => {
+  test("a data file that opened broken, fixed in source mode: Render and Lens no longer dimmed; a click renders it", async () => {
     const h = await harness({ open: NOTE, width: 120, height: 30 });
     const body = Array.from({ length: 9000 }, (_, i) => `key${i}: "value number ${i} of a big file"`).join("\n");
     expect(body.length).toBeGreaterThan(BACKGROUND_PARSE); // big: the size makes no difference
     writeFileSync(join(h.root, "big.yaml"), `a: : [x\n${body}\n`);
     await h.app.run("file.open big.yaml");
     const v = h.app.view!;
-    expect(states(h)).toBe("Read:disabled Lens:disabled Source:selected");
+    expect(states(h)).toBe("Render:disabled Lens:disabled Source:selected");
     await h.keys("g", "g", "i", "ctrl+x", "escape"); // the broken line cut
-    expect(states(h)).toBe("Read:enabled Lens:enabled Source:selected");
+    expect(states(h)).toBe("Render:enabled Lens:enabled Source:selected");
     click(h, "read");
     expect(viewMode(v)).toBe("rendered");
   });
@@ -319,7 +321,7 @@ describe("modes a window can't switch to are disabled (HDR-D2)", () => {
     expect([viewMode(v), v.insert]).toEqual(["live", true]);
     expect(h.app.messages.length).toBe(before);
   });
-  test("Read clicked while typing on data that stopped parsing: typing ends, the window goes to SOURCE · READ, said once", async () => {
+  test("Render clicked while typing on data that stopped parsing: typing ends, the window goes to SOURCE · READ, said once", async () => {
     const h = await harness({ open: YAML, width: 120, height: 30, config: (c) => (c.editor.edit_in = "live") });
     const v = h.app.view!;
     await h.keys("i", ":", "space", "[", "x");
@@ -342,7 +344,7 @@ describe("modes a window can't switch to are disabled (HDR-D2)", () => {
     await h.keys("escape");
     expect(h.app.messages.slice(before).map((m) => m.level)).toEqual(["warn"]);
   });
-  test("two files of one name, both broken: a click on one's Read, the other's typing ended by it — the words once", async () => {
+  test("two files of one name, both broken: a click on one's Render, the other's typing ended by it — the words once", async () => {
     const h = await harness({ open: NOTE, width: 200, height: 30, config: (c) => (c.editor.edit_in = "live") });
     for (const d of ["a", "b"]) mkdirSync(join(h.root, d), { recursive: true });
     writeFileSync(join(h.root, "a/data.yaml"), "a: 1\n");
@@ -358,7 +360,7 @@ describe("modes a window can't switch to are disabled (HDR-D2)", () => {
     expect(a.insert).toBe(true);
     expect(a.buf.source).toBe(b.buf.source);
     const before = h.app.messages.length;
-    click(h, "read", 0); // b's Read: ending a's typing says a doesn't parse; b's refusal, the same words, once
+    click(h, "read", 0); // b's Render: ending a's typing says a doesn't parse; b's refusal, the same words, once
     h.frame();
     expect(viewMode(a)).toBe("source");
     expect(h.app.messages.slice(before).map((m) => m.text)).toEqual([unparsedText(b.buf)]);
@@ -399,7 +401,7 @@ describe("modes a window can't switch to are disabled (HDR-D2)", () => {
     await h.keys("i", ":", "space", "[", "x");
     expect(right.insert).toBe(true);
     const before = h.app.messages.length;
-    click(h, "read", 0); // the left's Read: ending the right's typing says the data doesn't parse
+    click(h, "read", 0); // the left's Render: ending the right's typing says the data doesn't parse
     h.frame();
     expect(viewMode(left)).toBe("source");
     expect(viewMode(right)).toBe("source");
@@ -412,22 +414,22 @@ describe("modes a window can't switch to are disabled (HDR-D2)", () => {
   test("a file that stops parsing on a reload: the first frame's buttons say source mode, the breadcrumb off too", async () => {
     for (const breadcrumb of [true, false]) {
       const h = await harness({ open: YAML, width: 120, height: 30, config: (c) => (c.ui.breadcrumb = breadcrumb) });
-      expect(states(h)).toBe("Read:selected Lens:enabled Source:enabled");
+      expect(states(h)).toBe("Render:selected Lens:enabled Source:enabled");
       writeFileSync(join(h.root, YAML), "a: : [x\n");
       await h.app.run("file.reload");
       expect(viewMode(h.app.view!)).toBe("rendered"); // not laid out again yet
       // One frame: the window laid out (to source mode) before its buttons are drawn, never a frame behind.
-      expect(states(h)).toBe("Read:disabled Lens:disabled Source:selected");
+      expect(states(h)).toBe("Render:disabled Lens:disabled Source:selected");
     }
   });
 
-  test("a window given another file: Read again for a note after a file with no rendered view, and back", async () => {
+  test("a window given another file: Render again for a note after a file with no rendered view, and back", async () => {
     const h = await textHarness();
-    expect(states(h)).toBe("Read:disabled Lens:disabled Source:selected");
+    expect(states(h)).toBe("Render:disabled Lens:disabled Source:selected");
     await h.app.run(`file.open ${NOTE}`);
-    expect(states(h)).toBe("Read:selected Lens:enabled Source:enabled");
+    expect(states(h)).toBe("Render:selected Lens:enabled Source:enabled");
     await h.app.run(`file.open ${TEXT}`);
-    expect(states(h)).toBe("Read:disabled Lens:disabled Source:selected");
+    expect(states(h)).toBe("Render:disabled Lens:disabled Source:selected");
   });
 
   test("a drawn buffer can switch to nothing, and its floating window has no header", async () => {
@@ -560,7 +562,7 @@ describe("the buttons' hover, and what covers them", () => {
 });
 
 describe("room: the buttons give way before the breadcrumb's innermost heading (HDR-D4)", () => {
-  test("the buttons keep their form as the mode changes: a data file's Read and Source alike (HDR-D8)", async () => {
+  test("the buttons keep their form as the mode changes: a data file's Render and Source alike (HDR-D8)", async () => {
     const h = await harness({ open: YAML, width: 160, height: 40 });
     const v = h.app.view!;
     const form = (w: number) => {
@@ -584,7 +586,7 @@ describe("room: the buttons give way before the breadcrumb's innermost heading (
     // Its rendered layout has headings (the parse's), its source layout none: the room must not follow them.
     expect(h.app.currentLayout(v).headings.length).toBeGreaterThan(0);
     /** The form, whichever letter is selected. */
-    const shape = (f: string) => (f.includes("Read") ? "full" : f === "R L S" ? "letters" : f ? "selected" : "none");
+    const shape = (f: string) => (f.includes("Render") ? "full" : f === "R L S" ? "letters" : f ? "selected" : "none");
     const widths = [16, 20, 26, 38];
     const read = widths.map((w) => shape(form(w)));
     expect(new Set(read).size).toBeGreaterThan(1); // the widths span the forms
@@ -709,8 +711,8 @@ describe("the two settings (HDR-D3)", () => {
     await h.keys("ctrl+w", "v");
     const f = h.frame();
     expect(f).not.toContain("§");
-    expect(states(h, 0)).toBe("Read:selected Lens:enabled Source:enabled");
-    expect(states(h, 1)).toBe("Read:selected Lens:enabled Source:enabled");
+    expect(states(h, 0)).toBe("Render:selected Lens:enabled Source:enabled");
+    expect(states(h, 1)).toBe("Render:selected Lens:enabled Source:enabled");
     const out = h.app.geometry!.hot.find((x) => x.id === "btn:outline")!;
     expect(out.y).toBeGreaterThan(0); // on a header, not the top bar
     expect(buttons(h, 1)[0]!.y).toBe(out.y);
@@ -787,9 +789,9 @@ describe("the two settings (HDR-D3)", () => {
       const st = h.canvas().styles[b.y]![b.x + 1]!;
       return [st.bold && "bold", st.dim && "dim", st.italic && "italic"].filter(Boolean).join(" ");
     };
-    expect([attrs("Read"), attrs("Lens")]).toEqual(["bold", "dim"]);
+    expect([attrs("Render"), attrs("Lens")]).toEqual(["bold", "dim"]);
     await h.app.run(`file.open ${TEXT}`);
-    expect([attrs("Read"), attrs("Source")]).toEqual(["dim italic", "bold"]);
+    expect([attrs("Render"), attrs("Source")]).toEqual(["dim italic", "bold"]);
     // The terminal's own palette: colour 8 for both, told apart likewise.
     const term = await harness({ open: TEXT, width: 120, height: 30, themeName: "terminal" });
     const r = term.app.theme.roles;
@@ -839,7 +841,7 @@ describe("the commands that set a mode", () => {
     const t = right.app.tab!;
     const w = t.views.findIndex((x) => x.buf.name === "scratch.md");
     expect(w).toBeGreaterThanOrEqual(0);
-    expect(states(right, w)).toBe("Read:selected Lens:enabled Source:enabled");
+    expect(states(right, w)).toBe("Render:selected Lens:enabled Source:enabled");
     const float = await harness({ open: NOTE, width: 160, height: 30 });
     await float.app.run("scratch.open");
     expect(float.app.floating?.kind).toBe("scratch");

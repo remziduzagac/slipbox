@@ -111,7 +111,7 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     goto("Para 5 with");
     await h.keys("space", "n", "l");
     expect(v.live).toBe(true);
-    expect(statusRow(h.frame())).toContain("LENS");
+    expect(statusRow(h.frame())).toContain(" RENDER │ EDIT ");
     const l = lens();
     expect(l.top).toBeGreaterThan(0);
     expect(rows()[l.top]).toContain("editing · lines");
@@ -178,7 +178,7 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     expect([v.live, v.insert]).toEqual([true, true]);
     expect(h.app.messages.some((m) => m.text.startsWith("the lens:"))).toBe(false);
     expect(rows()[lens().top]).toContain("editing · lines");
-    expect(statusRow(h.frame())).toContain("LENS");
+    expect(statusRow(h.frame())).toContain(" RENDER │ EDIT ");
     await h.keys("escape");
     expect([v.live, v.insert]).toEqual([false, false]);
     expect(lens().top).toBe(-1);
@@ -486,11 +486,11 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     // text's.
     await h.keys("a");
     expect([v.live, v.source, !!v.insert]).toEqual([true, false, true]);
-    expect(status()).toMatch(/ READ·LENS .* L3:2 /);
+    expect(status()).toMatch(/ RENDER │ EDIT .* L3:2 /);
     for (let k = 0; k < 5; k++) await h.keys("right");
     expect(status()).toMatch(/ L3:7 /); // after the b of [b]: its seventh column
     await h.keys("X");
-    expect(status()).toMatch(/ INSERT .* L3:8 /); // after the X typed after the b
+    expect(status()).toMatch(/ EDIT .* L3:8 /); // after the X typed after the b
     expect(v.buf.source).toBe("# Alpha\n\nSee [bX](b.md) here.\n\nAAAA text of alpha.\n");
     expect(rows()).toContain("See [bX](b.md) here."); // drawn as typed, in the lens
     // esc: the render, the lens closed.
@@ -501,7 +501,7 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     // space n l opens it too, on the same line.
     await h.keys("space", "n", "l");
     expect(v.live).toBe(true);
-    expect(status()).toMatch(/ READ·LENS .* L3:\d+ /);
+    expect(status()).toMatch(/ RENDER │ EDIT .* L3:\d+ /);
     // Without the setting, the default ("source", as the manual says): a switches to source mode and types at once.
     const d = await open();
     const dv = d.app.view!;

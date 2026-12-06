@@ -171,7 +171,7 @@ describe("editing: insert mode, undo, save (step 3b)", () => {
     await h.keys("i");
     expect(v.source).toBe(true);
     expect(v.insert).toBe(true);
-    expect(statusRow(h.frame())).toContain("INSERT");
+    expect(statusRow(h.frame())).toContain(" SOURCE │ EDIT ");
     await type("big ");
     expect(v.buf.source).toBe("# T\n\nhello big world\n");
     await h.keys("escape");

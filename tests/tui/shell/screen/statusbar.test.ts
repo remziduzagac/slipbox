@@ -14,7 +14,7 @@ describe("review cycle 1 (TUI)", () => {
       [["shift+t"], " T "],
     ] as const) {
       await h.keys(...keys);
-      expect(statusRow(h.frame())).toContain(`NORMAL ${chip}`);
+      expect(statusRow(h.frame())).toContain(`READ ${chip}`);
       await h.keys("escape");
     }
     await h.keys("space", "n", "v");
@@ -23,9 +23,54 @@ describe("review cycle 1 (TUI)", () => {
       [["t"], " t "],
     ] as const) {
       await h.keys(...keys);
-      expect(statusRow(h.frame())).toContain(`NORMAL ${chip}`);
+      expect(statusRow(h.frame())).toContain(`READ ${chip}`);
       await h.keys("escape");
     }
+  });
+});
+
+describe("the status line's view and mode (KEY-D20)", () => {
+  test("RENDER or SOURCE, then READ, EDIT, VISUAL or V-LINE in their roles; short of room R or S, then a letter", async () => {
+    const h = await harness({ open: "index.md", width: 120, height: 30, config: (c) => (c.editor.edit_in = "live") });
+    const v = h.app.view!;
+    const chips = () => statusRow(h.frame()).split("‹")[0]!.trim(); // up to the file's name
+    /** The view's chip and the mode's, each with its role's colours where the line draws it. */
+    const roles = (mode: "mode_normal" | "mode_insert" | "mode_visual", view: "view_read" | "view_source") => {
+      const c = h.canvas();
+      const y = h.app.height - 1;
+      const at = c.line(y).indexOf(" ", c.line(y).indexOf("│") + 2) - 1; // the mode's last letter
+      const theme = h.app.theme.roles;
+      return [c.styles[y]![1]!.fg === theme[view].fg, c.styles[y]![at]!.fg === theme[mode].fg];
+    };
+    expect([chips(), roles("mode_normal", "view_read")]).toEqual(["RENDER │ READ", [true, true]]);
+    await h.keys("i");
+    expect([chips(), roles("mode_insert", "view_read")]).toEqual(["RENDER │ EDIT", [true, true]]); // the lens
+    await h.keys("ctrl+k");
+    expect([chips(), roles("mode_insert", "view_source")]).toEqual(["SOURCE │ EDIT", [true, true]]);
+    await h.keys("escape", "v");
+    expect([chips(), roles("mode_visual", "view_source")]).toEqual(["SOURCE │ VISUAL", [true, true]]);
+    await h.keys("shift+v");
+    expect(chips()).toBe("SOURCE │ V-LINE");
+    await h.keys("escape", "ctrl+k");
+    expect(v.source ?? false).toBe(false);
+    // A count, a pane's name: a third segment, only then.
+    await h.keys("3");
+    expect(chips()).toBe("RENDER │ READ  3");
+    await h.keys("escape");
+    // Short of room: the view's letter, then the mode's.
+    const narrow = await harness({ open: "index.md", width: 34, height: 12 });
+    expect(statusRow(narrow.frame()).trimStart()).toMatch(/^R │ R /);
+    await narrow.keys("ctrl+k", "i");
+    expect(statusRow(narrow.frame()).trimStart()).toMatch(/^S │ E /);
+  });
+
+  test("with no window the mode says READ, the focused pane's name beside it", async () => {
+    const h = await harness({ width: 120, height: 30 });
+    await h.app.run("tab.close_all");
+    expect(h.app.view).toBeNull();
+    expect(statusRow(h.frame()).trim()).toBe("READ  FILES"); // the files pane focused, the last window closed
+    h.app.region = "content";
+    expect(statusRow(h.frame()).trim()).toBe("READ");
   });
 });
 

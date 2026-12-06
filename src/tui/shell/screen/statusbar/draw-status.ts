@@ -24,62 +24,49 @@ export function drawStatus(app: App, c: Canvas, band: Band, geo: Geometry): void
   const y = mid(band);
   const view = app.view;
   const vim = app.vim;
-  const chip = app.pending.length
+  // The third segment, only when it has something to say (KEY-D20): keys typed so far, a count or f / t waiting for its
+  // character (vim's showcmd), RESIZE, JUMP, or the focused pane's name.
+  const third = app.pending.length
     ? ` ${app.pending.map((k) => keyText(app, k)).join(" ")} `
     : vim.count || vim.awaitChar
-      ? // A count, or f, t or a surrounding mark waiting for a character: what's been typed so far, as in vim's showcmd.
-        ` ${vim.awaitChar ? (vim.awaitKey ?? "") : vim.count} `
+      ? ` ${vim.awaitChar ? (vim.awaitKey ?? "") : vim.count} `
       : app.panels.resizeMode
         ? " RESIZE "
-        : view?.visual === "char" && !app.labels.shown // labels in visual mode: JUMP beside VISUAL, as below
-          ? " VISUAL "
-          : view?.visual === "line" && !app.labels.shown
-            ? " V-LINE "
-            : app.region === "sidebar"
-              ? app.leftView === "git"
-                ? " GIT "
-                : " FILES "
-              : app.region === "problems"
-                ? " PROBLEMS "
-                : app.region === "outline"
-                  ? app.rightView === "footnotes"
-                    ? " FOOTNOTES "
-                    : app.rightView === "info"
-                      ? " INFO "
-                      : " OUTLINE "
-                  : view?.insert
-                    ? " INSERT "
-                    : app.labels.shown // jump labels showing (EG-D3): the keys are theirs
-                      ? " JUMP "
-                      : " NORMAL ";
+        : app.labels.shown // jump labels showing (EG-D3): the keys are theirs
+          ? " JUMP "
+          : app.region === "sidebar"
+            ? app.leftView === "git"
+              ? " GIT "
+              : " FILES "
+            : app.region === "problems"
+              ? " PROBLEMS "
+              : app.region === "outline"
+                ? app.rightView === "footnotes"
+                  ? " FOOTNOTES "
+                  : app.rightView === "info"
+                    ? " INFO "
+                    : " OUTLINE "
+                : "";
+  // The view and the mode (KEY-D17, KEY-D20): RENDER or SOURCE — the lens is RENDER in EDIT — then READ or EDIT, or
+  // VISUAL / V-LINE while READ keeps vim's Visual mode (KEY-D24); with no window, READ alone.
   let x = 0;
-  let label = view ? (view.source ? " SOURCE " : view.live ? ` READ${app.glyphs.lensJoin}LENS ` : " READ ") : "";
-  let mode = view?.insert ? " INSERT " : view?.visual === "line" ? " V-LINE " : view?.visual ? " VISUAL " : " NORMAL ";
+  let label = view ? (view.source ? " SOURCE " : " RENDER ") : "";
+  let mode = view?.visual === "line" ? " V-LINE " : view?.visual ? " VISUAL " : view?.insert ? " EDIT " : " READ ";
   const reserve = view ? Math.min(16, stringWidth(app.displayName(view.buf))) + 24 : 0;
+  // Short of room: the view's first letter, then the mode's.
+  if (view && stringWidth(label + mode) + 1 + reserve > c.width) label = view.source ? " S " : " R ";
   if (view && stringWidth(label + mode) + 1 + reserve > c.width)
-    label = view.source ? " S " : view.live ? ` R${app.glyphs.lensJoin}L ` : " R ";
-  if (view && stringWidth(label + mode) + 1 + reserve > c.width)
-    mode = view.insert ? " I " : view.visual === "line" ? " V-L " : view.visual ? " V " : " N ";
+    mode = view.visual === "line" ? " V-L " : view.visual ? " V " : view.insert ? " E " : " R ";
   if (view) {
-    const role = view.source ? "view_source" : view.live ? "view_lens" : "view_read";
-    const style = roleStyle(theme, role, st.bg);
+    const style = roleStyle(theme, view.source ? "view_source" : "view_read", st.bg);
     c.fill(0, band.y, stringWidth(label), band.h, style.bg ?? st.bg);
     x += drawText(c, x, y, label, style);
     x += drawText(c, x, y, app.glyphs.groupSeparator, roleStyle(theme, "status_dim", st.bg));
   }
-  const chipSt = roleStyle(
-    theme,
-    view ? (view.insert ? "mode_insert" : view.visual ? "mode_visual" : "mode_normal") : "status_accent",
-    page,
-  );
-  const shown = view ? mode : chip;
-  c.fill(x, band.y, stringWidth(shown), band.h, chipSt.bg ?? null);
-  x += drawText(c, x, y, shown, chipSt);
-  if (
-    view &&
-    chip.trim() !== (view.insert ? "INSERT" : view.visual === "line" ? "V-LINE" : view.visual ? "VISUAL" : "NORMAL")
-  )
-    x += drawText(c, x, y, chip, roleStyle(theme, "status_accent", st.bg));
+  const modeSt = roleStyle(theme, view?.visual ? "mode_visual" : view?.insert ? "mode_insert" : "mode_normal", page);
+  c.fill(x, band.y, stringWidth(mode), band.h, modeSt.bg ?? null);
+  x += drawText(c, x, y, mode, modeSt);
+  if (third) x += drawText(c, x, y, third, roleStyle(theme, "status_accent", st.bg));
   const chipWidth = x;
   // The explorer's row under the cursor not indexed (`⊘`, VV-D9): why, while the cursor is on it.
   const why = app.explorer.marks.selectedWhy();

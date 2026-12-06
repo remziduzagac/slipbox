@@ -295,7 +295,7 @@ describe("jump labels: s and g w", () => {
     const start = { ...b.cur };
     await h.keys("v", "s");
     expect(h.app.labels.shown!.targets.every((t) => t.view === b)).toBe(true);
-    // The status line says so, beside VISUAL, as it does beside NORMAL.
+    // The status line says so, beside VISUAL, as it does beside READ.
     const status = h.frame().split("\n").at(-1)!;
     expect(status).toContain("VISUAL");
     expect(status).toContain("JUMP");
