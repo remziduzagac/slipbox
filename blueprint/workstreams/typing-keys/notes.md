@@ -42,8 +42,8 @@ Left to the design by the decisions and settled there, for the maintainer to con
 - `g i` in the read view opens the lens where typing last stopped, beside `i`, `a` and `o` (KEY-D3).
 - `escape` while typing closes a popup, else clears the selection or find's highlights, else closes the lens.
 - The status chip shows the view alone while typing (`LENS`, `SOURCE`): one mode has nothing to tell apart.
-- An undo step without insert sessions: closed by a move that isn't typing, a command, or `escape` (a proposal,
-  KEY-T7's).
+- An undo step without insert sessions: closed by a move that isn't typing, a command, or `escape`, a palette command a
+  step of its own (KEY-D26).
 - Select all's setting: `[input] keyboard = "auto" | "mac" | "pc"` (a proposal, KEY-T2's).
 - A `cmd` key already bound to something of its own (the `cmd` arrows) keeps it.
 - `ctrl+n` and `alt+/` where no list would open by itself: the open files' words, as `ctrl+n` offers today.
@@ -124,9 +124,10 @@ and SOURCE view (KEY-D16).
 
 On 2026-12-06, trying the first two tracks on `dev`, the maintainer found the lens still opening in Normal mode, which
 KEY-T7 was to end, and set out a model of views and modes in its place: RENDER and SOURCE, each in READ or EDIT, the
-panels of the second phase modes too (KEY-D17 to KEY-D22). It replaces the model of 2026-11-30 that KEY-D2 built on,
-in which SOURCE view typed every key from the moment it opened. Left open by it, with a proposal each, for KEY-T7 to
-settle: design.md § Open points for KEY-T7.
+panels of the second phase modes too (KEY-D17 to KEY-D22). It replaces the model of 2026-11-30 that KEY-D2 built on, in
+which SOURCE view typed every key from the moment it opened. The points it left open, each with a proposal, the
+maintainer answered the same day, taking each recommended answer (KEY-D23 to KEY-D26, and the notes under KEY-D15,
+KEY-D16 and KEY-D19).
 
 ## The decisions it reopens
 
@@ -153,7 +154,7 @@ Raised with the maintainer while the items were settled; each gets a dated note 
   typed into the rendered text, and nothing under the cursor un-renders (KEY-D4).
 - **VB-D1:** views and vim modes are separate. The views keep their pair, READ renamed RENDER; the modes are READ and
   EDIT, the lens EDIT in RENDER, no longer a toggle inside it; the chip shows `RENDER` or `SOURCE` beside `READ` or
-  `EDIT` (KEY-D17, KEY-D20). Its compact form and the chip without a window: design.md § Open points for KEY-T7.
-- **HDR-D2:** the header's Read button is named Render (KEY-D17); what the buttons do under the modes is in design.md §
-  Open points for KEY-T7.
+  `EDIT` (KEY-D17, KEY-D20). Its compact form, the chip without a window and in Visual mode: KEY-D24.
+- **HDR-D2:** the header's Read button is named Render (KEY-D17); the buttons switch the view as `ctrl+k` does, keeping
+  the mode (KEY-D23).
 - **D224 and VB-D2:** `edit_in` stays, `"source"` opening SOURCE · EDIT from RENDER (KEY-D21).

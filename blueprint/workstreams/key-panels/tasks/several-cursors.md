@@ -7,7 +7,7 @@ created: "2026-12-06"
 
 # PNL-T4: Several cursors
 
-PNL-D9.
+PNL-D9, PNL-D21, PNL-D22.
 
 ## Description
 
@@ -19,14 +19,14 @@ PNL-D9.
   step; cursors that meet becoming one; a move to one place leaving one cursor; `escape` outside the panel leaving the
   first.
 - In RENDER, `m`'s entries switching to SOURCE view, keeping the cursors; CONTENT's entries acting at the first cursor.
-- The chip, `SELECT · 3 cursors`; outside SELECT as design.md § Open points, item 7, settles.
-- Where this meets EG-T17 (design.md § Open points, item 9), settled with the maintainer first.
+- The chip, `SELECT · 3 cursors`; outside SELECT, in EDIT too, the third segment `3 cursors` (PNL-D21).
+- The cursors EG-T17 needs; its several selections keep what's left as SELECT entries, settled in its task (PNL-D22).
 
 ## Acceptance criteria
 
 - Unit tests: each rule above, typing at three cursors undone in one step; paste with matching and differing counts;
   cursors meeting; `ctrl+f f` "draft", `ctrl+l m f`, then typing replacing every match.
-- A terminal check: `ctrl+l m n n n`, `escape`, typing, the chip, and one undo. Typing there types only if SELECT was
-  opened from EDIT, or as design.md § Open points, item 1, settles.
+- A terminal check: `ctrl+l m n n n`, `escape`, typing, the chip, and one undo, with SELECT opened from EDIT, since
+  `escape` goes back to the mode it was opened from (PNL-D18).
 - Every bug found gets a regression test; `bun run check` passes; the editing guide, the keys manual and a CHANGELOG
   line come with it.

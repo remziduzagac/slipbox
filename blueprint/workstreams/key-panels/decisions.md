@@ -2,9 +2,10 @@
 
 Settled with the maintainer on 2026-12-06, over the table of every action's keys that KEY started from and the grouping
 of those actions into panels; the three panels' letters in a letter pass the same day; PNL-D17 on 2026-12-02, while the
-keys were chosen. Each says what was chosen and why, and what was offered beside it where that was recorded; the design
-settles what they leave to it, and design.md § Open points names what is still to settle. An entry is never rewritten; a
-dated note goes under it (blueprint/README.md § How things are recorded).
+keys were chosen; PNL-D18 to PNL-D23 on 2026-12-06, the maintainer's answers to the design's open points, each the
+recommended one. Each says what was chosen and why, and what was offered beside it where that was recorded; the design
+settles what they leave to it. An entry is never rewritten; a dated note goes under it (blueprint/README.md § How things
+are recorded).
 
 ## PNL-D1: This workstream: three panels, the rules every panel follows, READ without vim keys (2026-12-06)
 
@@ -53,8 +54,9 @@ Hydra. The redesign took modes out of typing because letters then run actions; t
 it doesn't list, and its risky actions close it. It shows itself by the chip as well as the colour, since colour alone
 fails on a 16-colour terminal, with some themes and for colour-blind readers.
 
-> **Note (2026-12-06):** "for typing" was written when typing was the editing view's one mode; where `escape` lands
-> under READ and EDIT is design.md § Open points, item 1.
+> **Amended by PNL-D18 (2026-12-06):** "for typing" was written when typing was the editing view's one mode; `escape`
+> leaves a panel to the mode it was opened from, READ or EDIT. A paste while a panel is open, and a one-key mark asked
+> for while SELECT is open, are there too.
 
 ## PNL-D4: A key is looked up level by level; subgroups you pick from go back to the top (2026-12-06)
 
@@ -82,6 +84,9 @@ from SELECT to FIND, `ctrl+f i` finds inside the selection. Digits before an ent
 chip shows the number as it's typed; no entry is a digit. This is where the read view's counts go.
 
 **Why:** The maintainer's call.
+
+> **Amended by PNL-D18 (2026-12-06):** after a switch, `escape` goes to the mode the first panel was opened from, READ
+> or EDIT, not to typing; still not back to the panel before.
 
 ## PNL-D6: The list shrinks to the chip; a list opened from a subgroup that stays returns to it (2026-12-06)
 
@@ -161,6 +166,9 @@ HERE (formatting, the properties and the view switch aren't "here"; the fallback
 
 **Changes:** KEY-D8 in part (its note): `ctrl+k` opens CONTENT, and `ctrl+k k` switches.
 
+> **Note (2026-12-06):** toggling a task gets no direct key yet: `ctrl+k t` and the palette do it. The maintainer's
+> answer to the design's open point on it.
+
 ## PNL-D11: One action in two panels only when it's a step in that panel's job (2026-12-06)
 
 **Decision:** The same action may sit in a second panel when it's a step in a job that panel does, or acts on
@@ -185,6 +193,9 @@ KEY-D1 left them to this phase.
 of vim's keys, its counts are a panel's, its text objects and growing and shrinking are SELECT's. Of the root's: D106
 (vim's keys first) and D136 (modal keys), already reopened by KEY in part.
 
+> **Amended by PNL-D20 (2026-12-06):** `ctrl+\`'s one rule is typing's. `q` goes from READ, `:` stays, `enter` follows a
+> link in both views' READ, and `tab` doesn't step through links.
+
 ## PNL-D13: The `space` chords waiting for the later panels are the app's keys; they stay until then (2026-12-06)
 
 **Decision:** The keys whose actions wait for the later panels, 44 rows of the key table (windows, git, Settings,
@@ -193,6 +204,9 @@ They are settled with their panels and stay until then. Each side pane keeps its
 one later.
 
 **Why:** The maintainer's call.
+
+> **Amended by PNL-D19 (2026-12-06):** the 28 `space` chords with a direct key and no panel entry stay until their
+> panels too; a chord whose action one of the three panels holds goes with that panel's task.
 
 ## PNL-D14: A switch goes in its concept's panel, else in one Settings panel (2026-12-06)
 
@@ -228,3 +242,76 @@ kitty keyboard protocol is never a command's only key: the list of usable keys d
 without the protocol, and keeps those that arrive as another control key.
 
 **Why:** The default terminals on a Mac and on Ubuntu and Fedora, and tmux, don't have the kitty keyboard protocol.
+
+## PNL-D18: Leaving a panel, and a paste or a one-key mark while one is open (2026-12-06)
+
+**Decision:** `escape` leaves a panel to the mode it was opened from, READ or EDIT; after a switch, to the mode the
+first panel was opened from, not back to the panel before (PNL-D5). A paste while a panel is open: in SELECT it pastes
+as `v` does, then leaves; FIND and CONTENT ignore it, with the panel's line. A key awaited as a character while a panel
+is open, such as the mark `ctrl+l t b` asks for, is read before the panel's keys, and `t` stays open after it: a one-key
+mark isn't a prompt, which closes the panel (PNL-D3).
+
+**Why:** The maintainer took the recommended answers. A panel opened while reading never leaves you typing.
+
+**Not chosen:** `escape` always going to EDIT, which makes every panel opened from READ end in typing.
+
+**Changes:** PNL-D3 and PNL-D5 (their notes), whose `escape` went to typing.
+
+## PNL-D19: A panel's `space` chords go with its task; the others stay until their panels (2026-12-06)
+
+**Decision:** A `space` chord whose action one of the three panels holds goes with that panel's task (PNL-T2, PNL-T3,
+PNL-T5), D274's groups shrinking with them. `space k e`, editing the cell, goes with the `space k` group; the cell's
+edit button and the palette keep its command. The other `space` chords stay until their panels: the app's 44 keys
+(PNL-D13), and the 28 rows of the key table that have a direct key and no panel entry, the window chords but resize
+mode, the tab chords, save and save all, wrapping long lines and quitting (design.md § The app's keys).
+
+**Why:** The maintainer took the recommended answer: one place per action, as the letter rule and PNL-D11 keep it.
+
+**Not chosen:** keeping them until every panel exists, which holds two keys per action meanwhile and drops them all at
+once later.
+
+**Changes:** PNL-D13 (its note), which named the 44.
+
+## PNL-D20: READ's last keys: `q` goes, `:` stays, `ctrl+\` by typing's rule (2026-12-06)
+
+**Decision:** `q` goes from READ with the other vim keys; `ctrl+w q` closes the window. `:` stays until running a
+command has a place of its own, as `?` stays. `ctrl+\` and `ctrl+shift+\` find the bracket by typing's rule, the one
+just after the cursor, else just before, as VS Code's, in every view; `%`'s rule leaves with `%`. `enter` follows the
+link under the cursor in RENDER · READ and in SOURCE · READ. `tab` doesn't step through links again: `ctrl+f g k` does.
+
+**Why:** The maintainer took the recommended answers. READ's other plain letters do nothing (KEY-D17), and neither `:`
+nor `?` is a letter or vim's way of editing.
+
+**Changes:** PNL-D12 (its note), which left `ctrl+\`'s rule open. `q` to close and `escape` to change mode everywhere
+stays postponed (notes.md § Later); this settles READ's `q` alone.
+
+## PNL-D21: SELECT's editing entries from READ, and several cursors outside SELECT (2026-12-06)
+
+**Decision:** SELECT's editing entries opened from READ (`x`, `v`, `d`, the `t` subgroup, `ctrl+x`, `ctrl+v` and
+`delete`) carry the selection into EDIT first, as the palette's commands do (KEY-D10, amended), then act. With more than
+one cursor, the chip's third segment says `3 cursors` outside SELECT, in EDIT too.
+
+**Why:** The maintainer took the recommended answers: one rule for both routes from READ into an edit.
+
+**Not chosen:** the editing entries acting in READ, or refusing there.
+
+## PNL-D22: Where the panels meet EG (2026-12-06)
+
+**Decision:** The panels build several cursors (PNL-T4), the ones EG-T17 needs. EG-T17's several selections keep what's
+left (splitting on a regex, keeping or dropping, aligning) as SELECT entries, settled in its task. Each of EG's open
+tasks settles its keys in the panels when it's built: the steps (EG-T7, EG-T8, EG-T12, EG-T13) in `ctrl+f g`, the folds
+(EG-T9) through `ctrl+k f`; EG-T15's case keys are SELECT's `ctrl+l t u`.
+
+**Why:** The maintainer took the recommended answer. The read view gets no new vim-only feature (PNL-D12), and READ
+edits nothing once KEY-T7 takes Normal mode out of the editing view.
+
+**Changes:** of EG's (../editor-gaps/README.md), EG-D14's keys in Visual mode and the vim keys its open tasks propose.
+
+## PNL-D23: Names: "which-key panel" in the docs, the panels' key tables and colour roles (2026-12-06)
+
+**Decision:** The docs say "which-key panel", never "panel" alone. A user's config remaps a panel's entries in
+`[keys.find]`, `[keys.select]` and `[keys.content]`; the panels' colour roles are `panel_find`, `panel_select` and
+`panel_content`.
+
+**Why:** "Panel" alone already names the side panes, the git panel and the Problems panel among them. The names were the
+design's proposals, which the maintainer took.

@@ -1,7 +1,4 @@
----
-status: draft
-created: "2026-12-06"
----
+--- status: active created: "2026-12-06" ---
 
 # PNL: Which-key panels, and READ without vim keys
 
@@ -13,13 +10,14 @@ clipboard and several cursors (SELECT), and `ctrl+k` for operations on the conte
 loses its vim keys but `i`, `a`, `o` and `shift+o`, and the panels become both views' keys. Settled with the maintainer
 on 2026-12-06, over the table of every action's keys that KEY started from and the grouping of those actions into
 panels, the three panels' letters in a letter pass the same day (PNL-D1 to PNL-D16, and PNL-D17 on choosing a key, from
-2026-12-02). Nothing is built yet: KEY's last task, KEY-T7, which brings in the modes and the chips, comes first.
+2026-12-02), and the design's open points answered the same day too (PNL-D18 to PNL-D23); the maintainer approved
+building it on 2026-12-06. Nothing is built yet: KEY's last task, KEY-T7, which brings in the modes and the chips, comes
+first.
 
 - [requirements.md](requirements.md): its goals, what it builds on, its acceptance criteria, its changes to the root's
   requirements.
-- [design.md](design.md): its changes to the root's design, the three panels' trees, the keys after it, and the points
-  still open.
-- [decisions.md](decisions.md): PNL-D1 to PNL-D17.
+- [design.md](design.md): its changes to the root's design, the three panels' trees, and the keys after it.
+- [decisions.md](decisions.md): PNL-D1 to PNL-D23.
 - [notes.md](notes.md): how it came up, what was weighed and left, where it meets other work, and the decisions it
   reopens.
 - [tasks/](tasks/README.md): the work, a task per file.
@@ -42,4 +40,4 @@ the docs and consolidation.
 Out: the other panels, each later with its own design and letters (PNL-D1): tabs (`ctrl+t`) and windows (`ctrl+w`), on
 which the maintainer has plans, then problems, git, the scratch, the views, the notes folder as a whole, slipbox itself,
 Settings, and a place for running a command; the app's 44 keys that wait for them, on `space` and `?` (PNL-D13); each
-side pane's keys; whether toggling a task gets a direct key (design.md § Open points, item 6).
+side pane's keys; a direct key for toggling a task, none yet (PNL-D10's note).

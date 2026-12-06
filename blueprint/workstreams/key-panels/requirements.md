@@ -24,13 +24,13 @@
   it.
 - VS Code's `ctrl+k` chords (PNL-D10).
 - Copying as Markdown (`ctrl+l y m`): not in slipbox yet, and this workstream doesn't build it.
-- A direct key for toggling a task: open (design.md § Open points, item 6).
+- A direct key for toggling a task: none yet; `ctrl+k t` and the palette do it (PNL-D10's note).
 
 ## Builds on
 
-- KEY (../typing-keys/README.md): the views and modes and their chips (KEY-D17 to KEY-D22, KEY-T7, built first);
-  typing's keys (KEY-D6); the read view's cursor on the file's characters (KEY-D4, KEY-D14), which SELECT's text
-  objects and copies use in RENDER; the palette commands of KEY-D10, which SELECT's `t` runs.
+- KEY (../typing-keys/README.md): the views and modes and their chips (KEY-D17 to KEY-D26, KEY-T7, built first);
+  typing's keys (KEY-D6); the read view's cursor on the file's characters (KEY-D4, KEY-D14), which SELECT's text objects
+  and copies use in RENDER; the palette commands of KEY-D10, which SELECT's `t` runs.
 - The which-key popup (design/tui.md § Overlays) and resize mode, a keymap that stays until left
   (`DEFAULT_RESIZE_KEYS`, `src/tui/shell/input/keys/contexts.ts:260`; `src/tui/shell/input/input.ts:217-224`).
 - Every key a named command (D11; `src/core/application/commands/areas/`), registered by
@@ -44,7 +44,8 @@
 
 - **How a panel behaves** (PNL-T1): each rule of design.md § How a panel behaves, by a unit test on a panel built from
   data; the test of the trees' data (design.md § Built from data); a terminal check that opens a panel, steps with it,
-  shows the chip and the border, ignores a key outside it with its line, and leaves on `escape`.
+  shows the chip and the border, ignores a key outside it with its line, and leaves on `escape` to the mode it was
+  opened from (PNL-D18).
 - **`ctrl+f`** (PNL-T2): every entry of its tree runs its command, in RENDER and SOURCE; `ctrl+o` and `ctrl+shift+n`
   free; "Find in all files" named so; `home`'s two presses; terminal checks for finding, going and links updated.
 - **`ctrl+l` and several cursors** (PNL-T3, PNL-T4): every entry of its tree; moves extending at every cursor; the

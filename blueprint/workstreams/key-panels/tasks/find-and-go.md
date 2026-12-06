@@ -7,7 +7,7 @@ created: "2026-12-06"
 
 # PNL-T2: `ctrl+f`, finding and going
 
-PNL-D2, PNL-D8, PNL-D11, PNL-D16.
+PNL-D2, PNL-D8, PNL-D11, PNL-D16, PNL-D19.
 
 ## Description
 
@@ -19,9 +19,10 @@ PNL-D2, PNL-D8, PNL-D11, PNL-D16.
 - "Find in every note" retitled "Find in all files"; what replace in every note reaches checked before it's renamed
   the same (design.md § `ctrl+f`).
 - `home`: the first non-blank character, then the line's start (design.md § MODIFIED § The cursor).
-- Messages and help that name the keys this moves (`ctrl+o`, the `space /`, `space l`, `space h`, `space f` and
-  `space d` chords, as design.md § Open points, item 2, settles) say the panel's path.
-- design.md § Open points, item 2, settled for this panel's actions first.
+- The `space` chords whose actions this panel holds (`space /`, `space l`, `space h`, `space f`, `space d` and the rest)
+  gone, D274's groups shrinking with them; save, save all and the other chords with a direct key and no panel entry
+  staying (PNL-D19).
+- Messages and help that name the keys this moves (`ctrl+o` and those chords) say the panel's path.
 
 ## Acceptance criteria
 

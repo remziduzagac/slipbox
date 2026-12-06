@@ -3,24 +3,25 @@ status: active
 created: "2026-12-01"
 ---
 
-# KEY: Typing as in a desktop editor, vim keys in the read view only
+# KEY: Typing as in a desktop editor; READ and EDIT in both views
 
 slipbox's editing view has modes: the lens and SOURCE view open in Normal mode, vim's keys move and edit there, and `i`
 or `a` starts typing, whose keys are a desktop editor's (DF-D15). The maintainer set two goals: typing as capable as a
 desktop editor's, so nothing sends you back to Normal mode to get something done; and the read view as capable as the
-editing view, short of changing the text. This workstream is the first of two phases toward them. Normal mode leaves
-the editing view: each view, RENDER (until now the read view) and SOURCE, has two modes, READ, the default, which types
+editing view, short of changing the text. This workstream is the first of two phases toward them. Normal mode leaves the
+editing view: each view, RENDER (until now the read view) and SOURCE, has two modes, READ, the default, which types
 nothing, and EDIT, which types every key with the keys VS Code's users know; the lens is EDIT in RENDER. READ keeps the
 read view's vim keys and its Visual mode, in both views, and gains what Normal mode had that doesn't edit: counts, `%`,
 growing and shrinking the selection, and text objects, for which the rendered view's cursor learns the character of the
 file it's on. Settled with the maintainer on 2026-12-01, item by item, over a table of every action's keys in slipbox's
-three columns, VS Code, Neovim and Emacs; the views and modes on 2026-12-06 (KEY-D17 to KEY-D22). Built but its last
-two tasks: KEY-T7, Normal mode out and the modes in, comes next, before any of the second phase.
+three columns, VS Code, Neovim and Emacs; the views and modes on 2026-12-06 (KEY-D17 to KEY-D22), and their open points
+the same day (KEY-D23 to KEY-D26). Built but its last two tasks: KEY-T7, Normal mode out and the modes in, comes next,
+before any of the second phase.
 
 - [requirements.md](requirements.md): its goals, what it builds on, its acceptance criteria, its changes to the root's
   requirements.
 - [design.md](design.md): its changes to the root's design, and the keys after it.
-- [decisions.md](decisions.md): KEY-D1 to KEY-D22.
+- [decisions.md](decisions.md): KEY-D1 to KEY-D26.
 - [notes.md](notes.md): how it came up, what was settled in writing the design, and the decisions it reopens.
 - [tasks/](tasks/README.md): the work, a task per file.
 

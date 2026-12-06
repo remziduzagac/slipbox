@@ -7,7 +7,7 @@ created: "2026-12-01"
 
 # KEY-T7: Normal mode out; READ and EDIT in both views
 
-KEY-D2, KEY-D3, KEY-D10, KEY-D15 to KEY-D22. Built first, before any of the second phase (KEY-D22, PNL).
+KEY-D2, KEY-D3, KEY-D10, KEY-D15 to KEY-D26. Built first, before any of the second phase (KEY-D22, PNL).
 
 ## Description
 
@@ -30,18 +30,22 @@ KEY-D2, KEY-D3, KEY-D10, KEY-D15 to KEY-D22. Built first, before any of the seco
   out of SOURCE view. This ends the lens opening in Normal mode on an editing key's first press, as `dev` has it today.
 - **Switching the view** (KEY-D21): `ctrl+k` keeps the mode: READ stays READ, the lens goes to SOURCE · EDIT at the same
   place, SOURCE · EDIT comes back to the lens on the cursor's block, typing on.
-- **The lens** (KEY-D15, KEY-D19): one look, typing's; its counters go, and `[ui] relative_numbers` with them, a config
-  setting it reported as no longer read.
-- **A drag** (KEY-D16): in EDIT a drag, a double click or a triple click only selects; `ctrl+c` copies.
-- **The chips and the name** (KEY-D17, KEY-D20): the view (`RENDER`, `SOURCE`), the mode (`READ`, `EDIT`), and the
-  third segment as today. RENDER takes READ's place wherever users see the view's name: the chip, the header's button,
-  the commands' titles, the messages; the commands' ids stay (`view.mode_read`).
-- **An undo step without insert sessions** (design.md § Editing's proposal, settled here), and with it whether each
-  palette command run while typing is its own step: today one undoes together with what was typed before it, and what's
-  typed after is one new step; toggling case never ends typing's step.
-- **design.md § Open points for KEY-T7**, settled with the maintainer before the code changes, among them the mode
-  of the floating editors (the scratch, the properties editor) and the mode a note opens in when a link is followed,
-  or back and forward taken, from the lens.
+- **The lens** (KEY-D15, KEY-D19): one look, typing's; its counters go, and SOURCE view's relative line numbers and
+  `[ui] relative_numbers` with them, a config setting it reported as no longer read; the roles `lens`, `lens_band` and
+  `view_lens` still read in a theme, unused (KEY-D19's note). A note reached from the lens, by a link or back and
+  forward, opens in READ (KEY-D25).
+- **A drag** (KEY-D16, amended): by mode: in EDIT a drag, a double click or a triple click only selects, `ctrl+c`
+  copying; in READ, in either view, a drag copies what it selects.
+- **The header's buttons** (KEY-D23): Render and Source switch the view as `ctrl+k` does, keeping the mode; Lens opens
+  the lens in EDIT from either view; Render clicked in the lens closes it to RENDER · READ.
+- **The floating editors** (KEY-D25): the scratch and the properties editor open in EDIT, as today.
+- **The chips and the name** (KEY-D17, KEY-D20): the view (`RENDER`, `SOURCE`), the mode (`READ`, `EDIT`), and the third
+  segment as today; short of room `R` or `S`, then the mode's first letter; `READ` with no window; `VISUAL` or `V-LINE`
+  while READ keeps Visual mode (KEY-D24). RENDER takes READ's place wherever users see the view's name: the chip, the
+  header's button, the commands' titles, the messages; the commands' ids stay (`view.mode_read`).
+- **An undo step without insert sessions** (KEY-D26): closed by a move other than typing, a command or `escape`; a
+  palette command run while typing is its own step, apart from the typing around it, where today it undoes together with
+  what was typed before it, and toggling case never ends typing's step.
 - Normal mode's unit tests for editable views: each moved to READ where its feature stays there, or removed with its
   feature, every removal named in the pull request.
 - The design kept true as it's built: design.md § Modes and dispatch, § Editing, § The lens, § SOURCE view, § The
@@ -54,7 +58,9 @@ KEY-D2, KEY-D3, KEY-D10, KEY-D15 to KEY-D22. Built first, before any of the seco
   character; SOURCE · READ typing nothing; `escape`'s order, ending in READ, SOURCE view never left by it; `ctrl+k`
   keeping the mode both ways, from the lens and from SOURCE · EDIT at the same place; `edit_in = "source"`; no key of
   Normal mode acting in EDIT; an undo step's bounds; the chips, `RENDER` where `READ` named the view; a drag in EDIT
-  only selecting; a `[keys.source]` and a `relative_numbers` in a config reported.
+  only selecting and in SOURCE · READ copying; the header's buttons keeping the mode; a link followed from the lens
+  opening the note in READ; the scratch opening in EDIT; the chips short of room and with no window; a palette command
+  undone alone; a `[keys.source]` and a `relative_numbers` in a config reported.
 - Terminal checks updated: `editing`, `surround`, `reflow`, `status-line`, `which-key`, `window-header`, `text-files`,
   and every other check that presses Normal mode's keys in the lens or SOURCE view, or reads the chip (found by
   `bun run test:terminal:changed` and a search of the checks for `vimKey`'s keys and `NORMAL`).

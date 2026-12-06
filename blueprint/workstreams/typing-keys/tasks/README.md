@@ -1,4 +1,4 @@
-# Tasks: typing as in a desktop editor, vim keys in the read view only
+# Tasks: typing as in a desktop editor; READ and EDIT in both views
 
 The workstream's work, one file per task, its ID in its H1; finished ones move to `archive/`. In order (KEY-D13): two
 tracks first, each task released on its own. Typing: KEY-T1, then KEY-T2 and KEY-T3. The read view: KEY-T4, its research

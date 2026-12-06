@@ -1,10 +1,11 @@
-# Decisions: typing as in a desktop editor, vim keys in the read view only
+# Decisions: typing as in a desktop editor; READ and EDIT in both views
 
 Settled with the maintainer on 2026-12-01, item by item, each with a recommendation and its alternatives; KEY-D14 on
-2026-12-02, from KEY-T4's research; KEY-D15 and KEY-D16 on 2026-12-04, for KEY-T7; KEY-D17 to KEY-D22 on 2026-12-06,
-the maintainer's model of views and modes, which KEY-T7 builds. Each says what
-was chosen, what was offered beside it, and why; the design settles what they leave to it. An entry is never rewritten;
-a dated note goes under it (blueprint/README.md § How things are recorded).
+2026-12-02, from KEY-T4's research; KEY-D15 and KEY-D16 on 2026-12-04, for KEY-T7; KEY-D17 to KEY-D22 on 2026-12-06, the
+maintainer's model of views and modes, which KEY-T7 builds; KEY-D23 to KEY-D26 the same day, the maintainer's answers to
+the design's open points for KEY-T7, each the recommended one. Each says what was chosen, what was offered beside it,
+and why; the design settles what they leave to it. An entry is never rewritten; a dated note goes under it
+(blueprint/README.md § How things are recorded).
 
 ## KEY-D1: Two phases; this is the first (2026-12-01)
 
@@ -307,7 +308,8 @@ the recommended answer.
 **Not chosen:** the counters kept as a ruler for the read view's counts.
 
 > **Note (2026-12-06):** KEY-D17 gives SOURCE view a READ mode, which keeps the read view's counts until the panels
-> (KEY-D22). Whether SOURCE view's relative line numbers still go is in design.md's open points, for KEY-T7.
+> (KEY-D22). SOURCE view's relative line numbers go all the same, with the lens's counters: the maintainer's answer to
+> the design's open point on them.
 
 ## KEY-D16: A drag copies only in the read view (2026-12-04)
 
@@ -318,8 +320,9 @@ so dragging over text and pasting over it works. The read view keeps copying wha
 
 **Not chosen:** a drag copying on release in every view, as today.
 
-> **Note (2026-12-06):** under KEY-D17 the rule could go by view, as written, or by mode (READ copies, EDIT only
-> selects); design.md's open points propose by mode, for KEY-T7 to settle.
+> **Amended (2026-12-06), with KEY-T7's open points:** by mode, no longer by view, since KEY-D17 gave SOURCE view a READ
+> mode: a drag, a double click or a triple click copies in READ, in either view, and only selects in EDIT, the lens and
+> SOURCE · EDIT, where `ctrl+c` copies.
 
 ## KEY-D17: Two views, RENDER and SOURCE, each with two modes, READ and EDIT (2026-12-06)
 
@@ -354,6 +357,8 @@ is today. A new note opens in EDIT, as today it's typed into at once: the lens, 
 
 **Changes:** KEY-D2 in part (its note).
 
+> **Amended by KEY-D25 (2026-12-06):** the floating editors open in EDIT; a note reached from the lens opens in READ.
+
 ## KEY-D19: One press into EDIT, `escape` back to READ; the lens has one look (2026-12-06)
 
 **Decision:** `i`, `a`, `o` and `shift+o` go from READ to EDIT in one press, in both views: `i` before the cursor's
@@ -371,6 +376,9 @@ D224), as it is until KEY-T7; SOURCE view typing from the start (KEY-D2).
 **Changes:** KEY-D2 in part, KEY-D3, KEY-D7 and KEY-D9 (their notes). Of the root's: D147 and D224, already reopened
 by KEY-D2 and KEY-D3 (notes.md § The decisions it reopens), now in this form: the lens opens in EDIT and `escape` closes
 it from there.
+
+> **Note (2026-12-06):** the viewing look's theme roles, `lens` and `lens_band`, and the chip's `view_lens` stay
+> readable in a theme, unused, so no theme fails to load: the maintainer's answer to the design's open point on them.
 
 ## KEY-D20: The status bar's chips: the view, the mode, and a third when it has something to say (2026-12-06)
 
@@ -408,3 +416,49 @@ workstream (PNL), which takes the vim keys out of READ.
 **Why:** The maintainer's order.
 
 **Changes:** KEY-D3 (its note), which kept the vim keys in the read view alone.
+
+## KEY-D23: The header's buttons switch the view as `ctrl+k` does (2026-12-06)
+
+**Decision:** Render and Source switch the view as `ctrl+k` does, keeping the mode (KEY-D21), so Render from SOURCE ·
+EDIT opens the lens. Lens opens the lens in EDIT from either view. Render clicked in the lens closes it to RENDER ·
+READ, as the Read button does today.
+
+**Why:** The maintainer took the recommended answer.
+
+**Changes:** of the root's, VB-D1's buttons, Render and Source a radio pair and Lens a toggle, and HDR-D2's Read button,
+named Render (KEY-D17).
+
+## KEY-D24: The chips short of room, without a window, and in Visual mode (2026-12-06)
+
+**Decision:** Short of room, the view shortens to `R` or `S`, then the mode to its first letter (`R`, `E`; in the second
+phase `F`, `S`, `C`), the two segments told apart by their place and colours. With no window the mode chip says `READ`.
+While READ keeps vim's Visual mode (KEY-D22), the mode segment reads `VISUAL` or `V-LINE`, in its role `mode_visual`,
+until SELECT takes its place.
+
+**Why:** The maintainer took the recommended answers.
+
+**Changes:** of the root's, VB-D1's compact chip (`R`, `R·L` or `S`, then `N`, `I`, `V` or `V-L`) and its `NORMAL`
+without a window.
+
+## KEY-D25: The floating editors open in EDIT; a note reached from the lens opens in READ (2026-12-06)
+
+**Decision:** The scratch and the properties editor, the floating editors, open in EDIT, typed into as they open today.
+A note reached from the lens, by following a link or by back and forward, opens in READ, as every file does (KEY-D18),
+so the lens doesn't stay open on it.
+
+**Why:** The maintainer took the recommended answers.
+
+**Changes:** KEY-D18 (its note). Of the root's design, "Another note in the window" (design/tui.md § The lens: live
+preview), which keeps the lens open on the new note's cursor block.
+
+## KEY-D26: An undo step without insert sessions; a palette command is a step of its own (2026-12-06)
+
+**Decision:** An undo step closes when the cursor moves other than by typing, when a command runs, or at `escape`, as
+`ctrl+z` closes one now. A palette command run while typing is its own undo step, apart from the typing around it.
+
+**Why:** The maintainer took the recommended answer.
+
+**Not chosen:** today's: a palette command run while typing undoing together with what was typed before it, what's typed
+after it one new step, and toggling case never ending typing's step.
+
+**Changes:** of the root's design, an undo step as an insert session (design/tui.md § Editing).

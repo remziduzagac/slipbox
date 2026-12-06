@@ -46,17 +46,17 @@ and repeating the last change, which has no counterpart.
   then problems (the list and its switches), git, the scratch, the views (the lens and its size), the notes folder as
   a whole (vaults, reindex, trust), slipbox itself, Settings, and a place for running a command and stopping it. Each
   gets its letters with its design, by PNL-D4's rules.
-- Whether toggling a task gets a direct key (design.md § Open points, item 6).
+- A direct key for toggling a task: none yet, `ctrl+k t` and the palette doing it (PNL-D10's note).
 - `q` to close and `escape` to change mode, everywhere: postponed by the maintainer, for a thorough analysis first;
-  READ's `q` touches it (design.md § Open points, item 3).
+  READ's `q` alone is settled, going with the other vim keys (PNL-D20).
 - Copying as Markdown (`ctrl+l y m`): not in slipbox yet, and this workstream doesn't build it.
 
 ## Where it meets other work
 
-- **KEY:** KEY-T7 is built first and brings the modes and chips the panels need; KEY's open points for KEY-T7 (the
-  chips short of room, a drag in SOURCE · READ) shape the panels' chip and SELECT's copies.
-- **EG:** EG-T17's several selections (EG-D14) and SELECT's several cursors are one feature twice; EG's open tasks
-  propose new vim keys for the read view (design.md § Open points, item 9).
+- **KEY:** KEY-T7 is built first and brings the modes and chips the panels need; its answers on the chips short of room
+  (KEY-D24) and a drag by mode (KEY-D16, amended) shape the panels' chip and SELECT's copies.
+- **EG:** EG-T17's several selections (EG-D14) and SELECT's several cursors were one feature twice, and EG's open tasks
+  propose new vim keys for the read view; PNL-D22 settles where they meet. EG's own files don't say so yet.
 
 ## The decisions it reopens
 
@@ -69,7 +69,7 @@ Each gets a dated note at consolidation (PNL-T7):
   READ's counts leave it (design.md § MODIFIED § Modes and dispatch).
 - **D136:** modal, vim-style keys for editing, already reopened by KEY. No vim modes remain; the panels are modes that
   show themselves (PNL-D3).
-- **D274:** the `space` groups by what they act on. Its groups shrink as the panels take their actions, as design.md §
-  Open points, item 2, settles.
+- **D274:** the `space` groups by what they act on. Its groups shrink as the panels take their actions, as PNL-D19
+  settles.
 - **DF-D31:** the `z`, `[` and `]` popups say what they hold. Those prefixes go with the vim keys (PNL-D12).
 - **KEY-D3, KEY-D5 and KEY-D8:** their notes (../typing-keys/decisions.md); KEY-D22 names this workstream as its end.

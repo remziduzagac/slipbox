@@ -18,9 +18,9 @@ dropped and superseded ones in `archive/`. The roadmap gives their order.
   picked it; settled item by item on 2026-11-25, not built yet.
 - Active: [KEY](typing-keys/README.md), typing as in a desktop editor: two views, RENDER and SOURCE, each in READ or
   EDIT, no Normal mode in EDIT, the read view's vim keys in READ; settled item by item on 2026-12-01, the views and
-  modes on 2026-12-06; built but its last two tasks.
-- Draft: [PNL](key-panels/README.md), which-key panels on `ctrl+f`, `ctrl+l` and `ctrl+k`, and READ without vim keys;
-  settled on 2026-12-06, not built yet, after KEY-T7.
+  modes and their open points on 2026-12-06; built but its last two tasks.
+- Active: [PNL](key-panels/README.md), which-key panels on `ctrl+f`, `ctrl+l` and `ctrl+k`, and READ without vim keys;
+  settled on 2026-12-06, its open points too, and approved for building; not built yet, after KEY-T7.
 - Consolidated before 2026-10-26: [DOC](archive/user-docs/README.md),
   [DF](archive/doc-findings/README.md), [GR](archive/greenrepo/README.md),
   [DS](archive/docs-site/README.md), [VV](archive/vaults-and-view/README.md),

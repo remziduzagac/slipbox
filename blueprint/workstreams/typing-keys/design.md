@@ -5,9 +5,9 @@ cited in each. A task writes its text here as it does the work; the root's files
 (KEY-T8), with the maintainer's approval. The decisions it changes get a dated note each then (notes.md § The decisions
 it reopens). Command ids and keys are the design; file, type and field names, the setting's name and the messages'
 wording are proposals, the tasks' to settle. The lens's counters, left **Open** before, are settled (KEY-D15); the
-points the views and modes leave open are in § Open points for KEY-T7, each with a proposal, settled with the
-maintainer before the code changes. A link in the text points from here to the root's file; consolidation writes it
-relative to design/.
+points the views and modes left open were answered on 2026-12-06 (KEY-D23 to KEY-D26, and the notes under KEY-D15,
+KEY-D16 and KEY-D19). A link in the text points from here to the root's file; consolidation writes it relative to
+design/.
 
 ## The keys after this workstream
 
@@ -83,8 +83,8 @@ version (KEY-D11). The item numbers of the discussion's table aren't kept: the a
   `alt+shift+left` / `alt+shift+right`.
 - `ctrl+shift+up` / `ctrl+shift+down`: selecting by paragraph, now to the note's top and bottom; by paragraph takes
   `alt+shift+up` / `alt+shift+down`.
-- `tab` / `shift+tab`: the next and previous link, now nothing; links keep `] l` / `[ l`, `space l n` / `space l p`. The
-  panels settle whether `tab` steps through links again.
+- `tab` / `shift+tab`: the next and previous link, now nothing; links keep `] l` / `[ l`, `space l n` / `space l p`. It
+  stays so after the panels: `ctrl+f g k` steps through links (PNL-D20).
 - `ctrl+enter`: a link opened in a new tab, now nothing; `space l t` stays.
 - `ctrl+l`: a task ticked, now the row selected; `space n t` and a click tick it.
 - `ctrl+n`: a new note, now nothing; `space f n` and `:new` stay.
@@ -110,9 +110,10 @@ The keys the editing view's Normal mode had that the read view doesn't (KEY-D2, 
 
 ## MODIFIED design/tui.md § Modes and dispatch
 
-(KEY-T1 and KEY-T7.) A window is in READ or EDIT, in either view (KEY-D17); the layers are how a key reaches what
-owns it. They lose operator and source, insert becomes typing, which is EDIT, and normal is READ's. The table's first
-column says "Layer", since a mode is now READ or EDIT:
+(KEY-T1 and KEY-T7.) A window is in READ or EDIT, in either view (KEY-D17); the floating editors, the scratch and the
+properties editor, open in EDIT, typed into as they open today (KEY-D25); the layers are how a key reaches what owns it.
+They lose operator and source, insert becomes typing, which is EDIT, and normal is READ's. The table's first column says
+"Layer", since a mode is now READ or EDIT:
 
 | Layer | Owns keys | Examples |
 | --- | --- | --- |
@@ -141,31 +142,32 @@ typing keys; `ctrl+w` no longer deletes a selection, `backspace`, `delete` and t
 (`ctrl+backspace`, `alt+backspace`, `ctrl+u`, `ctrl+d`, `ctrl+delete`, `alt+delete`) do. The paragraph "Normal mode in
 source is vim-shaped" goes, with `insertRecord`'s replay for `.`. An undo step was an insert session, from `i` to `esc`;
 without one, a step closes when the cursor moves other than by typing, when a command runs, or at `escape`, as `ctrl+z`
-closes one now (a proposal, KEY-T7's to settle). The commands KEY-D10 names run from the palette on the selection, else
-the cursor's line, typing going on after (KEY-T3): joining the lines the selection covers (one it only reaches the start
-of isn't one of them, as for `tab`), the selection going once they're joined (from the last line, "no line below to
-join"), reflowing the paragraphs it touches, moving its lines, the selection kept on them; toggling case changes the
-selection whole, kept, else the character after the cursor, which the cursor then passes; deleting or changing the
-surrounding marks asks for the mark next, as a prompt reads one key (`vim.awaitChar`, read while typing as in the read
-view; the chip says `mark to delete?`, `mark to change?`, then `( to what?`), `escape` cancelling, and any other key not
-a character cancelling and doing what it does (`ctrl+s` saves). Their pair is the nearest around the cursor, or around
-all of the selection: the one around its start, then the next out until one holds it, never one after its start (quotes
-further on the line). The cursor and the selection stay on the same text. From a selection the palette starts with
-`'<,'>` typed, and a command's name after it is matched against all the commands, run on the selection; reflow's and
-unwrap's aliases, after a range or alone, take what the command reads (a range, then reflow's width): other words after
-them are a command's name, matched (`reflow paragraphs`), or, matching none, the command's to say what it takes. Visual
-mode's selection, while that mode lasts (KEY-T7), is the selection too: joining takes its lines, toggling case its text
-(then out of visual mode), moving lines its lines (`selectionLines`). A selection made in the read view is carried into
-the editing view before such a command runs (`carry.ts`): the window switches by `edit_in`, typing starts there, and the
-selection's text is selected as typing selects it, so the command takes it and typing goes on after, as above. The text
-is the selection's range where both its ends have a place (KEY-D14), else from the first character with a place among
-the cells it covers to the last, the last one's source whole (an entity, an escape: `&Eacute;` for `é`), so `ctrl+l`'s
-and `shift+v`'s rows take their lines. The lens opens on all the lines it takes, however many: taller than its maximum,
-it scrolls inside (§ The lens: live preview). Only these commands carry it: the others (deleting a character, a yank)
-act at the cursor, the read view's selection let go as it switches. A lens grown or shrunk after typing is laid out
-again first, for the blocks the step goes by. A command that ends typing's undo step (its own `endStep`: moving,
-joining, reflowing, the surrounding marks) leaves typing in a new one, as `ctrl+z` does (`settleTyping`): what's typed
-after it is one step, the command's before it (until KEY-T7's rule).
+closes one now; a palette command run while typing is its own step, apart from the typing around it (KEY-D26). The
+commands KEY-D10 names run from the palette on the selection, else the cursor's line, typing going on after (KEY-T3):
+joining the lines the selection covers (one it only reaches the start of isn't one of them, as for `tab`), the selection
+going once they're joined (from the last line, "no line below to join"), reflowing the paragraphs it touches, moving its
+lines, the selection kept on them; toggling case changes the selection whole, kept, else the character after the cursor,
+which the cursor then passes; deleting or changing the surrounding marks asks for the mark next, as a prompt reads one
+key (`vim.awaitChar`, read while typing as in the read view; the chip says `mark to delete?`, `mark to change?`, then
+`( to what?`), `escape` cancelling, and any other key not a character cancelling and doing what it does (`ctrl+s`
+saves). Their pair is the nearest around the cursor, or around all of the selection: the one around its start, then the
+next out until one holds it, never one after its start (quotes further on the line). The cursor and the selection stay
+on the same text. From a selection the palette starts with `'<,'>` typed, and a command's name after it is matched
+against all the commands, run on the selection; reflow's and unwrap's aliases, after a range or alone, take what the
+command reads (a range, then reflow's width): other words after them are a command's name, matched
+(`reflow paragraphs`), or, matching none, the command's to say what it takes. Visual mode's selection, while that mode
+lasts (KEY-T7), is the selection too: joining takes its lines, toggling case its text (then out of visual mode), moving
+lines its lines (`selectionLines`). A selection made in the read view is carried into the editing view before such a
+command runs (`carry.ts`): the window switches by `edit_in`, typing starts there, and the selection's text is selected
+as typing selects it, so the command takes it and typing goes on after, as above. The text is the selection's range
+where both its ends have a place (KEY-D14), else from the first character with a place among the cells it covers to the
+last, the last one's source whole (an entity, an escape: `&Eacute;` for `é`), so `ctrl+l`'s and `shift+v`'s rows take
+their lines. The lens opens on all the lines it takes, however many: taller than its maximum, it scrolls inside (§ The
+lens: live preview). Only these commands carry it: the others (deleting a character, a yank) act at the cursor, the read
+view's selection let go as it switches. A lens grown or shrunk after typing is laid out again first, for the blocks the
+step goes by. A command that ends typing's undo step (its own `endStep`: moving, joining, reflowing, the surrounding
+marks) leaves typing in a new one, as `ctrl+z` does (`settleTyping`): what's typed after it is one step, the command's
+before it (until KEY-T7's rule).
 
 **Typing's keys in detail** (KEY-T1). With nothing selected, `ctrl+c` copies the line with its break and `ctrl+x` cuts
 it (a last line without a break takes the break before it instead), the cursor on the line that takes its place, or on
@@ -223,32 +225,35 @@ sends for Option with those keys (`CSI 1;10H` is option+shift+home): `alt`, neve
 
 ## MODIFIED design/tui.md § The lens: live preview (plan `4.14`)
 
-(KEY-T7.) **The session:** the lens is EDIT in RENDER (KEY-D17). `i` `a` `o` and the other editing keys of RENDER ·
-READ open it on the cursor's block and type at once, where they say: `i` before the cursor's character, `a` after it
+(KEY-T7.) **The session:** the lens is EDIT in RENDER (KEY-D17). `i` `a` `o` and the other editing keys of RENDER · READ
+open it on the cursor's block and type at once, where they say: `i` before the cursor's character, `a` after it
 (KEY-D4), `shift+i` / `shift+a` at the line's start or end, `o` / `shift+o` on a new line below or above, `g i` where
-typing last stopped. No second press: the lens has no Normal mode (KEY-D19). `space n l` (`:live`) and the header's
-Lens button open it too, typing at the cursor. `escape` closes a popup, then the selection, then goes back to RENDER ·
-READ, which closes the lens (KEY-D19); the header's Render button closes it too (§ Open points for KEY-T7). The chip
-reads `RENDER · EDIT` (KEY-D20). `ctrl+k` takes it to SOURCE · EDIT at the same place, typing on, and from SOURCE ·
-EDIT opens it on the cursor's block (KEY-D21). With `edit_in = "source"`, an editing key switches the window to SOURCE
-· EDIT and types at once, as now. "A yank isn't an edit: it goes on at once" goes: there's no yank in the lens; copying
-is `ctrl+c`. A new note opens in it, typing after the title, as now (KEY-D18).
+typing last stopped. No second press: the lens has no Normal mode (KEY-D19). `space n l` (`:live`) and the header's Lens
+button open it too, typing at the cursor. `escape` closes a popup, then the selection, then goes back to RENDER · READ,
+which closes the lens (KEY-D19); the header's Render button closes it too (KEY-D23). The chip reads `RENDER · EDIT`
+(KEY-D20). `ctrl+k` takes it to SOURCE · EDIT at the same place, typing on, and from SOURCE · EDIT opens it on the
+cursor's block (KEY-D21). With `edit_in = "source"`, an editing key switches the window to SOURCE · EDIT and types at
+once, as now. "A yank isn't an edit: it goes on at once" goes: there's no yank in the lens; copying is `ctrl+c`. A new
+note opens in it, typing after the title, as now (KEY-D18). A note reached from the lens, by following a link or by back
+and forward, opens in READ, so the lens doesn't stay open on it (KEY-D25): "Another note in the window", which keeps the
+lens open on the new note's cursor block, goes.
 
 **Its mode** becomes **its look** (KEY-D19): the lens is always typing, so it always looks as typing does today: the top
 rule's label `editing · lines 8–13`, its rules and label in `lens_edit`, its rows tinted `lens_band_edit`. The viewing
-look goes: the label `source · lines …`, the rules in the `lens` role and the rows in `lens_band`.
+look goes: the label `source · lines …`, the rules in the `lens` role and the rows in `lens_band`; the two roles stay
+readable in a theme, unused, so no theme fails to load (KEY-D19's note).
 
 **Its counters** go (KEY-D15): the column of distances before its rows, and `[ui] relative_numbers` with it, a line
-setting it reported as no longer read (§ Open points for KEY-T7, on SOURCE view's numbers).
+setting it reported as no longer read; SOURCE view's relative line numbers go with them (KEY-D15's note).
 
 ## MODIFIED design/tui.md § SOURCE view (plan `4.13`)
 
-(KEY-T7.) SOURCE view has the two modes RENDER has (KEY-D17). It opens in READ: the coloured source, typing nothing,
-its keys the read view's in this phase (KEY-D22), with the block cursor Normal mode draws there today. EDIT types, with
-the terminal's bar cursor: READ's editing keys go into it in one press at the cursor's character, and `escape` goes back
-to READ, never out of SOURCE view (KEY-D19). `ctrl+k` and the header's Render button switch to RENDER, keeping the mode
-(KEY-D21). A file with no rendered view opens here in READ, its Render button disabled as the Read button is today
-(KEY-D18). The relative line numbers go with the lens's counters (KEY-D15; § Open points for KEY-T7).
+(KEY-T7.) SOURCE view has the two modes RENDER has (KEY-D17). It opens in READ: the coloured source, typing nothing, its
+keys the read view's in this phase (KEY-D22), with the block cursor Normal mode draws there today. EDIT types, with the
+terminal's bar cursor: READ's editing keys go into it in one press at the cursor's character, and `escape` goes back to
+READ, never out of SOURCE view (KEY-D19). `ctrl+k` and the header's Render button switch to RENDER, keeping the mode
+(KEY-D21, KEY-D23). A file with no rendered view opens here in READ, its Render button disabled as the Read button is
+today (KEY-D18). The relative line numbers go with the lens's counters (KEY-D15 and its note).
 
 ## MODIFIED design/tui.md § The cursor
 
@@ -305,9 +310,9 @@ last on its row (a bullet, a table's outer border) isn't. A selection with an en
 for one made by selecting to the note's top or bottom (above), and a line-wise one (`shift+v`, `ctrl+l`), keep today's
 rows and columns. `ctrl+d` / `ctrl+u` stay for this phase (KEY-D6).
 
-**A drag** (KEY-D16, KEY-T7): in the lens and SOURCE view a drag, a double click or a triple click only selects, and
-`ctrl+c` copies it; the read view copies what a drag selects on release, as today (whether SOURCE · READ copies too:
-§ Open points for KEY-T7).
+**A drag** (KEY-D16, amended; KEY-T7) goes by mode: in EDIT, the lens and SOURCE · EDIT, a drag, a double click or a
+triple click only selects, and `ctrl+c` copies it; in READ, in either view, a drag copies what it selects on release, as
+the read view does today.
 
 ## MODIFIED design/tui.md § Positions (plans `3.4`, `3.5`, `3.15`)
 
@@ -358,11 +363,16 @@ data file's fields, whose readers keep their lines but not their columns.
 (KEY-T7.) The status line starts with the view and the mode, two segments as VB-D1 has them (KEY-D20): the view,
 `RENDER` or `SOURCE` (`READ` and `READ·LENS` go: the lens is RENDER in EDIT), and the mode, `READ` or `EDIT`; in the
 second phase `FIND`, `SELECT` or `CONTENT` too (PNL). A third segment, as today, only when it has something to say:
-pending keys and a count typed so far (READ's, in this phase), `RESIZE`, `JUMP`, the focused pane's
-name (`FILES`, `GIT`, `PROBLEMS`, `OUTLINE`, `FOOTNOTES`, `INFO`); in the second phase, a count typed in a panel. The
-header's mode buttons read Render, Lens and Source. Short of room, without a window, and while vim's Visual mode is on:
-§ Open points for KEY-T7. The roles stay by name (`view_read` for RENDER, `view_source`; `mode_normal` for READ,
-`mode_insert` for EDIT), since users' themes name them; `view_lens` is no longer drawn (a proposal, KEY-T7's).
+pending keys and a count typed so far (READ's, in this phase), `RESIZE`, `JUMP`, the focused pane's name (`FILES`,
+`GIT`, `PROBLEMS`, `OUTLINE`, `FOOTNOTES`, `INFO`); in the second phase, a count typed in a panel. The header's mode
+buttons read Render, Lens and Source: Render and Source switch the view as `ctrl+k` does, keeping the mode, Lens opens
+the lens in EDIT from either view, and Render clicked in the lens closes it to RENDER · READ (KEY-D23). Short of room,
+the view shortens to `R` or `S`, then the mode to its first letter (`R`, `E`; in the second phase `F`, `S`, `C`), the
+two segments told apart by their place and colours; with no window the mode segment says `READ`; while READ keeps vim's
+Visual mode, it reads `VISUAL` or `V-LINE`, in its role `mode_visual`, until SELECT takes its place (KEY-D24). The roles
+stay by name (`view_read` for RENDER, `view_source`; `mode_normal` for READ, `mode_insert` for EDIT), since users'
+themes name them; `view_lens` is no longer drawn but stays readable in a theme, as `lens` and `lens_band` do (KEY-D19's
+note).
 
 ## MODIFIED design/terms.md
 
@@ -380,31 +390,3 @@ rendered: EDIT in RENDER.
 
 (KEY-T7.) The file map's `vim.ts` row: counts and text objects for READ, in both views, no operators, register or `.`;
 `editing.ts`: typing.
-
-## Open points for KEY-T7
-
-The views and modes (KEY-D17 to KEY-D22) leave these to settle with the maintainer before the code changes, each with a
-proposal:
-
-1. **The header's buttons.** Render and Source are a radio pair, Lens a toggle (VB-D1). Proposal: Render and Source
-   switch the view as `ctrl+k` does, keeping the mode, so Render from SOURCE · EDIT opens the lens; Lens opens the lens
-   in EDIT from either view; Render pressed in the lens closes it to RENDER · READ, as the Read button does today.
-2. **The chips short of room.** Today the view shortens to `R`, `R·L` or `S`, then the mode to `N`, `I`, `V` or `V-L`.
-   Proposal: the view to `R` or `S`, then the mode to its first letter (`R`, `E`; in the second phase `F`, `S`, `C`),
-   the two segments told apart by their place and colours.
-3. **The chip without a window.** Today it says `NORMAL`. Proposal: `READ`.
-4. **Vim's Visual mode in this phase.** READ keeps `v` and `shift+v` until the panels (KEY-D22). Proposal: the mode
-   segment reads `VISUAL` or `V-LINE` while it's on, as today, in its role `mode_visual`, until SELECT takes its place.
-5. **A drag in SOURCE · READ.** KEY-D16 says the read view copies a drag and the lens and SOURCE view only select; it
-   was settled when SOURCE view had no READ. Proposal: by mode, since both views behave alike (KEY-D17): a drag copies
-   in READ, in either view, and only selects in EDIT.
-6. **SOURCE view's relative line numbers.** KEY-D15 takes them out with the lens's counters, as counts left SOURCE
-   view; SOURCE · READ has the read view's counts until the panels (KEY-D22). Proposal: as decided, both go with
-   KEY-T7, and `relative_numbers` with them; the panels' counts are typed before an entry, not read off a ruler.
-7. **The lens's viewing look in the themes.** Proposal: the roles `lens` and `lens_band` stay readable in a theme,
-   unused, so no theme fails to load; `view_lens` the same.
-8. **The floating editors' mode.** The scratch and the properties editor are floating editors, typed into as they
-   open today. Proposal: they open in EDIT, as today.
-9. **Another note from the lens.** Following a link from the lens, or back and forward, keeps the lens open on the new
-   note's cursor block (design/tui.md § The lens: live preview, "Another note in the window"); KEY-D18 opens every file
-   in READ. Proposal: the new note opens in READ.

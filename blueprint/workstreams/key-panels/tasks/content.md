@@ -7,7 +7,7 @@ created: "2026-12-06"
 
 # PNL-T5: `ctrl+k`, CONTENT
 
-PNL-D10, PNL-D11, PNL-D14, PNL-D16.
+PNL-D10, PNL-D11, PNL-D14, PNL-D16, PNL-D19.
 
 ## Description
 
@@ -21,7 +21,8 @@ PNL-D10, PNL-D11, PNL-D14, PNL-D16.
 - HTML details keeping open or closed across edits (design.md § MODIFIED design/rendering.md); a language server's
   edits refusing a read-only, deleted or non-UTF-8 file first (design.md § MODIFIED design/lsp.md).
 - Messages that name keys this workstream removes (`z p`, `space u s`, `] d` and the others) say the panel's path.
-- design.md § Open points, items 2 and 6, settled for this panel first.
+- The `space` chords whose actions this panel holds gone, `space k e` with the `space k` group (PNL-D19). Toggling a
+  task keeps `ctrl+k t` and the palette, no direct key yet (PNL-D10's note).
 
 ## Acceptance criteria
 

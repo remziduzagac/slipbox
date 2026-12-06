@@ -79,9 +79,11 @@
   in SOURCE view types nothing and has the read view's keys; EDIT has no Normal or Visual mode; READ's editing keys go
   into EDIT and type at once, in both views; `escape` closes the popups, then the selection, then goes back to READ, and
   never leaves SOURCE view; `ctrl+k` keeps the mode; `.`, registers, operators and counts are gone from EDIT; the lens
-  has one look and no counters; a drag only selects in EDIT; the chips show the view and the mode, `RENDER` where `READ`
-  named the view. The terminal checks of editing updated; every unit test of Normal mode in the editing view moved to
-  READ or removed with its feature, each removal named in the pull request.
+  has one look and no counters; a drag only selects in EDIT and copies in READ, in either view; the header's buttons
+  switch the view as `ctrl+k` does; the floating editors open in EDIT, a note reached from the lens in READ; a palette
+  command run while typing is its own undo step; the chips show the view and the mode, `RENDER` where `READ` named the
+  view, and shorten to letters short of room. The terminal checks of editing updated; every unit test of Normal mode in
+  the editing view moved to READ or removed with its feature, each removal named in the pull request.
 - **Docs and consolidation** (KEY-T8): the keys manual, the editing and reading chapters, the getting-started tour and
   its screenshots say the new keys; the root's design, requirements and decisions take this workstream's text, each
   reopened decision with a dated note; the CHANGELOG says what changed, and what a vim user does instead of each key

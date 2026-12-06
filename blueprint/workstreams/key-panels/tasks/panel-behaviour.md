@@ -7,7 +7,7 @@ created: "2026-12-06"
 
 # PNL-T1: How a panel behaves, built from data
 
-PNL-D2 to PNL-D7, PNL-D11.
+PNL-D2 to PNL-D7, PNL-D11, PNL-D18, PNL-D23.
 
 ## Description
 
@@ -23,14 +23,18 @@ PNL-D2 to PNL-D7, PNL-D11.
 - The popup and the chip (design.md § MODIFIED § Overlays, § Screen layout): the border in the panel's role, the title
   with the level, the hint, the mode segment naming the panel, the count as it's typed.
 - Built on an empty panel and a small test panel, so the three panels' tasks add rows, not rules.
-- design.md § Open points, items 1, 8 and 12, settled with the maintainer first.
+- `escape` leaving a panel to the mode it was opened from, after a switch too; a paste while a panel is open; a key
+  awaited as a character read before the panel's keys, a subgroup that stays staying open after it (PNL-D18).
+- The key tables `[keys.find]`, `[keys.select]` and `[keys.content]`, and the roles `panel_find`, `panel_select` and
+  `panel_content` (PNL-D23).
 
 ## Acceptance criteria
 
 - Unit tests: each rule above, on the test panel; the data test (a key bound twice at a level, a stay-open subgroup
-  taking a top-level letter, a missing command, an "also" key bound elsewhere, each failing); a panel opened from a
-  side pane acting on the note's window; a read-only popup closing first; an editing entry refusing a read-only file
-  before its prompt.
+  taking a top-level letter, a missing command, an "also" key bound elsewhere, each failing); a panel opened from a side
+  pane acting on the note's window; a read-only popup closing first; an editing entry refusing a read-only file before
+  its prompt; `escape` from a panel opened in READ landing in READ, and from EDIT in EDIT; a paste in SELECT and in
+  FIND.
 - A terminal check: open a panel, step with it, see the chip and the border, press a key outside it and see the line,
   leave on `escape`.
 - Every bug found gets a regression test; `bun run check` passes; the design kept true as it's built.
