@@ -23,7 +23,7 @@
 - Typing straight into the rendered text (KEY-D4); editing in the read view may come later, with an editor built for
   it.
 - VS Code's `ctrl+k` chords (PNL-D10).
-- Copying as Markdown (`ctrl+l y m`): the entry waits for the feature.
+- Copying as Markdown (`ctrl+l y m`): not in slipbox yet, and this workstream doesn't build it.
 - A direct key for toggling a task: open (design.md § Open points, item 6).
 
 ## Builds on
@@ -68,4 +68,5 @@
   SELECT, `ctrl+k` CONTENT); READ's plain letters are `i`, `a`, `o` and `shift+o`; the leader, `space`, keeps the
   actions whose panels are still to come (PNL-D2, PNL-D12, PNL-D13).
 - § Editing, as KEY changes it: READ keeps the read view's vim keys until the second phase; after it, none (PNL-D12),
-  and selecting, several cursors included, is SELECT's in every view and mode (PNL-D9).
+  Visual mode's work goes to SELECT, several cursors with it, and `shift` with a move still selects in every view and
+  mode (PNL-D9).

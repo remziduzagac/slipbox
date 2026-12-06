@@ -23,7 +23,7 @@ PNL-D2 to PNL-D7, PNL-D11.
 - The popup and the chip (design.md § MODIFIED § Overlays, § Screen layout): the border in the panel's role, the title
   with the level, the hint, the mode segment naming the panel, the count as it's typed.
 - Built on an empty panel and a small test panel, so the three panels' tasks add rows, not rules.
-- design.md § Open points, items 1 and 8, settled with the maintainer first.
+- design.md § Open points, items 1, 8 and 12, settled with the maintainer first.
 
 ## Acceptance criteria
 

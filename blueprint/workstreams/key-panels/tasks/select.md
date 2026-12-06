@@ -21,11 +21,13 @@ PNL-D9, PNL-D11, PNL-D16.
 - In RENDER, copies giving the text as you see it, as today (KEY-D14); the text objects on the file's characters
   (KEY-D4).
 - The `space` chords of the copies `y` holds, as design.md § Open points, item 2, settles.
+- SELECT's editing entries opened from READ, as design.md § Open points, item 10, settles; a one-key mark while
+  SELECT is open, item 12.
 
 ## Acceptance criteria
 
-- Unit tests: every row of the tree but `m`, from the data, in both views; a move extending; `ctrl+l 5 l`; `ctrl+l i p
-  t w` reflowing a paragraph; each copy leaving the panel.
+- Unit tests: every row of the tree but `m`, from the data, in both views; a move extending; `ctrl+l 5 l`;
+  `ctrl+l i p t w` reflowing a paragraph; each copy leaving the panel.
 - Terminal checks updated: selecting, copying, surround, reflow, and every check that presses `ctrl+l` or Visual mode's
   keys for a job SELECT now does.
 - Every bug found gets a regression test; `bun run check` passes; the keys manual, the editing and reading guides and a

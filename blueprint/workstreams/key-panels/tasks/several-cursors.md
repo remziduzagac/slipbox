@@ -26,6 +26,7 @@ PNL-D9.
 
 - Unit tests: each rule above, typing at three cursors undone in one step; paste with matching and differing counts;
   cursors meeting; `ctrl+f f` "draft", `ctrl+l m f`, then typing replacing every match.
-- A terminal check: `ctrl+l m n n n`, `escape`, typing, the chip, and one undo.
+- A terminal check: `ctrl+l m n n n`, `escape`, typing, the chip, and one undo. Typing there types only if SELECT was
+  opened from EDIT, or as design.md § Open points, item 1, settles.
 - Every bug found gets a regression test; `bun run check` passes; the editing guide, the keys manual and a CHANGELOG
   line come with it.

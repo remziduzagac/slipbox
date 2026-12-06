@@ -314,8 +314,7 @@ the recommended answer.
 **Decision:** In the lens and SOURCE view a drag, a double click or a triple click only selects, and `ctrl+c` copies,
 so dragging over text and pasting over it works. The read view keeps copying what a drag selects. Built with KEY-T7.
 
-**Why:** Dragging over text and pasting over it is how a desktop editor replaces text, and a drag that copies on
-release puts the dragged text where the pasted text was. The maintainer took the recommended answer.
+**Why:** So dragging over text and pasting on it works. The maintainer took the recommended answer.
 
 **Not chosen:** a drag copying on release in every view, as today.
 
@@ -344,9 +343,10 @@ READ and EDIT, and the lens is EDIT in RENDER; HDR-D2, whose Read button is name
 
 ## KEY-D18: Every file opens in READ; a new note opens in EDIT (2026-12-06)
 
-**Decision:** A file opens in READ: in RENDER where it has a rendered view, else in SOURCE · READ, its Render button
-disabled as the Read button is today. A new note opens in EDIT, as today it's typed into at once: the lens, or SOURCE ·
-EDIT with `edit_in = "source"`.
+**Decision:** A file opens in READ, in the view it opens in today: RENDER, or SOURCE where VB-D2's `[render]` default
+for its kind is off; a file with no rendered view opens in SOURCE · READ, its Render button disabled as the Read button
+is today. A new note opens in EDIT, as today it's typed into at once: the lens, or SOURCE · EDIT with
+`edit_in = "source"`.
 
 **Why:** The maintainer's model (KEY-D17), READ its default mode.
 
@@ -357,11 +357,11 @@ EDIT with `edit_in = "source"`.
 ## KEY-D19: One press into EDIT, `escape` back to READ; the lens has one look (2026-12-06)
 
 **Decision:** `i`, `a`, `o` and `shift+o` go from READ to EDIT in one press, in both views: `i` before the cursor's
-character, `a` after it, `o` and `shift+o` on a new line below or above; in this phase KEY-D3's `shift+i` and
-`shift+a`, and `g i`, do too (KEY-D22). `escape` in EDIT closes what opened in it
-first (the completion list, find), then goes back to READ: from the lens to RENDER · READ, closing it; from SOURCE ·
-EDIT to SOURCE · READ, so SOURCE view is never left by `escape`. The lens has one look, its typing one, since it is
-always typing; `space n l` (`:live`) and the header's Lens button open it in EDIT.
+character, `a` after it, `o` and `shift+o` on a new line below or above; in this phase KEY-D3's `shift+i` and `shift+a`,
+and `g i`, do too (KEY-D22). `escape` in EDIT closes what opened in it first (the completion list, find), then the
+selection, then goes back to READ: from the lens to RENDER · READ, closing it; from SOURCE · EDIT to SOURCE · READ, so
+SOURCE view is never left by `escape`. The lens has one look, its typing one, since it is always typing; `space n l`
+(`:live`) and the header's Lens button open it in EDIT.
 
 **Why:** The maintainer's model (KEY-D17).
 
@@ -405,6 +405,6 @@ them on the source's layout, as SOURCE view's Normal mode takes them today; the 
 mode (KEY-T7). The modes and the chips are built with KEY-T7, before any panel; the panels come after, in their own
 workstream (PNL), which takes the vim keys out of READ.
 
-**Why:** The maintainer's order: the modes and the chips need no panel, and the panels are built on the modes.
+**Why:** The maintainer's order.
 
 **Changes:** KEY-D3 (its note), which kept the vim keys in the read view alone.

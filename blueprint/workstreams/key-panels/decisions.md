@@ -16,7 +16,7 @@ maintainer has plans for; then problems (the list and its switches), git, the sc
 size), the notes folder as a whole (vaults, reindex, trust), slipbox itself, Settings, and a place for running a
 command and stopping it.
 
-**Why:** The maintainer's order (KEY-D22): the modes and the chips need no panel, and the panels are built on the modes.
+**Why:** The maintainer's order (KEY-D22).
 
 **Changes:** KEY-D1's second phase is this workstream.
 
@@ -59,15 +59,15 @@ fails on a 16-colour terminal, with some themes and for colour-blind readers.
 ## PNL-D4: A key is looked up level by level; subgroups you pick from go back to the top (2026-12-06)
 
 **Decision:** A key is looked up in the level you're in, then in each level above it: after `ctrl+f g h`, `h` steps
-headings again, `n` is the top level's next match and `v` goes into history. A subgroup's letter shadows the top
-level's while you're in it; `backspace` goes up a level, and does nothing at the top. A subgroup you pick one thing
-from goes back to the top level after the pick (`ctrl+l i`, `ctrl+f p`, `ctrl+f k`), so `ctrl+l i w c` selects the
-word, then copies it; a subgroup whose actions repeat stays where it is (`ctrl+f g`, history, reading, `ctrl+l t`,
-`ctrl+l m`). The letter rule: no subgroup that stays reuses the top level's most-used letters, `f`, `n`, `r`, `b`, `l`
-in `ctrl+f`, `l`, `g`, `c`, `x`, `v`, `d` in `ctrl+l`, `k`, `t`, `r`, `f` in `ctrl+k`, so they work from anywhere in
-the panel; a subgroup you pick from may reuse any letter, since it hands back to the top after the pick (`ctrl+l i c`
-is a class, the next `c` copies it). The popup shows the level you're in and says that the top level's other keys
-still work.
+headings again, `n` is the top level's next match and `v` goes into history. A subgroup's letter shadows the top level's
+while you're in it; `backspace` goes up a level, and does nothing at the top. A subgroup you pick one thing from goes
+back to the top level after the pick (`ctrl+l i`, `ctrl+f p`, `ctrl+f k`), so `ctrl+l i w c` selects the word, then
+copies it; a subgroup whose actions repeat stays where it is (`ctrl+f g`, history, reading, `ctrl+l t`, `ctrl+l m`). The
+letter rule: no subgroup that stays reuses the top level's most-used letters, `f`, `n`, `r`, `b`, `l` in `ctrl+f`, `l`,
+`g`, `c`, `x`, `v`, `d` in `ctrl+l`, so they work from anywhere in the panel; a subgroup you pick from may reuse any
+letter, since it hands back to the top after the pick (`ctrl+l i c` is a class, the next `c` copies it). In `ctrl+k` no
+subgroup reuses `k`, `t`, `r` or `f`, one you pick from included. The popup shows the level you're in and says that the
+top level's other keys still work.
 
 **Why:** Find, next match, replace, back and go to line work from anywhere in the panel.
 
@@ -223,9 +223,8 @@ other panel (`ctrl+l y c` the cell, `ctrl+l y v` a picture, `ctrl+l y k` a link'
 
 ## PNL-D17: Choosing a key: Zellij and GNU screen don't count, nor does the kitty protocol alone (2026-12-02)
 
-**Decision:** A key only Zellij or GNU screen takes is treated as free. A key that needs the kitty keyboard protocol is
-never a command's only key: the keys usable for a chord leave out those that type a plain character without the
-protocol, and keep those that arrive as another control key. The three panels' chords were chosen so, and every later
-panel's chord and direct keys are.
+**Decision:** When a key is chosen, one that only Zellij or GNU screen takes is treated as free. A key that needs the
+kitty keyboard protocol is never a command's only key: the list of usable keys drops those that type a plain character
+without the protocol, and keeps those that arrive as another control key.
 
 **Why:** The default terminals on a Mac and on Ubuntu and Fedora, and tmux, don't have the kitty keyboard protocol.

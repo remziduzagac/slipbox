@@ -20,8 +20,9 @@ KEY-D2, KEY-D3, KEY-D10, KEY-D15 to KEY-D22. Built first, before any of the seco
   the coloured source, types nothing and has the read view's keys on the source's layout, with the block cursor Normal
   mode draws there today; the keys that edit (`x`, `d`, `c`, `p`, `r`, `.` and the rest of design.md § Normal mode's
   editing keys) are gone from it. EDIT types every key, with the terminal's bar cursor, and has no mode inside it.
-- **Opening** (KEY-D18): every file opens in READ; a file with no rendered view in SOURCE · READ, its Render button
-  disabled; a new note in EDIT, typed into after its title as today (the lens, or SOURCE · EDIT by `edit_in`).
+- **Opening** (KEY-D18): every file opens in READ, in the view it opens in today (VB-D2's `[render]` defaults); a file
+  with no rendered view in SOURCE · READ, its Render button disabled; a new note in EDIT, typed into after its title as
+  today (the lens, or SOURCE · EDIT by `edit_in`).
 - **Into EDIT and out** (KEY-D19): READ's editing keys (`i`, `a`, `shift+i`, `shift+a`, `o`, `shift+o`, `g i`) go into
   EDIT in one press, in both views, where they say: from RENDER, the lens on the cursor's block (or SOURCE · EDIT with
   `edit_in = "source"`); from SOURCE · READ, at the cursor's character. `space n l` and the header's Lens button open
@@ -38,7 +39,9 @@ KEY-D2, KEY-D3, KEY-D10, KEY-D15 to KEY-D22. Built first, before any of the seco
 - **An undo step without insert sessions** (design.md § Editing's proposal, settled here), and with it whether each
   palette command run while typing is its own step: today one undoes together with what was typed before it, and what's
   typed after is one new step; toggling case never ends typing's step.
-- **design.md § Open points for KEY-T7**, settled with the maintainer before the code changes.
+- **design.md § Open points for KEY-T7**, settled with the maintainer before the code changes, among them the mode
+  of the floating editors (the scratch, the properties editor) and the mode a note opens in when a link is followed,
+  or back and forward taken, from the lens.
 - Normal mode's unit tests for editable views: each moved to READ where its feature stays there, or removed with its
   feature, every removal named in the pull request.
 - The design kept true as it's built: design.md § Modes and dispatch, § Editing, § The lens, § SOURCE view, § The
@@ -53,8 +56,8 @@ KEY-D2, KEY-D3, KEY-D10, KEY-D15 to KEY-D22. Built first, before any of the seco
   Normal mode acting in EDIT; an undo step's bounds; the chips, `RENDER` where `READ` named the view; a drag in EDIT
   only selecting; a `[keys.source]` and a `relative_numbers` in a config reported.
 - Terminal checks updated: `editing`, `surround`, `reflow`, `status-line`, `which-key`, `window-header`, `text-files`,
-  and every other check that presses Normal mode's keys in the lens or SOURCE view, or reads the chip (found by `bun
-  run test:terminal:changed` and a search of the checks for `vimKey`'s keys and `NORMAL`).
+  and every other check that presses Normal mode's keys in the lens or SOURCE view, or reads the chip (found by
+  `bun run test:terminal:changed` and a search of the checks for `vimKey`'s keys and `NORMAL`).
 - Every bug found gets a regression test; `bun run check` passes; the editing chapter, the keys manual, the lens guide
   (`docs/guides/lens.md`), the getting-started guide's steps and a CHANGELOG line come with it, the docs saying RENDER
   where READ named the view and SOURCE view opening in READ, the CHANGELOG saying what a vim user does instead of each

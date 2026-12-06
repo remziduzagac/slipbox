@@ -403,3 +403,8 @@ proposal:
    KEY-T7, and `relative_numbers` with them; the panels' counts are typed before an entry, not read off a ruler.
 7. **The lens's viewing look in the themes.** Proposal: the roles `lens` and `lens_band` stay readable in a theme,
    unused, so no theme fails to load; `view_lens` the same.
+8. **The floating editors' mode.** The scratch and the properties editor are floating editors, typed into as they
+   open today. Proposal: they open in EDIT, as today.
+9. **Another note from the lens.** Following a link from the lens, or back and forward, keeps the lens open on the new
+   note's cursor block (design/tui.md § The lens: live preview, "Another note in the window"); KEY-D18 opens every file
+   in READ. Proposal: the new note opens in READ.

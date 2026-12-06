@@ -30,20 +30,22 @@ The tabs, windows and other panels come later (PNL-D1).
   selects the word, then copies it. A subgroup whose actions repeat stays where it is (`ctrl+f g`, history, reading,
   `ctrl+l t`, `ctrl+l m`, `ctrl+k e`, `ctrl+k s`, `ctrl+k v`).
 - **The letter rule** (PNL-D4): no subgroup that stays reuses its panel's top-level letters that work from anywhere:
-  `f`, `n`, `r`, `b`, `l` in `ctrl+f`; `l`, `g`, `c`, `x`, `v`, `d` in `ctrl+l`; `k`, `t`, `r`, `f` in `ctrl+k`. A
-  subgroup you pick from may reuse any letter: `ctrl+l i c` is a class, the next `c` copies it. Reading
-  (`ctrl+f space`) hides the top level's `j`, `k` and `g` while you're in it; `backspace` reaches them.
+  `f`, `n`, `r`, `b`, `l` in `ctrl+f`; `l`, `g`, `c`, `x`, `v`, `d` in `ctrl+l`. A subgroup you pick from may reuse any
+  letter: `ctrl+l i c` is a class, the next `c` copies it. In `ctrl+k` no subgroup reuses `k`, `t`, `r` or `f`, one you
+  pick from included. Reading (`ctrl+f space`) hides the top level's `j`, `k` and `g` while you're in it; `backspace`
+  reaches them.
 - **Keys outside the panel are ignored** (PNL-D3), each flashing one line in the message line ("find panel open: escape
   leaves"), with two exceptions: an entry's own direct key works inside its panel (`ctrl+c` in SELECT, `ctrl+shift+f`
   in FIND), and `ctrl+z` / `ctrl+y` undo and redo in every panel. `escape` leaves the whole panel (where it lands: §
   Open points, item 1).
 - **Switching carries the work** (PNL-D5): another panel's chord switches to that panel, keeping the cursors and the
-  selection. From FIND to SELECT, the match you're on is the selection and `m n` / `m f` follow the search; from SELECT
-  to FIND, `ctrl+f i` finds inside the selection.
+  selection; `escape` then goes to typing, not back (where typing is under READ and EDIT: § Open points, item 1). From
+  FIND to SELECT, the match you're on is the selection and `m n` / `m f` follow the search; from SELECT to FIND,
+  `ctrl+f i` finds inside the selection.
 - **Counts** (PNL-D5): digits before an entry repeat it, or give it its number: `ctrl+l 5 l` selects five rows,
   `ctrl+f 3 n` goes three matches on, `ctrl+f 42 l` goes to line 42 without the box. The chip shows the number as it's
-  typed; no entry is a digit. Where a count means nothing, the entry ignores it: in CONTENT only stepping takes one
-  (`e e`, `s s`, scrolling a picture).
+  typed; no entry is a digit. In CONTENT only stepping takes one (`e e`, `s s`, scrolling a picture); the other entries
+  ignore it. Elsewhere, an entry ignoring a count that means nothing to it is a proposal, for PNL-T1.
 - **The list shrinks** to the chip after the first action, so the text stays in view; `?` shows it again (PNL-D6).
 - **A list from a subgroup that stays returns to it** (PNL-D6): a list or popup opened while you're there, by the
   subgroup's own entry or one found a level up, brings you back to it when it closes: `ctrl+k s s c`, a pick, then
@@ -75,7 +77,9 @@ per panel (`[keys.find]`, `[keys.select]`, `[keys.content]`, proposals).
 
 ### `ctrl+f`: find and go
 
-FIND (PNL-D8). "Also" names the other keys that do the same after this workstream.
+FIND (PNL-D8). In the three trees, "also" names other keys that do the same. A key a tree doesn't name keeps what it
+does: `ctrl+r` still opens replace in this note (KEY-D6), `ctrl+.` still offers code actions. Only `ctrl+o` and
+`ctrl+shift+n` are freed (PNL-D2).
 
 ```text
 ctrl+f  find and go
@@ -122,7 +126,7 @@ ctrl+f  find and go
 │  ├─ c / shift+c    older / newer change
 │  └─ '              the last list again
 ├─ k  links ▸                                        back to the top after the pick
-│  ├─ f              follow                          also enter in RENDER, f12
+│  ├─ f              follow                          also enter in RENDER · READ, f12
 │  ├─ t              follow into a new tab
 │  ├─ s              follow into the split           also ctrl+w f
 │  ├─ g              into the link's vault at once   also ctrl+click
@@ -242,11 +246,12 @@ ctrl+l  select
   all. From the `ctrl+f` panel, `ctrl+l` takes the match you're on, and `m n` / `m f` follow the search.
 - **Everyday use:** `ctrl+l l l l x` cuts three rows; `ctrl+l i p c` copies a paragraph; `ctrl+l g g g c` grows the
   selection three times, then copies; `ctrl+l i p t w` reflows a paragraph; `ctrl+l y r` copies path:line; `ctrl+l a v`
-  replaces the note with the clipboard; `ctrl+l m n n n`, `escape`, then typing changes three matches; `ctrl+l l l l m
-  r`, then typing, adds to the end of three rows; `ctrl+f f` "draft" `enter`, `ctrl+l m f`, then typing replaces every
-  "draft". `m f` leaves the panel, so changing the matches' case takes `ctrl+l` again: `ctrl+l m f ctrl+l t u`.
-- **Left out:** indent, outdent and comment keep their keys. Copying as Markdown (`y m`) isn't in slipbox yet; its
-  entry waits for it.
+  replaces the note with the clipboard; `ctrl+l m n n n`, `escape`, then typing changes three matches;
+  `ctrl+l l l l m r`, then typing, adds to the end of three rows; `ctrl+f f` "draft" `enter`, `ctrl+l m f`, then typing
+  replaces every "draft". `m f` leaves the panel, so changing the matches' case takes `ctrl+l` again:
+  `ctrl+l m f ctrl+l t u`.
+- **Left out:** indent, outdent and comment keep their keys. Copying as Markdown (`y m`) isn't in slipbox yet, and
+  this workstream doesn't build it.
 
 ### Several cursors
 
@@ -320,7 +325,7 @@ ctrl+k  content
   view only.
 - **Views:** in SOURCE view, `f`, `c` and `v` switch to RENDER first, as SELECT's `m` switches to SOURCE view; in the
   lens they act on what the lens holds, whose layout has its cells and details
-  (`src/tui/documents/editing/lens.ts:229`). Today all four act in the read view only.
+  (`src/tui/documents/editing/lens.ts:229`). Today these three act in the read view only.
 - **Pictures:** every `v` entry acts on the picture whose rows hold the cursor. Today the copies look at the caption row
   only (`src/tui/documents/media/pictures.ts:104-107`), so `v s` then `v p` fails.
 - **Leaving:** the entries that open a box, a list or a prompt (rename, what's under the cursor, code actions, insert a
@@ -363,11 +368,12 @@ problem's and the cell's copies take `y` in CONTENT, since their `ctrl+l y` lett
 The visual layer goes: SELECT does its work. READ's count before a move, `f` and `t` waiting for a character, and the
 `z`, `[`, `]`, `g` and `y` prefixes go with the vim keys (§ READ's keys). **Dispatch order:** a paste first, then an
 overlay (a list or prompt opened from a panel sits above it), then a pane's filter while typing in it, then a `cmd` key
-with nothing of its own taken as its `ctrl` twin, then — with a panel open — the panel: its tree at the level you're
-in, then each level above, a digit as a count, an entry's direct key, `ctrl+z` / `ctrl+y`, `escape`; any other key
-flashes the panel's line and does nothing. Then, as KEY has it, a key awaited as a character, typing's keys, resize
-mode's, a pending sequence, the focused pane's keymap, a floating window's own keys and the normal keymap, where the
-three chords open their panels from READ and EDIT alike. A paste while a panel is open: § Open points, item 8.
+with nothing of its own taken as its `ctrl` twin, then — with a panel open — the panel: its tree at the level you're in,
+then each level above, a digit as a count, an entry's direct key, `ctrl+z` / `ctrl+y`, `escape`; any other key flashes
+the panel's line and does nothing (a key awaited as a character while a panel is open: § Open points, item 12). Then, as
+KEY has it, a key awaited as a character, typing's keys, resize mode's, a pending sequence, the focused pane's keymap, a
+floating window's own keys and the normal keymap, where the three chords open their panels from READ and EDIT alike. A
+paste while a panel is open: § Open points, item 8.
 
 ## MODIFIED design/tui.md § Overlays (the which-key popup)
 
@@ -400,10 +406,10 @@ Short of room, the panel's name shortens as KEY-T7 settles the modes' names (KEY
 
 ## MODIFIED design/tui.md § Editing (plans `4.3`, `4.4`, `4.5`)
 
-(PNL-T3, PNL-T4.) Selecting is SELECT's in every view and mode: Visual mode goes from READ, and its text objects,
-growing and shrinking are SELECT's `i`, `o`, `g` and `shift+g`. Several cursors: § Which-key panels § Several cursors.
-The palette commands KEY-D10 left without a key while typing (join, reflow, unwrap, toggle case, the surrounding marks,
-moving the line) are SELECT's `t` entries too.
+(PNL-T3, PNL-T4.) Visual mode's work goes to SELECT: Visual mode goes from READ, and its text objects, growing and
+shrinking are SELECT's `i`, `o`, `g` and `shift+g`. `shift` with a move still selects, in every view and mode. Several
+cursors: § Which-key panels § Several cursors. The palette commands KEY-D10 left without a key while typing (join,
+reflow, unwrap, toggle case, the surrounding marks, moving the line) are SELECT's `t` entries too.
 
 ## MODIFIED design/tui.md § SOURCE view (plan `4.13`) and § The lens: live preview (plan `4.14`)
 
@@ -444,10 +450,10 @@ non-UTF-8 file first, with the reason, as note edits do (PNL-D7). Today `applyWo
 
 ### READ's keys
 
-READ keeps, in both views: `i`, `a`, `o` and `shift+o` into EDIT (PNL-D12); `enter` following a link in RENDER;
-`escape`; the three panels' chords; typing's keys that don't edit (KEY-D6); the function keys and `ctrl` keys that
-stay beside the panels (PNL-D2); `space`, for the app's keys that wait for their panels (§ The app's keys); `?`. Where
-each vim key's work goes:
+READ keeps, in both views: `i`, `a`, `o` and `shift+o` into EDIT (PNL-D12); `enter` following a link in RENDER · READ
+(in SOURCE · READ: § Open points, item 13); `escape`; the three panels' chords; typing's keys that don't edit (KEY-D6);
+the function keys and `ctrl` keys that stay beside the panels (PNL-D2); `space`, for the app's keys that wait for their
+panels (§ The app's keys); `?`. Where each vim key's work goes:
 
 | READ today | After this workstream |
 | --- | --- |
@@ -458,7 +464,7 @@ each vim key's work goes:
 | `g g` / `shift+g` | `ctrl+home` / `ctrl+end`; `ctrl+f space g` / `shift+g` |
 | `shift+h` / `shift+m` / `shift+l` | `ctrl+f space shift+h` / `shift+m` / `shift+l` |
 | `z z`, `z t`, `z b` | `ctrl+f space z` |
-| `ctrl+d` / `ctrl+u` | `alt+pagedown` / `alt+pageup`; `ctrl+f space d` / `u` (§ Open points, item 3) |
+| `ctrl+d` / `ctrl+u` | `alt+pagedown` / `alt+pageup`; `ctrl+f space d` / `u` |
 | `f`, `t`, `shift+f`, `shift+t`, `;`, `,`, `s`, `g w` | `ctrl+f j`; `ctrl+f f`, then `ctrl+f n` |
 | `%` | `ctrl+\` |
 | `/`; `n` / `shift+n`; `*` / `#` | `ctrl+f f`; `f3` / `shift+f3`, `ctrl+f n`; `ctrl+f w` / `shift+w` |
@@ -468,18 +474,20 @@ each vim key's work goes:
 | `g ;` / `g ,` | `ctrl+f v c` / `shift+c` |
 | `g d`, `g y`, `g shift+i`, `g r` | `ctrl+f g d` (also `f12`), `g y`, `g i`, `g u` (also `shift+f12`) |
 | `g f`, `g x` | `enter`, `f12`, `ctrl+f k f` |
-| `g t` / `g shift+t` | `ctrl+tab` / `ctrl+shift+tab` (§ Open points, item 3) |
+| `g t` / `g shift+t` | `ctrl+tab` / `ctrl+shift+tab` |
 | `shift+k` | `ctrl+k h` |
 | `v`, `shift+v`; Visual's `o`; `v i w` | `ctrl+l`, `ctrl+l l`; `ctrl+l s`; `ctrl+l i w` |
 | `y y`, `y`; `y p`, `y r`, `y l` | `ctrl+c`, `ctrl+l c`; `ctrl+l y p`, `y r`, `y k` |
 | `z p`, `z h` / `z l` | `ctrl+k v s`, `v left` / `v right` |
 | `z =`, `z g`; `z a` | `ctrl+k s c`, `s a`; `ctrl+k f` |
-| `u` / `shift+u` | `ctrl+z` / `ctrl+y` (§ Open points, item 3) |
+| `u` / `shift+u` | `ctrl+z` / `ctrl+y` |
 | `q` | `ctrl+w q` (§ Open points, item 3) |
 | a count | digits in a panel (PNL-D5) |
 | `shift+i`, `shift+a`, `g i` | `home` or `end`, then `i`; `ctrl+f v c` |
 
-`:` is § Open points, item 4.
+`u`, `shift+u`, `g t` and `g shift+t` go because a direct key does each one's work (PNL-D12); `ctrl+d` and `ctrl+u`
+because KEY kept them in the read view for its phase alone (KEY-D6). `q` is § Open points, item 3; `:` is item 4; `tab`
+is item 11.
 
 ### The app's keys that wait for their panels
 
@@ -502,8 +510,9 @@ They stay as they are until their panel is designed (PNL-D13), 44 rows of the ke
 - slipbox itself: background work, about, reload the configuration, messages, all keys and commands, report a problem
   (`space b`, `space a`, `space v c`, `space m`, `?` and `space ?`, `space r`).
 
-The `space` chords of the three panels' own actions: § Open points, item 2. Each side pane keeps its single-key
-shortcuts (PNL-D13).
+The `space` chords of the three panels' own actions, and the 28 that have a direct key and no panel entry (windows,
+tabs, save, wrapping long lines, quitting): § Open points, item 2. Each side pane keeps its single-key shortcuts
+(PNL-D13).
 
 ## Open points
 
@@ -515,16 +524,19 @@ Each with a proposal; the task named settles it with the maintainer before its c
    `ctrl+l m n n n`, `escape`, then typing (§ `ctrl+l`) works from EDIT; from READ it takes `i` after the `escape`,
    at every cursor. The other way, always EDIT, makes every panel opened from READ end in typing.
 2. **The `space` chords of the three panels' actions** (PNL-T2, PNL-T3, PNL-T5): `space /`, `space l`, `space h`,
-   `space f`, `space d`, `space k` and the rest whose actions the trees hold. Proposal: each goes with its panel's task,
-   `space` keeping the app's keys above and `space ?`, D274's groups shrinking with them; one place per action, as the
-   letter rule and PNL-D11 keep it. The other way, keeping them until every panel exists, holds two keys per action
-   meanwhile and drops them all at once later.
-3. **The keys READ has that a direct key already does:** `q` (`ctrl+w q`), `u` / `shift+u` (`ctrl+z` / `ctrl+y`),
-   `g t` / `g shift+t` (`ctrl+tab` / `ctrl+shift+tab`), and `ctrl+d` / `ctrl+u`, which KEY kept in the read view for its
-   phase (KEY-D6) while typing's delete (PNL-T6). Proposal: they go with the vim keys, since READ's other plain letters
-   do nothing (KEY-D17's model), a direct key holds each one's work (PNL-D12), and a key means one thing in every mode.
-   `q` is part of a point the maintainer postponed, `q` to close and `escape` to change mode everywhere, so it's asked
-   first.
+   `space f`, `space d`, `space k` and the rest whose actions the trees hold; `space k e` (editing the cell) goes with
+   the `space k` group, its command kept by the cell's edit button and the palette. Proposal: each goes with its panel's
+   task, D274's groups shrinking with them; one place per action, as the letter rule and PNL-D11 keep it. The other way,
+   keeping them until every panel exists, holds two keys per action meanwhile and drops them all at once later. Either
+   way `space` keeps the app's keys above, `space ?`, and 28 more rows of the key table that have a direct key and no
+   panel entry, which stay until their panels (the tabs and windows panels among them, still to discuss with the
+   maintainer): the window chords but resize mode (`space w v`, `s`, `h` / `l`, `j` / `k`, `w`, `shift+h` / `shift+l`,
+   `shift+j` / `shift+k`, `x`, `q`, `o`, `=`, `>` / `<`, `+` / `-`); the tab chords (`space t c`, `t`, `n`, `p`, `1…9`,
+   `shift+h`, `shift+l`, `q`, `m`, `o`, `shift+q`); save and save all (`space f w`, `space f shift+w`); wrapping long
+   lines (`space u w`); quitting (`space q q`).
+3. **`q` in READ** (PNL-T6), which closes the window, as `ctrl+w q` does. Proposal: it goes with the vim keys, since
+   READ's other plain letters do nothing (KEY-D17's model). It is part of a point the maintainer postponed, `q` to close
+   and `escape` to change mode everywhere, so it's asked first.
 4. **`:` in READ** (PNL-T6), the palette's key; `:s/old/new/` and `:!` have entries now (`ctrl+f shift+s`,
    `ctrl+l t !`). Proposal: it stays until the place for running a command is designed, as `?` stays: neither is a
    letter, and neither is vim's way of editing.
@@ -539,9 +551,22 @@ Each with a proposal; the task named settles it with the maintainer before its c
 9. **Where this meets EG** (before EG-T17 and EG's other open tasks). EG-T17 builds several selections Helix's way, its
    keys mostly in Visual mode (EG-D14); SELECT's `m` builds several cursors. EG's open tasks propose vim keys: the `z`
    folds in EG-T9, in RENDER and SOURCE view; marks (`m`, `` ` ``, `'`) in EG-T14; `] q`, `] x`, `] c` and `] r` in
-   EG-T8, EG-T7, EG-T12 and EG-T13, where PNL-D12 says the read view gets no new vim-only feature. EG-T15's `g u`, `g
-   shift+u`, `g ~` and Visual mode's `u`, `~`, `shift+j`, `r` and `p` are vim's editing keys, with no mode to live in
+   EG-T8, EG-T7, EG-T12 and EG-T13, where PNL-D12 says the read view gets no new vim-only feature. EG-T15's `g u`,
+   `g shift+u`, `g ~` and Visual mode's `u`, `~`, `shift+j`, `r` and `p` are vim's editing keys, with no mode to live in
    once KEY-T7 takes Normal mode out of the editing view and READ edits nothing. Proposal: PNL-T4 builds the cursors
    EG-T17 needs, and EG-T17 keeps what's left (splitting on a regex, keeping or dropping, aligning) as SELECT entries
    settled in its task; each EG task settles its keys in the panels when it's built, the steps in `ctrl+f g`, folds
    through `ctrl+k f`; EG-T15's case keys are SELECT's `t u`.
+10. **SELECT's editing entries opened from READ** (PNL-T3). Every entry works in both views and modes (PNL-D12), yet a
+    key that edits does nothing in READ, and pasting, cutting and deleting do nothing in the read view for now; a
+    palette command picked with a selection made there carries it into the lens or SOURCE view as a typed selection
+    first (KEY-D10, amended). The entries: `x`, `v`, `d`, the `t` subgroup, and `ctrl+x`, `ctrl+v` and `delete` in
+    SELECT. Options: they act in READ; they carry the selection into EDIT first, as the palette does; they refuse in
+    READ. Proposal: carry it into EDIT first, one rule for both routes.
+11. **`tab` and links** (PNL-T6). KEY left to the panels whether `tab` steps through links again (KEY's design § The
+    read view changes). Proposal: it doesn't; stepping is `ctrl+f g k`, following is `enter`.
+12. **A one-key mark while SELECT is open** (PNL-T1, PNL-T3). Changing or deleting the surrounding marks
+    (`ctrl+l t b`, `t shift+b`) asks for the mark after it's picked; with the panel before a key awaited as a
+    character in the dispatch order, the mark would be read as a panel key. Proposal: the awaited character comes
+    first, and `t` stays open after the mark: a one-key mark isn't a prompt, which closes the panel.
+13. **`enter` in SOURCE · READ** (PNL-T6). Proposal: it follows the link under the cursor, as in RENDER · READ.

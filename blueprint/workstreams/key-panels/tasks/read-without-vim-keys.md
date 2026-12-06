@@ -17,8 +17,8 @@ PNL-D12, PNL-D15.
   waiting for a character, the `z`, `[`, `]`, `g` and `y` prefixes and their which-key explanations.
 - `alt+right` with a Mac keyboard stopping at a word's end; `ctrl+\`'s one rule.
 - A user's binding of a removed key, or a `[keys]` table naming one, reported as no longer read, naming the panel
-  entry that does its work.
-- design.md § Open points, items 3, 4 and 5, settled with the maintainer first.
+  entry that does its work (a proposal, settled here).
+- design.md § Open points, items 3, 4, 5, 11 and 13, settled with the maintainer first.
 
 ## Acceptance criteria
 
