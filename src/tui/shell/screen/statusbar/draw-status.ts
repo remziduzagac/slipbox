@@ -107,7 +107,7 @@ export function drawStatus(app: App, c: Canvas, band: Band, geo: Geometry): void
     shownTotal <= view.height ? "all" : `${Math.round((shownTop / Math.max(1, shownTotal - view.height)) * 100)}%`;
   const cursorRow = layout.lines[view.cur.row];
   const src = cursorRow ? srcAt(cursorRow, view.cur.col) : 1;
-  // The column in the row's own text: the lens's counters before it, or a code cell's border and padding, aren't text.
+  // The column in the row's own text: a code cell's border and padding before it aren't text.
   const col = Math.max(0, view.cur.col - (cursorRow?.text?.[0] ?? 0)) + 1;
   // The right side: the position always; the tab count, the link under the cursor and why the explorer's row isn't
   // indexed only while the path keeps a readable width (the link goes first, then the reason is cut, then the tab

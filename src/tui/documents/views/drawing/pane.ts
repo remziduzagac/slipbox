@@ -17,7 +17,6 @@ import { type Spot, spellSpots } from "../../diagnostics/spelling.ts";
 import { gitSigns } from "../../../../core/workspace/git/gitsigns.ts";
 import { codeBlocks } from "../code.ts";
 import type { Role } from "../../../../core/rendering/theme/theme.ts";
-import { LENS_COUNTERS } from "../../../../core/rendering/layout/markdown/live.ts";
 import { extentOf, scrolledCol, scrolledInSight } from "../../../../core/rendering/layout/ir.ts";
 import { SEVERITY_ROLE, barRows, problemLines, problemMarks, severityGlyph } from "./marks/problems.ts";
 import { commentLinksShown } from "./marks/links.ts";
@@ -230,9 +229,6 @@ export function drawPane(
   const barW = app.views.barWidth(view);
   // A layout of its own (a diff) has no gutter: no lines of a file to number.
   const numbers = app.ui.line_numbers && !view.buf.drawn;
-  const relative = app.config.ui.relative_numbers;
-  const relativeNumbers = relative === "lens" || relative === "both";
-  const sourceRelative = view.source && (relative === "source" || relative === "both");
   // Where each problem starts: the bar's sign there, or — beside line numbers, no bar — the number clicked.
   const barAt = barW || numbers ? barRows(layout, problems) : null;
   // A click on a sign (or a number) opens the Problems panel on the worst problem starting there.
@@ -316,8 +312,7 @@ export function drawPane(
     }
     if (numbers) {
       // A row the layout adds (the code view's blank between cells, a box's bottom, the lens's rules) has no number.
-      const number = sourceRelative && line.src !== cursorSrc ? Math.abs(line.src - (cursorSrc ?? 1)) : line.src;
-      const num = line.src !== prevSrc && !line.decor ? String(number).padStart(gutter - barW - 2) : "";
+      const num = line.src !== prevSrc && !line.decor ? String(line.src).padStart(gutter - barW - 2) : "";
       // A line with problems: its number in the worst one's colour, bold; where one starts, clicked as a sign is.
       const on = onLine.get(line.src);
       const role: Role = on
@@ -392,19 +387,6 @@ export function drawPane(
       drawHScrollbar(app, c, r, scroll.total, codeOff, active, bg);
       geo.scrollbars.push({ ...r, view, total: scroll.total, horizontal: true, block: codeRows.byRow.get(row)!.key });
     }
-    // The lens's counters (`[ui] relative_numbers`), in the column its rows keep free: each row's distance from the
-    // cursor's, the cursor's 0 — every row a step of j and k, a wrapped line's too — so vim's counts read off them. In
-    // the lens's accent; the cursor's in the current line's colour.
-    if (relativeNumbers && line.lens === "source" && view.left === 0) {
-      const current = row === view.cur.row;
-      const n = String(Math.min(999, Math.abs(row - view.cur.row))).padStart(LENS_COUNTERS - 1);
-      const tint = band ?? (line.fill ? theme.roles[line.fill].bg : undefined) ?? page;
-      drawText(c, textX, y, n, {
-        ...roleStyle(theme, current ? "line_number_current" : "lens", page),
-        ...(current ? {} : { bold: false }),
-        bg: tint,
-      });
-    }
     // A code cell's box (24.13): its borders over the row's spaces there; its header's buttons, each clickable.
     if (line.frame) {
       for (const fx of line.frame) {
@@ -456,7 +438,7 @@ export function drawPane(
       if (n) {
         const label = ` ${line.lens === "top" ? "↑" : "↓"} ${n} line${n === 1 ? "" : "s"} `;
         const x = textX + Math.max(0, Math.min(layout.width, textW) - stringWidth(label) - 2);
-        drawText(c, x, y, label, { ...roleStyle(theme, view.insert ? "lens_edit" : "lens", page), bg: page });
+        drawText(c, x, y, label, { ...roleStyle(theme, "lens_edit", page), bg: page });
       }
     }
     // In a scrolled code block's code, the cursor is where its character is drawn, if it's in sight: in a side by side

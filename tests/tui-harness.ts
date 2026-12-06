@@ -162,7 +162,7 @@ export const rowText = (h: Harness, row = h.app.view!.cur.row) =>
     .currentLayout(h.app.view!)
     .lines[row]!.spans.map((s) => s.text)
     .join("");
-/** A layout row's own text: from where it starts (a lens row's counters, a code cell's border and padding before it). */
+/** A layout row's own text: from where it starts (a code cell's border and padding before it). */
 export const lineText = (l: Line) => {
   const all = l.spans.map((s) => s.text).join("");
   return l.text ? [...all].slice(l.text[0]).join("") : all;

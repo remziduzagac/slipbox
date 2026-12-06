@@ -194,44 +194,25 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
       expect([v.live, !!v.source]).toEqual([false, false]);
     }
   });
-  test("its counters: each row's distance from the cursor's (0) in a column of its own, the lens's accent; the gutter its lines' numbers; relative_numbers = off: none", async () => {
-    for (const relative of ["lens", "both", "off"] as const) {
-      const { h, v, goto, lens } = await setup((c) => ((c.ui.line_numbers = true), (c.ui.relative_numbers = relative)));
-      goto("Para 7 with");
-      await h.keys("space", "n", "l", "down");
-      const c = h.canvas();
-      const pane = h.app.geometry!.panes[0]!;
-      const screen = (row: number) => c.line(pane.y + row - v.top);
-      const gutter = (row: number) => screen(row).slice(pane.x, pane.textX).trim();
-      const counter = (row: number) => screen(row).slice(pane.textX, pane.textX + 4);
-      const l = lens();
-      const inside = [...Array(l.bottom - l.top - 1).keys()].map((k) => l.top + 1 + k);
-      const layout = h.app.currentLayout(v);
-      const para = inside.find((r) => lineText(layout.lines[r]!).startsWith("Para 7"))!;
-      // The gutter: the lines' own numbers, in the lens too.
-      expect(gutter(para)).toBe(String(layout.lines[para]!.src));
-      if (relative === "lens" || relative === "both") {
-        expect(inside.map(counter)).toEqual(inside.map((r) => `${String(Math.abs(r - v.cur.row)).padStart(3)} `));
-        expect(screen(para).slice(pane.textX + 4)).toMatch(/^Para 7 with \*\*bold\*\*\./); // its text after them
-        const near = inside.find((r) => r !== v.cur.row)!;
-        expect(c.styles[pane.y + near - v.top]![pane.textX + 2]!).toMatchObject({
-          fg: h.app.theme.roles.lens.fg,
-          bold: false,
-        });
-        expect(c.styles[pane.y + v.cur.row - v.top]![pane.textX + 2]!.fg).toBe(
-          h.app.theme.roles.line_number_current.fg!,
-        );
-        // The cursor never on them: to the row's start, and it lands on its text.
-        h.app.moveCursor(v, { row: para, col: 0 });
-        expect([v.cur.row, v.cur.col]).toEqual([para, 4]);
-        // An empty line's row: one stop, where its text would be.
-        const empty = inside.find((r) => !lineText(layout.lines[r]!).trim())!;
-        h.app.moveCursor(v, { row: empty, col: 0 });
-        expect([v.cur.row, v.cur.col]).toEqual([empty, 4]);
-      } else expect(screen(para).slice(pane.textX)).toMatch(/^Para 7 with \*\*bold\*\*\./); // no column for them
-    }
-    // An indented line keeps its first space a stop of its own (the counters map to no offset); a drag from the counters'
-    // column selects from the line's start.
+  test("one look, typing's: its rules and label in lens_edit, its rows lens_band_edit; no counters, the gutter its lines' numbers (KEY-D15, KEY-D19)", async () => {
+    const { h, v, goto, lens } = await setup((c) => (c.ui.line_numbers = true));
+    goto("Para 7 with");
+    await h.keys("space", "n", "l", "down");
+    const c = h.canvas();
+    const pane = h.app.geometry!.panes[0]!;
+    const screen = (row: number) => c.line(pane.y + row - v.top);
+    const l = lens();
+    const inside = [...Array(l.bottom - l.top - 1).keys()].map((k) => l.top + 1 + k);
+    const layout = h.app.currentLayout(v);
+    const para = inside.find((r) => lineText(layout.lines[r]!).startsWith("Para 7"))!;
+    // The gutter: the lines' own numbers, in the lens too; its text from the window's edge, no column before it.
+    expect(screen(para).slice(pane.x, pane.textX).trim()).toBe(String(layout.lines[para]!.src));
+    expect(screen(para).slice(pane.textX)).toMatch(/^Para 7 with \*\*bold\*\*\./);
+    expect(screen(l.top).slice(pane.textX)).toContain(" editing · lines ");
+    expect(c.styles[pane.y + l.top - v.top]![pane.textX]!.fg).toBe(h.app.theme.roles.lens_edit.fg!);
+    expect(inside.every((r) => layout.lines[r]!.fill === "lens_band_edit")).toBe(true);
+  });
+  test("an indented line keeps its first space a stop of its own; a drag from the line's start selects from there", async () => {
     const root = makeVault();
     writeFileSync(join(root, "i.md"), "# I\n\n- one\n  - nested item\n");
     const h = await harness({ root, open: "i.md", width: 100, height: 30 });
@@ -240,13 +221,13 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     const layout = h.app.currentLayout(v);
     const nested = layout.lines.findIndex((l) => lineText(l).startsWith("  - nested"));
     h.app.moveCursor(v, { row: nested, col: 0 });
-    expect([v.cur.col, h.app.view!.buf.source.slice(offsetOf(h.app, v), offsetOf(h.app, v) + 4)]).toEqual([4, "  - "]);
+    expect([v.cur.col, h.app.view!.buf.source.slice(offsetOf(h.app, v), offsetOf(h.app, v) + 4)]).toEqual([0, "  - "]);
     h.frame();
     const pane = h.app.geometry!.panes[0]!;
     const y = pane.y + nested - v.top;
     h.app.mouse.handle({ type: "down", x: pane.textX, y, button: 0 });
-    h.app.mouse.handle({ type: "drag", x: pane.textX + 8, y, button: 0 });
-    h.app.mouse.handle({ type: "up", x: pane.textX + 8, y, button: 0 });
+    h.app.mouse.handle({ type: "drag", x: pane.textX + 4, y, button: 0 });
+    h.app.mouse.handle({ type: "up", x: pane.textX + 4, y, button: 0 });
     expect(h.copied.at(-1)).toBeUndefined(); // in EDIT a drag only selects (KEY-D16)
     await h.keys("ctrl+c");
     expect(h.copied.at(-1)).toBe("  - "); // as typing selects: to the cursor, between characters
@@ -466,7 +447,7 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     const rows = () => h.app.currentLayout(v).lines.map((l) => lineText(l).trimEnd());
     await h.keys("space", "n", "l");
     const see = rows().findIndex((t) => t.includes("See [b]"));
-    h.app.moveCursor(v, { row: see, col: (h.app.currentLayout(v).lines[see]!.text?.[0] ?? 0) + 6 }); // on the link, past the counters
+    h.app.moveCursor(v, { row: see, col: (h.app.currentLayout(v).lines[see]!.text?.[0] ?? 0) + 6 }); // on the link
     h.frame();
     await h.app.run("link.follow");
     expect(v.buf.rel).toBe("b.md");
@@ -507,7 +488,7 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     expect([v.live, v.source, !!v.insert]).toEqual([true, false, true]);
     expect(status()).toMatch(/ READ·LENS .* L3:2 /);
     for (let k = 0; k < 5; k++) await h.keys("right");
-    expect(status()).toMatch(/ L3:7 /); // after the b of [b]: its seventh column, the counters' four not counted
+    expect(status()).toMatch(/ L3:7 /); // after the b of [b]: its seventh column
     await h.keys("X");
     expect(status()).toMatch(/ INSERT .* L3:8 /); // after the X typed after the b
     expect(v.buf.source).toBe("# Alpha\n\nSee [bX](b.md) here.\n\nAAAA text of alpha.\n");

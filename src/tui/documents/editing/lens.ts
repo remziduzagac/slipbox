@@ -9,7 +9,6 @@ import {
   blockAt,
   blockRanges,
   composeLive,
-  LENS_COUNTERS,
   ruleParts,
   sectionRanges,
 } from "../../../core/rendering/layout/markdown/live.ts";
@@ -138,12 +137,11 @@ export class Lens {
     const starts = buf.lineStarts();
     const lineCount = Math.max(1, starts.length - (buf.source.endsWith("\n") && starts.length > 1 ? 1 : 0));
     const texts = buf.lines();
-    // Rows a run of lines takes in the lens (wrapped at the width its counters leave).
-    const textWidth = width - (["lens", "both"].includes(this.app.config.ui.relative_numbers) ? LENS_COUNTERS : 0);
+    // Rows a run of lines takes in the lens, wrapped at the window's width.
     const rowsOf = (s: number, e: number) => {
       let n = 0;
       for (let k = s; k <= e; k++)
-        n += wrap ? Math.max(1, Math.ceil(stringWidth(texts[k - 1] ?? "") / Math.max(1, textWidth))) : 1;
+        n += wrap ? Math.max(1, Math.ceil(stringWidth(texts[k - 1] ?? "") / Math.max(1, width))) : 1;
       return n;
     };
     // A data file's blocks are cards (a key and its values, 16.12): the lens is the cursor's card,
@@ -333,19 +331,16 @@ export class Lens {
       }
     }
     view.liveBase = base;
-    const editing = !!view.insert;
     // A Markdown note's inline styles in the lens's rows, as SOURCE view has them (SIS).
     const styles = this.app.config.render.source_styles && buf.kind.group === "note" && buf.kind.format === "markdown";
-    const key = `${base.active[0]}-${base.active[1]}:${buf.version}:${base.renderedVersion}:${editing ? "e" : "v"}:${styles}`;
+    const key = `${base.active[0]}-${base.active[1]}:${buf.version}:${base.renderedVersion}:${styles}`;
     if (base.composed?.key === key) return base.composed.layout;
     const spans = code ? buf.syntax?.spans : undefined;
     const layout = composeLive(base.rendered, base.old, base.active, texts, {
       width,
       wrap,
       rule: this.app.glyphs.lensRule,
-      editing,
       styles,
-      ...(["lens", "both"].includes(this.app.config.ui.relative_numbers) ? { counters: LENS_COUNTERS } : {}),
       ...(code ? { language: buf.kind.format, ...(spans ? { spans: (l: number) => spans.get(l) } : {}) } : {}),
     });
     base.composed = { key, layout };
