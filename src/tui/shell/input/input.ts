@@ -6,6 +6,7 @@ import {
   insertKey,
   insertText,
   offsetOf,
+  restartStep,
   stopInsert,
   typingOwns,
 } from "../../documents/editing/editing.ts";
@@ -343,13 +344,18 @@ export class Input {
         // Undo and redo as a desktop editor has them (DF-D15): typing goes on after them.
         if (key === "ctrl+z" || key === "ctrl+y")
           return void this.app.run(key === "ctrl+z" ? "edit.undo" : "edit.redo");
+        // escape closes typing's undo step, whatever it ends (KEY-D26): the popup, the snippet's stops (here), the
+        // selection, find's highlights or typing (insertKey).
+        const escaping = key === "escape" || key === "ctrl+[";
+        const from = escaping ? offsetOf(this.app, iv) : 0;
+        const closed = () => void (escaping && iv.insert && restartStep(this.app, iv, from));
         // The completion popup's keys first (19.16): moving in it, accepting, closing (escape: the popup alone).
-        if (completionKey(this.app, iv, key)) return;
+        if (completionKey(this.app, iv, key)) return closed();
         // None showing: the list that opens by itself, or the open files' words (25.5, KEY-D6).
         if (key === "ctrl+n" || key === "alt+/") return openSuggestions(this.app, iv);
         // A snippet's stops (25.8): tab and shift+tab between them, escape ending them; the first key at one replacing
         // its placeholder.
-        if (snippetKey(this.app, iv, key)) return;
+        if (snippetKey(this.app, iv, key)) return closed();
         await insertKey(this.app, iv, key);
         afterInsertKey(this.app, iv, key);
         return afterSnippetKey(this.app, iv);

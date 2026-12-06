@@ -165,4 +165,19 @@ describe("a drag by mode (KEY-D16)", () => {
     await h.keys("ctrl+c");
     expect(h.copied.at(-1)).toBe("here");
   });
+
+  test("in EDIT, either view, a drag past a row's end takes its last character, as a desktop editor does; typed over, it goes", async () => {
+    for (const lens of [true, false]) {
+      const h = await files((c) => (c.editor.edit_in = lens ? "lens" : "source"));
+      const v = h.app.view!;
+      onRow(h, v, "Some text");
+      await h.keys(...(lens ? ["i"] : ["ctrl+k", "i"]));
+      expect(mode(v)).toEqual([lens ? "live" : "source", true]);
+      drag(h, v, "here", 30); // from "here" into the blank space past "here."
+      await h.keys("ctrl+c");
+      expect(h.copied.at(-1)).toBe("here.");
+      await h.keys("Z");
+      expect(v.buf.source).toBe("# N\n\nSome text Z\n\nSee [[o]] next.\n");
+    }
+  });
 });

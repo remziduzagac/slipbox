@@ -322,9 +322,10 @@ for one made by selecting to the note's top or bottom (above), and a line-wise o
 rows and columns. `ctrl+d` / `ctrl+u` stay for this phase (KEY-D6).
 
 **A drag** (KEY-D16, amended; KEY-T7) goes by mode: in EDIT, the lens and SOURCE · EDIT, a drag, a double click or a
-triple click only selects, and `ctrl+c` copies it; in READ, in either view, a drag copies what it selects on release, as
-the read view does today. A click on the text of the window typed in, or on its header's view buttons, keeps typing
-there; any other click ends it, the lens closing.
+triple click only selects, and `ctrl+c` copies it, a drag past a row's end taking its last character, as a desktop
+editor's does; in READ, in either view, a drag copies what it selects on release, as the read view does today. A click
+on the text of the window typed in, or on its header's view buttons, keeps typing there; any other click ends it, the
+lens closing.
 
 ## MODIFIED design/tui.md § Positions (plans `3.4`, `3.5`, `3.15`)
 
