@@ -1,6 +1,6 @@
 // Pointer gesture state and selection/drag completion; routing reads the same live gesture.
 import { stringWidth } from "../../../../core/foundation/text/width.ts";
-import { clampPos, type Pos, wordAt } from "../../../documents/editing/cursor.ts";
+import { cells, clampPos, type Pos, wordAt } from "../../../documents/editing/cursor.ts";
 import type { Geometry } from "../../screen/draw.ts";
 import { prettyKey } from "../keys.ts";
 import type { App, View } from "../../../app/runtime/app.ts";
@@ -8,7 +8,7 @@ import { editable } from "../../../documents/editing/editable.ts";
 import { taskMarkAt } from "../../../documents/views/views.ts";
 import { linkAt } from "../../../documents/navigation/linking.ts";
 import type { Layout } from "../../../../core/rendering/layout/ir.ts";
-import { nextBoundary, offsetAtPos, selectLine, selectTyped } from "../../../documents/editing/editing.ts";
+import { nextBoundary, offsetAtPos, placeAt, selectLine, selectTyped } from "../../../documents/editing/editing.ts";
 
 export class MouseGestures {
   constructor(readonly app: App) {}
@@ -165,15 +165,20 @@ export class MouseGestures {
     const layout = this.app.currentLayout(d.view);
     const shown = this.app.lens.screenRows(d.view, layout);
     const atRow = shown[Math.max(0, Math.min(shown.length - 1, ev.y - pane.y))] ?? 0;
-    const pos = clampPos(layout, {
-      row: atRow,
-      col: this.app.code.layoutCol(d.view, layout, atRow, Math.max(0, ev.x - pane.textX) + d.view.left),
-    });
+    const col = this.app.code.layoutCol(d.view, layout, atRow, Math.max(0, ev.x - pane.textX) + d.view.left);
+    const pos = clampPos(layout, { row: atRow, col });
     if (!d.view.sel || d.view.sel.anchor !== d.start) this.app.views.select(d.view, d.start, false);
     d.view.cur = pos;
-    d.view.goal = this.app.code.screenCol(d.view, layout, pos.row, pos.col);
+    // In EDIT a selection ends before the cursor (KEY-D16): past a row of text's last character, the cursor goes after
+    // it, so a drag to the row's end takes that character too.
+    const last = cells(layout.lines[pos.row]).at(-1);
+    if (d.view.insert && layout.lines[pos.row]?.srcMap && last && col >= last.x + last.w) {
+      placeAt(this.app, d.view, nextBoundary(d.view.buf.source, offsetAtPos(this.app, d.view, pos)), true);
+    }
+    const cur = d.view.cur;
+    d.view.goal = this.app.code.screenCol(d.view, layout, cur.row, cur.col);
     // The anchor too, so a re-layout (a message line appearing, a resize) keeps the cursor here.
-    d.view.curAnchor = this.app.views.cursorAnchorFor(layout, pos);
+    d.view.curAnchor = this.app.views.cursorAnchorFor(this.app.currentLayout(d.view), cur);
     d.moved = true;
   }
 

@@ -30,16 +30,24 @@ export async function insertKey(app: App, view: View, key: string): Promise<void
   const move = selectingMove(key);
   const moving = move ?? key;
   // A move closes typing's undo step (KEY-D26): what's typed after it is a step of its own. The selection's growing and
-  // shrinking moves too.
-  const closes = MOVING.has(moving) || !!WORD_KEYS[moving] || BRACKET_KEYS.has(moving) || GROWING.has(key);
+  // shrinking moves too, and ctrl+l's line; an escape that typing goes on after closes it without moving.
+  const moves =
+    MOVING.has(moving) || !!WORD_KEYS[moving] || BRACKET_KEYS.has(moving) || GROWING.has(key) || key === "ctrl+l";
+  const closes = moves || key === "escape" || key === "ctrl+[";
   const from = closes ? offsetOf(app, view) : 0;
   await typingKey(app, view, key, move);
-  if (!closes || !view.insert) return;
-  // Moving the cursor starts the insert again there, as vim's does: ctrl+u and ctrl+backspace stop at it.
+  if (closes && view.insert) restartStep(app, view, from, moves);
+}
+
+/**
+ * Typing's undo step closed at `from` and a new one begun where the cursor is (KEY-D26). After a move the insert starts
+ * again there too, as vim's does: ctrl+u and ctrl+backspace stop at it.
+ */
+export function restartStep(app: App, view: View, from: number, moved = false): void {
   const at = offsetOf(app, view);
   view.buf.endStep(from);
   view.buf.beginStep(at);
-  view.insertFrom = at;
+  if (moved) view.insertFrom = at;
 }
 
 /** The selection grown or shrunk by the text's structure (EG-D7). */
