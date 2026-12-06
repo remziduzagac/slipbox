@@ -10,15 +10,11 @@
 import type { Root, RootContent } from "mdast";
 import type { Span as SyntaxSpan } from "../../../documents/syntax/syntax.ts";
 import type { Role } from "../../theme/theme.ts";
-import { stringWidth } from "../../../foundation/text/width.ts";
 import type { Layout, LayoutHeading, LayoutLink, Line } from "../ir.ts";
 import { layoutSource } from "../code/source.ts";
 
 /** A block: its first and last source lines (1-based, inclusive). */
 export type Block = [number, number];
-
-/** The lens's counters' column (`[ui] relative_numbers`): three digits and a space. */
-export const LENS_COUNTERS = 4;
 
 /** The note's blocks, in order, covering lines 1..`lineCount`. */
 export function blockRanges(tree: Root, lineCount: number): Block[] {
@@ -101,7 +97,8 @@ function continuesCard(prev: TreeRow | null, n: RootContent): boolean {
 }
 
 /** A lens rule: the glyph across the width, a label after its first two. */
-function lensRule(glyph: string, width: number, src: number, label: string, role: Role = "lens"): Line {
+function lensRule(glyph: string, width: number, src: number, label: string): Line {
+  const role: Role = "lens_edit"; // one look, typing's (KEY-D19)
   const head = label ? glyph.repeat(2) : "";
   const rest = Math.max(0, width - head.length - label.length);
   return {
@@ -126,27 +123,11 @@ export interface LiveOptions {
   wrap: boolean;
   /** The lens: a rule of this glyph above and below the source rows (frame rows, `decor`). */
   rule?: string;
-  /** Typed into (insert mode): the rules, label and band say "editing" in their own colour. */
-  editing?: boolean;
   /** Code (24.x): its language, and tree-sitter's spans by the file's line numbers — the lens highlighted as code. */
   language?: string | null;
   spans?: (line: number) => SyntaxSpan[] | undefined;
-  /** Its counters' column (`[ui] relative_numbers`): this many columns before each source row, kept free — the drawing
-   *  writes each row's distance from the cursor's there — never the cursor's (its cells map to no offset, -1). */
-  counters?: number;
   /** A Markdown note's inline styles in the lens's rows, as SOURCE view has them (SIS): its blocks parsed alone. */
   styles?: boolean;
-}
-
-/** A lens row with its counters' column before it: spaces mapped to no offset, its text after them. */
-function countered(l: Line, n: number): Line {
-  const w = l.spans.reduce((k, s) => k + stringWidth(s.text), 0);
-  return {
-    ...l,
-    spans: [{ text: " ".repeat(n), role: "text", attrs: 0 }, ...l.spans],
-    text: [n, n + w],
-    ...(l.srcMap ? { srcMap: { cells: [...Array(n).fill(-1), ...l.srcMap.cells], end: l.srcMap.end } } : {}),
-  };
 }
 
 /**
@@ -159,9 +140,8 @@ export function composeLive(rendered: Layout, old: Block, active: Block, lines: 
   const out: Line[] = [];
   const newRow = new Map<number, number>();
   const spans = opts.spans;
-  const counters = opts.rule ? (opts.counters ?? 0) : 0;
   const source = layoutSource(lines.slice(active[0] - 1, active[1]).join("\n"), {
-    width: Math.max(10, opts.width - counters),
+    width: Math.max(10, opts.width),
     wrap: opts.wrap,
     headings: [],
     slice: true,
@@ -170,7 +150,6 @@ export function composeLive(rendered: Layout, old: Block, active: Block, lines: 
     ...(opts.styles && !opts.language ? { styles: {} } : {}),
   });
   let placed = false;
-  const rule: Role = opts.editing ? "lens_edit" : "lens";
   const blank = (l: Line | undefined) => !!l && !l.fill && l.spans.every((s) => !s.text.trim());
   // `next`: the rendered row that will follow the lens (none at the note's end).
   const place = (next?: Line) => {
@@ -182,25 +161,21 @@ export function composeLive(rendered: Layout, old: Block, active: Block, lines: 
     if (opts.rule) {
       const prev = out[out.length - 1];
       if (prev && !blank(prev)) out.push({ spans: [], src: Math.max(0, active[0] - 1), decor: true, lens: "pad" });
-      // Its label says the mode — viewing the source, or editing it — in the mode's colour.
+      // One look, typing's (KEY-D19): its label says so, in typing's colour.
       const lines = active[0] === active[1] ? `line ${active[0]}` : `lines ${active[0]}–${active[1]}`;
-      out.push({
-        ...lensRule(opts.rule, opts.width, active[0] - 1, ` ${opts.editing ? "editing" : "source"} · ${lines} `, rule),
-        lens: "top",
-      });
+      out.push({ ...lensRule(opts.rule, opts.width, active[0] - 1, ` editing · ${lines} `), lens: "top" });
     }
-    const band = opts.editing ? ("lens_band_edit" as const) : ("lens_band" as const);
     for (const l of source.lines) {
       const row: Line = {
         ...l,
         src: l.src + active[0] - 1,
         spans: l.spans.map((s) => ({ ...s, src: (s.src ?? 1) + active[0] - 1 })),
-        ...(opts.rule ? { lens: "source" as const, fill: band } : {}),
+        ...(opts.rule ? { lens: "source" as const, fill: "lens_band_edit" as const } : {}),
       };
-      out.push(counters ? countered(row, counters) : row);
+      out.push(row);
     }
     if (opts.rule) {
-      out.push({ ...lensRule(opts.rule, opts.width, active[1], "", rule), lens: "bottom" });
+      out.push({ ...lensRule(opts.rule, opts.width, active[1], ""), lens: "bottom" });
       if (next && !blank(next)) out.push({ spans: [], src: active[1], decor: true, lens: "pad" });
     }
   };

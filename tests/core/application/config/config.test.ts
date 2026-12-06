@@ -303,6 +303,18 @@ describe("review cycle 3 (config)", () => {
       expect((r.config.keys as Record<string, unknown>).source).toBeUndefined();
     }
   });
+  test("[ui] relative_numbers is reported as retired, whatever its value; the rest applies (KEY-T7)", () => {
+    for (const value of ["lens", "source", "both", "off"]) {
+      const r = loadConfig({ configFile: write(`theme = "nord"\n[ui]\nrelative_numbers = "${value}"\n`).f });
+      expect(r.config.theme).toBe("nord");
+      expect(r.warnings).toEqual([
+        expect.stringContaining(
+          "\"ui.relative_numbers\" is retired — the lens's counters and SOURCE view's relative line numbers went",
+        ),
+      ]);
+      expect("relative_numbers" in r.config.ui).toBe(false);
+    }
+  });
   test("wrong shapes are warnings and the rest of the file applies", () => {
     const a = loadConfig({ configFile: write('theme = "nord"\n[walk]\nexclude = [{ path = "x/" }]\n').f });
     expect(a.config.theme).toBe("nord");

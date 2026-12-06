@@ -72,13 +72,12 @@ describe("the lens's modes and size", () => {
   });
   test("on a CSV, a grown lens takes a record more and slides at that size", async () => {
     const root = makeVault();
-    // Records counted, a row each: no counters to make a long one wrap.
+    // Records counted, a row each.
     const h = await harness({
       root,
       open: "samples/logs/photometry-2026.csv",
       width: 140,
       height: 40,
-      config: (c) => (c.ui.relative_numbers = "off"),
     });
     const v = h.app.view!;
     h.app.moveCursor(v, { row: h.app.currentLayout(v).lines.findIndex((l) => l.src === 10), col: 2 });

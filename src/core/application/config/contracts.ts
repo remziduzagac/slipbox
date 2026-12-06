@@ -98,9 +98,6 @@ export interface Config {
     cursorline: boolean;
     /** Source line numbers in a left gutter. */
     line_numbers: boolean;
-    /** The lens's counters: in a column of its own, each row's distance from the cursor's (the cursor's 0), vim's
-     * counts read off it (`5j`, `d3k`): "lens", or "off". */
-    relative_numbers: "lens" | "source" | "both" | "off";
     /** Wrap long lines to the pane; off, notes keep their natural width and scroll sideways. */
     wrap: boolean;
     /** Cap the text column at `readable_max` columns, centred. */

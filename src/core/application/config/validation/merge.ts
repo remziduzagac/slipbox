@@ -10,6 +10,8 @@ import { LANGUAGE_FIELDS, LINTER_FIELDS, SERVER_FIELDS, TYPE_FIELDS, checkFields
 /** Settings that were, and why they aren't: said once, never an unknown key's warning. */
 const RETIRED: Record<string, string> = {
   "ui.top_bar": "the top bar is always shown",
+  "ui.relative_numbers":
+    "the lens's counters and SOURCE view's relative line numbers went with Normal mode; a count still goes before a move in READ",
   rename: "renames no longer write a note's old name into it; links reach notes by their paths",
 };
 
@@ -72,7 +74,6 @@ const ENUMS: Record<string, readonly string[]> = {
   "diagnostics.marks": ["off", "error", "warning", "info"],
   "diagnostics.severity": ["error", "warning", "info", "hint"],
   "ui.lines": ["light", "heavy"],
-  "ui.relative_numbers": ["lens", "source", "both", "off"],
   "files.show": ["auto", "notes", "renderable", "all"],
   "editor.edit_in": ["source", "lens", "live"],
   "links.style": ["auto", "markdown", "wiki"],
