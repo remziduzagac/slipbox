@@ -176,6 +176,35 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     h.frame();
     expect(lens().source.join("\n")).toContain("Para 20 with **bold**.");
   });
+  test("shift with an arrow past its rule: the lens takes the selection's lines whole, its start keeping its column", async () => {
+    const { h, v, goto } = await setup();
+    goto("Para 1 with");
+    await h.keys("space", "n", "l", "right", "right", "right", "right");
+    for (let k = 0; k < 20; k++) await h.keys("shift+down");
+    expect(h.app.cursorLine(v)).toBe(23);
+    await h.keys("Z");
+    expect(v.buf.lines().slice(0, 4)).toEqual(["# Title", "", "ParaZ 11 with **bold**.", ""]);
+  });
+  test("a page key stops at its rules, however few rows a page is (KEY-D27)", async () => {
+    const root = makeVault();
+    writeFileSync(join(root, "l.md"), note);
+    const h = await harness({ root, open: "l.md", width: 80, height: 9 });
+    const v = h.app.view!;
+    h.app.placeAtLine(v, 7);
+    await h.keys("space", "n", "l");
+    // Its lines, as its rows of markdown hold them (the label is off a window this short).
+    const span = () => {
+      const rows = h.app.currentLayout(v).lines.filter((l) => l.lens === "source");
+      return [rows[0]?.src, rows.at(-1)?.src];
+    };
+    const before = span();
+    const last = before[1]!;
+    h.app.placeAtLine(v, last); // its last line
+    for (const key of ["pagedown", "alt+pagedown"]) {
+      await h.keys(key);
+      expect([key, span(), h.app.cursorLine(v)]).toEqual([key, before, last]);
+    }
+  });
   test("i from the render (edit_in = live) opens it typing at once; esc goes back to the render, closing it", async () => {
     const { h, v, goto, lens, rows } = await setup((c) => (c.editor.edit_in = "live"));
     goto("Para 7 with");

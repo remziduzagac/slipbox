@@ -223,12 +223,12 @@ describe("review cycle 1 (TUI)", () => {
     await h.keys("shift+a", "!", "escape");
     await touch(file, "one?\n");
     h.app.watch.reloadBuffer(v.buf);
-    // Marked from the merge screen's e (GIT-D5), as (m) once marked it.
+    // Marked from the merge screen's e (GIT-D5), as (m) once marked it; typing at the conflict (KEY-D28).
     await h.keys("m", "e");
-    expect(v.buf.source).toContain("<<<<<<< yours");
+    expect([v.buf.source.includes("<<<<<<< yours"), v.insert]).toEqual([true, true]);
     await Bun.sleep(80);
     expect(readFileSync(file, "utf8")).toBe("one?\n");
-    await h.keys(":", "w", "enter");
+    await h.keys("escape", ":", "w", "enter");
     expect(readFileSync(file, "utf8")).toContain("<<<<<<< yours");
   });
 });
