@@ -33,9 +33,9 @@ windows and other panels come later (PNL-D1).
   `ctrl+k v`).
 - **The letter rule** (PNL-D4): no subgroup that stays reuses its panel's top-level letters that work from anywhere:
   `f`, `n`, `r`, `b`, `l` in `ctrl+f`; `l`, `g`, `c`, `x`, `v`, `d` in `ctrl+l`. A subgroup you pick from may reuse any
-  letter: `ctrl+l i c` is a class, the next `c` copies it. In `ctrl+k` no subgroup reuses `k`, `t`, `r` or `f`, one you
-  pick from included. Reading (`ctrl+f space`) hides the top level's `j`, `k` and `g` while you're in it; `backspace`
-  reaches them.
+  letter: `ctrl+l i c` is a class, the next `c` copies it; the subgroup the key is in decides, so one you pick from
+  inside one that stays may too. In `ctrl+k` no subgroup reuses `k`, `t`, `r` or `f`, one you pick from included.
+  Reading (`ctrl+f space`) hides the top level's `j`, `k` and `g` while you're in it; `backspace` reaches them.
 - **Keys outside the panel are ignored** (PNL-D3), each flashing one line in the message line ("find panel open: escape
   leaves"), with two exceptions: an entry's own direct key works inside its panel (`ctrl+c` in SELECT, `ctrl+shift+f` in
   FIND), and `ctrl+z` / `ctrl+y` undo and redo in every panel. `escape` leaves the whole panel, to the mode it was
@@ -51,8 +51,9 @@ windows and other panels come later (PNL-D1).
   and `backspace` takes its last digit off; no entry is a digit. In CONTENT only stepping takes one (`e e`, `s s`,
   scrolling a picture); the other entries ignore it. Elsewhere too, an entry a count means nothing to ignores it
   (PNL-T1).
-- **The list shrinks** to the chip after the first action, so the text stays in view; `?` shows it again, and hides it
-  again (PNL-D6).
+- **The list shrinks** to the chip after the first action (undo and redo too), so the text stays in view; `?` shows it
+  again, and hides it again (PNL-D6). A click on one of its entries is that key: opened from EDIT, typing and its
+  selection stay for it, as for the key pressed.
 - **A list from a subgroup that stays returns to it** (PNL-D6): a list or popup opened while you're there, by the
   subgroup's own entry or one found a level up, brings you back to it when it closes: `ctrl+k s s c`, a pick, then `s c`
   again fixes the next misspelt word; `ctrl+k e e a` comes back to `e`. A box or prompt you type into leaves the panel,
@@ -80,16 +81,16 @@ whether it edits the file, and its other keys (`also`). A panel (`PanelDef`) add
 letters that work from anywhere, whether the letter rule holds in subgroups you pick from too (CONTENT), and what a
 paste does (SELECT). The dispatch (`KeyPanel`, `src/tui/shell/input/key-panel.ts`, which Input owns), the which-key
 popup, help (`?`) and the keys manual's test (`tests/docs.test.ts`) all read it, so a letter changed is one row changed.
-A test reads every table (`tests/tui/shell/input/panel-data.test.ts`) and fails when a level binds a key twice, a key
-is a digit or one the layer keeps, an entry is under no subgroup, a subgroup that stays takes one of its panel's
-top-level letters, a row names a command missing from `COMMAND_SPECS`, or an "also" key isn't bound to the same
-command. A user's config remaps an entry by its path, in a table per panel (`[keys.find]`, `[keys.select]`,
-`[keys.content]`, PNL-D23): a path bound runs that command, keeping the entry's way; a new path is a new entry; `""`
-takes an entry out, a subgroup with what's under it; a path under no subgroup, or a key the layer keeps, is said and
-left out. The three panels' tables are empty until their tasks; PNL-T1's rules are tested on a small test panel of
-today's commands, which `f9` opens only while `SLIPBOX_TEST_PANEL` is set (the terminal check's way in, no user's).
-The chords open their panels through the keymap once their tasks bind them; another panel's chord switches from inside
-one.
+A test reads every table (`tests/tui/shell/input/panel-data.test.ts`) and fails when a level binds a key twice, a key is
+a digit or one the layer keeps (`ctrl+[` among them, as `escape`), an entry is under no subgroup, a subgroup that stays
+takes one of its panel's top-level letters, a row names a command missing from `COMMAND_SPECS`, or an "also" key isn't
+bound to the same command. A user's config remaps an entry by its path, in a table per panel (`[keys.find]`,
+`[keys.select]`, `[keys.content]`, PNL-D23): a path bound runs that command, keeping the entry's way; a new path is a
+new entry; `""` takes an entry out, a subgroup with what's under it; a path under no subgroup, a key the layer keeps, or
+an entry breaking the letter rule is said and left out. The three panels' tables are empty until their tasks; PNL-T1's
+rules are tested on a small test panel of today's commands, which `f9` opens only while `SLIPBOX_TEST_PANEL` is set (the
+terminal check's way in, no user's). The chords open their panels through the keymap once their tasks bind them; another
+panel's chord switches from inside one.
 
 ### `ctrl+f`: find and go
 

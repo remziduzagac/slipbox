@@ -7,6 +7,8 @@ import type { Session } from "../session.ts";
 
 /** The cursor's line on the status line (`L12:1`). */
 const lineOf = (s: Session) => Number(/ L(\d+):/.exec(s.statusLine())?.[1] ?? 0);
+/** How many times the command `id` has run (the trace's commands). */
+const ran = (s: Session, id: string) => s.commands().filter((c) => c === id).length;
 
 export const KEY_PANELS: Check[] = [
   {
@@ -28,11 +30,12 @@ export const KEY_PANELS: Check[] = [
       await s.until(() => lineOf(s) > start, undefined, "j moving down");
       await s.notSee("f9 › test");
       await s.status(/^ RENDER [│|] TEST /);
-      const at = lineOf(s);
+      // A count: the entry run five times, not once.
+      const downs = ran(s, "cursor.down");
       await s.keys("5");
       await s.status(/^ RENDER [│|] TEST +5 /);
       await s.keys("j");
-      await s.until(() => lineOf(s) > at, undefined, "5 j moving down");
+      await s.until(() => ran(s, "cursor.down") - downs === 5, undefined, "5 j running j five times");
       await s.keys("?");
       await s.see("f9 › test");
       // A subgroup: its level in the title, the hint saying the top keys still work.

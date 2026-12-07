@@ -126,10 +126,12 @@ export class Mouse {
   }
 
   /** The window typed in, when a click is on its text (nothing of the chrome's over it) or its header's view buttons:
-   *  typing goes on there. */
+   *  typing goes on there. And on an entry of a which-key panel's list (PNL-T1), which is that key: as pressing it,
+   *  typing and its selection kept for the entry. */
   private typingKept(ev: { x: number; y: number }, g: Geometry, hot: string | null): View | null {
     const v = this.app.region === "content" ? this.app.view : null;
     if (!v?.insert) return null;
+    if (hot?.startsWith("wk:") && this.app.input.panel.active) return v;
     if (hot?.startsWith("mode:"))
       return !this.app.floating && this.app.tab?.views[Number(hot.split(":")[1])] === v ? v : null;
     return !hot && g.panes.some((p) => p.view === v && inRect(p, ev.x, ev.y)) ? v : null;
