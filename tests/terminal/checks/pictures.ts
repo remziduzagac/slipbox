@@ -322,14 +322,16 @@ export const PICTURES: Check[] = [
       await click(s, fitted.x + 3, fitted.y + 2);
       await s.message(/own size/);
       await drawn(s, (p) => p.rows.length > fitted.rows.length, "at its own size");
-      // The lens open on the paragraph below it; z p says a click does it there; the wheel sideways over the picture,
-      // to the window's end.
+      // The lens open on the paragraph below it; the palette's picture size says a click does it there (z p types in
+      // the lens); the wheel sideways over the picture, to the window's end.
       // (Below the picture: the lens grows downward first, and the picture above stays drawn.)
       await s.keys("/");
       await s.type("When you have no signal");
       await s.keys("enter", "escape");
       await leader(s, "n", "l");
-      await s.keys("z", "p");
+      await s.keys("f1");
+      await s.type("Picture at its own size");
+      await s.keys("enter");
       await s.message(/lens open/);
       const shown = await drawn(s, (p) => p.rows.length > 0, "the picture still drawn above the lens");
       // A notch at a time: the window may go on past it (the lens's own rows can be wider).
