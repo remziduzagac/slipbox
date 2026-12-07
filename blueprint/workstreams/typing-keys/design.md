@@ -6,7 +6,7 @@ cited in each. A task writes its text here as it does the work; the root's files
 it reopens). Command ids and keys are the design; file, type and field names, the setting's name and the messages'
 wording are proposals, the tasks' to settle. The lens's counters, left **Open** before, are settled (KEY-D15); the
 points the views and modes left open were answered on 2026-12-06 (KEY-D23 to KEY-D26, and the notes under KEY-D15,
-KEY-D16 and KEY-D19), and KEY-T7's review's on 2026-12-07 (KEY-D27). A link in the text points from here to the root's
+KEY-D16 and KEY-D19), and KEY-T7's on 2026-12-07 (KEY-D27, KEY-D28). A link in the text points from here to the root's
 file; consolidation writes it relative to design/.
 
 ## The keys after this workstream
@@ -171,6 +171,12 @@ step goes by. A command that ends typing's undo step (its own `endStep`: moving,
 marks) leaves typing in a new one, as `ctrl+z` does (`settleTyping`): what's typed after it is one step, the command's
 before it; `App.run` closes typing's step before any command, so a command is a step apart from the typing around it
 (KEY-D26).
+
+**The shell filter** (`:{range}!cmd`, `!` on a selection; design/tui.md § Commands run by your shell) acts in the view
+and the mode it's run from, never going into EDIT (KEY-D28): from READ, in either view, its lines change in place, the
+note shown as the view shows it, the cursor on the first, and `u` undoes it; from EDIT typing goes on after it. Run from
+RENDER it no longer switches the window by `edit_in`. The merge screen's `e`, for settling a conflict by hand, opens
+the lens typing (`edit_in`'s view), as before.
 
 **Typing's keys in detail** (KEY-T1). With nothing selected, `ctrl+c` copies the line with its break and `ctrl+x` cuts
 it (a last line without a break takes the break before it instead), the cursor on the line that takes its place, or on

@@ -3,10 +3,10 @@
 Settled with the maintainer on 2026-12-01, item by item, each with a recommendation and its alternatives; KEY-D14 on
 2026-12-02, from KEY-T4's research; KEY-D15 and KEY-D16 on 2026-12-04, for KEY-T7; KEY-D17 to KEY-D22 on 2026-12-06, the
 maintainer's model of views and modes, which KEY-T7 builds; KEY-D23 to KEY-D26 the same day, the maintainer's answers to
-the design's open points for KEY-T7, each the recommended one; KEY-D27 on 2026-12-07, an answer to KEY-T7's review.
-Each says what was chosen, what was offered beside it,
-and why; the design settles what they leave to it. An entry is never rewritten; a dated note goes under it
-(blueprint/README.md § How things are recorded).
+the design's open points for KEY-T7, each the recommended one; KEY-D27 and KEY-D28 on 2026-12-07, the maintainer's
+answers to KEY-T7's open points. Each says what was chosen, what was offered beside it, and why; the design settles what
+they leave to it. An entry is never rewritten; a dated note goes under it (blueprint/README.md § How things are
+recorded).
 
 ## KEY-D1: Two phases; this is the first (2026-12-01)
 
@@ -478,3 +478,18 @@ before Normal mode went.
 
 **Changes:** of the root's design, "In insert mode the arrows stop at its rules" (design/tui.md § The lens: live
 preview, Moving while it's open).
+
+## KEY-D28: The shell filter stays in READ; the merge screen's `e` opens the lens typing (2026-12-07)
+
+**Decision:** The shell filter (`:{range}!cmd`, `!` on a selection) acts in the view and the mode it's run from: run
+from READ it stays in READ, in either view, so from RENDER · READ the note shows the result rendered and `u` undoes it,
+as SOURCE · READ already did; from EDIT typing goes on after it. The merge screen's `e`, for settling a conflict by
+hand, keeps opening the lens typing.
+
+**Why:** The maintainer's answer to KEY-T7's open point: run from RENDER the filter opened the lens, which now always
+types (KEY-D19), so a `u` right after it typed "u".
+
+**Not chosen:** the filter switching a rendered note to the editing view by `edit_in`, as KEY-T7 built it.
+
+**Changes:** none of the root's design, which doesn't say where a filter runs (design/tui.md § Commands run by your
+shell).

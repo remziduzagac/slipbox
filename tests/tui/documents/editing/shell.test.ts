@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import type { ListOverlay } from "../../../../src/tui/app/runtime/app.ts";
 import { placeIn } from "../../../../src/tui/documents/editing/shellrun.ts";
+import { viewMode } from "../../../../src/tui/shell/input/modes.ts";
 import { makeSandbox, makeVault, harness, type Harness } from "../../../tui-harness.ts";
 
 // The model harness applies the file-local timeout and sandbox policy.
@@ -106,6 +107,9 @@ describe("commands run by your shell (25.7)", () => {
     expect(h.app.messages.at(-1)?.text).toBe("3 lines through sort");
     await h.keys("u");
     expect(h.app.view!.buf.source).toBe("pear\napple\nfig\n");
+    // In SOURCE view, where `.` is the cursor's line (in the render, the lines its row draws: here the paragraph's).
+    await h.keys("ctrl+k");
+    expect(viewMode(h.app.view!)).toBe("source");
     await h.app.run("cursor.goto_line 2");
     await ex(h, ".!tr a-z A-Z");
     expect(h.app.view!.buf.source).toBe("pear\nAPPLE\nfig\n");
@@ -140,6 +144,31 @@ describe("commands run by your shell (25.7)", () => {
     // A line past the end: said.
     await ex(h, "9!sort");
     expect(h.app.messages.at(-1)?.text).toBe("line 9 isn't in the note (it has 3)");
+  });
+
+  test("from RENDER · READ a filter stays there, its result rendered, u undoing it (KEY-D28); in the lens typing goes on", async () => {
+    const root = vault({ "r.md": "# Fruit\n\n- pear\n- apple\n- fig\n" });
+    const h = await harness({ root, open: "r.md", width: 120, height: 30, config: (c) => (c.editor.edit_in = "lens") });
+    const v = h.app.view!;
+    const mode = () => [viewMode(v), v.insert ?? false];
+    const items = () =>
+      h
+        .frame()
+        .match(/• (pear|apple|fig)/g)
+        ?.join(" ");
+    expect(mode()).toEqual(["rendered", false]);
+    await ex(h, "3,5!sort");
+    expect([...mode(), v.buf.source]).toEqual(["rendered", false, "# Fruit\n\n- apple\n- fig\n- pear\n"]);
+    expect(items()).toBe("• apple • fig • pear"); // rendered
+    await h.keys("u");
+    expect([...mode(), v.buf.source]).toEqual(["rendered", false, "# Fruit\n\n- pear\n- apple\n- fig\n"]);
+    // In the lens (RENDER · EDIT) it's typing's: run from the palette, typing goes on after it.
+    await h.app.run("cursor.goto_line 3");
+    await h.keys("i");
+    expect(mode()).toEqual(["live", true]);
+    await h.app.run("shell.filter 3,5!sort");
+    expect(await until(() => h.app.shellJob === null)).toBe(true);
+    expect([...mode(), v.buf.source]).toEqual(["live", true, "# Fruit\n\n- apple\n- fig\n- pear\n"]);
   });
 
   test("one at a time: another refused while it runs; shell.stop ends it; a text changed meanwhile isn't overwritten", async () => {
