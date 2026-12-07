@@ -175,8 +175,8 @@ before it; `App.run` closes typing's step before any command, so a command is a 
 **The shell filter** (`:{range}!cmd`, `!` on a selection; design/tui.md § Commands run by your shell) acts in the view
 and the mode it's run from, never going into EDIT (KEY-D28): from READ, in either view, its lines change in place, the
 note shown as the view shows it, the cursor on the first, and `u` undoes it; from EDIT typing goes on after it. Run from
-RENDER it no longer switches the window by `edit_in`. The merge screen's `e`, for settling a conflict by hand, opens
-the lens typing (`edit_in`'s view), as before.
+RENDER it no longer switches the window by `edit_in`. The merge screen's `e`, for settling a conflict by hand, goes into
+EDIT at the conflict: from RENDER the lens typing (`edit_in`'s view), as before; in SOURCE view, typing starts there.
 
 **Typing's keys in detail** (KEY-T1). With nothing selected, `ctrl+c` copies the line with its break and `ctrl+x` cuts
 it (a last line without a break takes the break before it instead), the cursor on the line that takes its place, or on
@@ -252,9 +252,10 @@ lens open on the new note's cursor block, goes.
 other Normal-mode edits in the paragraph go with Normal mode. A change from elsewhere, read in as a reload (an agent's
 write), reopens it on the cursor's block at its opening size, though typing goes on: it no longer waits for typing to
 stop, since the lens always types. Moving while it's open: the lens always types; an arrow past its rule goes to the
-line beyond, the lens sliding on to its block, typing on, as `j` and `k` did (KEY-D27); the page keys stop at its rules;
-a jump (a search, the outline, `ctrl+home` / `ctrl+end`, a click, `cursor.goto_line`) moves it, the rest of that
-paragraph as now.
+line beyond, the lens sliding on to its block, typing on, as `j` and `k` did (KEY-D27); with `shift`, selecting, the
+lens takes the selection's lines whole, as for a selection carried into it; a line no block holds (a JSON file's root
+brace) stops the arrow, as the note's ends do; the page keys stop at its rules; a jump (a search, the outline,
+`ctrl+home` / `ctrl+end`, a click, `cursor.goto_line`) moves it, the rest of that paragraph as now.
 
 **Its mode** becomes **its look** (KEY-D19): the lens is always typing, so it always looks as typing does today: the top
 rule's label `editing · lines 8–13`, its rules and label in `lens_edit`, its rows tinted `lens_band_edit`. The viewing

@@ -8,7 +8,7 @@ import { autoPair, matchBracket } from "../../../../core/documents/editing/brack
 import { deleteTypedSelection, typedSelection } from "./selection.ts";
 import { wrapSelectionTyped } from "../surround.ts";
 import { insertText, nextBoundary, prevBoundary } from "./text.ts";
-import { lineOf, lineText, offsetOf, placeAt } from "./position.ts";
+import { lineOf, lineText, offsetAtPos, offsetOf, placeAt } from "./position.ts";
 import { stopInsert } from "./lifecycle.ts";
 import { newline } from "./newline.ts";
 import {
@@ -275,14 +275,15 @@ export function wordFrom(text: string, at: number, dir: -1 | 1): number {
 
 /**
  * Up to `n` rows up or down while typing (wrapped rows count), at the goal column, past a row's end allowed — only onto
- * rows of text. An arrow past the lens's rule slides the lens on (KEY-D27); a page stops at the rule. The rows it went.
+ * rows of text. An arrow (`arrow`) past the lens's rule slides the lens on (KEY-D27); a page stops at the rule, however
+ * few rows it is. The rows it went.
  */
-function rowsWhileTyping(app: App, view: View, n: number): number {
+function rowsWhileTyping(app: App, view: View, n: number, arrow = false): number {
   const layout = app.currentLayout(view);
   const step = n < 0 ? -1 : 1;
   let row = view.cur.row;
   for (let k = 0; k < Math.abs(n) && layout.lines[row + step]?.srcMap; k++) row += step;
-  if (row === view.cur.row && view.live && Math.abs(n) === 1 && layout.lines[row + step]?.lens)
+  if (row === view.cur.row && arrow && view.live && layout.lines[row + step]?.lens)
     return slideWhileTyping(app, view, step);
   if (row === view.cur.row) return 0;
   const went = row - view.cur.row;
@@ -295,12 +296,26 @@ function rowsWhileTyping(app: App, view: View, n: number): number {
 function slideWhileTyping(app: App, view: View, step: -1 | 1): number {
   const starts = view.buf.lineStarts();
   const last = view.buf.source.endsWith("\n") ? starts.length - 1 : starts.length;
-  const line = lineOf(view, offsetOf(app, view)) + step;
+  const at = offsetOf(app, view);
+  const line = lineOf(view, at) + step;
   if (line < 1 || line > last) return 0;
-  // Its start going down, its end going up: the row of it the arrow reaches when it wraps.
   const goal = view.goal;
+  // Selecting (`shift` with the arrow): the lens takes the selection's lines whole, as for a selection carried into it
+  // (KEY-D10), so its other end keeps its column instead of falling back to a rendered row's line start.
+  if (view.sel) {
+    const from = lineOf(view, offsetAtPos(app, view, view.sel.anchor));
+    view.lensRange = [Math.min(from, line), Math.max(from, line)];
+  }
+  // Its start going down, its end going up: the row of it the arrow reaches when it wraps.
   placeAt(app, view, starts[line - 1]! + (step > 0 ? 0 : lineText(view, line).length), true);
   view.goal = goal;
+  // A line the lens can't hold (a JSON file's opening brace, which no card draws): nothing beyond the rule, as at the
+  // note's ends.
+  if (lineOf(view, offsetOf(app, view)) !== line) {
+    placeAt(app, view, at, true);
+    view.goal = goal;
+    return 0;
+  }
   toGoal(app, view, app.currentLayout(view), view.cur.row);
   return step;
 }
@@ -464,7 +479,7 @@ function insertKeyNow(app: App, view: View, key: string): void {
     }
     case "up":
     case "down":
-      return void rowsWhileTyping(app, view, key === "up" ? -1 : 1);
+      return void rowsWhileTyping(app, view, key === "up" ? -1 : 1, true);
   }
   if (typed !== null && app.config.editor.auto_pairs && typed.length === 1) {
     // A pair closed as it's typed (25.3): its other half after the cursor, or one already there stepped over.

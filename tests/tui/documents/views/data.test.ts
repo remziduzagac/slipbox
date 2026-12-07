@@ -100,7 +100,7 @@ describe("YAML and JSON as a tree (16.12)", () => {
     h.app.moveCursor(v, { row: h.app.currentLayout(v).lines.findIndex((x) => x.src === 4), col: 0 });
     await h.keys("space", "n", "l");
     expect(lens()).toBe("4–6"); // health, with path and probe
-    h.app.placeAtLine(v, 7); // a jump: typing's arrows stop at its rules
+    h.app.placeAtLine(v, 7); // a jump
     expect(lens()).toBe("7"); // the second container
     await h.keys("escape");
     await h.app.run("file.open api.json");

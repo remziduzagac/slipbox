@@ -880,7 +880,7 @@ leaves it, committing nothing.
 | --- | --- |
 | `o` / `t` | take yours / theirs |
 | `b` / `shift+b` | take both, yours first / theirs first |
-| `e` | the result in the file, the lens on this conflict, to settle by hand |
+| `e` | the result in the file, typing at this conflict (the lens, or SOURCE view), to settle by hand |
 | `a` | the conflict, its base and the lines around it, into the scratch for the agent |
 | `n` / `p` | the next / previous conflict |
 | `w` | save the file, once every conflict is settled (`ctrl+s` and `:w` too) |

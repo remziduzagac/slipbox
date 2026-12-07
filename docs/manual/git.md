@@ -456,7 +456,7 @@ haven't.
 | `t` | Takes theirs |
 | `b` | Takes both, yours first |
 | `shift+b` | Takes both, theirs first |
-| `e` | Puts the result in the file, and opens it in the lens at this conflict, to settle by hand |
+| `e` | Puts the result in the file, and starts typing at this conflict to settle it: in the lens, or in SOURCE view |
 | `a` | Asks for a note, and adds the conflict to the scratch for the agent, with its base and the lines around it |
 | `n` / `p` | Goes to the next / previous conflict |
 | `tab` | Draws a note's sides as their lines, or as their blocks again |
