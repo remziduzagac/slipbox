@@ -72,8 +72,8 @@ export const SHELL_AND_CONTEXT: Check[] = [
       await s.message("4 lines through sort -r", 5000);
       await s.until(() => above("Lena: update", "Tomasz: book"), 3000, "the lines sorted");
       s.expect(!s.read(MEETING).includes("- [x] Lena: update the visitor leaflet\n- [ ] Tomasz"), "nothing written");
-      // One undo step brings them back.
-      await s.keys("u");
+      // One undo step brings them back. The filter opened the lens, which types (KEY-D17): READ first, for u.
+      await s.keys("escape", "u");
       await s.until(() => above("Tomasz: book", "Lena: update"), 3000, "the order back with one u");
       // Two lines picked in visual mode, ! asks the command for them.
       await s.ex("17");
