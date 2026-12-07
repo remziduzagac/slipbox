@@ -146,26 +146,31 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
       expect(h.app.currentLayout(v).lines[v.cur.row]!.decor).toBeFalsy();
     }
   });
-  test("typing's arrows stop at its rules; the cursor placed past its edge brings the next block in, the lens keeping its place on screen", async () => {
+  test("typing's arrows past its rules slide it on, a line a press, typing on; the lens keeping its place on screen", async () => {
     const { h, v, goto, lens } = await setup();
     goto("Para 3 with");
-    await h.keys("space", "n", "l");
+    await h.keys("space", "n", "l", "right", "right", "right", "right");
     h.frame();
     const screen = lens().top - v.top;
     const before = lens();
     for (let k = 0; k < 12; k++) await h.keys("down");
     h.frame();
-    expect(lens()).toEqual(before); // the arrows stop at its rules
-    expect(v.cur.row).toBe(before.bottom - 1);
-    // Placed past its last line (a search, the outline, a jump): the next block in.
-    h.app.placeAtLine(v, h.app.cursorLine(v) + 2);
-    h.frame();
     const l = lens();
+    // Past its last line, a line a press: the blocks it reaches come in (KEY-D27), still typing.
+    expect([h.app.cursorLine(v), v.live, v.insert]).toEqual([19, true, true]);
+    expect(l.source).toContain("Para 9 with **bold**.");
     expect(v.cur.row).toBeGreaterThan(l.top);
     expect(v.cur.row).toBeLessThan(l.bottom);
     expect(l.top - v.top).toBe(screen); // the page moved under it
     expect(l.source.length).toBeGreaterThanOrEqual(before.source.length);
     expect(l.source.length).toBeLessThanOrEqual(Math.floor(v.height * 0.5) + 2); // the maximum
+    await h.keys("x");
+    expect(v.buf.lines()[18]).toBe("Parax 9 with **bold**."); // at the column it kept
+    // And back up past its first line.
+    for (let k = 0; k < 12; k++) await h.keys("up");
+    h.frame();
+    expect([h.app.cursorLine(v), v.insert]).toEqual([7, true]);
+    expect(lens().source).toContain("Para 3 with **bold**.");
     // A jump: the lens goes to where the cursor lands.
     await h.keys("ctrl+end");
     h.frame();
@@ -248,12 +253,12 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     };
     expect(await open(11)).toBe("9–14"); // in a subsection: it, heading to its end
     expect(await open(7)).toBe("5–18"); // in a section's own text: the section, its subsections with it
-    // Past its edge: the next section, whole.
+    // Past its edge: the next section, whole, an arrow past its rule sliding it on (KEY-D27); and back.
     await open(13);
     await h.keys("down", "down");
-    expect(lens()).toBe("9–14"); // typing's arrows stop at its rules
-    h.app.placeAtLine(v, 15);
-    expect(lens()).toBe("15–18");
+    expect([lens(), h.app.cursorLine(v), v.insert]).toEqual(["15–18", 15, true]);
+    await h.keys("up");
+    expect([lens(), h.app.cursorLine(v), v.insert]).toEqual(["9–14", 14, true]);
     // A section too tall for the lens's most (lens_max): its blocks, as before — the cursor's and its neighbours.
     const tall = await open(25);
     const [from, to] = tall.split("–").map(Number);

@@ -140,7 +140,8 @@ renders again, in READ.
 - The lens keeps its place on the screen, and the page scrolls under it.
 - A click in the rendered text outside the lens moves the lens there.
 - The mouse wheel scrolls the page, and the lens rides with its text.
-- The arrow keys stop at its rules.
+- An arrow key past its top or bottom rule takes you to the line beyond, and the lens moves on with you. You keep
+  typing. The page keys stop at its rules.
 
 **Its size.** The lens opens on the section the cursor is in: the heading and everything under it. A horizontal rule
 (`---`) divides a note too: what lies between two rules, or between a rule and a heading, is a part of its own, like

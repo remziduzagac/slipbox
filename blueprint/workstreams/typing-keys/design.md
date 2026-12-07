@@ -6,8 +6,8 @@ cited in each. A task writes its text here as it does the work; the root's files
 it reopens). Command ids and keys are the design; file, type and field names, the setting's name and the messages'
 wording are proposals, the tasks' to settle. The lens's counters, left **Open** before, are settled (KEY-D15); the
 points the views and modes left open were answered on 2026-12-06 (KEY-D23 to KEY-D26, and the notes under KEY-D15,
-KEY-D16 and KEY-D19). A link in the text points from here to the root's file; consolidation writes it relative to
-design/.
+KEY-D16 and KEY-D19), and KEY-T7's review's on 2026-12-07 (KEY-D27). A link in the text points from here to the root's
+file; consolidation writes it relative to design/.
 
 ## The keys after this workstream
 
@@ -245,9 +245,10 @@ lens open on the new note's cursor block, goes.
 **Its edits and its moves:** an edit inside it (typing, a palette command) keeps its lines as now; `dd`, `cgn` and the
 other Normal-mode edits in the paragraph go with Normal mode. A change from elsewhere, read in as a reload (an agent's
 write), reopens it on the cursor's block at its opening size, though typing goes on: it no longer waits for typing to
-stop, since the lens always types. Moving while it's open: the lens always types, so the arrows stop at its rules, as
-insert mode's did; a jump (a search, the outline, `ctrl+home` / `ctrl+end`, a click, `cursor.goto_line`) moves it, the
-rest of that paragraph as now.
+stop, since the lens always types. Moving while it's open: the lens always types; an arrow past its rule goes to the
+line beyond, the lens sliding on to its block, typing on, as `j` and `k` did (KEY-D27); the page keys stop at its rules;
+a jump (a search, the outline, `ctrl+home` / `ctrl+end`, a click, `cursor.goto_line`) moves it, the rest of that
+paragraph as now.
 
 **Its mode** becomes **its look** (KEY-D19): the lens is always typing, so it always looks as typing does today: the top
 rule's label `editing · lines 8–13`, its rules and label in `lens_edit`, its rows tinted `lens_band_edit`. The viewing

@@ -3,7 +3,8 @@
 Settled with the maintainer on 2026-12-01, item by item, each with a recommendation and its alternatives; KEY-D14 on
 2026-12-02, from KEY-T4's research; KEY-D15 and KEY-D16 on 2026-12-04, for KEY-T7; KEY-D17 to KEY-D22 on 2026-12-06, the
 maintainer's model of views and modes, which KEY-T7 builds; KEY-D23 to KEY-D26 the same day, the maintainer's answers to
-the design's open points for KEY-T7, each the recommended one. Each says what was chosen, what was offered beside it,
+the design's open points for KEY-T7, each the recommended one; KEY-D27 on 2026-12-07, an answer to KEY-T7's review.
+Each says what was chosen, what was offered beside it,
 and why; the design settles what they leave to it. An entry is never rewritten; a dated note goes under it
 (blueprint/README.md § How things are recorded).
 
@@ -462,3 +463,18 @@ preview), which keeps the lens open on the new note's cursor block.
 after it one new step, and toggling case never ending typing's step.
 
 **Changes:** of the root's design, an undo step as an insert session (design/tui.md § Editing).
+
+## KEY-D27: An arrow past the lens's rule slides it on, typing on (2026-12-07)
+
+**Decision:** In the lens, which always types (KEY-D19), `up` past its top rule or `down` past its bottom rule moves the
+cursor to the line beyond, and the lens slides on to that line's block, as it follows the cursor everywhere; typing goes
+on. A line a press, at the column the arrows keep. The page keys still stop at its rules.
+
+**Why:** The maintainer's answer to KEY-T7's open point: built as the root's design has it ("in insert mode the arrows
+stop at its rules"), the lens couldn't be left by an arrow, only by a jump, a click or `escape`; `j` and `k` slid it on
+before Normal mode went.
+
+**Not chosen:** the arrows stopping at its rules, as KEY-T7 built them and insert mode's did.
+
+**Changes:** of the root's design, "In insert mode the arrows stop at its rules" (design/tui.md § The lens: live
+preview, Moving while it's open).
