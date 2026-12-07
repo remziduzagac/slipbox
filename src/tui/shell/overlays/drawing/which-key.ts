@@ -12,7 +12,8 @@ import { truncate, stringWidth } from "../../../../core/foundation/text/width.ts
  * The which-key popup, framed like the other popups: a bordered box on the overlay background
  * with the pending keys as its title, the hint in the bottom border, and the same margin. Inside,
  * `key → name` entries in up to three columns (each sized to its own entries), explanations
- * underneath. It sits centred just above the bottom of the content area.
+ * underneath. It sits centred just above the bottom of the content area. A which-key panel's (PNL-T1) has its border
+ * in the panel's role, the chord and the level as its title (`ctrl+f › g › go to`), and the panel's hint.
  */
 export function drawWhichKey(app: App, c: Canvas, top: number, bottom: number, geo: Geometry): void {
   const theme = app.theme;
@@ -76,17 +77,25 @@ export function drawWhichKey(app: App, c: Canvas, top: number, bottom: number, g
   const h = Math.max(3, Math.min(room, rows * entryH + 2 + 2 * pad));
   // The pending keys and their group's name; a top-level prefix's explanation too, which no popup above it shows
   // (DF-D31): the box as wide as it needs, as far as the screen allows.
+  const panel = app.input.panel.active && !app.pending.length ? app.input.panel : null;
   const name = app.input.groupName(app.pending);
-  const said = name ? app.input.groupExplanation(app.pending) : "";
-  const title = app.pending.length
-    ? ` ${shownKey(app.pending.join(" "))} ›${name ? ` ${name}${said ? `: ${said}` : ""}` : ""} `
-    : ` ${name} `;
+  const said = name && !panel ? app.input.groupExplanation(app.pending) : "";
+  const title = panel
+    ? panel.title(shownKey)
+    : app.pending.length
+      ? ` ${shownKey(app.pending.join(" "))} ›${name ? ` ${name}${said ? `: ${said}` : ""}` : ""} `
+      : ` ${name} `;
   const fit = Math.min(maxW, Math.max(plan.total, 40));
-  const w = said ? Math.max(fit, Math.min(c.width - 8, stringWidth(title) + 6)) : fit;
+  // A panel's as wide as its hint, which says what still works (PNL-T1), as far as the screen allows.
+  const least = said ? stringWidth(title) + 6 : panel ? stringWidth(panel.hint()) + 6 : 0;
+  const w = Math.max(fit, Math.min(c.width - 8, least));
   const x0 = Math.floor((c.width - w) / 2);
   const y0 = bottom - 1 - h;
   const bg = roleStyle(theme, "overlay", null);
-  const border = roleStyle(theme, "overlay_border", null);
+  // A panel's border in its colour: its role's background, as the chip has it, else its foreground.
+  const own = panel?.def ? roleStyle(theme, panel.def.role, null) : null;
+  const frame = roleStyle(theme, "overlay_border", null);
+  const border = own ? { ...frame, fg: own.bg ?? own.fg } : frame;
   const dim = roleStyle(theme, "overlay_dim", null);
   const desc = { ...dim, bg: bg.bg };
   c.fill(x0 - 2, y0 - 1, w + 4, h + 2, bg.bg);
@@ -105,7 +114,7 @@ export function drawWhichKey(app: App, c: Canvas, top: number, bottom: number, g
   // out when the box is too narrow for it.
   const visibleRows = Math.floor((h - 2 - 2 * pad) / entryH);
   const hiddenCount = entries.filter((_, i) => i % rows >= visibleRows).length;
-  const hintText = `${hiddenCount ? `+${hiddenCount} more · ` : ""}${app.pending.length ? "backspace up · esc cancel" : "keys repeat · any other key leaves"}`;
+  const hintText = `${hiddenCount ? `+${hiddenCount} more · ` : ""}${panel ? panel.hint() : app.pending.length ? "backspace up · esc cancel" : "keys repeat · any other key leaves"}`;
   // Too narrow for the hint: the count alone, which must not be lost with it.
   const countOnly = hiddenCount ? `+${hiddenCount} more` : "";
   const hint =

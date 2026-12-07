@@ -24,11 +24,13 @@ windows and other panels come later (PNL-D1).
   and the cursor entries that place every cursor at once. Every copy leaves, in every panel, `ctrl+l y`'s included.
 - **Every entry works while it's open**, not just the one pressed first.
 - **Levels** (PNL-D4): a key is looked up in the level you're in, then in each level above it. After `ctrl+f g h`, `h`
-  steps headings again, `n` is the top level's next match and `v` goes into history. A subgroup's letter shadows the
-  top level's while you're in it; `backspace` goes up a level, and does nothing at the top.
+  steps headings again, `n` is the top level's next match and `v` goes into history. A subgroup's letter shadows the top
+  level's while you're in it; `backspace` goes up a level, and does nothing at the top. Going into a subgroup shows its
+  list.
 - **A subgroup you pick from goes back to the top after the pick** (`ctrl+l i`, `ctrl+f p`, `ctrl+f k`): `ctrl+l i w c`
-  selects the word, then copies it. A subgroup whose actions repeat stays where it is (`ctrl+f g`, history, reading,
-  `ctrl+l t`, `ctrl+l m`, `ctrl+k e`, `ctrl+k s`, `ctrl+k v`).
+  selects the word, then copies it. One inside a subgroup that stays goes back to that subgroup. A subgroup whose
+  actions repeat stays where it is (`ctrl+f g`, history, reading, `ctrl+l t`, `ctrl+l m`, `ctrl+k e`, `ctrl+k s`,
+  `ctrl+k v`).
 - **The letter rule** (PNL-D4): no subgroup that stays reuses its panel's top-level letters that work from anywhere:
   `f`, `n`, `r`, `b`, `l` in `ctrl+f`; `l`, `g`, `c`, `x`, `v`, `d` in `ctrl+l`. A subgroup you pick from may reuse any
   letter: `ctrl+l i c` is a class, the next `c` copies it. In `ctrl+k` no subgroup reuses `k`, `t`, `r` or `f`, one you
@@ -37,25 +39,30 @@ windows and other panels come later (PNL-D1).
 - **Keys outside the panel are ignored** (PNL-D3), each flashing one line in the message line ("find panel open: escape
   leaves"), with two exceptions: an entry's own direct key works inside its panel (`ctrl+c` in SELECT, `ctrl+shift+f` in
   FIND), and `ctrl+z` / `ctrl+y` undo and redo in every panel. `escape` leaves the whole panel, to the mode it was
-  opened from, READ or EDIT (PNL-D18). A paste while a panel is open: SELECT pastes as `v` does, then leaves; FIND and
-  CONTENT ignore it, with the panel's line (PNL-D18).
+  opened from, READ or EDIT (PNL-D18). An entry that closes the panel leaves the mode as it left it: a copy opened from
+  READ stays in READ, SELECT's paste is in EDIT. A paste while a panel is open: SELECT pastes as `v` does, then leaves;
+  FIND and CONTENT ignore it, with the panel's line (PNL-D18).
 - **Switching carries the work** (PNL-D5): another panel's chord switches to that panel, keeping the cursors and the
   selection; `escape` then goes to the mode the first panel was opened from, not back (PNL-D18). From FIND to SELECT,
   the match you're on is the selection and `m n` / `m f` follow the search; from SELECT to FIND, `ctrl+f i` finds inside
   the selection.
-- **Counts** (PNL-D5): digits before an entry repeat it, or give it its number: `ctrl+l 5 l` selects five rows,
-  `ctrl+f 3 n` goes three matches on, `ctrl+f 42 l` goes to line 42 without the box. The chip shows the number as it's
-  typed; no entry is a digit. In CONTENT only stepping takes one (`e e`, `s s`, scrolling a picture); the other entries
-  ignore it. Elsewhere, an entry ignoring a count that means nothing to it is a proposal, for PNL-T1.
-- **The list shrinks** to the chip after the first action, so the text stays in view; `?` shows it again (PNL-D6).
+- **Counts** (PNL-D5): digits before an entry repeat it, or give it its number: `ctrl+l 5 l` selects five rows, `ctrl+f
+  3 n` goes three matches on, `ctrl+f 42 l` goes to line 42 without the box. The chip shows the number as it's typed,
+  and `backspace` takes its last digit off; no entry is a digit. In CONTENT only stepping takes one (`e e`, `s s`,
+  scrolling a picture); the other entries ignore it. Elsewhere too, an entry a count means nothing to ignores it
+  (PNL-T1).
+- **The list shrinks** to the chip after the first action, so the text stays in view; `?` shows it again, and hides it
+  again (PNL-D6).
 - **A list from a subgroup that stays returns to it** (PNL-D6): a list or popup opened while you're there, by the
-  subgroup's own entry or one found a level up, brings you back to it when it closes: `ctrl+k s s c`, a pick, then
-  `s c` again fixes the next misspelt word; `ctrl+k e e a` comes back to `e`. A box or prompt you type into leaves the
-  panel, and so does `escape` in the list.
+  subgroup's own entry or one found a level up, brings you back to it when it closes: `ctrl+k s s c`, a pick, then `s c`
+  again fixes the next misspelt word; `ctrl+k e e a` comes back to `e`. A box or prompt you type into leaves the panel,
+  and so does `escape` in the list, to the mode the panel was opened from. A list opened anywhere else leaves it.
 - **Which window** (PNL-D7): with a side pane focused, a panel acts on the note's window and focus moves there; in an
   editing floating window (the scratch, the properties editor) it acts on that window; a read-only popup (hover, the
-  problem window, a peek) closes, and the panel acts on the note beneath. Today commands act on the floating window
-  while one is open (`src/tui/app/runtime/app.ts:436-440`), whatever has focus.
+  problem window, a peek) closes, and the panel acts on the note beneath. The rule holds at each entry, not only as the
+  panel opens: a popup an entry showed closes at the next. The other floating windows (a diff, a review, the merge
+  screen, a commit message, a report) are acted on as the scratch is. Commands act on the floating window while one is
+  open (`src/tui/app/runtime/app.ts:436-440`), whatever has focus.
 - **Editing entries refuse a read-only, deleted or non-UTF-8 file first** (PNL-D7), with the reason, in every panel,
   before any box or prompt opens. Note edits already do (`applyNoteEdits`, by `cannotEdit`,
   `src/tui/documents/editing/source/policy.ts:7-12`); the language server's edits don't yet (§ MODIFIED design/lsp.md).
@@ -66,15 +73,23 @@ windows and other panels come later (PNL-D1).
   `ctrl+w` and `ctrl+u` it already takes; the explorer's, outline's and problems' filters keep moving up a row with it.
   In the find box, `ctrl+l` puts a cursor on every match and closes the box (§ `ctrl+l`).
 
-**Built from data** (a proposal, PNL-T1's): each panel's tree is one table, a row per entry: its key path, the command
-it runs or the subgroup it opens, whether it stays, leaves, or goes back to the top, and its other keys. The dispatch,
-the which-key popup, help (`?`) and the keys manual's tables all read it, so a letter changed is one row changed. A test
-reads every table and fails when a level binds a key twice, a subgroup that stays takes one of its panel's top-level
-letters, a row names a command missing from `COMMAND_SPECS`, or an "also" key isn't bound to the same command. Resize
-mode is the pattern: a keymap of its own (`DEFAULT_RESIZE_KEYS`, `src/tui/shell/input/keys/contexts.ts:260`), merged
-with the user's (`src/tui/app/settings/settings.ts:90`), listed by the which-key popup
-(`src/tui/shell/input/input.ts:217-224`). A user's config remaps an entry by its path, in a table per panel
-(`[keys.find]`, `[keys.select]`, `[keys.content]`, PNL-D23).
+**Built from data** (PNL-T1): each panel's tree is one table, a row per entry (`PanelRow`,
+`src/core/application/commands/panels.ts`): its key path from the chord (`g h`), the command it runs or the subgroup it
+opens, whether a subgroup stays, whether the entry leaves, what a count does to it (repeats it or gives its number),
+whether it edits the file, and its other keys (`also`). A panel (`PanelDef`) adds its name, chord, role, its top-level
+letters that work from anywhere, whether the letter rule holds in subgroups you pick from too (CONTENT), and what a
+paste does (SELECT). The dispatch (`KeyPanel`, `src/tui/shell/input/key-panel.ts`, which Input owns), the which-key
+popup, help (`?`) and the keys manual's test (`tests/docs.test.ts`) all read it, so a letter changed is one row changed.
+A test reads every table (`tests/tui/shell/input/panel-data.test.ts`) and fails when a level binds a key twice, a key
+is a digit or one the layer keeps, an entry is under no subgroup, a subgroup that stays takes one of its panel's
+top-level letters, a row names a command missing from `COMMAND_SPECS`, or an "also" key isn't bound to the same
+command. A user's config remaps an entry by its path, in a table per panel (`[keys.find]`, `[keys.select]`,
+`[keys.content]`, PNL-D23): a path bound runs that command, keeping the entry's way; a new path is a new entry; `""`
+takes an entry out, a subgroup with what's under it; a path under no subgroup, or a key the layer keeps, is said and
+left out. The three panels' tables are empty until their tasks; PNL-T1's rules are tested on a small test panel of
+today's commands, which `f9` opens only while `SLIPBOX_TEST_PANEL` is set (the terminal check's way in, no user's).
+The chords open their panels through the keymap once their tasks bind them; another panel's chord switches from inside
+one.
 
 ### `ctrl+f`: find and go
 
@@ -380,18 +395,19 @@ The visual layer goes: SELECT does its work. READ's count before a move, `f` and
 `z`, `[`, `]`, `g` and `y` prefixes go with the vim keys (§ READ's keys). **Dispatch order:** a paste first, then an
 overlay (a list or prompt opened from a panel sits above it), then a pane's filter while typing in it, then a `cmd` key
 with nothing of its own taken as its `ctrl` twin, then a key awaited as a character, as KEY has it, a panel open or not
-(the mark SELECT's `t b` asks for, PNL-D18), then — with a panel open — the panel: its tree at the level you're in, then
-each level above, a digit as a count, an entry's direct key, `ctrl+z` / `ctrl+y`, `escape`; any other key flashes the
-panel's line and does nothing. Then, as KEY has it, typing's keys, resize mode's, a pending sequence, the focused pane's
-keymap, a floating window's own keys and the normal keymap, where the three chords open their panels from READ and EDIT
-alike. A paste while a panel is open goes to SELECT, which pastes as `v` does and leaves; FIND and CONTENT ignore it
-(PNL-D18).
+(the mark SELECT's `t b` asks for, PNL-D18), then the jump labels while they show (EG-D3; a panel's entry shows them),
+then — with a panel open — the panel: its tree at the level you're in, then each level above, a digit as a count, an
+entry's direct key, `ctrl+z` / `ctrl+y`, `escape`; any other key flashes the panel's line and does nothing. Then, as KEY
+has it, typing's keys, resize mode's, a pending sequence, the focused pane's keymap, a floating window's own keys and
+the normal keymap, where the three chords open their panels from READ and EDIT alike. A paste while a panel is open goes
+to SELECT, which pastes as `v` does and leaves; FIND and CONTENT ignore it (PNL-D18).
 
 ## MODIFIED design/tui.md § Overlays (the which-key popup)
 
 (PNL-T1.) A panel's popup is the which-key popup, framed as today, with these differences: its border is in the
 panel's role; its title names the panel and the level (`ctrl+f › g › go to`); its bottom border says that the top
-level's other keys still work, beside the hint (`backspace up · esc leaves · ? list`, a proposal). It stays while the
+level's other keys still work, beside the hint: `esc leaves · ? list` at the top, `top keys work · backspace up · esc
+leaves · ? list` in a subgroup (PNL-T1), the box as wide as the hint as far as the screen allows. It stays while the
 panel is open, shrinks to the chip after the first action, and `?` shows it again. A pending sequence's popup
 (`space`, `ctrl+w`, `ctrl+t`) is as today. The one-key prefixes whose explanation sits in the title (DF-D31: `z`, `[`,
 `]`, `g`, `y`) go with the vim keys; `ctrl+w`'s stays.
