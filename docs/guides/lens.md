@@ -61,7 +61,7 @@ editing · lines 3–6, the Beans section rendered below, the status line readin
 With the lens open, press `end` (or `ctrl+e`) to reach the sentence's end. Add a space followed by
 `Try a little finer tomorrow.`
 
-A dot marks the note as unsaved. Arrow keys move the cursor inside the lens, and stop at its rules.
+A dot marks the note as unsaved. Arrow keys move the cursor, and past the lens's rules they move the lens with you.
 
 ![Typing in the lens: a sentence added after Brewing's, the rules green and labelled editing · lines 3–6, the status
 line reading RENDER │ EDIT and unsaved](../images/lens-typing.png)

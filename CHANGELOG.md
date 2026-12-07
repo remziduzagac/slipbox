@@ -54,7 +54,8 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   - `.`, `r`, the register, and a count before an edit: none.
 
   `s` and `g w` put jump labels in SOURCE view's READ too. The lens has one look, green, and no column counting rows
-  from the cursor. `[keys.source]` and `ui.relative_numbers` are gone: each is named and ignored, with a warning, and
+  from the cursor. In the lens, an arrow past its top or bottom rule moves the lens on, as `j` and `k` did, and you keep
+  typing. `[keys.source]` and `ui.relative_numbers` are gone: each is named and ignored, with a warning, and
   `[keys]` binds a key for both views.
 - **Breaking:** off macOS, `ctrl+a` selects everything, in the rendered note and while you type; it went to the row's
   start, and `ctrl+shift+a` no longer selects to it. To keep both, set `input.keyboard = "mac"`. Over SSH, `ctrl+a`

@@ -1,6 +1,7 @@
 // Insert-key coordination, clipboard guards, selection and typing motions.
 
 import type { App, View } from "../../../app/runtime/app.ts";
+import type { Layout } from "../../../../core/rendering/layout/ir.ts";
 import { cells } from "../cursor.ts";
 import { keyChar } from "../../../shell/input/keys/decoding.ts";
 import { autoPair, matchBracket } from "../../../../core/documents/editing/brackets.ts";
@@ -274,30 +275,52 @@ export function wordFrom(text: string, at: number, dir: -1 | 1): number {
 
 /**
  * Up to `n` rows up or down while typing (wrapped rows count), at the goal column, past a row's end allowed — only onto
- * rows of text: the lens's rules and the render beyond them stop it (normal mode moves on). The rows it went.
+ * rows of text. An arrow past the lens's rule slides the lens on (KEY-D27); a page stops at the rule. The rows it went.
  */
 function rowsWhileTyping(app: App, view: View, n: number): number {
   const layout = app.currentLayout(view);
   const step = n < 0 ? -1 : 1;
   let row = view.cur.row;
   for (let k = 0; k < Math.abs(n) && layout.lines[row + step]?.srcMap; k++) row += step;
+  if (row === view.cur.row && view.live && Math.abs(n) === 1 && layout.lines[row + step]?.lens)
+    return slideWhileTyping(app, view, step);
   if (row === view.cur.row) return 0;
+  const went = row - view.cur.row;
+  toGoal(app, view, layout, row);
+  return went;
+}
+
+/** An arrow past the lens's rule (KEY-D27): the line beyond it, the next a press, at the goal column; the lens slides on
+ *  to its block, as it follows the cursor everywhere. The rows it went (one), or none at the note's first or last line. */
+function slideWhileTyping(app: App, view: View, step: -1 | 1): number {
+  const starts = view.buf.lineStarts();
+  const last = view.buf.source.endsWith("\n") ? starts.length - 1 : starts.length;
+  const line = lineOf(view, offsetOf(app, view)) + step;
+  if (line < 1 || line > last) return 0;
+  // Its start going down, its end going up: the row of it the arrow reaches when it wraps.
+  const goal = view.goal;
+  placeAt(app, view, starts[line - 1]! + (step > 0 ? 0 : lineText(view, line).length), true);
+  view.goal = goal;
+  toGoal(app, view, app.currentLayout(view), view.cur.row);
+  return step;
+}
+
+/** The cursor onto `row` at the goal column, or the row's end if it's shorter, the goal kept for the next row. */
+function toGoal(app: App, view: View, layout: Layout, row: number): void {
   const cs = cells(layout.lines[row]);
   const last = cs[cs.length - 1];
   const endCol = last ? last.x + last.w : 0;
-  const col = Math.min(view.goal, endCol);
   const goal = view.goal;
-  const went = row - view.cur.row;
+  const col = Math.min(goal, endCol);
   view.cur = { row, col: cs.find((c) => c.x + c.w > col)?.x ?? endCol };
   app.views.setCursorAnchor(view, layout);
   view.goal = goal;
-  return went;
 }
 
 /**
  * A page up or down while typing (DF-D15), as reading's page keys: the cursor a window's height less two rows on (half
  * the height, `half`: alt+pageup / alt+pagedown), and in source mode the view with it, so the cursor keeps its place on
- * the screen. In the lens it stops at the lens's rules, as the arrows do.
+ * the screen. In the lens it stops at the lens's rules.
  */
 function pageWhileTyping(app: App, view: View, dir: -1 | 1, half = false): void {
   const top = view.top;
