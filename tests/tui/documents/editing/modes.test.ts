@@ -136,6 +136,20 @@ describe("a note reached from the lens opens in READ (KEY-D25)", () => {
   });
 });
 
+describe("EDIT types every key (KEY-D17)", () => {
+  test("in either view, Normal mode's editing keys are text there: each goes in as typed, typing on", async () => {
+    for (const editIn of ["live", "source"] as const) {
+      const h = await files((c) => (c.editor.edit_in = editIn));
+      const v = h.app.view!;
+      onRow(h, v, "Some text");
+      const keys = ["x", "d", "d", "c", "w", "p", ".", "r", "u", "shift+j", "shift+d", "shift+p", "g", "c", "c"];
+      await h.keys("i", ...keys, ">", "<", "~");
+      expect(mode(v)).toEqual([editIn, true]);
+      expect(v.buf.source).toBe("# N\n\nxddcwp.ruJDPgcc><~Some text here.\n\nSee [[o]] next.\n");
+    }
+  });
+});
+
 describe("a drag by mode (KEY-D16)", () => {
   /** A drag across window `v`'s row holding `text`, from its first cell `cols` cells on. */
   const drag = (h: Harness, v: View, text: string, cols: number) => {
@@ -168,7 +182,7 @@ describe("a drag by mode (KEY-D16)", () => {
 
   test("in EDIT, either view, a drag past a row's end takes its last character, as a desktop editor does; typed over, it goes", async () => {
     for (const lens of [true, false]) {
-      const h = await files((c) => (c.editor.edit_in = lens ? "lens" : "source"));
+      const h = await files((c) => (c.editor.edit_in = lens ? "live" : "source"));
       const v = h.app.view!;
       onRow(h, v, "Some text");
       await h.keys(...(lens ? ["i"] : ["ctrl+k", "i"]));

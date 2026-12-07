@@ -93,7 +93,7 @@ function spyModes(h: Harness): ViewMode[] {
 }
 
 describe("the window header's mode buttons (HDR-D2)", () => {
-  test("READ and SOURCE radio pair, LENS toggle, following ctrl+k, space n l, esc and the editing keys", async () => {
+  test("Render and Source radio pair, Lens toggle, following ctrl+k, space n l, esc and the editing keys", async () => {
     const h = await harness({ open: NOTE, width: 120, height: 30, config: (c) => (c.editor.edit_in = "live") });
     expect(states(h)).toBe("Render:selected Lens:enabled Source:enabled");
     await h.keys("ctrl+k");
@@ -270,15 +270,15 @@ describe("modes a window can't switch to are disabled (HDR-D2)", () => {
     }
   });
 
-  test("the header never parses a data file: typing, normal-mode edits, typing in a split's other window", async () => {
+  test("the header never parses a data file: typing, then READ, typing in a split's other window", async () => {
     const h = await harness({ open: YAML, width: 200, height: 30 });
     const v = h.app.view!;
     const parsedAt = () => (v.buf as unknown as { parsedVersion: number }).parsedVersion;
     await h.keys("ctrl+k");
     h.frame();
     const before = parsedAt();
-    // Typing, then out of it, then edits from the palette: the text changes, no parse, Render and Lens not dimmed.
-    await h.keys("o", "a", ":", " ", "[", "escape", "x", "x");
+    // Typing, then out of it: the text changes, no parse, Render and Lens not dimmed.
+    await h.keys("o", "a", ":", " ", "[", "escape");
     expect(v.buf.version).toBeGreaterThan(before);
     expect(states(h)).toBe("Render:enabled Lens:enabled Source:selected");
     expect(parsedAt()).toBe(before);

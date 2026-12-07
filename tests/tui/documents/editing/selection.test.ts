@@ -31,7 +31,7 @@ describe("selection", () => {
     await h.keys("escape", "0", "shift+ctrl+right", "ctrl+c");
     expect(h.copied.at(-1)).toBe("Back to index and on to beta.");
   });
-  test("Normal mode in SOURCE view: alt+shift+end / home go to the note's ends selecting, as ctrl+shift+end / home", async () => {
+  test("SOURCE · READ: alt+shift+end / home go to the note's ends selecting, as ctrl+shift+end / home", async () => {
     const root = makeVault();
     writeFileSync(join(root, "s.md"), "# Top\n\nalpha beta gamma\n\nlast line\n");
     const h = await harness({ root, open: "s.md" });
