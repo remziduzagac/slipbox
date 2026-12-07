@@ -92,8 +92,22 @@ describe("opening, staying, leaving (PNL-D3, PNL-D18)", () => {
     expect([panel(h).def, h.copied.at(-1)]).toEqual([null, "one\n"]);
     await h.keys("i", "X", "escape", "f9", "ctrl+z");
     expect([panel(h).def?.id, v.buf.source]).toEqual(["test", NOTE]);
+    // An action like any: the list shrinks to the chip.
+    expect([panel(h).shown, h.frame().includes("f9 › test")]).toEqual([false, false]);
     await h.keys("ctrl+y");
     expect([panel(h).def?.id, v.buf.source.startsWith("# N\n\nXone")]).toEqual(["test", true]);
+  });
+
+  test("a click on an entry of its list is that key: opened from EDIT, typing and its selection are kept", async () => {
+    const h = await note();
+    const v = h.app.view!;
+    await h.keys("j", "j", "i", "shift+right", "f9");
+    h.frame();
+    const c = h.app.geometry!.hot.find((r) => r.id === "wk:c")!;
+    h.app.mouse.handle({ type: "down", x: c.x + 1, y: c.y, button: 0 });
+    h.app.mouse.handle({ type: "up", x: c.x + 1, y: c.y, button: 0 });
+    while (h.app.input.busy) await Bun.sleep(1); // the click's key, in its turn
+    expect([h.copied.at(-1), panel(h).def, v.insert]).toEqual(["o", null, true]);
   });
 
   test("no panel opens inside a list or a prompt: the key is theirs", async () => {
@@ -140,7 +154,7 @@ describe("levels (PNL-D4)", () => {
     h.app.placeAtLine(v, 10, 8); // on "beta"
     await h.keys("f9", "t", "d", "(");
     expect(v.buf.source).toContain("alpha beta gamma");
-    expect([panel(h).def?.id, panel(h).level]).toEqual(["test", ["t"]]);
+    expect([panel(h).def?.id, panel(h).level, v.insert]).toEqual(["test", ["t"], true]);
     // An editing entry took it into EDIT from READ (KEY-D10); escape is READ again, the panel's opener's mode.
     await h.keys("escape");
     expect([panel(h).def, v.insert ?? false]).toEqual([null, false]);

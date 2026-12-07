@@ -51,9 +51,15 @@ export interface PanelDef {
   rows: PanelRow[];
 }
 
-/** Keys the panel layer keeps for itself: no entry may take one. Digits are a count (PNL-D5). */
-const RESERVED = new Set(["?", "backspace", "escape", "ctrl+z", "ctrl+y"]);
+/** Keys the panel layer keeps for itself: no entry may take one. Digits are a count (PNL-D5); `ctrl+[` is `escape`. */
+const RESERVED = new Set(["?", "backspace", "escape", "ctrl+[", "ctrl+z", "ctrl+y"]);
 const isDigit = (key: string) => /^[0-9]$/.test(key);
+
+/** The letter rule (PNL-D4), by the subgroup a key is in: one that stays — in a strict panel, any — may not take a
+ *  top-level letter that works from anywhere. One you pick from may, inside one that stays too: after the pick you're
+ *  back where the letter works. */
+const takesAnywhere = (def: PanelDef, group: PanelRow, key: string) =>
+  (!!group.stays || !!def.strict) && def.anywhere.includes(key);
 
 /** `ctrl+f`, finding and going (PNL-D8). Its rows come with PNL-T2. */
 export const FIND_PANEL: PanelDef = {
@@ -154,7 +160,7 @@ export function checkPanel(
     const parents = keys.slice(0, -1).map((_, i) => keys.slice(0, i + 1).join(" "));
     const groups = parents.map((p) => rowAt(rows, p));
     if (groups.some((g) => !g?.group)) say(r.path, "is under no subgroup");
-    else if (groups.some((g) => g!.stays || def.strict) && def.anywhere.includes(last))
+    else if (groups.length && takesAnywhere(def, groups.at(-1)!, last))
       say(r.path, `takes ${last}, a top-level letter that works from anywhere`);
     const id = r.run?.split(" ")[0];
     if (id && !commands.has(id)) say(r.path, `runs ${id}, which isn't a command`);
@@ -167,8 +173,8 @@ export function checkPanel(
 /**
  * A panel's tree with a user's table merged, by an entry's path (`[keys.find]`): a path bound to a command runs it,
  * keeping the entry's way (whether it stays, leaves, counts); a new path is a new entry, which stays; `""` takes the
- * entry out, a subgroup with what's under it. A path under no subgroup, or ending in a key the panel keeps, is reported
- * and left out.
+ * entry out, a subgroup with what's under it. A path under no subgroup, ending in a key the panel keeps, or breaking the
+ * letter rule (`takesAnywhere`), is reported and left out.
  */
 export function mergePanelRows(
   def: PanelDef,
@@ -190,8 +196,13 @@ export function mergePanelRows(
       continue;
     }
     const parent = keys.slice(0, -1).join(" ");
-    if (parent && !rowAt(rows, parent)?.group) {
+    const group = parent ? rowAt(rows, parent) : undefined;
+    if (parent && !group?.group) {
       problems.push(`[keys.${def.id}] ${k}: ${parent} isn't a subgroup of the panel`);
+      continue;
+    }
+    if (group && takesAnywhere(def, group, last)) {
+      problems.push(`[keys.${def.id}] ${k}: takes ${last}, a top-level letter that works from anywhere`);
       continue;
     }
     const at = rowAt(rows, path);

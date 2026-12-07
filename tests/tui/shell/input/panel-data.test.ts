@@ -48,6 +48,14 @@ describe("the panels' trees (design.md § Built from data)", () => {
     expect(check(made(rows(true)))).toEqual(["test: g j: takes j, a top-level letter that works from anywhere"]);
     expect(check(made(rows(false)))).toEqual([]);
     expect(check(made(rows(false), true))).toEqual(["test: g j: takes j, a top-level letter that works from anywhere"]);
+    // The subgroup the key is in decides: one you pick from, inside one that stays, may reuse it.
+    const nested = [
+      { path: "g", group: "go to", stays: true },
+      { path: "g p", group: "pick" },
+      { path: "g p j", run: "cursor.down" },
+    ];
+    expect(check(made(nested))).toEqual([]);
+    expect(check(made(nested, true))).toEqual(["test: g p j: takes j, a top-level letter that works from anywhere"]);
   });
 
   test("a row naming a command that isn't one fails", () => {
@@ -71,6 +79,7 @@ describe("the panels' trees (design.md § Built from data)", () => {
         made([
           { path: "4", run: "cursor.down" },
           { path: "?", run: "cursor.down" },
+          { path: "ctrl+[", run: "cursor.down" },
           { path: "q x", run: "cursor.down" },
           { path: "y" },
         ]),
@@ -78,6 +87,7 @@ describe("the panels' trees (design.md § Built from data)", () => {
     ).toEqual([
       "test: 4: 4 is the panel's own key",
       "test: ?: ? is the panel's own key",
+      "test: ctrl+[: ctrl+[ is the panel's own key",
       "test: q x: is under no subgroup",
       "test: y: runs a command or opens a subgroup, not both or neither",
     ]);
@@ -99,6 +109,14 @@ describe("a user's table remaps an entry by its path (PNL-D23)", () => {
     expect(rows.filter((r) => r.path === "c" || r.path === "p" || r.path.startsWith("p "))).toEqual([]);
     // The panel's own rows are untouched.
     expect(TEST_PANEL.rows.find((r) => r.path === "j")!.run).toBe("cursor.down");
+  });
+
+  test("a user's entry in a subgroup that stays taking a top-level letter is said and left out, as the data test has it", () => {
+    const { rows, problems } = mergePanelRows(TEST_PANEL, { "g j": "cursor.bottom", "p j": "cursor.bottom" });
+    expect(problems).toEqual(["[keys.test] g j: takes j, a top-level letter that works from anywhere"]);
+    expect(rows.find((r) => r.path === "g j")).toBeUndefined();
+    expect(rows.find((r) => r.path === "p j")).toEqual({ path: "p j", run: "cursor.bottom" });
+    expect(checkPanel(TEST_PANEL, rows, COMMANDS, boundTo)).toEqual([]);
   });
 
   test("a path under no subgroup, a key the panel keeps, or a subgroup bound to a command is said and left out", () => {

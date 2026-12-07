@@ -110,6 +110,7 @@ export class KeyPanel {
     }
     if (key === "ctrl+z" || key === "ctrl+y") {
       this.count = "";
+      this.shown = false; // an action like any: the list shrinks (PNL-D6)
       this.window();
       return void (await this.app.run(key === "ctrl+z" ? "edit.undo" : "edit.redo"));
     }
