@@ -99,6 +99,10 @@ export const ROLES = [
   "mode_normal",
   "mode_insert",
   "mode_visual",
+  // the which-key panels open (PNL-D23): the chip's mode and the popup's border
+  "panel_find",
+  "panel_select",
+  "panel_content",
   "status_dim",
   "sidebar",
   "sidebar_dir",

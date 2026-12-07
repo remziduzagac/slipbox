@@ -278,7 +278,7 @@ export interface Config {
   /**
    * key sequence → command spec, e.g. `"leader l n" = "link.next"`; `""` unbinds a default.
    * Sub-tables `visual`, `explorer`, `git`, `outline`, `footnotes`, `info` and `resize` hold the keymaps of those
-   * contexts.
+   * contexts; `find`, `select` and `content` remap the which-key panels' entries by their paths (PNL-D23).
    */
   keys: Record<string, string> & {
     visual?: Record<string, string>;
@@ -291,6 +291,10 @@ export interface Config {
     /** The Info view's own keys (3.19): the pane's moves, and y (copy) and e (edit). */
     info?: Record<string, string>;
     resize?: Record<string, string>;
+    /** The which-key panels' entries, by their paths from the panel's chord (`"g h" = "cursor.heading_next"`). */
+    find?: Record<string, string>;
+    select?: Record<string, string>;
+    content?: Record<string, string>;
   };
   /** `:` aliases: alias → command spec, e.g. `wq = "app.quit"`; `""` removes a default. */
   aliases: Record<string, string>;
