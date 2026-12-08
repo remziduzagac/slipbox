@@ -12,7 +12,9 @@ import { sanitize } from "../../../core/foundation/text/sanitize.ts";
 import * as E from "../../documents/editing/editing.ts";
 import * as R from "../../documents/search/replacing.ts";
 import * as C from "../../documents/editing/cursor.ts";
+import { cursorAnchorFor } from "../../documents/views/layout/anchors.ts";
 import { refilter } from "../../shell/overlays/overlays.ts";
+import { openPalette } from "../../shell/overlays/palette.ts";
 import type { SymbolInformation, WorkspaceSymbol } from "vscode-languageserver-protocol";
 import { fileURLToPath } from "node:url";
 import { relative } from "node:path";
@@ -30,50 +32,26 @@ export function findActions(): Record<string, Run> {
     "type.next": (a) => a.search.typeStep(1),
     "type.prev": (a) => a.search.typeStep(-1),
     // find
-    "find.open": (a) =>
+    "find.open": (a) => withView(a, (v) => openFind(a, v)),
+    // Inside the selection (`ctrl+f i`; PNL-D5, from SELECT its selection kept): its ends kept by where they are in the
+    // text, so the matches stay inside across a re-layout; the selection let go, as the find moves the cursor.
+    "find.in_selection": (a) =>
       withView(a, (v) => {
-        const prev = v.find;
-        const start = { ...v.cur };
-        a.overlays.prompt(
-          "/",
-          async (text) => {
-            // An empty search clears the find rather than leaving "/ 0/0" behind.
-            if (!text) {
-              v.find = null;
-              return;
-            }
-            retryRegex(v); // asked for again: one that failed is tried afresh
-            const ready = await settledFind(a, v, text, v.find?.current ?? 0);
-            if (!ready) return;
-            v.find = ready;
-            if (v.find.error) a.message("warn", `${v.find.failed ? "search failed" : "not a regex"}: ${v.find.error}`);
-            else if (!v.find.matches.length) a.message("info", `not found: ${text}`);
-            if (v.find.error || !v.find.matches.length) a.moveCursor(v, start);
-          },
-          async (text) => {
-            const ready = await settledFind(a, v, text, 0);
-            const overlay = a.overlay;
-            if (!ready || overlay?.kind !== "prompt" || overlay.text !== text) return;
-            v.find = ready;
-            const first = v.find.matches.findIndex(
-              (m) => m.row > start.row || (m.row === start.row && m.col >= start.col),
-            );
-            const i = Math.max(first, 0);
-            const m = v.find.matches[i];
-            if (m) {
-              v.find.current = i;
-              toMatch(a, v, m);
-            } else a.moveCursor(v, start); // nothing matches (yet): back where the search began, as vim
-          },
-          () => {
-            cancelRegex(v);
-            v.find = prev;
-            a.moveCursor(v, start);
-          },
-          v, // typed in this window's find row
-        );
+        if (!v.sel) return a.message("info", "nothing selected: select the text to find in first");
+        const [p, q] =
+          v.sel.anchor.row < v.cur.row || (v.sel.anchor.row === v.cur.row && v.sel.anchor.col <= v.cur.col)
+            ? [v.sel.anchor, v.cur]
+            : [v.cur, v.sel.anchor];
+        const layout = lay(a, v);
+        const within = { from: cursorAnchorFor(layout, p), to: cursorAnchorFor(layout, q), line: v.sel.line };
+        // Out of the selection, as `:` leaves it: the find's jump moves the cursor, not a selection's end. From its start,
+        // the first match inside it first.
+        const line = v.sel.line;
+        Object.assign(v, { sel: null, visual: null, find: null });
+        a.moveCursor(v, line ? { row: p.row, col: 0 } : p);
+        openFind(a, v, within);
       }),
-    // Search the vault (ctrl+shift+f, space / g): every note and every file the explorer shows, an
+    // Search the vault (ctrl+shift+f, ctrl+f shift+f): every note and every file the explorer shows, an
     // open one as it is now (unsaved changes and all); enter opens it at the match.
     "search.open": (a, arg) => a.search.open(arg ?? ""),
     "find.vault": (a, arg) => {
@@ -198,11 +176,8 @@ export function findActions(): Record<string, Run> {
     // n always forward, N always backward (not vim's "the way the search went").
     "find.next": (a) => findStep(a, 1),
     "find.prev": (a) => findStep(a, -1),
-    "find.substitute": (a, arg) =>
-      withView(a, (v) => {
-        if (!arg) return a.message("info", "type it on the command line: :s/old/new/ or :%s/old/new/g");
-        return R.substitute(a, v, arg);
-      }),
+    // Without its text (`ctrl+f shift+s`, the palette): the command line, `s/` typed (`'<,'>s/` on a selection).
+    "find.substitute": (a, arg) => withView(a, (v) => (arg ? R.substitute(a, v, arg) : openPalette(a, "s/"))),
     "find.word_next": (a) => findWord(a, 1),
     "find.word_prev": (a) => findWord(a, -1),
     "find.clear": (a) =>
@@ -242,7 +217,7 @@ export function findActions(): Record<string, Run> {
         .map((x, i) => ({ x, i, r: rank.get(x.data as string) ?? Number.POSITIVE_INFINITY }))
         .sort((p, q) => p.r - q.r || p.i - q.i)
         .map((e) => e.x);
-      // A path typed (`/`, `~/`, `./`, `../`): its folder's entries, completed as `space f e` completes them, opened as
+      // A path typed (`/`, `~/`, `./`, `../`): its folder's entries, completed as `ctrl+f p e` completes them, opened as
       // `:e` opens a file.
       const paths = new PathCompletion(a, isPath);
       a.overlays.openList({
@@ -269,18 +244,67 @@ export function findActions(): Record<string, Run> {
   };
 }
 
+/** The find row, typed in this window's: the cursor to the first match as you type, enter keeping it, `esc` back to
+ *  the search before. With `within`, only the matches inside it (`find.in_selection`). */
+function openFind(a: App, v: View, within?: FindState["within"]): void {
+  const prev = v.find;
+  const start = { ...v.cur };
+  a.overlays.prompt(
+    "/",
+    async (text) => {
+      // An empty search clears the find rather than leaving "/ 0/0" behind.
+      if (!text) {
+        v.find = null;
+        return;
+      }
+      retryRegex(v); // asked for again: one that failed is tried afresh
+      const ready = await settledFind(a, v, text, v.find?.current ?? 0, within);
+      if (!ready) return;
+      v.find = ready;
+      if (v.find.error) a.message("warn", `${v.find.failed ? "search failed" : "not a regex"}: ${v.find.error}`);
+      else if (!v.find.matches.length) a.message("info", `not found: ${text}`);
+      if (v.find.error || !v.find.matches.length) a.moveCursor(v, start);
+    },
+    async (text) => {
+      const ready = await settledFind(a, v, text, 0, within);
+      const overlay = a.overlay;
+      if (!ready || overlay?.kind !== "prompt" || overlay.text !== text) return;
+      v.find = ready;
+      const first = v.find.matches.findIndex((m) => m.row > start.row || (m.row === start.row && m.col >= start.col));
+      const i = Math.max(first, 0);
+      const m = v.find.matches[i];
+      if (m) {
+        v.find.current = i;
+        toMatch(a, v, m);
+      } else a.moveCursor(v, start); // nothing matches (yet): back where the search began, as vim
+    },
+    () => {
+      cancelRegex(v);
+      v.find = prev;
+      a.moveCursor(v, start);
+    },
+    v, // typed in this window's find row
+  );
+}
+
 /**
  * A find typed in a window, once it's worked out (a regex's in the worker): for the window as it's laid out then. Laid
  * out anew meanwhile (a resize, a picture arriving), its rows are another layout's, so it's worked out again. Null when
  * it no longer counts: the query or the note changed.
  */
-async function settledFind(a: App, v: View, text: string, current: number): Promise<FindState | null> {
+async function settledFind(
+  a: App,
+  v: View,
+  text: string,
+  current: number,
+  within?: FindState["within"],
+): Promise<FindState | null> {
   const o = v.findOpts ?? { regex: false, whole: false };
   const version = v.buf.version;
   for (;;) {
     const layout = lay(a, v);
-    v.find = computeFind(layout, text, current, o.whole, o.regex, false, v);
-    const ready = await computeFindReady(layout, text, v.find.current, o.whole, o.regex, false, v);
+    v.find = computeFind(layout, text, current, o.whole, o.regex, false, v, within);
+    const ready = await computeFindReady(layout, text, v.find.current, o.whole, o.regex, false, v, within);
     if (a.quitting || v.buf.version !== version || v.find?.query !== text) return null;
     if (lay(a, v) === layout) return ready;
   }
@@ -300,7 +324,7 @@ function findStep(a: App, dir: 1 | -1, from?: { row: number; col: number }): voi
   const v = a.view;
   if (v?.find?.pending) return a.message("info", "searching…");
   if (v?.find?.failed) return a.message("warn", `search failed: ${v.find.error}`);
-  if (!v?.find?.matches.length) return a.message("info", "no search — ctrl+f or / starts one");
+  if (!v?.find?.matches.length) return a.message("info", "no search — ctrl+f f or / starts one");
   const ms = v.find.matches;
   const n = ms.length;
   const at = from ?? v.cur;

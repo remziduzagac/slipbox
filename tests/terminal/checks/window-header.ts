@@ -2,7 +2,7 @@
 // can't be shown in, a split narrowed, hover and which-key over them; in the editing area, where `view.*` is, in a file
 // of its own, editing.ts being near the size limit.
 
-import { CHIP, type Check, explorerOpen, follow, leader, open, opened } from "../check.ts";
+import { CHIP, type Check, explorerOpen, follow, leader, open, opened, find } from "../check.ts";
 import { type Session, type StyledRun, WAIT } from "../session.ts";
 import { at, findText, ready, SEPT1 } from "./editing.ts";
 
@@ -279,7 +279,7 @@ export const WINDOW_HEADER: Check[] = [
       await open(s, "README.md");
       await s.until(() => selectedMode(s).join() === "Render", WAIT, "Render selected on a note");
       const enabled = modeButton(s, "Lens")!.style.fg;
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "tools/greeter/greeter.py");
       await s.until(() => selectedMode(s).join() === "Source", WAIT, "Source default restored on the code again");
       s.expect(modeButton(s, "Lens")!.style.fg === enabled, "lens remains available on code opened in SOURCE");

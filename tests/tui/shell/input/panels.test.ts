@@ -282,7 +282,7 @@ describe("switching and pasting (PNL-D5, PNL-D18)", () => {
 describe("help and the keys (design.md § Built from data)", () => {
   test("help lists a command's panel keys: the chord and the entry's path", async () => {
     const h = await note();
-    expect(h.app.input.panel.keysFor("cursor.heading_next")).toEqual(["f9 g h"]);
+    expect(h.app.input.panel.keysFor("cursor.heading_next")).toEqual(["ctrl+f g h", "f9 g h"]);
     await h.app.run("help.open");
     const o = h.app.overlay;
     const item = o?.kind === "list" ? o.items.find((i) => i.data === "cursor.heading_next") : undefined;
@@ -296,6 +296,8 @@ describe("help and the keys (design.md § Built from data)", () => {
     const text = h.app.messages.map((m) => m.text);
     expect(text).toContain('config: [keys.find] binds unknown command "cursor.nowhere"');
     expect(text).toContain("config: [keys.find] q y: q isn't a subgroup of the panel");
-    expect(h.app.settings.panelRows.get("find")).toEqual([{ path: "x", run: "cursor.nowhere" }]);
+    // A new path is a new entry, after the tree's own.
+    expect(h.app.settings.panelRows.get("find")?.at(-1)).toEqual({ path: "x", run: "cursor.nowhere" });
+    expect(h.app.settings.panelRows.get("find")?.some((r) => r.path.startsWith("q"))).toBe(false);
   });
 });

@@ -20,7 +20,7 @@ describe("configuration: everything from config, and live reload", () => {
           explorer: { o: "open" },
         } as unknown as Config["keys"];
         c.aliases = { bye: "app.quit" };
-        c.groups = { "leader l": "LINKS" };
+        c.groups = { "leader n": "NOTES" };
       },
     });
     await h.keys("x");
@@ -30,7 +30,7 @@ describe("configuration: everything from config, and live reload", () => {
     await h.keys(",", "z");
     expect(h.app.ui.zen).toBe(true);
     const f = await h.keys(",");
-    expect(f).toContain("+LINKS");
+    expect(f).toContain("+NOTES");
     await h.keys("escape", ":", "b", "y", "e", "enter");
     expect(h.quit.called).toBe(true);
   });

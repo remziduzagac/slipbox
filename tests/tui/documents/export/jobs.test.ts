@@ -180,7 +180,8 @@ test("the folder exported to is remembered once the file is written: the window 
     pending = h.app.exporter.write(["exported.md"], formatFor("docx")!, join(root, "out", "exported.docx"));
     await hold.begun();
     expect(existsSync(join(root, "out", "exported.docx"))).toBe(true);
-    await h.keys("space", "n", "o", "enter");
+    await h.find("p", "w");
+    await h.keys("enter");
     const o = h.app.overlay as SaveAsOverlay;
     expect(o.kind).toBe("saveas");
     expect(o.dir).toBe(join(root, "out"));

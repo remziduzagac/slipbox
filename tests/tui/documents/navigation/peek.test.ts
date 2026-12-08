@@ -186,7 +186,7 @@ describe("vaults in the TUI (17.x)", () => {
     expect(h.app.view!.buf.rel).toBe("todo.md");
   });
 
-  test("links inside a peek (VV-D7): its own vault's moves it, ctrl+o back inside it; a third vault's moves it; this vault's closes it, opened here", async () => {
+  test("links inside a peek (VV-D7): its own vault's moves it, b back inside it; a third vault's moves it; this vault's closes it, opened here", async () => {
     const { initVault } = await import("../../../../src/core/workspace/vaults/vault.ts");
     const { base, notes, app, n } = await twoVaults();
     const third = join(base, "third");
@@ -202,11 +202,11 @@ describe("vaults in the TUI (17.x)", () => {
     const peeked = () => (h.app.floating?.kind === "peek" ? h.app.view!.buf.abs : null);
     await h.keys("]", "l", "enter");
     expect(peeked()).toBe(join(app, "hub.md"));
-    // Its own vault's: the peek moves there; ctrl+o comes back, inside the peek, to the link.
+    // Its own vault's: the peek moves there; b comes back, inside the peek, to the link.
     await h.keys("]", "l", "enter");
     expect(peeked()).toBe(join(app, "design.md"));
-    expect(h.frame()).toContain("ctrl+o back");
-    await h.keys("ctrl+o");
+    expect(h.frame()).toContain("b back");
+    await h.keys("b");
     expect(peeked()).toBe(join(app, "hub.md"));
     expect(h.app.loc.root).toBe(notes);
     expect(h.app.linking.linkUnderCursor(h.app.view!)).toBeGreaterThanOrEqual(0);
@@ -214,7 +214,7 @@ describe("vaults in the TUI (17.x)", () => {
     await h.keys("]", "l", "]", "l", "enter");
     expect(peeked()).toBe(join(third, "far.md"));
     expect(h.frame()).toContain(`tthird${n} › far.md`);
-    await h.keys("ctrl+o");
+    await h.keys("b");
     expect(peeked()).toBe(join(app, "hub.md"));
     // This vault's: the peek closes, and the note opens in the tabs, as usual.
     await h.keys("[", "l", "enter");

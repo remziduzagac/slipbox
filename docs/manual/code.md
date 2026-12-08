@@ -703,7 +703,7 @@ count opens it on the file's problems, or on the vault's when the file has none.
 
 `] d` goes to the file's next problem and `[ d` to the one before, round from the last to the first. They visit the
 problems that show: those at `diagnostics.severity` and up, without the lint findings the Problems panel hides.
-`ctrl+o` comes back.
+`ctrl+f b` comes back.
 
 In SOURCE view and the code view, the cursor lands on the problem's first character. In a note drawn as a page, it
 lands on the link a link's problem is about, and on the problem's line for the others.

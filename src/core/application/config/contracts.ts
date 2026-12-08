@@ -276,7 +276,7 @@ export interface Config {
     poll_ms: number;
   };
   /**
-   * key sequence → command spec, e.g. `"leader l n" = "link.next"`; `""` unbinds a default.
+   * key sequence → command spec, e.g. `"leader n t" = "task.toggle"`; `""` unbinds a default.
    * Sub-tables `visual`, `explorer`, `git`, `outline`, `footnotes`, `info` and `resize` hold the keymaps of those
    * contexts; `find`, `select` and `content` remap the which-key panels' entries by their paths (PNL-D23).
    */
@@ -304,7 +304,7 @@ export interface Config {
    * Validated when applied (core/theme: applyColorOverrides).
    */
   colors: Record<string, unknown>;
-  /** which-key group names by prefix, e.g. `"leader l" = "links"`. */
+  /** which-key group names by prefix, e.g. `"leader n" = "note"`. */
   groups: Record<string, string>;
 }
 

@@ -105,7 +105,7 @@ counts the rest. Click it for the list of tabs.
 | To | Press |
 | --- | --- |
 | open this note in a new tab | `ctrl+t c`, `space t c`, or `:tabnew` |
-| follow the link under the cursor into a new tab | `space l t` |
+| follow the link under the cursor into a new tab | `ctrl+f k t` |
 | go to the next or previous tab | `g t` / `g shift+t`, `ctrl+tab` / `ctrl+shift+tab`, `space t n` / `space t p` |
 | go to tab 1 to 9 | `alt+1` … `alt+9`, `space t 1` … `space t 9` |
 | pick a tab from a list | `ctrl+t t`, `space t t` |
@@ -150,7 +150,7 @@ So the two can show different notes, or two places in the same one.
 | close this window | `q`, `ctrl+w q` |
 | keep only this window | `ctrl+w o` |
 | move this window out into a tab of its own | `ctrl+t c` |
-| follow the link under the cursor into the other window | `ctrl+w f`, `space l s` |
+| follow the link under the cursor into the other window | `ctrl+w f`, `ctrl+f k s` |
 
 Every `ctrl+w` key also works as `space w`.
 
@@ -205,9 +205,9 @@ Each side of the screen has a panel that shows one view at a time, and a rail of
 | Side | View | Button | Key | Covered in |
 | --- | --- | --- | --- | --- |
 | left | the explorer: the folder's notes and files | `≡` | `space e` | [Files](files.md) |
-| left | the history: where this window has been | `◷` | `space h h` | [Finding things](finding.md) |
+| left | the history: where this window has been | `◷` | `ctrl+f v v` | [Finding things](finding.md) |
 | left | source control, the git panel: the files changed, the branches | `±` | `space g g` | [Git](git.md) |
-| right | Info: what the file on screen is | `ℹ` | `space f i` | [below](#the-info-view) |
+| right | Info: what the file on screen is | `ℹ` | `ctrl+f p i` | [below](#the-info-view) |
 | right | the outline: the note's headings | `▤` | `space o` | [Finding things](finding.md) |
 | right | the footnotes: the note's footnotes | `¹` | `space n f` | [Finding things](finding.md) |
 
@@ -219,7 +219,7 @@ A view's key opens the view and gives it the keys. If the view is already open:
 - When the note has the keys, the view's key gives them back to the view.
 - When the view has the keys, the view's key closes it.
 
-`space shift+e` selects the current note in the explorer.
+`ctrl+f p v` selects the current note in the explorer.
 
 Inside every pane:
 
@@ -394,8 +394,8 @@ The breadcrumb shows `§`, then the headings the cursor is under, from the outer
 `§ Coffee › Brewing › Grind`. When they don't all fit, the middle ones fold into `…`.
 
 - Click a heading to scroll the window to it.
-- Click `§` to find a heading in the note by typing part of it (`space / o` does the same).
-- Click `…`, or press `space / b`, to see the whole path as a list. Type to filter it, and press `enter` to jump.
+- Click `§` to find a heading in the note by typing part of it (`ctrl+f h` does the same).
+- Click `…`, or press `ctrl+f g p`, to see the whole path as a list. Type to filter it, and press `enter` to jump.
 
 In a data file, the breadcrumb shows its sections and keys. In a code file, it shows its definitions.
 
@@ -532,8 +532,11 @@ If you open help while a pane has the keys, or during a selection, it starts at 
 ## The which-key popup
 
 After `space`, a popup lists every key you can press next. Each has a name and a short explanation. Groups read
-`+name`, such as `+links` and `+tabs`. If full descriptions would force too many rows, the popup shortens wide
+`+name`, such as `+note` and `+tabs`. If full descriptions would force too many rows, the popup shortens wide
 columns to keep explanations visible. Short screens drop explanations when they still cannot fit.
+
+`ctrl+f` opens a which-key panel instead: its list stays open while you press its keys, until `esc`
+([Find and go](keys.md#find-and-go-ctrlf)).
 
 After any other key that starts a sequence (`g`, `z`, `y`, `[`, `]`, `ctrl+w`, `ctrl+t`), the popup appears if you
 pause for half a second. So a sequence you know never flashes it.
@@ -544,7 +547,7 @@ pause for half a second. So a sequence you know never flashes it.
 | `esc` | cancels |
 | a click on an entry | presses its key |
 
-The popup's title is the keys pressed and the group's name, such as `␣ l › links`.
+The popup's title is the keys pressed and the group's name, such as `␣ n › note`.
 
 A group's explanation is under its name in the popup that lists it. A group that no popup lists, such as `z` or `[`,
 has its explanation in its own title. For example: `z › scroll: the cursor's line to the middle (z), top (t), …`.
@@ -616,7 +619,7 @@ change it.
 | Cursor-row highlight | `space u l` | a band across the cursor's row |
 | Line numbers | `space u n` | the note's line numbers down its left side |
 | Wrap long lines | `space u w`, `alt+z` | off, a note keeps its own width and scrolls sideways |
-| Show link URLs | `space u r` | prints a web link's address after its text |
+| Show link URLs | `ctrl+f k u` | prints a web link's address after its text |
 | Mouse | `space u m` | off, the terminal has the mouse |
 | Window header | (only in the list) | the row atop each window: a split's name, the breadcrumb, Render, Lens, Source |
 | Breadcrumb | (only in the list) | the heading path on each window's header |

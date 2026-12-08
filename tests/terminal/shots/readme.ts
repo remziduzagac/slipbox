@@ -1,6 +1,6 @@
 // README.md's first picture, and the docs site's home page's.
 
-import { HOME, leader, quiet, type Shot } from "../shot.ts";
+import { find, HOME, leader, quiet, type Shot } from "../shot.ts";
 
 export const SHOTS: Shot[] = [
   {
@@ -11,13 +11,13 @@ export const SHOTS: Shot[] = [
     take: async (s) => {
       await s.status("brevet-300.md");
       // The explorer zoomed in on the note's folder, projects: its notes, not the reference set's odd names.
-      await leader(s, "shift+e");
+      await find(s, "p", "v");
       await s.status("FILES");
       await s.keys("z");
       await s.see("› projects ›");
       await s.keys("escape");
       await s.status("READ");
-      await s.keys("ctrl+f");
+      await find(s, "f");
       await s.type("Eat before hungry");
       await s.keys("enter", "escape", "z", "z");
       await leader(s, "n", "l");
@@ -58,7 +58,7 @@ export const SHOTS: Shot[] = [
       await leader(s, "s", "r");
       await s.see("DEFAULT_POLICY");
       await s.keys("ctrl+w", "h");
-      await s.keys("ctrl+f");
+      await find(s, "f");
       await s.type("behind the");
       await s.keys("enter", "escape");
       await s.keys("shift+a");

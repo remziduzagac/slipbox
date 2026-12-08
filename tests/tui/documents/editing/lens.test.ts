@@ -86,7 +86,8 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
   });
   test("replace in the lens: enter replaces the match at the cursor and moves one on", async () => {
     const { h, v } = await setup((c) => (c.editor.edit_in = "live"));
-    await h.keys("space", "/", "r", ...[..."para"], "tab", ...[..."P"]);
+    await h.find("r");
+    await h.keys(...[..."para"], "tab", ...[..."P"]);
     const o = h.app.overlay as { replace?: { current: number; total: number } };
     expect(v.live).toBe(true);
     expect(o.replace!.total).toBe(20);
@@ -493,12 +494,14 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     h.frame();
     await h.keys("i", "Z", "escape");
     expect(v.buf.source).toBe("# Beta\n\nBBBB beta.\n\nZMore beta.\n");
-    // Back to a.md (ctrl+o) from the lens: its own text, not b's, in READ.
-    await h.keys("i", "ctrl+o");
+    // Back to a.md (ctrl+f b) from the lens: its own text, not b's, in READ.
+    await h.keys("i", "ctrl+f", "b");
     expect(v.buf.rel).toBe("a.md");
     expect([v.live, !!v.insert]).toEqual([false, false]);
     expect(rows().join("\n")).not.toContain("beta");
     expect(rows().join("\n")).toContain("AAAA text of alpha.");
+    await h.keys("escape"); // out of the panel, to the mode it was opened from (PNL-D18): a.md's, not b's
+    expect(v.buf.rel).toBe("a.md");
   });
   test("a in the render, edit_in = live from a config file: the lens, typing after the cursor at once, esc back to the render; space n l; the status line's column the text's, not counting the counters (#26)", async () => {
     const { loadConfig } = await import("../../../../src/core/application/config/config.ts");

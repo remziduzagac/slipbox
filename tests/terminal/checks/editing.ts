@@ -16,6 +16,7 @@ import {
   opened,
   pos,
   SCRATCH_FLOATING,
+  find,
 } from "../check.ts";
 import { REPO, type Session, type SessionOptions, WAIT } from "../session.ts";
 
@@ -147,7 +148,7 @@ export const EDITING: Check[] = [
       await s.keys("escape");
       s.expect(!s.statusLine().includes("EDIT"), "Escape: READ again");
       const start = s.term.output.length;
-      await leader(s, "n", "e");
+      await find(s, "p", "shift+e");
       await s.until(
         () => s.term.output.slice(start).includes("CURSOR-EDITOR-PROBE"),
         3000,
@@ -371,7 +372,7 @@ export const EDITING: Check[] = [
       await copied(["y", "r"], (t) => /^handbook\/operations-handbook\.md:\d+$/.test(t), "yr to copy path:line");
       await copied(["y", "y"], (t) => t.includes("Decision"), "yy to copy the row");
       await s.keys("g", "g");
-      await leader(s, "l", "n"); // onto a link (the handbook has one)
+      await find(s, "g", "k"); // onto a link (the handbook has one)
       await copied(["y", "l"], (t) => /^https:\/\/example\.org\//.test(t), "yl to copy the link's target");
     },
   },
@@ -1045,7 +1046,7 @@ export const EDITING: Check[] = [
   },
   {
     area: "editing",
-    name: "find: N from the bottom finds the match above; space / g opens a note at a match in the vault",
+    name: "find: N from the bottom finds the match above; ctrl+f shift+f opens a note at a match in the vault",
     covers: { cases: ["find", "vault-find"], commands: ["find.open", "cursor.bottom", "find.prev", "find.vault"] },
     options: { open: HANDBOOK },
     run: async (s) => {
@@ -1054,7 +1055,7 @@ export const EDITING: Check[] = [
       await s.type("Weather");
       await s.keys("enter", "shift+g", "shift+n");
       await s.until(() => pos(s).line < 1200 && pos(s).line > 1, 3000, "N found a match above");
-      await leader(s, "/", "g");
+      await find(s, "shift+f");
       await s.type("Tomasz: book the courier");
       await s.keys("enter");
       await s.see(/match(es)? in 1 file/);
@@ -1085,8 +1086,8 @@ export const EDITING: Check[] = [
       await s.see("(l) Load theirs", 5000);
       await s.keys("escape");
       await s.notSee("(l) Load theirs");
-      // space n c brings the prompt back: its choices again (the toast alone would say "changed on disk").
-      await leader(s, "n", "c");
+      // ctrl+f p c brings the prompt back: its choices again (the toast alone would say "changed on disk").
+      await find(s, "p", "c");
       await s.see("(l) Load theirs");
       await s.keys("escape");
       await s.ex("w!");
@@ -1105,7 +1106,7 @@ export const EDITING: Check[] = [
   },
   {
     area: "editing",
-    name: "reload: space f r on a note with unsaved changes, the file as it was — asks to discard; n keeps them, autosave still on; y reloads, u brings them back (DF-D6)",
+    name: "reload: ctrl+f p shift+r on a note with unsaved changes, the file as it was — asks to discard; n keeps them, autosave still on; y reloads, u brings them back (DF-D6)",
     covers: {
       cases: ["autosave", "reload"],
       commands: ["view.source", "file.reload", "edit.undo"],
@@ -1120,7 +1121,7 @@ export const EDITING: Check[] = [
       await s.type("kept after n");
       await s.keys("escape");
       await s.status("unsaved");
-      await leader(s, "f", "r");
+      await find(s, "p", "shift+r");
       await s.see("Discard your changes to meetings/2026-09-14-weekly.md?");
       s.expect(s.rowOf("(l) Load theirs") < 0, "not the conflict prompt: the file hasn't changed");
       await s.keys("n");
@@ -1139,7 +1140,7 @@ export const EDITING: Check[] = [
       await s.type("dropped by y");
       await s.keys("escape");
       await s.status("unsaved");
-      await leader(s, "f", "r");
+      await find(s, "p", "shift+r");
       await s.see("Discard your changes to meetings/2026-09-14-weekly.md?");
       await s.keys("y");
       await s.notSee("dropped by y");
@@ -1199,7 +1200,7 @@ export const EDITING: Check[] = [
   },
   {
     area: "editing",
-    name: "lens: a link followed from it opens the new note in READ — its text drawn, i types there; ctrl+o back to the first",
+    name: "lens: a link followed from it opens the new note in READ — its text drawn, i types there; ctrl+f b back to the first",
     covers: {
       cases: ["lens"],
       commands: ["palette.open", "link.follow", "edit.insert", "file.save", "history.back"],
@@ -1223,7 +1224,7 @@ export const EDITING: Check[] = [
       await s.notSee("Wrote  it  down  twice");
       await opened(s, "weekly/2026-W41.md");
       await s.status("RENDER │ READ");
-      // Typing on its line 9 changes that line. Down to it by j, a row at a time (:9 would be a jump, which ctrl+o goes
+      // Typing on its line 9 changes that line. Down to it by j, a row at a time (:9 would be a jump, which ctrl+f b goes
       // back from first); a blank row between blocks says the line above it.
       await s.retry(
         () => s.keys("j"),
@@ -1240,7 +1241,7 @@ export const EDITING: Check[] = [
       );
       s.expect(s.read(OCT5) === before.oct5, "the daily note untouched");
       // Back: the daily note's own text again.
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "daily/2026-10-05.md");
       await s.see("The week's review is due by Friday noon");
       await s.notSee("Week 41, 5 October onwards");
@@ -1295,12 +1296,12 @@ export const EDITING: Check[] = [
   // --- new notes ------------------------------------------------------------------------------
   {
     area: "editing",
-    name: "create: space f n a note, typed and saved; the explorer's N a folder and n a note in it; :mkdir",
+    name: "create: ctrl+f p n a note, typed and saved; the explorer's N a folder and n a note in it; :mkdir",
     covers: { cases: ["new-note"], commands: ["file.create", "file.save", "explorer.cycle", "folder.create"] },
     options: { open: HANDBOOK },
     run: async (s) => {
       await ready(s);
-      await leader(s, "f", "n");
+      await find(s, "p", "n");
       await s.see("new note in handbook/");
       await s.type("checklist");
       await s.keys("enter");
@@ -1440,7 +1441,7 @@ export const EDITING: Check[] = [
   },
   {
     area: "editing",
-    name: "hand-off: space n e runs the editor and comes back; send to a remote editor",
+    name: "hand-off: ctrl+f p shift+e runs the editor and comes back; send to a remote editor",
     covers: { cases: ["editing"], commands: ["note.edit", "file.send", "file.send_pick"] },
     // Each editor leaves a file behind, so the check is that it really ran, with the note's path.
     options: {
@@ -1449,14 +1450,14 @@ export const EDITING: Check[] = [
     run: async (s) => {
       const ran = (what: string) => join(s.dir, what);
       await ready(s);
-      await leader(s, "n", "e");
+      await find(s, "p", "shift+e");
       await s.until(() => existsSync(ran("ran-edit")), 5000, "the editor to run");
       await s.status("home.md", 5000);
       s.expect(readFileSync(ran("ran-edit"), "utf8").trim().endsWith("home.md"), "the editor got the note");
-      await leader(s, "f", "s");
+      await find(s, "p", "s");
       await s.until(() => existsSync(ran("ran-send")), 5000, "the remote editor to run");
       s.expect(readFileSync(ran("ran-send"), "utf8").trim().endsWith("home.md"), "the remote editor got the note");
-      await leader(s, "f", "p");
+      await find(s, "p", "shift+s");
       await s.keys("escape");
     },
   },

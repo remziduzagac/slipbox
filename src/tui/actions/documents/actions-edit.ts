@@ -173,7 +173,7 @@ function undoRedo(a: App, v: View, which: "undo" | "redo"): void {
   );
 }
 
-/** `:e!`, and `space f r`'s discard once asked: the file loaded again over unsaved changes, one `u` away. */
+/** `:e!`, and `ctrl+f p shift+r`'s discard once asked: the file loaded again over unsaved changes, one `u` away. */
 export function revert(a: App, buf: View["buf"]): Promise<void> | void {
   for (const w of a.allViews()) if (w.buf === buf) w.insert = false;
   // Out of insert so, a snippet being typed in it is over too (25.8).

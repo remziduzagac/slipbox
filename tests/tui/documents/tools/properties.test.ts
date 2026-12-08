@@ -90,7 +90,8 @@ describe("the properties editor: a note's frontmatter in a floating window (3.20
     await h.keys("escape", "escape");
     expect(read()).toBe('+++\ntitle = "T"\ndraft = true\n+++\n# T\n');
     // Changed under it: asks before writing over.
-    await h.keys("space", "f", "i", "e"); // the Info view's e
+    await h.find("p", "i");
+    await h.keys("e"); // the Info view's e
     expect(h.app.floating).not.toBeNull();
     const note = h.app.tab!.views[0]!.buf;
     note.edit(4, 0, "x");

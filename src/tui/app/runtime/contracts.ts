@@ -80,6 +80,9 @@ export interface FindState {
   failed?: boolean;
   /** Why the regex isn't one, when it isn't. */
   error?: string;
+  /** Only the matches inside these two places (`ctrl+f i`, a selection's ends, their characters included; `line`: whole
+   *  rows): kept by their place in the text, so a re-layout keeps the same stretch. */
+  within?: { from: CursorAnchor; to: CursorAnchor; line: boolean };
 }
 
 export interface View {
@@ -171,7 +174,7 @@ export interface PromptOverlay {
   cancel?: () => void;
   /** Find's prompt: typed in that window's own find row, not on the bottom line. */
   view?: View;
-  /** Find's replace field, when open (ctrl+h, space / r; tab from the find field). */
+  /** Find's replace field, when open (ctrl+h, ctrl+f r; tab from the find field). */
   replace?: ReplaceState;
   /** A find across files (25.4): the window whose find toggles it uses — alt+r, alt+w flip them — and its label. */
   toggles?: { view: View; label: () => string };

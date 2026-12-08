@@ -15,6 +15,11 @@ import type { Layout } from "../../../core/rendering/layout/ir.ts";
 import { rowPlaces } from "../../../core/rendering/layout/places.ts";
 
 /** Moving and viewing: the cursor's motions, scrolling, visual mode, the view's mode and the lens. */
+/** Where `scroll.cycle` puts the cursor's line, in turn. */
+const CYCLE = ["center", "top", "bottom"] as const;
+/** Where it last put a window's: the turn it took, and the window's top and cursor's row it left. */
+const cycled = new WeakMap<View, { i: number; top: number; row: number }>();
+
 export function viewActions(): Record<string, Run> {
   return {
     // cursor
@@ -26,6 +31,7 @@ export function viewActions(): Record<string, Run> {
     "cursor.word_next": motion((a, v) => C.wordNext(lay(a, v), v.cur)),
     "cursor.word_end": motion((a, v) => C.wordEnd(lay(a, v), v.cur)),
     "cursor.line_start": motion((a, v) => C.lineStart(lay(a, v), v.cur)),
+    "cursor.home": motion((a, v) => C.home(lay(a, v), v.cur)),
     "cursor.line_end": motion((a, v) => C.lineEnd(lay(a, v), v.cur)),
     "cursor.first_nonblank": motion((a, v) => C.firstNonBlank(lay(a, v), v.cur)),
     // gg and G; with a count in source mode (3gg, 5G), that line of the note, as vim. Selecting to the note's top or
@@ -69,6 +75,15 @@ export function viewActions(): Record<string, Run> {
     "scroll.center": (a) => withView(a, (v) => a.views.scrollCursorTo(v, "center")),
     "scroll.top": (a) => withView(a, (v) => a.views.scrollCursorTo(v, "top")),
     "scroll.bottom": (a) => withView(a, (v) => a.views.scrollCursorTo(v, "bottom")),
+    // `ctrl+f space z` (PNL-D16): the middle, then the top, then the bottom, while it's pressed again where it left the
+    // window; anything else between, the middle again.
+    "scroll.cycle": (a) =>
+      withView(a, (v) => {
+        const last = cycled.get(v);
+        const i = last && last.top === v.top && last.row === v.cur.row ? (last.i + 1) % CYCLE.length : 0;
+        a.views.scrollCursorTo(v, CYCLE[i]!);
+        cycled.set(v, { i, top: v.top, row: v.cur.row });
+      }),
     // The picture on the cursor's ▣ line (PIC-D3): at its own size or fitted to the window; scrolled sideways.
     "picture.copy_path": (a, arg) => withView(a, (v) => a.pictures.copy(v, Number(arg ?? v.cur.row), "path")),
     "picture.copy_caption": (a, arg) => withView(a, (v) => a.pictures.copy(v, Number(arg ?? v.cur.row), "caption")),

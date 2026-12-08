@@ -348,9 +348,9 @@ describe("a note opened reads on a disk thread (SD-T5)", () => {
     expect(held.gaveUp).toBe(0);
   });
 
-  test("held: a note made by space f n is read on a disk thread, then typed into", async () => {
+  test("held: a note made by ctrl+f p n is read on a disk thread, then typed into", async () => {
     const h = await vaultWith({});
-    await h.keys("space", "f", "n");
+    await h.find("p", "n");
     for (const c of "held/idea") await h.keys(c);
     // The disk threads held alone: the note is made here, written and stamped, as a save is.
     const held = holding(() => false);

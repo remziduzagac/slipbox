@@ -1,4 +1,4 @@
-import { type Check, follow, goInto, leader, opened } from "../check.ts";
+import { type Check, follow, goInto, opened, find } from "../check.ts";
 import { type Session, sleep } from "../session.ts";
 import { linkHere, ARCHITECTURE, PEEK_HINT } from "../support/links.ts";
 
@@ -20,7 +20,7 @@ export const PEEK: Check[] = [
     run: async (s) => {
       const title = "kestrel › docs/architecture.md";
       // notes indexed whole, its index on disk for kestrel to read (17.11).
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see("Linking to", 10000);
       await s.keys("escape");
       // Into kestrel by its path: read in a peek, this vault's status line, its note's path the peek's.
@@ -56,7 +56,7 @@ export const PEEK: Check[] = [
       await s.where(/^notes(?: │|$)/, /kestrel: docs\/architecture\.md/);
       await s.keys("i");
       await s.message("read-only here: kestrel's");
-      // o: from the note's tab, peeked at again, gone into — kestrel's own tabs; ctrl+o, back in notes.
+      // o: from the note's tab, peeked at again, gone into — kestrel's own tabs; ctrl+f b, back in notes.
       await s.keys("g", "t");
       await opened(s, "index.md");
       await s.keys("enter");
@@ -65,10 +65,10 @@ export const PEEK: Check[] = [
       await goInto(s);
       await s.where(/^kestrel │ main\b/, /‹ docs\/architecture\.md/, 5000);
       // Indexed there: its backlinks, notes' among them, now in a peek from notes.
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see("~/notes/index.md", 10000);
       await s.keys("escape");
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await goInto(s);
       await s.where(/^notes(?: │|$)/, /index\.md/, 5000);
       await follow(s, ARCHITECTURE);
@@ -82,17 +82,17 @@ export const PEEK: Check[] = [
   },
   {
     area: "links-and-files",
-    name: "peek: links inside it — kestrel's own moves it, ctrl+o back inside it; notes' closes it and opens here; a third vault's moves it (VV-D7)",
+    name: "peek: links inside it — kestrel's own moves it, b back inside it; notes' closes it and opens here; a third vault's moves it (VV-D7)",
     covers: { cases: ["links/travel", "links/roots"], commands: ["link.follow", "history.back"] },
     options: { home: true, startAt: "home/notes/index.md" },
     run: async (s) => {
       await follow(s, ARCHITECTURE);
       await s.see("kestrel › docs/architecture.md", 5000);
-      // Its own vault's: the peek moves there; ctrl+o comes back inside the peek, notes untouched.
+      // Its own vault's: the peek moves there; b comes back inside the peek, notes untouched.
       await follow(s, "sync.md, if you work");
       await s.see("kestrel › docs/sync.md", 5000);
-      await s.see("ctrl+o back");
-      await s.keys("ctrl+o");
+      await s.see("b back");
+      await s.keys("b");
       await s.see("kestrel › docs/architecture.md", 5000);
       await s.where(/^notes(?: │|$)/);
       // This vault's: the peek closes, the note opens in the tabs, as usual.
@@ -107,7 +107,7 @@ export const PEEK: Check[] = [
       await follow(s, "the feature doc");
       await s.see("kestrel › docs/features/route-sharing.md", 5000);
       await s.where(/^notes(?: │|$)/);
-      await s.keys("ctrl+o");
+      await s.keys("b");
       await s.see("product › prd/route-sharing.md", 5000);
     },
   },
@@ -118,11 +118,11 @@ export const PEEK: Check[] = [
     options: { home: true, startAt: "home/notes/index.md" },
     run: async (s) => {
       // notes indexed whole, its index on disk for kestrel to read (17.11).
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see("Linking to", 10000);
       await s.keys("escape");
       await s.restart({ startAt: "home/work/kestrel/docs/architecture.md" });
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see("Linking to", 10000);
       await s.type("notes/index");
       await s.see("~/notes/index.md");

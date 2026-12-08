@@ -105,18 +105,17 @@ the arrow and page keys.
 
 | Key | Its other route | What it does |
 | --- | --- | --- |
-| `ctrl+p` | `space f f` | the switcher |
+| `ctrl+p` | `ctrl+f o` | the switcher |
 | `ctrl+shift+p` | `:` | the command palette |
-| `ctrl+shift+f` | `space / g` | find in every note |
-| `ctrl+shift+h` | `space / shift+r` | find and replace in every note |
-| `ctrl+o` | `space h p` | back |
+| `ctrl+shift+f` | `ctrl+f shift+f` | find in every note |
+| `ctrl+shift+h` | `ctrl+f shift+r` | find and replace in every note |
 | `ctrl+t c` | `space t c` | a new tab |
 | `ctrl+tab` | `g t` | the next tab |
 | `ctrl+q` | `space q q`, or `:qa` | quit |
 
 Where keys get lost:
 
-- **Older terminals** can't tell `ctrl+shift+f`, `ctrl+shift+h`, `ctrl+shift+p`, `ctrl+shift+n`, `ctrl+shift+o`,
+- **Older terminals** can't tell `ctrl+shift+f`, `ctrl+shift+h`, `ctrl+shift+p`, `ctrl+shift+o`,
   `ctrl+shift+s`, `ctrl+tab`, `ctrl+shift+tab`, `ctrl+enter`, `ctrl+shift+enter` and `ctrl+backspace` from their plain
   forms. A terminal that speaks the kitty keyboard protocol tells them apart, as kitty, Ghostty and foot do. Elsewhere,
   use the other routes.
@@ -125,7 +124,7 @@ Where keys get lost:
   Control).
 - **`alt` on a Mac** is option. It reaches slipbox only when your terminal sends option as Meta. In Terminal, that's
   "Use Option as Meta key". In iTerm2, it's option as "Esc+". Otherwise option types a character.
-- **zellij** takes several `ctrl` keys for itself, among them `ctrl+p`, `ctrl+t`, `ctrl+o` and `ctrl+q`. Its locked
+- **zellij** takes several `ctrl` keys for itself, among them `ctrl+p`, `ctrl+t` and `ctrl+q`. Its locked
   mode passes every key through to slipbox.
 - **tmux** takes only its prefix, `ctrl+b`, which slipbox doesn't use. If `esc` seems slow inside tmux, lower its
   `escape-time` setting.
@@ -259,7 +258,7 @@ It offers four answers:
 | `d` | Shows the differences |
 | `m` | Merges the two |
 
-`space n c` asks again. [When a file changes on disk](editing.md#when-a-file-changes-on-disk) explains each answer.
+`ctrl+f p c` asks again. [When a file changes on disk](editing.md#when-a-file-changes-on-disk) explains each answer.
 
 ## Search seems out of date
 

@@ -122,7 +122,7 @@ export const CHECK_FILES: Record<string, Check[]> = {
   "syntax-structure": SYNTAX_STRUCTURE,
   finding: FINDING,
   palette: PALETTE,
-  // A file opened by its path (#104): `space f e`, and the switcher given a path; a file of its own.
+  // A file opened by its path (#104): `ctrl+f p e`, and the switcher given a path; a file of its own.
   "open-by-path": OPEN_BY_PATH,
   "ui-settings": UI_SETTINGS,
   "terminal-state": TERMINAL_STATE,

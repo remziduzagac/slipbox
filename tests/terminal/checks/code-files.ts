@@ -1,6 +1,6 @@
 // Code outlines, navigation and syntax diagnostics.
 
-import { type Check, moveTo, opened, pos, signed } from "../check.ts";
+import { type Check, moveTo, opened, pos, signed, find } from "../check.ts";
 import { crumb, edit, followLink, KESTREL, line, outlinePicker } from "../support/reading.ts";
 
 export const CODE_FILES: Check[] = [
@@ -23,7 +23,7 @@ export const CODE_FILES: Check[] = [
       // A comment's `halley.toml:10`: enter opens the file at that line.
       await followLink(s, "halley.toml:10");
       await s.status("halley.toml");
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await s.status("reduce.py");
     },
   },

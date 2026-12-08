@@ -9,29 +9,26 @@ export const WHICH_KEY: Check[] = [
     covers: { cases: ["which-key"] },
     options: {
       size: { cols: 120, rows: 30 },
-      config: '[input]\nwhich_key_delay_ms = 1500\n[groups]\n"leader l" = "LINKS: everything about links"\n',
+      config: '[input]\nwhich_key_delay_ms = 1500\n[groups]\n"leader n" = "NOTES: what only a note has, named here"\n',
     },
     run: async (s) => {
       // The leader: its groups at once, delay or not.
       s.term.key("space");
-      await s.until(() => s.rowOf("+history") >= 0 && s.rowOf("+session") >= 0, 1000, "the leader's groups at once");
-      await s.see("everything about links");
+      await s.until(() => s.rowOf("+tabs") >= 0 && s.rowOf("+session") >= 0, 1000, "the leader's groups at once");
+      await s.see("what only a note has, named here");
       await s.see("About slipbox");
       await s.see("Background work");
-      // Each group named for what it acts on (D274).
-      for (const group of ["+find", "+file", "+note", "+directory", "+vault"]) await s.see(group);
-      // Into find's group, `/`: its entries; backspace back up to the groups; esc closes.
-      await s.keys("/");
-      await s.see("Find in every note");
-      await s.see("Search here");
+      // Each group named for what it acts on (D274); finding, files and folders are ctrl+f's (PNL-D19).
+      for (const group of ["+file", "+NOTES", "+vault"]) await s.see(group);
+      for (const gone of ["+find", "+directory", "+links", "+history"]) s.expect(s.rowOf(gone) < 0, `${gone} gone`);
+      // Into the note's group, `n`: its entries; backspace back up to the groups; esc closes.
+      await s.keys("n");
+      await s.see("Toggle task");
+      await s.see("Source / rendered");
       await s.keys("backspace");
-      await s.until(
-        () => s.rowOf("+history") >= 0 && s.rowOf("Find in every note") < 0,
-        3000,
-        "backspace up to the groups",
-      );
+      await s.until(() => s.rowOf("+tabs") >= 0 && s.rowOf("Toggle task") < 0, 3000, "backspace up to the groups");
       await s.keys("escape");
-      await s.until(() => s.rowOf("+history") < 0, 3000, "esc closing the popup");
+      await s.until(() => s.rowOf("+tabs") < 0, 3000, "esc closing the popup");
       // g, another prefix: nothing until its delay (1.5 s here), then its entries.
       s.term.key("g");
       await sleep(400); // well inside the delay: a popup now would be early

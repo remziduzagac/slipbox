@@ -11,11 +11,11 @@ describe("which-key", () => {
     const h = await harness();
     const f = await h.keys("space");
     expect(h.app.input.whichKey).toBe(true);
-    expect(f).toContain("+links");
-    expect(f).toContain("+history");
-    const f2 = await h.keys("l");
-    expect(f2).toContain("links");
-    expect(f2).toContain("Backlinks");
+    expect(f).toContain("+tabs");
+    expect(f).toContain("+window");
+    const f2 = await h.keys("t");
+    expect(f2).toContain("tabs");
+    expect(f2).toContain("New tab");
     await h.keys("backspace");
     expect(h.app.pending).toEqual(["space"]);
     await h.keys("escape");
@@ -31,7 +31,7 @@ describe("which-key", () => {
     const left = rows[head]!.indexOf("┌");
     expect(rows[head + 1]!.slice(left + 1, rows[head + 1]!.lastIndexOf("│")).trim()).toBe(""); // a blank row inside, above
     expect(rows[head + 2]!.slice(left)).toMatch(/^│ \S+ +→ \+\w+/);
-    expect(rows[head + 3]).toContain("in this note, in every note"); // +find's explanation (`/`, first), under its name
+    expect(rows[head + 3]).toContain("rename, actions, format"); // +code's explanation (`c`, first), under its name
     const arrows = rows[head + 2]!.split("→").length - 1;
     expect(arrows).toBeLessThanOrEqual(3);
     const foot = rows.findIndex((r, i) => i > head && r.includes("└"));
@@ -59,14 +59,14 @@ describe("which-key", () => {
     expect(f).toContain("q enter escape");
     const short = await harness({ width: 60, height: 14 });
     const s2 = await short.keys("space");
-    expect(s2).toContain("+find");
-    expect(s2).not.toContain("in this note, in every note");
+    expect(s2).toContain("+code");
+    expect(s2).not.toContain("rename, actions, format");
   });
   test("group names and explanations come from [groups]", async () => {
-    const h = await harness({ config: (c) => (c.groups = { "leader l": "LINKS: everything about links" }) });
+    const h = await harness({ config: (c) => (c.groups = { "leader t": "TABS: everything about tabs" }) });
     const f = await h.keys("space");
-    expect(f).toContain("+LINKS");
-    expect(f).toContain("everything about links");
+    expect(f).toContain("+TABS");
+    expect(f).toContain("everything about tabs");
   });
   test("leader explanations survive the About and Background entries at normal terminal size", async () => {
     const h = await harness({ width: 120, height: 30 });
@@ -107,7 +107,7 @@ describe("which-key", () => {
     expect(await title("y")).toBe("y › yank: what's copied"); // [groups]' too
     // Under the leader or another prefix, a group's explanation is in the popup above it, beside its name: the title
     // its name alone.
-    expect(await title("space", "l")).toBe("␣ l › links");
+    expect(await title("space", "t")).toBe("␣ t › tabs");
     expect(await title("g", "q")).toBe("g q › quick");
     // A narrower screen cuts it, in the popup's width.
     const narrow = await harness({ width: 90, height: 40, config: (c) => (c.input.which_key_delay_ms = 10) });

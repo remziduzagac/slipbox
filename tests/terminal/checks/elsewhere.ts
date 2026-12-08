@@ -2,7 +2,7 @@
 
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { CHIP, type Check, downloadsElsewhere, goInto, open, opened } from "../check.ts";
+import { CHIP, type Check, downloadsElsewhere, goInto, open, opened, find } from "../check.ts";
 import { sleep } from "../session.ts";
 import { lastMessage } from "../support/links.ts";
 import { symlinkOnce, tab } from "../support/vaults.ts";
@@ -12,7 +12,7 @@ import { symlinkOnce, tab } from "../support/vaults.ts";
 export const ELSEWHERE: Check[] = [
   {
     area: "links-and-files",
-    name: "Elsewhere: gone into from a vault, its own tabs; back with ctrl+o, the vault's tabs as they were",
+    name: "Elsewhere: gone into from a vault, its own tabs; back with ctrl+f b, the vault's tabs as they were",
     covers: { cases: ["vault", "tabs", "links/travel"], commands: ["tab.new", "file.open", "history.back"] },
     options: { home: true, startAt: "home/notes/index.md", setup: downloadsElsewhere },
     run: async (s) => {
@@ -30,7 +30,7 @@ export const ELSEWHERE: Check[] = [
       await s.notSee(tab("\\d", "sync-rewrite.md"));
       await s.notSee(tab("\\d", "index.md"));
       // Back: notes, its two tabs, at the note left.
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await goInto(s);
       await opened(s, "projects/sync-rewrite.md");
       await s.where(/^notes(?: │|$)/);

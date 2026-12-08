@@ -1,12 +1,12 @@
-// A file opened by its path (#104): `space f e` asks for one, its folders and files completed as it's typed (read off
+// A file opened by its path (#104): `ctrl+f p e` asks for one, its folders and files completed as it's typed (read off
 // the main thread), and the switcher takes one; either opens the file as `:e` does, another vault's asked first (D270).
 
-import { type Check, goInto, leader, opened } from "../check.ts";
+import { type Check, goInto, opened, find } from "../check.ts";
 
 export const OPEN_BY_PATH: Check[] = [
   {
     area: "navigating",
-    name: "open by path: space f e completes ~/ folders and files (tab, enter); the switcher takes ./ and ~/",
+    name: "open by path: ctrl+f p e completes ~/ folders and files (tab, enter); the switcher takes ./ and ~/",
     covers: { cases: ["switcher"], commands: ["file.open_path", "switcher.open"] },
     options: {
       home: true,
@@ -15,7 +15,7 @@ export const OPEN_BY_PATH: Check[] = [
     },
     run: async (s) => {
       await s.status("index.md");
-      await leader(s, "f", "e");
+      await find(s, "p", "e");
       await s.see("Open by path — tab completes, ~ is home");
       await s.type("draft n");
       await s.see("draft notes/");
@@ -26,7 +26,7 @@ export const OPEN_BY_PATH: Check[] = [
       await s.keys("enter");
       await opened(s, "draft notes/会議 plan.md");
       await s.see("The exact path arrived.");
-      await leader(s, "f", "e");
+      await find(s, "p", "e");
       await s.type("~/work/kes");
       await s.see("kestrel/", 5000);
       await s.keys("tab");

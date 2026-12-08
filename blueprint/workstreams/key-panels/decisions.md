@@ -3,9 +3,10 @@
 Settled with the maintainer on 2026-12-06, over the table of every action's keys that KEY started from and the grouping
 of those actions into panels; the three panels' letters in a letter pass the same day; PNL-D17 on 2026-12-02, while the
 keys were chosen; PNL-D18 to PNL-D23 on 2026-12-06, the maintainer's answers to the design's open points, each the
-recommended one. Each says what was chosen and why, and what was offered beside it where that was recorded; the design
-settles what they leave to it. An entry is never rewritten; a dated note goes under it (blueprint/README.md § How things
-are recorded).
+recommended one; PNL-D24 to PNL-D28 on 2026-12-08, while PNL-T2 was built, each the recommended answer the maintainer's
+standing answer for this build takes. Each says what was chosen and why, and what was offered beside it where that was
+recorded; the design settles what they leave to it. An entry is never rewritten; a dated note goes under it
+(blueprint/README.md § How things are recorded).
 
 ## PNL-D1: This workstream: three panels, the rules every panel follows, READ without vim keys (2026-12-06)
 
@@ -315,3 +316,64 @@ edits nothing once KEY-T7 takes Normal mode out of the editing view.
 
 **Why:** "Panel" alone already names the side panes, the git panel and the Problems panel among them. The names were the
 design's proposals, which the maintainer took.
+
+## PNL-D24: A peek goes back and forward with its own `b` and `shift+b` (2026-12-08)
+
+**Decision:** Inside a peek, `b` and `shift+b` go back and forward through the files its links moved it to. The peek's
+hint names `b`.
+
+**Why:** `ctrl+o` went back inside a peek, and PNL-D2 frees it; `ctrl+f` can't take its place, since the panel closes a
+peek first (PNL-D7). A peek reads, so plain letters are free in it, and `b` is the panel's back.
+
+**Not chosen:** a peek without back, or the panel's `b` reaching into a peek it closes.
+
+## PNL-D25: `ctrl+f i` lets the selection go, and starts inside it (2026-12-08)
+
+**Decision:** `ctrl+f i` finds inside the selection and drops it, as `:` drops it for `'<,'>`: the find row's matches
+are those inside it, its ends included and whole lines for a line selection, and the first match inside it is the first
+you go to. The tree's "from SELECT, the selection kept" is read as PNL-D5's switch keeping the selection up to `i`.
+
+**Why:** A find's jump moves the cursor; a selection kept would grow with it, and the scope would move. No scope is
+drawn, so nothing on screen claims a selection that no longer limits anything.
+
+**Not chosen:** keeping the selection drawn while the find steps through it, which needs the find row to move the
+cursor without touching the selection.
+
+## PNL-D26: `home` as VS Code's, `shift+home` with it (2026-12-08)
+
+**Decision:** `home` goes to the line's first character that isn't a space, and from there to its start (PNL-D8);
+`shift+home` selects to the same places, in every view and mode.
+
+**Why:** A VS Code user's `shift+home` follows their `home`; two rules for one key would surprise them.
+
+**Not chosen:** `shift+home` still selecting to the line's start.
+
+## PNL-D27: With the explorer focused, the panel acts on the note; the explorer's keys on its selection (2026-12-08)
+
+**Decision:** `ctrl+f`'s entries act on the note's window and move the focus there, the explorer focused too (PNL-D7),
+so `ctrl+f p d` deletes the note, not the explorer's selected row. The explorer's own keys (`r`, `m`, `d`, `y`, `x`,
+`n`, `shift+n`) act on its selection, as `space f` and `space d` did with its keys (D274). A command run with the
+explorer focused that acts on a file, from the palette, says to select one there.
+
+**Why:** One rule for the panel, which PNL-D7 settled; D274's selection keeps working through the keys the explorer
+always had.
+
+**Not chosen:** the panel's file entries acting on the explorer's selection, which makes `ctrl+f p` mean two things.
+
+## PNL-D28: PNL-T2's smaller choices (2026-12-08)
+
+**Decision:**
+
+- An entry that copies (`ctrl+f k y`) leaves the panel, as one that opens a list does.
+- The entries that edit the note (`r`, `shift+s`, `k i`, `k r`, `k c`) are refused first, with the reason, on a file
+  that can't be edited (PNL-D7).
+- `ctrl+f shift+s` with nothing typed opens the `:` prompt with `s/` typed.
+- "Find in every note" and "Replace in every note" are "Find in all files" and "Replace in all files": both reach the
+  files the explorer lists.
+- A message naming a command's key says its own key, else its path in a panel (`Input.keysFor`); the palette still shows
+  a command's direct key alone.
+- The panel's command is `panel.find`, in help's Find group.
+
+**Why:** Each was the recommended answer while the task was built.
+
+**Not chosen:** the palette showing panel paths too, which waits for the other panels.

@@ -1,6 +1,6 @@
 // Note and vault information, properties and messages.
 
-import { type Check, leader, open } from "../check.ts";
+import { type Check, leader, open, find } from "../check.ts";
 
 export const INFO: Check[] = [
   {
@@ -10,7 +10,7 @@ export const INFO: Check[] = [
     run: async (s) => {
       // The Info view (3.19): the file on screen, in the right panel — its vault, properties, links.
       await open(s, "kenji-mori");
-      await leader(s, "f", "i");
+      await find(s, "p", "i");
       await s.status("INFO");
       await s.see(/vault +halden/);
       await s.see("Properties");
@@ -50,7 +50,7 @@ export const INFO: Check[] = [
         (t) => t.includes("status: visiting\n---"),
         "the property in the frontmatter",
       );
-      await leader(s, "f", "i");
+      await find(s, "p", "i");
       await s.see(/status +visiting/);
     },
   },

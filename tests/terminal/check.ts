@@ -223,6 +223,15 @@ export function downloadsVault(s: Session): void {
 /** Leader sequences: space, then the keys. */
 export const leader = (s: Session, ...keys: string[]) => s.keys("space", ...keys);
 
+/**
+ * The find-and-go panel's entry at a path (`ctrl+f`, PNL-D8), then out of the panel while it still has the keys (its
+ * chip on: not when it waits under a list it opened), as the `space` chords it took over left nothing open.
+ */
+export async function find(s: Session, ...path: string[]): Promise<void> {
+  await s.keys("ctrl+f", ...path);
+  if (/^ (?:(?:RENDER|SOURCE) [│|] )?FIND\b/.test(s.statusLine())) await s.keys("escape");
+}
+
 /** The floating scratch's bottom border, how it closes (#43, D268: q alone): on screen while it's open. */
 export const SCRATCH_FLOATING = " q closes, saved ";
 

@@ -87,7 +87,7 @@ where you click. A click on a link follows it.
 Every movement key, with the editors' alternatives, is in [Keys](keys.md).
 
 `enter` follows the link under the cursor. When the cursor isn't on a link, `enter` follows the row's first link.
-Following links, and coming back with `ctrl+o`, is in [Links and backlinks](links-and-vaults.md).
+Following links, and coming back with `ctrl+f b`, is in [Links and backlinks](links-and-vaults.md).
 
 The numbers down the left side are the note's line numbers in its Markdown. Each one sits on the row where its line
 starts, so a long line wrapped over several rows has one number. `space u n` hides them, and
@@ -210,7 +210,7 @@ A link shows its text, coloured by whether it reaches anything:
 A link without text shows its target as written. A `[[wikilink]]` shows the note's name, or its own text after `|`. A
 web address in the text is a link too.
 
-A web link's address can follow its text. `space u r` shows the addresses, and `render.show_urls = "always"` always
+A web link's address can follow its text. `ctrl+f k u` shows the addresses, and `render.show_urls = "always"` always
 does. By default they show only where there's no colour to mark links.
 
 How links resolve, and what each kind does when followed, is [Links and backlinks](links-and-vaults.md).
@@ -331,7 +331,7 @@ it. The Markdown, in SOURCE view and in the lens, follows wrapping alone.
 A reference to a footnote is drawn as its label in brackets, such as `[1]`. Its definition is drawn where the note
 writes it, as `1.` with the text hanging beside it.
 
-`enter` on a reference jumps to its definition, and `ctrl+o` comes back.
+`enter` on a reference jumps to its definition, and `ctrl+f b` comes back.
 
 The footnotes view (`space n f`) lists a note's footnotes, and adds and changes them. See
 [Footnotes](finding.md#footnotes).

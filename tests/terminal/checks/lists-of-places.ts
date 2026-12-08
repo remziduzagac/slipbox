@@ -1,4 +1,4 @@
-import { type Check, leader, opened, signed } from "../check.ts";
+import { type Check, opened, signed, find } from "../check.ts";
 import type { Session } from "../session.ts";
 import { onto } from "../support/outside-and-code.ts";
 import { tab } from "../support/vaults.ts";
@@ -76,7 +76,7 @@ export const LISTS_OF_PLACES: Check[] = [
         await s.type("route sharing");
         await previewed(s, /projects\/route-sharing\.md/, wide);
         await s.keys("escape");
-        await leader(s, "/", "s");
+        await find(s, "s");
         await s.type("operation log");
         await previewed(s, /[\w/.-]+\.md:\d+/, wide);
         await s.keys("escape");
@@ -86,17 +86,17 @@ export const LISTS_OF_PLACES: Check[] = [
         await s.keys("enter");
         await previewed(s, /projects\/kestrel-v2-3\.md:28/, wide);
         await s.keys("escape");
-        await leader(s, "l", "b");
+        await find(s, "k", "b");
         await previewed(s, /[\w/.-]+\.md:\d+/, wide);
         await s.keys("escape");
         // The first link leads into kestrel's repository: another vault's file, read through its graph.
-        await leader(s, "l", "l");
+        await find(s, "k", "l");
         await previewed(s, /kestrel › docs\/release-notes\/2\.3\.md/, wide);
         await s.keys("escape");
       }
       // ctrl+t hides it, for the next list too; `ctrl+t show` clicked shows it again.
       await s.resize(120, 40);
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await previewed(s, /[\w/.-]+\.md:\d+/, true);
       await s.keys("ctrl+t");
       await s.until(() => !previewTitle(s, /[\w/.-]+\.md:\d+/), 3000, "ctrl+t: the preview hidden");
@@ -111,7 +111,7 @@ export const LISTS_OF_PLACES: Check[] = [
   },
   {
     area: "navigating",
-    name: "lists of places: alt+enter opens the pick here, in the split or in a new tab, the palette's way too; space ' brings the last list back",
+    name: "lists of places: alt+enter opens the pick here, in the split or in a new tab, the palette's way too; ctrl+f v ' brings the last list back",
     covers: {
       cases: ["lists-prompts", "switcher", "tabs"],
       commands: ["list.open_where", "list.resume", "switcher.open"],
@@ -140,7 +140,7 @@ export const LISTS_OF_PLACES: Check[] = [
       await s.resize(80, 40);
       await where("q4 okrs", "projects/q4-okrs.md", "t");
       await s.see(tab(2, "q4-okrs.md"));
-      // esc goes back to the list; space ' brings the last one back as it was, its query kept.
+      // esc goes back to the list; ctrl+f v ' brings the last one back as it was, its query kept.
       await s.keys("ctrl+p");
       await s.type("priya nair");
       await s.see("│ people/priya-nair.md");
@@ -150,7 +150,7 @@ export const LISTS_OF_PLACES: Check[] = [
       await s.see("│ people/priya-nair.md");
       await s.keys("escape");
       await s.notSee("│ people/priya-nair.md");
-      await leader(s, "'");
+      await find(s, "v", "'");
       await s.see(/› priya nair/);
       await s.see("│ people/priya-nair.md");
       await s.keys("escape");

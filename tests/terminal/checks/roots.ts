@@ -15,6 +15,7 @@ import {
   open,
   opened,
   pos,
+  find,
 } from "../check.ts";
 import type { Session } from "../session.ts";
 import { explorer, crumbs, listed, names, toLink, ARCHITECTURE, PEEK_HINT } from "../support/links.ts";
@@ -55,7 +56,7 @@ export const ROOTS: Check[] = [
     options: { home: true, startAt: "home/notes/index.md" },
     run: async (s) => {
       // This note's backlinks listed: notes is indexed whole, its index on disk for other roots to read (17.11).
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see("Linking to", 10000);
       await s.keys("escape");
       // ../work/kestrel/docs/architecture.md: a peek; o, into kestrel, at its own path; back, at the link.
@@ -65,7 +66,7 @@ export const ROOTS: Check[] = [
       await goInto(s);
       await s.message(/kestrel — /);
       await s.where(/^kestrel │ main\b/, /‹ docs\/architecture\.md/, 5000);
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await goInto(s);
       await s.where(/^notes(?: │|$)/, /index\.md/, 5000);
       // A pointer to a name this machine has never seen: said so, nothing opened.
@@ -78,7 +79,7 @@ export const ROOTS: Check[] = [
       await s.keys("o");
       await goInto(s);
       await s.where(/^kestrel │ main\b/, /‹ docs\/architecture\.md/, 5000);
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see("Linking to", 10000);
       await s.type("notes/index");
       await s.see("~/notes/index.md");
@@ -106,15 +107,15 @@ export const ROOTS: Check[] = [
       await s.message(" outreach-school-visits — ");
       await s.see("A vault nested two deep");
       // Back, and back again: to the observatory's home.
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await goInto(s);
       await s.status("index.md");
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await goInto(s);
       await s.status("home.md");
       await s.see("Halden Ridge Observatory");
       // home's backlinks: from both nested roots, each by its path (21.9).
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see("outreach/index.md");
       await s.see("outreach/school-visits/index.md");
       await s.keys("escape");
@@ -178,9 +179,9 @@ export const ROOTS: Check[] = [
       await s.message("made logs/ part of halden");
       s.expect(!s.exists("logs/.slipbox"), "its .slipbox/ gone (to the trash)");
       await s.file("home.md", (t) => t === home, "home as it was");
-      // From anywhere too: which-key lists them under space d (folders) and space v (vaults).
+      // From anywhere too: the find-and-go panel lists a folder's under ctrl+f p f, which-key a vault's under space v.
       await s.keys("escape");
-      await leader(s, "d");
+      await s.keys("ctrl+f", "p", "f");
       await s.see("Rename the folder");
       await s.keys("escape");
       await leader(s, "v");
@@ -265,13 +266,13 @@ export const ROOTS: Check[] = [
       await explorerRow(s, "stray-note.md");
       await s.keys("enter");
       await s.where("Elsewhere", /stray-note\.md/);
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.message("no backlinks in Elsewhere: it has no index");
       // No search across it.
-      await leader(s, "/", "s");
+      await find(s, "s");
       await s.message("Elsewhere has no index to search");
-      // Into a vault: its own tabs; back with ctrl+o: Elsewhere's, the note where it was.
-      await leader(s, "v", "v");
+      // Into a vault: its own tabs; back with ctrl+f b: Elsewhere's, the note where it was.
+      await find(s, "p", "shift+v");
       await s.see("Vaults — enter goes into one; / filters");
       await s.keys("/");
       await s.type("notes");
@@ -279,7 +280,7 @@ export const ROOTS: Check[] = [
       await goInto(s);
       await s.message(" notes — ");
       await s.where(/^notes(?: │|$)/);
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await goInto(s);
       await s.where("Elsewhere", /stray-note\.md/, 5000);
     },
@@ -306,11 +307,11 @@ export const ROOTS: Check[] = [
       s.expect(s.rowOf(/Folders \(\d+\)/) < 0, "home is a vault: no named folders to go into first");
       // A note of its own, at its top; its backlink lies below it, found once home is walked.
       await open(s, "todo.md");
-      await leader(s, "f", "i");
+      await find(s, "p", "i");
       await s.status("INFO");
       await s.see(/vault +home \(~\)/);
       await s.see(/backlinks +1\b/, 20000);
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see("Linking to");
       await s.see("household/bike-insurance.md");
       await s.keys("escape");
@@ -333,7 +334,7 @@ export const ROOTS: Check[] = [
       await s.keys("o");
       await goInto(s);
       await s.where(/^kestrel │ main\b/, /‹ docs\/architecture\.md/, 5000);
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await goInto(s);
       await s.where(/^notes(?: │|$)/, /index\.md/, 5000);
     },
@@ -468,7 +469,7 @@ export const ROOTS: Check[] = [
     run: async (s) => {
       await s.where(/^notes(?: │|$)/); // named by its .slipbox/
       s.cliIn("~/hobbies/photography", "ls"); // known here
-      await leader(s, "v", "v");
+      await find(s, "p", "shift+v");
       await s.see("Vaults — enter goes into one; / filters");
       await s.keys("/");
       await s.type("photography");
@@ -480,7 +481,7 @@ export const ROOTS: Check[] = [
       await s.restart({ startAt: "home/hobbies/cooking/Home.md" });
       await s.where(/^~\/hobbies\/cooking(?: │|$)/);
       // A file of home's (VV-D2) a link leads to, out of this vault: peeked at, home naming it (VV-D7); o goes into
-      // home, the note open there; ctrl+o back.
+      // home, the note open there; ctrl+f b back.
       await s.restart({ startAt: "home/notes/daily/2026-09-22.md" });
       await follow(s, "the worker log");
       await s.see("~ › Downloads/sync-worker-2026-09-22.log.md", 5000);
@@ -489,7 +490,7 @@ export const ROOTS: Check[] = [
       await s.notSee(PEEK_HINT);
       await s.where("~", /‹ Downloads\/sync-worker-2026-09-22\.log\.md/, 5000);
       await s.see("§ sync-worker log, 2026-09-22", 10000); // read and drawn
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await goInto(s);
       await s.where(/^notes(?: │|$)/, /2026-09-22\.md/, 5000);
       // A file of Elsewhere's a link leads to: peeked at, Elsewhere naming it; o goes into Elsewhere, its tabs.
@@ -517,7 +518,7 @@ export const ROOTS: Check[] = [
       s.expect(!roots.some(found), "none known before it ran");
       await s.until(() => roots.every(found), 60_000, "the auto-index to find photography, product and cycling");
       // The named ones among them (21.6): photography by its .slipbox/ name, product by its remote; cycling (.zk/) has none.
-      await leader(s, "v", "v");
+      await find(s, "p", "shift+v");
       await s.see("Vaults — enter goes into one; / filters");
       await s.keys("/");
       await s.see(/photography +~\/hobbies\/photography/);
@@ -531,7 +532,7 @@ export const ROOTS: Check[] = [
     options: { home: true, startAt: "home/notes/people/priya-nair.md" },
     run: async (s) => {
       const linker = "~/notes/meetings/2026-10-07-outside.md";
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see("Linking to", 10000); // once every note is read
       await s.notSee("2026-10-07-outside");
       await s.keys("escape");
@@ -539,7 +540,7 @@ export const ROOTS: Check[] = [
       // Written while slipbox was closed: no watcher saw it.
       s.write(linker, "# Outside\n\nAsked [Priya](../people/priya-nair.md) about the hiring plan.\n");
       await s.start();
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see("2026-10-07-outside", 5000);
       await s.keys("escape");
       await s.quit();
@@ -555,7 +556,7 @@ export const ROOTS: Check[] = [
       for (const f of files) writeFileSync(join(cache, f), "\x00garbage, not an index\n");
       await s.start();
       await s.see("Priya Nair", 5000);
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see("2026-10-07-outside", 8000);
       await s.keys("escape");
       // Reindexed by hand: the folder walked again, said so.

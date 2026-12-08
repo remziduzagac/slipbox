@@ -61,7 +61,7 @@ describe("opening in READ (KEY-D18)", () => {
   test("a new note opens in EDIT, typed into after its title: the lens, or SOURCE · EDIT by edit_in", async () => {
     for (const editIn of ["live", "source"] as const) {
       const h = await files((c) => (c.editor.edit_in = editIn));
-      await h.keys("space", "f", "n");
+      await h.find("p", "n");
       for (const c of `fresh-${editIn}`) await h.keys(c);
       await h.keys("enter");
       await h.app.reads.settled();

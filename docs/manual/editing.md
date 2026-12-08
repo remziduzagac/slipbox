@@ -224,7 +224,7 @@ While you type, the chip reads `EDIT` and most keys put text in. These keys don'
 | `ctrl+v` | Pastes the clipboard. A line copied or cut whole goes in above the cursor's line |
 | `ctrl+/` | Comments the line, or the selected lines, out or back in |
 | `ctrl+n`, `alt+/` | Completes ([Completion](#completion)) |
-| `ctrl+f`, `ctrl+r` | Finds, finds and replaces ([Finding](finding.md)); `f3` / `shift+f3` the next / previous match |
+| `ctrl+f f`, `ctrl+r` | Finds, finds and replaces ([Finding](finding.md)); `f3` / `shift+f3` the next / previous match |
 | `ctrl+s`, `ctrl+shift+s` | Saves, saves every changed file |
 | `esc`, `ctrl+[` | Closes a list or lets a selection go, else stops typing: READ, on the last character typed |
 
@@ -556,7 +556,7 @@ The conflict prompt offers four answers, each by its key:
   the same lines, both are kept between `<<<<<<< yours`, `=======` and `>>>>>>> theirs`. The result is unsaved, and
   `:w` writes it. Autosave never saves conflict markers.
 
-`space n c` opens the prompt again.
+`ctrl+f p c` opens the prompt again.
 
 `:w` on a note whose file changed since you opened it opens the prompt instead of writing. `:w!` writes yours over it.
 Neither writes a read-only tab, such as another vault's note kept from a peek or a file you may not write: slipbox
@@ -564,7 +564,7 @@ says why.
 
 `:e!` throws your changes away and loads the file (`u` brings them back).
 
-`space f r` (or `:reload`) reads the note from disk again.
+`ctrl+f p shift+r` (or `:reload`) reads the note from disk again.
 
 - On a note with unsaved changes whose file hasn't changed, it asks first. `y` throws your changes away and loads the
   file (`u` brings them back). `n` or `esc` keeps them, and autosave goes on as before.
@@ -843,13 +843,13 @@ A folder's own configuration can't bind keys to these. Only your own can.
 
 Two keys give the note to another editor, at the cursor's line. Both save the note first.
 
-**`space n e`** steps aside for an editor in this terminal. slipbox hides, and the editor runs. When you quit it,
+**`ctrl+f p shift+e`** steps aside for an editor in this terminal. slipbox hides, and the editor runs. When you quit it,
 slipbox comes back, and reloads the note if it changed.
 
 The editor is `editor.command`, else `$VISUAL`, else `$EDITOR`, else `vi`. The usual ones (vim, nvim, nano, emacs,
 helix, micro and others) open at the line.
 
-**`space f s`** sends the note to an editor already running elsewhere, such as nvim in another pane. It doesn't wait.
+**`ctrl+f p s`** sends the note to an editor already running elsewhere, such as nvim in another pane. It doesn't wait.
 
 By default (`editor.remote = ["nvim"]`), slipbox finds the running nvims itself, any nvim 0.9 or later. It sends to:
 
@@ -857,7 +857,7 @@ By default (`editor.remote = ["nvim"]`), slipbox finds the running nvims itself,
 - else the only one
 - else it asks "Send to which nvim?", with the one working where the note lives first
 
-`space f p` always asks. The editor's saves show up in slipbox as they land.
+`ctrl+f p shift+s` always asks. The editor's saves show up in slipbox as they land.
 
 `editor.remote` can name other editors' commands instead. They run in order, with `{file}` and `{line}` filled in. For
 example: `["code -g {file}:{line}"]`.
@@ -865,7 +865,7 @@ example: `["code -g {file}:{line}"]`.
 These two settings name programs to run. So only your own configuration can set them, never a folder's
 ([Configuration](configuration.md)).
 
-From the command line, `slipbox send inbox.md --line 42` does what `space f s` does.
+From the command line, `slipbox send inbox.md --line 42` does what `ctrl+f p s` does.
 
 <a id="editing"></a>
 

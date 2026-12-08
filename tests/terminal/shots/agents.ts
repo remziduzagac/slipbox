@@ -1,6 +1,6 @@
 // docs/guides/agents.md: an agent's write to a note with unsaved changes.
 
-import { GUIDE, type Shot } from "../shot.ts";
+import { find, GUIDE, type Shot } from "../shot.ts";
 
 export const SHOTS: Shot[] = [
   {
@@ -9,7 +9,7 @@ export const SHOTS: Shot[] = [
     take: async (s) => {
       await s.status("inbox.md");
       // A task of yours, typed under the last one and not saved.
-      await s.keys("ctrl+f");
+      await find(s, "f");
       await s.type("Try the new");
       await s.keys("enter", "escape", "o");
       await s.status("RENDER │ EDIT");

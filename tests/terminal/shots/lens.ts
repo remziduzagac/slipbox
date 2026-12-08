@@ -2,7 +2,7 @@
 // SOURCE view beside its rendered self.
 
 import type { Session } from "../session.ts";
-import { GUIDE, type Shot } from "../shot.ts";
+import { find, GUIDE, type Shot } from "../shot.ts";
 
 const COFFEE = { ...GUIDE, startAt: "home/slipbox-tour/ideas/coffee.md" };
 
@@ -11,7 +11,7 @@ const SPLIT = { config: "[ui]\nsidebar = false\n" };
 
 /** The cursor on the line holding `text`, the find row closed. */
 async function at(s: Session, text: string): Promise<void> {
-  await s.keys("ctrl+f");
+  await find(s, "f");
   await s.type(text);
   await s.keys("enter", "escape");
 }

@@ -218,6 +218,11 @@ export class Input {
     return out;
   }
 
+  /** A command's keys to name in a message: its own, then its path in a panel (`ctrl+f p c`, PNL-T2). */
+  keysFor(command: string): string[] {
+    return [...this.app.keymap.keysFor(command), ...this.panel.keysFor(command)];
+  }
+
   /** which-key entries one level below the pending prefix, across the active keymaps. */
   whichKeyEntries(): { key: string; label: string; desc: string; group: boolean }[] {
     if (this.panel.active && !this.app.pending.length) return mergeSameAction(this.panel.entries());

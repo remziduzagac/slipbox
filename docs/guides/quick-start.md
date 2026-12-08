@@ -29,7 +29,7 @@ below](../images/quick-start-reading.png)
 
 ## Find something
 
-Press `ctrl+f`, type a word from the note and press `enter`. The cursor moves to a match. `esc` closes an active
+Press `ctrl+f f`, type a word from the note and press `enter`. The cursor moves to a match. `esc` closes an active
 prompt or search display; it also helps you return from a panel to the note.
 
 `ctrl+p` finds another file by name. `space` shows the available action groups; `?` shows all key bindings.

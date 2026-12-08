@@ -33,7 +33,7 @@ export const DEFAULT_EXPLORER_KEYS: Record<string, string> = {
   "shift+h": "toggle_hidden",
   // Making and changing files (18.x), in the selected folder or on the selected row. nvim-tree's
   // keys where they fit: r renames, d deletes (to the trash), y x p copy, cut and paste; n makes a
-  // note (space f n too, as everywhere), N a folder.
+  // note (ctrl+f p n too, as everywhere), N a folder.
   n: "new_note",
   "shift+n": "new_folder",
   r: "rename",
@@ -229,11 +229,14 @@ export const DEFAULT_RESIZE_KEYS: Record<string, string> = {
   q: "leave",
 };
 
-/** A peek's own keys (VV-D7), over the note's while it's open: commands, as the note's keys are. */
+/** A peek's own keys (VV-D7), over the note's while it's open: commands, as the note's keys are. Back and forward
+ *  are `ctrl+f b`'s letters: the panel closes a peek (PNL-D7), so its history keeps keys of its own (PNL-T2). */
 export const DEFAULT_PEEK_KEYS: Record<string, string> = {
   o: "peek.go",
   t: "peek.tab",
   z: "peek.fill",
+  b: "history.back",
+  "shift+b": "history.forward",
 };
 
 /** The problem window's own keys (EG-D5), over the note's while it's open: commands, as a peek's are. */

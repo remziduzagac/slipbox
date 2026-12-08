@@ -193,7 +193,7 @@ describe("the explorer's file operations and buttons (18.x)", () => {
     h.app.panels.showSidebar(true);
     h.app.leftView = "explorer";
     h.app.explorer.zoomTo(join(root, "notes"));
-    // space d r: the open note's folder, the view's own.
+    // ctrl+f p f r: the open note's folder, the view's own.
     await h.app.run("folder.rename");
     await h.keys("ctrl+u");
     await type(h, "papers");
@@ -349,13 +349,14 @@ describe("the explorer's file operations and buttons (18.x)", () => {
     expect(long.app.geometry!.scrollbars.some((b) => b.pane === "sidebar" && b.horizontal)).toBe(false);
   });
 
-  test("space f d deletes the note; space v t lists the trash", async () => {
+  test("ctrl+f p d deletes the note; ctrl+f p t lists the trash", async () => {
     const root = makeVault();
     const h = await harness({ root, open: "notes/beta.md" });
-    await h.keys("space", "f", "d", "y");
+    await h.find("p", "d");
+    await h.keys("y");
     expect(existsSync(join(root, "notes", "beta.md"))).toBe(false);
     expect(h.app.view!.buf.deleted).toBe(true);
-    await h.keys("space", "v", "t");
+    await h.find("p", "t");
     expect((h.app.overlay as ListOverlay).title).toBe("Trash (1) — enter restores");
   });
 
@@ -486,7 +487,7 @@ describe("the explorer's file operations and buttons (18.x)", () => {
     expect(readFileSync(join(far, "links.md"), "utf8")).toBe(`[in](slipbox://top-${tag}/nested-vault/inner.md#top)\n`);
   });
 
-  test("space f any file, space d folders, space v vaults: which-key lists them; the explorer's selection, or this note (18.13, D274)", async () => {
+  test("ctrl+f p any file, ctrl+f p f folders, space v vaults: the panel and which-key list them; the explorer's selection, or this note (18.13, D274, PNL-D8)", async () => {
     const root = makeVault();
     const h = await harness({ root, open: "notes/alpha.md" });
     const group = async (...keys: string[]) => {
@@ -495,39 +496,44 @@ describe("the explorer's file operations and buttons (18.x)", () => {
       await h.keys("escape");
       return out;
     };
-    // Each group named for what it acts on (D274).
-    expect(await group()).toMatchObject({
-      n: "+note",
-      f: "+file",
-      "/": "+find",
-      d: "+directory",
-      v: "+vault",
-    });
-    const file = await group("f");
+    /** The find-and-go panel's entries at a level, by key. */
+    const panel = async (...keys: string[]) => {
+      await h.keys("ctrl+f", ...keys);
+      const out = Object.fromEntries(h.app.input.panel.entries().map((e) => [e.key, e.label]));
+      await h.keys("escape");
+      return out;
+    };
+    // Each group named for what it acts on (D274); a file's and a folder's commands are the panel's now (PNL-D19).
+    const top = await group();
+    expect(top).toMatchObject({ n: "+note", f: "+file", v: "+vault" });
+    expect(Object.keys(top)).not.toContain("/");
+    expect(Object.keys(top)).not.toContain("d");
+    expect(await group("f")).toEqual({ w: "Save", "shift+w": "Save all", q: "This file's problems" });
+    const file = await panel("p");
     expect(file).toMatchObject({
       n: "New note or file",
-      m: "Rename or move the file",
-      "shift+m": "Move the file to a folder…",
+      r: "Rename or move the file",
+      m: "Move the file to a folder…",
       d: "Delete the file",
       y: "Copy the file, to paste",
       x: "Cut the file, to paste",
       "shift+y": "Duplicate the file",
-      w: "Save",
-      "shift+w": "Save all",
-      r: "Reload the file from disk",
+      "shift+r": "Reload the file from disk",
       i: "Info: open, focus, close",
       s: "Send to your running editor",
-      p: "Choose the editor to send to",
-      q: "This file's problems",
+      "shift+s": "Choose the editor to send to",
       e: "Open a file by its path",
-      f: "Quick switcher: find a file",
-      "shift+e": "Reveal the file in the explorer",
+      v: "Reveal the file in the explorer",
+      t: "The trash",
+      u: "Restore the last deleted",
+      "shift+v": "Vaults: go into one",
+      f: "+folders",
     });
-    // space n holds what only a note has: none of a file's commands stayed there.
+    // space n holds what only a note has: none of a file's commands there.
     const note = Object.values(await group("n"));
     expect(note).toContain("Toggle task");
     expect(note.filter((label) => Object.values(file).includes(label))).toEqual([]);
-    expect(await group("d")).toMatchObject({
+    expect(await panel("p", "f")).toMatchObject({
       n: "New folder",
       r: "Rename the folder",
       m: "Move the folder…",
@@ -536,52 +542,66 @@ describe("the explorer's file operations and buttons (18.x)", () => {
       x: "Cut the folder, to paste",
       p: "Paste into the folder",
     });
-    expect(await group("v")).toMatchObject({
+    const vault = await group("v");
+    expect(vault).toMatchObject({
       m: "Give a folder .slipbox/",
       "shift+m": "Take .slipbox/ away",
       n: "Name this vault, as pointers name it",
-      t: "The trash",
-      u: "Restore the last deleted",
-      v: "Vaults: go into one",
       "shift+v": "Which copy a folder's links open",
     });
-    expect(await group("v")).not.toHaveProperty("d"); // a new folder is space d n now
+    for (const gone of ["t", "u", "v", "shift+u", "d"]) expect(vault).not.toHaveProperty(gone);
     // From the note: it, its folder, this vault.
-    await h.keys("space", "f", "shift+m");
+    await h.find("p", "m");
     expect((h.app.overlay as ListOverlay).title).toStartWith("Move notes/alpha.md to…");
-    await h.keys("escape", "space", "d", "r");
+    await h.keys("escape");
+    await h.find("p", "f", "r");
     expect(prompt(h)).toMatchObject({ label: "rename notes/ to: ", text: "notes" });
-    await h.keys("escape", "space", "d", "m");
+    await h.keys("escape");
+    await h.find("p", "f", "m");
     expect((h.app.overlay as ListOverlay).title).toStartWith("Move notes/ to…");
-    await h.keys("escape", "space", "d", "d");
+    await h.keys("escape");
+    await h.find("p", "f", "d");
     expect(prompt(h)).toMatchObject({
       confirm: true,
       label: expect.stringMatching(/^Delete notes\/ and everything in it\?/),
     });
-    await h.keys("escape", "space", "f", "y", "space", "d", "p");
+    await h.keys("escape");
+    await h.find("p", "y");
+    await h.find("p", "f", "p");
     expect(existsSync(join(root, "notes", "alpha-copy.md"))).toBe(true);
     await h.keys("space", "v", "m");
     expect(prompt(h)).toMatchObject({ label: "give notes/ its .slipbox/, called (empty: no name): " });
-    await h.keys("escape", "space", "f", "d", "y");
+    await h.keys("escape");
+    await h.find("p", "d");
+    await h.keys("y");
     expect(existsSync(join(root, "notes", "alpha.md"))).toBe(false);
-    await h.keys("space", "v", "u");
+    await h.find("p", "u");
     expect(existsSync(join(root, "notes", "alpha.md"))).toBe(true);
     await h.keys("space", "v", "shift+m"); // this vault isn't nested in another
     expect(h.app.messages.at(-1)!.text).toContain("isn't inside another vault");
-    await h.keys("space", "f", "shift+y");
+    await h.find("p", "shift+y");
     expect(h.app.view!.buf.rel).toBe("notes/alpha-copy-2.md");
-    // A note at the root has no folder for space d.
+    // A note at the root has no folder for ctrl+f p f.
     await h.app.run("file.open index.md");
-    await h.keys("space", "d", "r");
+    await h.find("p", "f", "r");
     expect(h.app.messages.at(-1)!.text).toContain("index.md is at the vault's top");
-    // With the explorer focused: its selected row — a folder for space d, a file for space f, a vault for space v.
+    // With the explorer focused, a command run there (its keys, the palette) acts on its selected row — a folder's on a
+    // folder, a file's on a file, a vault's on a vault (D274).
     const e = await at(root, "projects");
-    await e.keys("space", "d", "r");
+    await e.app.run("folder.rename");
     expect(prompt(e).label).toBe("rename projects/ to: ");
-    await e.keys("escape", "space", "f", "d");
-    expect(e.app.messages.at(-1)!.text).toContain("space f acts on a file");
+    await e.keys("escape");
+    await e.app.run("file.delete");
+    expect(e.app.messages.at(-1)!.text).toBe(
+      "that acts on a file: select one (a folder's are the explorer's own keys)",
+    );
     await e.keys("space", "v", "m");
     expect(prompt(e).label).toBe("give projects/ its .slipbox/, called (empty: no name): ");
+    await e.keys("escape");
+    // The panel acts on the note's window, focus moving there (PNL-D7): index.md, at the vault's top.
+    await e.find("p", "f", "r");
+    expect(e.app.region).toBe("content");
+    expect(e.app.messages.at(-1)!.text).toContain("index.md is at the vault's top");
     const v = await at(root, "nested-vault");
     await v.keys("space", "v", "n");
     expect(prompt(v).label).toBe("name fixture-nested, as pointers name it: ");
@@ -589,18 +609,20 @@ describe("the explorer's file operations and buttons (18.x)", () => {
     expect((v.app.overlay as ListOverlay).title).toMatch(/^nested-vault\/ → part of fixture/);
   });
 
-  test("space n o says what it needs in a note's words: the explorer on a folder, or nothing open (D274)", async () => {
+  test("exporting says what it needs in a note's words: the explorer on a folder, or nothing open (D274)", async () => {
     const root = makeVault();
     const e = await at(root, "projects");
-    await e.keys("space", "n", "o");
-    expect(e.app.messages.at(-1)!.text).toBe("space n acts on a note: select one (space d on a folder)");
+    await e.app.run("note.export");
+    expect(e.app.messages.at(-1)!.text).toBe(
+      "that acts on a note: select one (a folder's are the explorer's own keys)",
+    );
     const none = await harness({ root });
     await none.app.run("tab.close_all");
     expect(none.app.view).toBeNull();
     none.app.region = "content"; // the explorer, focused once the last tab closed, given the keys back: no file at all
     await none.app.run("note.export");
     expect(none.app.messages.at(-1)!.text).toBe("open a note of this vault, or select one in the explorer");
-    // space f's own say a file.
+    // A file's own say a file.
     await none.app.run("file.delete");
     expect(none.app.messages.at(-1)!.text).toBe("open a file of this vault, or select one in the explorer");
   });
@@ -700,41 +722,41 @@ describe("the explorer's file operations and buttons (18.x)", () => {
 describe("lists and commands no test had run (the TUI model)", () => {
   const last = (h: Harness) => h.app.messages.at(-1)!.text;
 
-  test("space f x cuts this note, space d x and space d y its folder; space d p in another note's folder moves or copies them there", async () => {
+  test("ctrl+f p x cuts this note, ctrl+f p f x and ctrl+f p f y its folder; ctrl+f p f p in another note's folder moves or copies them there", async () => {
     const root = makeVault();
     const h = await harness({ root, open: "notes/alpha.md" });
-    await h.keys("space", "f", "x");
+    await h.find("p", "x");
     expect(last(h)).toContain("cut notes/alpha.md");
     await h.app.run("file.open projects/index.md");
-    await h.keys("space", "d", "p");
+    await h.find("p", "f", "p");
     expect((h.app.overlay as ListOverlay).title).toStartWith("notes/alpha.md → projects/alpha.md");
     await h.keys("enter");
     expect(existsSync(join(root, "projects", "alpha.md"))).toBe(true);
     expect(existsSync(join(root, "notes", "alpha.md"))).toBe(false);
     expect(readFileSync(join(root, "index.md"), "utf8")).toContain("[alpha](projects/alpha.md)");
     // This note's folder copied, pasted beside notes/beta.md.
-    await h.keys("space", "d", "y");
+    await h.find("p", "f", "y");
     expect(last(h)).toContain("copied projects/");
     await h.app.run("file.open notes/beta.md");
-    await h.keys("space", "d", "p");
+    await h.find("p", "f", "p");
     expect(existsSync(join(root, "notes", "projects", "index.md"))).toBe(true);
     expect(existsSync(join(root, "projects", "index.md"))).toBe(true);
     // And cut: notes/ moved into projects/.
-    await h.keys("space", "d", "x");
+    await h.find("p", "f", "x");
     expect(last(h)).toContain("cut notes/");
     await h.app.run("file.open projects/index.md");
-    await h.keys("space", "d", "p");
+    await h.find("p", "f", "p");
     expect((h.app.overlay as ListOverlay).title).toStartWith("notes/ → projects/notes/");
     await h.keys("enter");
     expect(existsSync(join(root, "projects", "notes", "beta.md"))).toBe(true);
     expect(existsSync(join(root, "notes"))).toBe(false);
   });
 
-  test("space f shift+y on a note gone from disk: said, no copy, still on it", async () => {
+  test("ctrl+f p shift+y on a note gone from disk: said, no copy, still on it", async () => {
     const root = makeVault();
     const h = await harness({ root, open: "notes/alpha.md" });
     rmSync(join(root, "notes", "alpha.md"));
-    await h.keys("space", "f", "shift+y");
+    await h.find("p", "shift+y");
     expect(h.app.messages.at(-1)!.level).toBe("warn");
     expect(last(h)).toContain("no note, file or folder notes/alpha.md");
     expect(existsSync(join(root, "notes", "alpha-copy.md"))).toBe(false);
