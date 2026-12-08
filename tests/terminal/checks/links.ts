@@ -1,6 +1,17 @@
 // Links followed, listed and completed in each root's convention (TT-T6).
 
-import { type Check, downloadsElsewhere, follow, type LeftOut, leader, moveTo, open, opened, pos } from "../check.ts";
+import {
+  type Check,
+  downloadsElsewhere,
+  follow,
+  type LeftOut,
+  leader,
+  moveTo,
+  open,
+  opened,
+  pos,
+  find,
+} from "../check.ts";
 import { git, lastMessage, linkHere, toLink } from "../support/links.ts";
 
 export const LINKS: Check[] = [
@@ -19,17 +30,17 @@ export const LINKS: Check[] = [
       await s.until(() => linkHere(s) === "about-this-vault.md", 3000, "] l, ] l, [ l: back on the first link");
       await s.keys("enter");
       await opened(s, "about-this-vault.md");
-      await s.keys("ctrl+o"); // back
+      await find(s, "b"); // back
       await opened(s, "home.md");
-      await leader(s, "h", "n"); // forward
+      await find(s, "shift+b"); // forward
       await opened(s, "about-this-vault.md");
-      await leader(s, "h", "p");
+      await find(s, "b");
       await opened(s, "home.md");
-      await leader(s, "h", "h");
+      await find(s, "v", "v");
       await s.see("History");
       await s.keys("escape");
       // alt+right and alt+left (a Mac's option+arrows), and alt+f and alt+b (what its terminals send for them): a
-      // word forward and back, on the same note — history is ctrl+o and space h.
+      // word forward and back, on the same note — history is ctrl+f b, ctrl+f shift+b and ctrl+f v v.
       await s.keys("g", "g");
       const at = pos(s);
       await moveTo(s, ["alt+right"], (l, c) => l === at.line && c > at.col, "alt+right: a word on");
@@ -38,15 +49,15 @@ export const LINKS: Check[] = [
       await moveTo(s, ["alt+b"], (l, c) => l === at.line && c === word, "alt+b: a word back");
       await moveTo(s, ["alt+left"], (l, c) => l === at.line && c === at.col, "alt+left: back to the start");
       await opened(s, "home.md");
-      // space l n and space l p: the next link and back; space l f follows it.
+      // ctrl+f g k and ctrl+f g shift+k: the next link and back; ctrl+f k f follows it.
       await s.keys("]", "l");
       await s.until(() => linkHere(s) !== "", 3000, "the cursor on a link");
       const first = linkHere(s);
-      await leader(s, "l", "n");
-      await s.until(() => linkHere(s) !== "" && linkHere(s) !== first, 3000, "space l n onto the next link");
-      await leader(s, "l", "p");
-      await s.until(() => linkHere(s) === first, 3000, "space l p back onto the first");
-      await leader(s, "l", "f");
+      await find(s, "g", "k");
+      await s.until(() => linkHere(s) !== "" && linkHere(s) !== first, 3000, "ctrl+f g k onto the next link");
+      await find(s, "g", "shift+k");
+      await s.until(() => linkHere(s) === first, 3000, "ctrl+f g shift+k back onto the first");
+      await find(s, "k", "f");
       await opened(s, first);
     },
   },
@@ -56,10 +67,10 @@ export const LINKS: Check[] = [
     covers: { cases: ["links", "links/backlinks"], commands: ["links.open", "backlinks.open"] },
     options: { open: "people/kenji-mori.md" },
     run: async (s) => {
-      await leader(s, "l", "l");
+      await find(s, "k", "l");
       await s.see("Links from");
       await s.keys("escape");
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see("Linking to");
       await s.see("partners-and-names.md");
       await s.type("partners");
@@ -69,20 +80,20 @@ export const LINKS: Check[] = [
   },
   {
     area: "links-and-files",
-    name: "links: followed into a split, and into a tab of its own (space l t) — a data file beside a note, by its extension",
+    name: "links: followed into a split, and into a tab of its own (ctrl+f k t) — a data file beside a note, by its extension",
     covers: { cases: ["links", "multiple-roots"], commands: ["link.follow_split", "link.follow_tab"] },
     run: async (s) => {
       await s.keys("]", "l");
-      await leader(s, "l", "s");
+      await find(s, "k", "s");
       await s.until(() => s.text().split("§ ").length - 1 === 2, 3000, "the link open in a split");
       // The split has focus: only it is left.
       await s.keys("ctrl+w", "o");
       await opened(s, "about-this-vault.md");
-      // space l t: a tab of its own, as a browser's ctrl+click (ctrl+enter no longer: typing's, KEY-D6); the tabs name
+      // ctrl+f k t: a tab of its own, as a browser's ctrl+click (ctrl+enter no longer: typing's, KEY-D6); the tabs name
       // each file with its extension.
       await open(s, "pipeline-cookbook");
       await toLink(s, "halley/halley.toml");
-      await leader(s, "l", "t");
+      await find(s, "k", "t");
       await opened(s, "software/halley/halley.toml");
       await s.see(/ 1 pipeline-cookbook\.md × │ 2 halley\.toml × │/);
     },
@@ -125,7 +136,7 @@ export const LINKS: Check[] = [
       await follow(s, "300 km brevet");
       await opened(s, "rides/202609131900-300k-brevet.md");
       // Renamed here: the index's link follows it, still without its extension.
-      await leader(s, "f", "m");
+      await find(s, "p", "r");
       await s.see("rename or move");
       await s.keys("ctrl+u");
       await s.type("rides/202609131900-brevet-300k");
@@ -142,7 +153,7 @@ export const LINKS: Check[] = [
         "no link left to the old name",
       );
       // Back on the index, the renamed link is followed as before.
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "202608151900-index.md");
       await follow(s, "300 km brevet");
       await opened(s, "rides/202609131900-brevet-300k.md");
@@ -208,7 +219,7 @@ export const LINKS: Check[] = [
         await follow(s, text);
         await opened(s, "projects/kestrel-v2-3.md");
         if (more) await s.status(more);
-        await s.keys("ctrl+o");
+        await find(s, "b");
         await opened(s, "research/link-styles.md");
       }
       // A file URL is followed, not copied as a URL: the file it names read in a peek, Elsewhere's (VV-D7, VV-D3).
@@ -252,7 +263,7 @@ export const LINKS: Check[] = [
       await s.keys("enter");
       await opened(s, "config/schema.json");
       // A value that only looks like a path, reaching nothing, is no link at all.
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "config/base.yaml");
       await s.keys("g", "g");
       for (let i = 0; i < 12; i++) {
@@ -283,19 +294,19 @@ export const LINKS: Check[] = [
       // `[[Meal plan|this week]]`: by its name, shown by its alias (the heading's words come first).
       await follow(s, "this week. Monday");
       await opened(s, "Meal plan.md");
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "Home.md");
       // `[[Maqluba]]`: no note by that name; مقلوبة.md's front matter has it as an alias, said so.
       await follow(s, "Maqluba when");
       await s.message(/\[\[Maqluba\]\] reached Recipes\/Family/); // "…by an alias", wrapped on
       await s.see("Malik's family maqluba");
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "Home.md");
       // `[[Notes]]`: two notes of that name — the one in the same folder.
       await follow(s, "Notes: the one");
       await opened(s, "Notes.md");
       s.expect(!/Recipes/.test(s.statusLine()), "the same folder's Notes.md, not Recipes/'s");
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "Home.md");
       // `![[dal.png|300]]`: two pictures of that name — the shorter path's, as Obsidian picks; its path copied.
       await follow(s, "dal.png");
@@ -336,7 +347,7 @@ export const LINKS: Check[] = [
     options: { home: true, startAt: "home/hobbies/cooking/Home.md" },
     run: async (s) => {
       // The cooking vault's, in the Info view: Obsidian's settings say all three.
-      await leader(s, "f", "i");
+      await find(s, "p", "i");
       await s.see(/writes +wikilinks/);
       await s.see(/path +by name/);
       await s.see(/\.md +dropped/);
@@ -373,7 +384,7 @@ export const LINKS: Check[] = [
       await s.keys("/");
       await s.type("shelves in");
       await s.keys("enter", "escape");
-      await leader(s, "l", "i");
+      await find(s, "k", "i");
       await s.see("Link to…");
       await s.type("Shaksh");
       await s.keys("enter");
@@ -407,7 +418,7 @@ export const LINKS: Check[] = [
   },
   {
     area: "links-and-files",
-    name: "links: a target's completion kept while it's typed — hidden past a match, keys as with no popup, back on a backspace; an indent keeps it, a paste closes it; . repeats a completed one (20.13)",
+    name: "links: a target's completion kept while it's typed — hidden past a match, keys as with no popup, back on a backspace; an indent keeps it, a paste closes it; a completed one and a line after it typed (20.13)",
     covers: { cases: ["links"], commands: ["view.source", "file.save"] },
     options: { home: true, startAt: "home/notes/index.md" },
     run: async (s) => {
@@ -426,8 +437,8 @@ export const LINKS: Check[] = [
       // Back to a match: the list again, its target moved by the indent.
       await s.keys("backspace", "backspace");
       await s.see(inbox);
-      // A wikilink's the same; its target ended, it closes.
-      await s.keys("escape", "o");
+      // A wikilink's the same; its target ended, it closes. (escape closes a list, a second goes to READ: KEY-D19.)
+      await s.keys("escape", "escape", "o");
       for (const k of "[[inb") await s.keys(k);
       const wiki = /inbox +inbox\.md/;
       await s.see(wiki);
@@ -438,7 +449,7 @@ export const LINKS: Check[] = [
       await s.keys("]");
       await s.notSee(wiki);
       // A paste while the list shows: the list closed, and tab never takes back what was pasted.
-      await s.keys("escape", "o");
+      await s.keys("escape", "escape", "o");
       for (const k of "[x](inb") await s.keys(k);
       await s.see(inbox);
       await s.paste(") and more");
@@ -446,21 +457,21 @@ export const LINKS: Check[] = [
       await s.keys("tab");
       await s.see("[x](inb) and more");
       // A paste into a target whose list was closed: none opened, and enter is a new line.
-      await s.keys("escape", "o");
+      await s.keys("escape", "escape", "o");
       for (const k of "[x](") await s.keys(k);
       await s.keys("ctrl+e");
       await s.paste("inbo");
       await s.keys("enter");
-      // `.` after a link completed and a line more: the same again, the item, then the line.
-      await s.keys("escape", "o");
+      // A link completed and a line more (`.` went with Normal mode, KEY-D10): the item, then the line.
+      await s.keys("escape", "escape", "o");
       for (const k of "[[inb") await s.keys(k);
       await s.see(wiki);
-      await s.keys("tab", "enter", "x", "escape", ".", "ctrl+s");
+      await s.keys("tab", "enter", "x", "escape", "ctrl+s");
       await s.file(
         "~/notes/index.md",
         // The lines after the indent above are indented as it is.
-        (t) => t.includes("[x](inbo\n") && /\[\[inbox\n\s*x\n\s*\[\[inbox\n\s*x(\n|$)/.test(t),
-        "the paste kept as pasted, and the completed link repeated as typed",
+        (t) => t.includes("[x](inbo\n") && /\[\[inbox\n\s*x(\n|$)/.test(t),
+        "the paste kept as pasted, and the completed link and its line as typed",
       );
     },
   },
@@ -492,8 +503,8 @@ export const LINKS: Check[] = [
       await s.notSee(interviews);
       await s.keys("backspace", "backspace", "backspace");
       await s.see(interviews);
-      // A capital matches as typed: past a match nothing, and back.
-      await s.keys("escape", "o");
+      // A capital matches as typed: past a match nothing, and back. (escape closes the list, a second goes to READ.)
+      await s.keys("escape", "escape", "o");
       for (const k of "[x](SKILL") await s.keys(k);
       // The popup cuts a long path short.
       const skill = "research/agent-skills/draft-checklist/S";
@@ -503,7 +514,7 @@ export const LINKS: Check[] = [
       await s.keys("backspace", "backspace");
       await s.see(skill);
       // More match `t` than are shown, tquokka not among them: `q` finds it among every match of `t`.
-      await s.keys("escape", "o");
+      await s.keys("escape", "escape", "o");
       for (const k of "[[tq") await s.keys(k);
       await s.see(/tquokka +tt\/tquokka\.md/);
     },
@@ -523,13 +534,13 @@ export const LINKS: Check[] = [
       await s.keys("shift+g", "o");
       // Another line's target, the cursor gone there from a list kept: its own list, made then.
       for (const k of "[b](shaksh") await s.keys(k);
-      await s.keys("escape", "o");
+      await s.keys("escape", "escape", "o");
       for (const k of "[a](zzzzzz") await s.keys(k);
       indexed("~/hobbies/cooking");
       await s.keys("up");
       await s.see("~/hobbies/cooking/Recipes/Weeknight/");
       // Another target on the same line, the cursor gone there at a jump: likewise.
-      await s.keys("escape", "o");
+      await s.keys("escape", "escape", "o");
       for (const k of "[d](bike-fit") await s.keys(k);
       await s.keys("home");
       for (const k of "[c](zz") await s.keys(k);
@@ -537,14 +548,14 @@ export const LINKS: Check[] = [
       await s.keys("end");
       await s.see("~/hobbies/cycling/gear/");
       // A paste that leaves the cursor in another target on the line, then a key there: likewise.
-      await s.keys("escape", "o");
+      await s.keys("escape", "escape", "o");
       for (const k of "[f](zz") await s.keys(k);
       indexed("~/work/product/design");
       await s.paste(") [g](share");
       await s.keys("left");
       await s.see("~/work/product/design/share-flow.md");
       // The link ended, the next one's list made anew.
-      await s.keys("escape", "o");
+      await s.keys("escape", "escape", "o");
       indexed("~/work/product/handbook");
       for (const k of "[e](glossary") await s.keys(k);
       await s.see("~/work/product/handbook/glossary.md");

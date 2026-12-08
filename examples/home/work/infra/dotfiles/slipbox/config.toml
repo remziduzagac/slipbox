@@ -54,7 +54,6 @@ narrow_width = 110
 restore_session = false         # I like starting clean
 cursorline = false
 line_numbers = true
-relative_numbers = "lens"       # the lens's counters, each row's distance from the cursor's
 wrap = false
 readable_width = true
 readable_max = 88
@@ -299,9 +298,11 @@ sidebar_vault = { bold = true, underline = true }
 "leader ; b y" = "cursor.screen_bottom"
 "leader ; b z" = "cursor.goto_line"
 "leader ; U a" = "cursor.match_bracket"
+"leader ; U b" = "cursor.home"
 "leader ; t a" = "scroll.center"
 "leader ; t b" = "scroll.top"
 "leader ; t c" = "scroll.bottom"
+"leader ; t d" = "scroll.cycle"
 # pictures, past the letters
 "leader ; 2 a" = "picture.size"
 "leader ; 2 b" = "picture.scroll_left"
@@ -401,6 +402,7 @@ sidebar_vault = { bold = true, underline = true }
 "leader ; g h" = "find.word_prev"
 "leader ; g i" = "find.clear"
 "leader ; g j" = "find.replace_vault"
+"leader ; g k" = "find.in_selection"
 "leader ; R a" = "task.toggle"
 "leader ; a d" = "edit.insert"
 "leader ; a e" = "edit.append"
@@ -408,44 +410,30 @@ sidebar_vault = { bold = true, underline = true }
 "leader ; a g" = "edit.append_line_end"
 "leader ; a h" = "edit.open_below"
 "leader ; a i" = "edit.open_above"
-"leader ; a j" = "edit.delete_char"
-"leader ; a k" = "edit.op_delete"
-"leader ; a l" = "edit.op_change"
-"leader ; a m" = "edit.op_yank"
-"leader ; a n" = "edit.op_indent"
-"leader ; a o" = "edit.op_outdent"
-"leader ; a p" = "edit.delete_to_end"
-"leader ; a q" = "edit.change_to_end"
-"leader ; a r" = "edit.substitute"
-"leader ; a s" = "edit.substitute_line"
-"leader ; a t" = "edit.replace_char"
 "leader ; a u" = "edit.join"
-"leader ; a v" = "edit.paste_after"
-"leader ; a w" = "edit.paste_before"
 "leader ; a x" = "edit.toggle_case"
-"leader ; a y" = "edit.repeat"
-"leader ; h f" = "visual.delete"
-"leader ; h g" = "visual.change"
-"leader ; h h" = "visual.indent"
-"leader ; h i" = "visual.outdent"
-"leader ; h l" = "edit.op_comment"
-"leader ; h m" = "edit.comment_line"
-"leader ; h n" = "visual.comment"
 "leader ; h j" = "edit.cut"
 "leader ; h k" = "edit.paste"
+"leader ; h l" = "edit.delete"
+"leader ; h m" = "select.inside"
+"leader ; h n" = "select.around"
+# several cursors, as SELECT's m adds them
+"leader ; 8 a" = "select.add_next"
+"leader ; 8 b" = "select.add_previous"
+"leader ; 8 c" = "select.skip_match"
+"leader ; 8 d" = "select.remove_cursor"
+"leader ; 8 e" = "select.add_above"
+"leader ; 8 f" = "select.add_below"
+"leader ; 8 g" = "select.row_ends"
+"leader ; 8 h" = "select.every_match"
+"leader ; 8 i" = "select.search_matches"
 # reflow, past the letters: wrapped to a width and joined back
-"leader ; 5 a" = "edit.op_reflow"
-"leader ; 5 b" = "edit.op_unwrap"
 "leader ; 5 c" = "edit.reflow"
 "leader ; 5 d" = "edit.unwrap"
-"leader ; 5 e" = "visual.reflow"
-"leader ; 5 f" = "visual.unwrap"
-# surround: a pair of marks added, taken out, changed; a selection's
-"leader ; 6 a" = "edit.surround_add"
+# surround: a pair of marks taken out or changed
 "leader ; 6 b" = "edit.surround_delete"
 "leader ; 6 c" = "edit.surround_change"
-"leader ; 6 d" = "visual.surround"
-# the row selected, as a desktop editor's ctrl+l
+# the row selected, as ctrl+l l and a desktop editor's ctrl+l
 "leader ; 7 a" = "visual.select_line"
 "leader ; a z" = "edit.undo"
 "leader ; a A" = "edit.redo"
@@ -461,6 +449,8 @@ sidebar_vault = { bold = true, underline = true }
 "leader ; P b" = "file.open_path"
 "leader ; s c" = "outline.pick"
 "leader ; L a" = "palette.open"
+"leader ; L b" = "panel.find"
+"leader ; L c" = "panel.select"
 "leader ; d f" = "file.open"
 "leader ; e a" = "ui.list"
 "leader ; y a" = "theme.pick"
@@ -617,9 +607,6 @@ sidebar_vault = { bold = true, underline = true }
 "leader ; n d" = "app.quit"
 "leader ; n e" = "app.restart"
 "leader ; n f" = "app.upgrade"
-
-[keys.source]
-"ctrl+d" = "edit.delete_char"
 
 [keys.visual]
 "Y" = "visual.yank"

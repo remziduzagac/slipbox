@@ -33,7 +33,7 @@ describe("word completion without a server (25.5)", () => {
     expect(h.app.completion?.words).toBe(true);
     // Typed in lower case, any case; each word once, the nearest kept; the word being typed not among them.
     expect(shown(h)).toEqual(["Alpine", "almond", "alpha", "alphabet", "alder (w2.md)"]);
-    await h.keys("escape");
+    await h.keys("escape", "escape"); // the list closed, then READ (KEY-D19)
     await h.keys("a", "alt+/");
     expect(shown(h)).toEqual(["Alpine", "almond", "alpha", "alphabet", "alder (w2.md)"]);
     // Its keys are the popup's: ctrl+n moves on, enter puts it in.
@@ -83,7 +83,7 @@ describe("word completion without a server (25.5)", () => {
     expect(shown(h)).toEqual(["alphas"]);
   });
 
-  test("in a code file with no server too; . repeats the word put in, not the popup", async () => {
+  test("in a code file with no server too, narrowed by typing", async () => {
     const h = await typing({ "w.ts": "const counter = 1;\n" }, "w.ts");
     await h.keys("o", "c", "o", "ctrl+n");
     expect(shown(h)).toEqual(["const", "counter"]);
@@ -92,8 +92,6 @@ describe("word completion without a server (25.5)", () => {
     expect(shown(h)).toEqual(["counter"]);
     await h.keys("tab", "escape");
     expect(h.app.view!.buf.source).toBe("const counter = 1;\ncounter\n");
-    await h.keys(".");
-    expect(h.app.view!.buf.source).toBe("const counter = 1;\ncounter\ncounter\n");
     expect(h.app.completion).toBeNull();
   });
 });

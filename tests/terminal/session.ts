@@ -235,7 +235,7 @@ export class Session {
     const readied = this.readies().length;
     this.term.spawn(argv, { cwd, env: this.processEnv() });
     if (this.opts.noWait) return;
-    await this.until(() => /\b(READ|SOURCE|FILES|LENS|NORMAL)\b/.test(this.statusLine()), 15000, "slipbox to start");
+    await this.until(() => /\b(READ|EDIT|FILES)\b/.test(this.statusLine()), 15000, "slipbox to start");
     // Its keys Kitty's way, as it asks once the terminal has answered its questions — on a slow machine after its first
     // frame. A key sent before goes the old way: an escape, the start of alt+ the key after it.
     if (this.opts.keyboard !== "legacy")

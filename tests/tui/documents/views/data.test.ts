@@ -48,21 +48,20 @@ describe("data files render as documents (16.11–16.14)", () => {
     expect(v.buf.rel).toBe("cfg/app.toml");
     expect(rowText(h)).toContain("ui");
   });
-  test("the lens edits one key; a parse error when insert ends goes to source mode, and back when fixed", async () => {
+  test("the lens edits one key; a parse error when typing ends goes to SOURCE · READ, and back when fixed", async () => {
     const root = await setup();
     const h = await harness({ root, open: "cfg/app.toml", width: 100, config: (c) => (c.editor.edit_in = "live") });
     const v = h.app.view!;
     const row = h.app.currentLayout(v).lines.findIndex((x) => x.spans.some((s) => s.text.includes("autosave_ms")));
     h.app.moveCursor(v, { row, col: 2 });
-    await h.keys("shift+a", "shift+a", "0", "escape"); // the lens, then typing in it
+    await h.keys("shift+a", "0"); // the lens, typing at once (KEY-D19)
     expect(v.live).toBe(true);
     expect(v.buf.source).toContain("autosave_ms = 300000\n");
-    // Break it: an unclosed string. Mid-typing the lens stays; leaving insert, source mode.
-    await h.keys("shift+a", "space", "x", "=", "space", '"');
+    // Break it: an unclosed string. Mid-typing the lens stays; leaving typing, SOURCE · READ.
+    await h.keys("space", "x", "=", "space", '"');
     expect(v.source).toBeFalsy();
     await h.keys("escape");
-    h.frame();
-    expect(v.source).toBe(true);
+    expect([v.source, v.live, v.insert]).toEqual([true, false, false]);
     expect(h.app.messages.some((m) => m.text.includes("doesn't parse"))).toBe(true);
     await h.keys("space", "n", "v"); // still broken: refused, with the error
     expect(v.source).toBe(true);
@@ -97,13 +96,13 @@ describe("YAML and JSON as a tree (16.12)", () => {
     h.app.moveCursor(v, { row: h.app.currentLayout(v).lines.findIndex((l) => l.src === 5), col: 0 });
     expect(h.frame()).toMatch(/containers\s*›\s*1\s*›\s*health/);
     // The lens holds a card — a key and the plain values under it — and moves card to card.
-    const lens = () => /source · lines? (\d+(?:–\d+)?)/.exec(h.frame())?.[1] ?? "none";
+    const lens = () => /editing · lines? (\d+(?:–\d+)?)/.exec(h.frame())?.[1] ?? "none";
     h.app.moveCursor(v, { row: h.app.currentLayout(v).lines.findIndex((x) => x.src === 4), col: 0 });
     await h.keys("space", "n", "l");
     expect(lens()).toBe("4–6"); // health, with path and probe
-    await h.keys("j", "j", "j");
+    h.app.placeAtLine(v, 7); // a jump
     expect(lens()).toBe("7"); // the second container
-    await h.keys("escape", "escape");
+    await h.keys("escape");
     await h.app.run("file.open api.json");
     const l = h.app.currentLayout(v).links.find((x) => x.target.startsWith("#/"))!;
     h.app.moveCursor(v, { row: l.line, col: l.col });

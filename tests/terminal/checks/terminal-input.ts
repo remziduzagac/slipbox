@@ -28,7 +28,7 @@ export const TERMINAL_INPUT: Check[] = [
   },
   {
     area: "navigating",
-    name: "paste: typing, it goes in as it is; in normal mode it's put after the cursor, one undo",
+    name: "paste: typing, it goes in as it is; in READ it goes nowhere",
     covers: { cases: ["keys", "editing"] },
     options: { open: "people/kenji-mori.md" },
     run: async (s) => {
@@ -40,21 +40,23 @@ export const TERMINAL_INPUT: Check[] = [
       await toSource(s);
       await goto(s, item + 1);
       await s.keys("shift+a");
-      await s.status("INSERT");
+      await s.status("EDIT");
       await s.paste("x\ny");
       await s.keys("escape", "ctrl+s");
       const typed = [...lines.slice(0, item), `${lines[item]}x`, "y", ...lines.slice(item + 1)];
       await s.file(NOTE, (t) => t === typed.join("\n"), "the paste typed as it is");
-      // In normal mode it's put, like p: as keys, `a` would have started typing "bc".
+      // In READ it goes nowhere (KEY-D17); as keys, `a` would have started typing "bc". Then shift+a types at the end.
       await s.keys("g", "g", "0");
       await s.paste("abc");
-      s.expect(!s.statusLine().includes("INSERT"), "still in normal mode after the paste");
-      await s.keys("ctrl+s");
-      const put = [`${typed[0]!.slice(0, 1)}abc${typed[0]!.slice(1)}`, ...typed.slice(1)];
-      await s.file(NOTE, (t) => t === put.join("\n"), "the paste put after the cursor");
-      // One undo step takes it back.
+      s.expect(!s.statusLine().includes("EDIT"), "still in READ after the paste");
+      await s.keys("shift+a");
+      await s.type("!");
+      await s.keys("escape", "ctrl+s");
+      const put = [`${typed[0]!}!`, ...typed.slice(1)];
+      await s.file(NOTE, (t) => t === put.join("\n"), "nothing pasted, the ! typed after");
+      // One undo step takes the ! back.
       await s.keys("u", "ctrl+s");
-      await s.file(NOTE, (t) => t === typed.join("\n"), "u to take the put back");
+      await s.file(NOTE, (t) => t === typed.join("\n"), "u to take the ! back");
     },
   },
 
@@ -158,13 +160,15 @@ export const TERMINAL_INPUT: Check[] = [
       await toSource(s);
       await goto(s, at + 2);
       await s.keys("i");
-      await s.status("INSERT");
+      await s.status("EDIT");
       await s.keys("backspace"); // at the line's start: joined to the line above
       await s.type("-");
       await s.keys("tab", "shift+tab", "tab"); // two spaces in, out, in again
       await s.keys("end");
       await s.type("!");
-      await s.keys("home");
+      await s.keys("home"); // the first character that isn't a space
+      await s.type("<");
+      await s.keys("home", "home"); // there again, then the line's start
       await s.type(">");
       await s.keys("down", "home");
       await s.type("+");
@@ -176,7 +180,7 @@ export const TERMINAL_INPUT: Check[] = [
       // The exact text those keys leave: a terminal's encodings of them changed nothing on the way.
       const want = [
         ...lines.slice(0, at),
-        `>  ${a}-${b}!`,
+        `>  <${a}-${b}!`,
         `^+${c.slice(0, 1)}|${c.slice(1)}`,
         ...lines.slice(at + 3),
       ].join("\n");
@@ -229,7 +233,7 @@ export const TERMINAL_INPUT: Check[] = [
       await s.keys("i", "end", "super+shift+left", "ctrl+c");
       const word = line.split(" ").at(-1)!;
       await s.until(() => s.clipboard() === word, 3000, `option+shift+left selecting "${word}", not the whole line`);
-      await s.status("INSERT");
+      await s.status("EDIT");
     },
   },
   {
@@ -243,13 +247,15 @@ export const TERMINAL_INPUT: Check[] = [
       await toSource(s);
       await goto(s, 3);
       await s.keys("i");
-      await s.status("INSERT");
+      await s.status("EDIT");
       // Both in one write, `ESC ESC`: what such a terminal sends for esc pressed twice quickly (and for alt+esc).
       s.term.write("\x1b\x1b");
-      await s.until(() => !s.statusLine().includes("INSERT"), 3000, "typing stopped by the two escapes");
-      // Out of typing, `x` is no text: it deletes the line's first character, as after one escape.
-      await s.keys("x", "ctrl+s");
-      await s.file(CONTACTS, (t) => t.split("\n")[2] === lines[2]!.slice(1), "x deleting a character, not typed");
+      await s.until(() => !s.statusLine().includes("EDIT"), 3000, "typing stopped by the two escapes");
+      // Out of typing, shift+a is no text: it starts typing at the line's end, as after one escape.
+      await s.keys("shift+a");
+      await s.type("!");
+      await s.keys("escape", "ctrl+s");
+      await s.file(CONTACTS, (t) => t.split("\n")[2] === `${lines[2]}!`, "shift+a typing at the line's end, not typed");
     },
   },
   {
@@ -275,13 +281,13 @@ export const TERMINAL_INPUT: Check[] = [
       await s.type("^");
       await s.keys("super+s");
       await s.file(CONTACTS, (t) => t.split("\n")[2] === `^${lines[2]}`, "ctrl+a to the line's start, cmd+s saving");
-      await s.status("INSERT");
+      await s.status("EDIT");
       // shift+cmd+left is `\x1b[1;10D`, the arrows' older form, which the protocol keeps: Cmd, to the line's start.
       await s.keys("end", "super+shift+left", "ctrl+c");
       await s.until(() => s.clipboard() === `^${lines[2]}`, 3000, "shift+cmd+left selecting to the line's start");
       await s.keys("super+a", "ctrl+c");
       await s.until(() => s.clipboard() === whole(), 3000, "cmd+a selecting all while typing");
-      // A PC's keyboard, the config saved while slipbox runs: ctrl+a selects all, while typing and in normal mode.
+      // A PC's keyboard, the config saved while slipbox runs: ctrl+a selects all, while typing and in READ.
       const file = configFile(s);
       writeFileSync(file, readFileSync(file, "utf8").replace('keyboard = "mac"', 'keyboard = "pc"'));
       await s.message("config reloaded (file changed)", 5000);
@@ -289,10 +295,11 @@ export const TERMINAL_INPUT: Check[] = [
       await s.until(() => s.clipboard() !== whole(), 3000, "the line copied");
       await s.keys("ctrl+a", "ctrl+c");
       await s.until(() => s.clipboard() === whole(), 3000, "ctrl+a selecting all while typing, on a PC's keyboard");
-      await s.keys("escape", "g", "g", "y", "y");
+      // escape lets the selection go, a second goes back to READ (KEY-D19).
+      await s.keys("escape", "escape", "g", "g", "y", "y");
       await s.until(() => s.clipboard() !== whole(), 3000, "a line yanked");
       await s.keys("ctrl+a", "ctrl+c");
-      await s.until(() => s.clipboard() === whole(), 3000, "ctrl+a selecting all in normal mode, on a PC's keyboard");
+      await s.until(() => s.clipboard() === whole(), 3000, "ctrl+a selecting all in READ, on a PC's keyboard");
     },
   },
 ];

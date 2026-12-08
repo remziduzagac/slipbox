@@ -47,7 +47,7 @@ export const COMMAND_GROUPS: { title: string; ids: RegExp }[] = [
   { title: "Cursor", ids: /^(cursor|scroll|picture)\./ },
   {
     title: "Selection & copy",
-    ids: /^(visual\.(char|line|select_line|swap|yank|exit|grow|shrink)$|copy\.|app\.escape$)/,
+    ids: /^(visual\.(char|line|select_line|swap|yank|exit|grow|shrink)$|select\.|panel\.select$|copy\.|app\.escape$)/,
   },
   { title: "Links & history", ids: /^(link\.|links\.|backlinks\.|peek\.|history\.|change\.|lsp\.)/ },
   { title: "Windows", ids: /^window\./ },
@@ -56,7 +56,7 @@ export const COMMAND_GROUPS: { title: string; ids: RegExp }[] = [
   { title: "Outline", ids: /^(outline\.(cycle|toggle)$|footnotes?\.)/ },
   {
     title: "Find",
-    ids: /^(find\.|list\.|search\.|tag\.list$|type\.|outline\.pick$|breadcrumb\.path$)/,
+    ids: /^(find\.|list\.|search\.|tag\.list$|type\.|outline\.pick$|breadcrumb\.path$|panel\.find$)/,
   },
   {
     title: "Editing",

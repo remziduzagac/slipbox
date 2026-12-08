@@ -91,7 +91,7 @@ describe("lists of places (EG-D2): the preview", () => {
 
   test("ctrl+t hides it for every list of places until it's pressed again; a click on `ctrl+t hide` too", async () => {
     const h = await harness({ open: "notes/beta.md" });
-    await h.keys("space", "l", "b");
+    await h.find("k", "b");
     expect(previewed(h)).toBe(true);
     await h.keys("ctrl+t");
     expect(previewed(h)).toBe(false);
@@ -114,13 +114,13 @@ describe("lists of places (EG-D2): the preview", () => {
 
   test("beside the list from ui.narrow_width; under it on a narrower screen; the palette and menus have none", async () => {
     const wide = await harness({ open: "notes/beta.md", width: 120 });
-    await wide.keys("space", "l", "b");
+    await wide.find("k", "b");
     wide.frame();
     const g = wide.app.geometry!.overlay!;
     expect(g.box!.x + g.box!.w).toBeGreaterThan(g.x + g.w + 20);
     expect(g.box!.h).toBe(g.h);
     const narrow = await harness({ open: "notes/beta.md", width: 80 });
-    await narrow.keys("space", "l", "b");
+    await narrow.find("k", "b");
     narrow.frame();
     const n = narrow.app.geometry!.overlay!;
     expect(n.box!.w).toBe(n.w);
@@ -131,14 +131,14 @@ describe("lists of places (EG-D2): the preview", () => {
 });
 
 describe("lists of places (EG-D2): the last list again, and where a pick opens", () => {
-  test("space ' brings the last list back as it was: its query, its rows not asked again, its selection", async () => {
+  test("ctrl+f v ' brings the last list back as it was: its query, its rows not asked again, its selection", async () => {
     const h = await harness({ open: "index.md" });
     await h.keys("ctrl+p", "n", "o", "t", "e", "s", "down");
     const o = list(h);
     const { input, selected, filtered } = o;
     await h.keys("escape");
     expect(h.app.overlay).toBeNull();
-    await h.keys("space", "'");
+    await h.find("v", "'");
     expect(h.app.overlay).toBe(o);
     expect(list(h).input).toBe(input);
     expect(list(h).selected).toBe(selected);
@@ -147,18 +147,19 @@ describe("lists of places (EG-D2): the last list again, and where a pick opens",
     const pick = o.filtered[o.selected]!.item.data as string;
     await h.keys("enter");
     expect(h.app.view!.buf.rel).toBe(pick);
-    await h.keys("space", "'");
+    await h.find("v", "'");
     expect(h.app.overlay).toBe(o);
   });
 
   test("a list that isn't of places is never the last one; going into another vault drops it", async () => {
     const h = await harness({ open: "notes/beta.md" });
-    await h.keys("space", "l", "b", "escape", ":", "escape");
-    await h.keys("space", "'");
+    await h.find("k", "b");
+    await h.keys("escape", ":", "escape");
+    await h.find("v", "'");
     expect(list(h).places).toBe("backlinks");
     await h.keys("escape");
     h.app.places.left();
-    await h.keys("space", "'");
+    await h.find("v", "'");
     expect(h.app.overlay).toBeNull();
     expect(h.app.messages.at(-1)?.text).toContain("no list of places to open again");
   });
@@ -176,7 +177,7 @@ describe("lists of places (EG-D2): the last list again, and where a pick opens",
     await pick("h");
     expect(h.app.view!.buf.rel).toBe("notes/beta.md");
     expect(h.app.tabs.length).toBe(1);
-    await h.keys("ctrl+o");
+    await h.find("b");
     await pick("s");
     expect(h.app.tab!.views.map((v) => v.buf.rel)).toEqual(["index.md", "notes/beta.md"]);
     await pick("t");
@@ -207,14 +208,15 @@ describe("lists of places (EG-D2): the last list again, and where a pick opens",
 
   test("the links list opened again over another note opens where its link leads, not a link of that note", async () => {
     const h = await harness({ open: "notes/alpha.md" });
-    await h.keys("space", "l", "l");
+    await h.find("k", "l");
     const o = list(h);
     o.selected = o.filtered.findIndex((e) => e.item.label === "beta");
     expect(o.filtered[o.selected]!.item.place?.abs).toBe(join(h.root, "notes/beta.md"));
     await h.keys("escape");
     h.app.open("index.md");
     expect(h.app.view!.buf.rel).toBe("index.md");
-    await h.keys("space", "'", "enter");
+    await h.find("v", "'");
+    await h.keys("enter");
     expect(h.app.view!.buf.rel).toBe("notes/beta.md");
   });
 

@@ -2,7 +2,7 @@
 // a row selected and copied by its key, the window keys reaching through typing — on the reference set's "Order of the
 // day" list, whose lines are moved about.
 
-import type { Check } from "../check.ts";
+import { CHIP, type Check } from "../check.ts";
 import { toSource, windows } from "../support/navigation.ts";
 import { at, findText, ready, SEPT1 } from "./editing.ts";
 
@@ -12,7 +12,7 @@ const AFTERNOON = "- Afternoon: write it up";
 export const TYPING_KEYS: Check[] = [
   {
     area: "editing",
-    name: "typing keys: ctrl+x cuts the line, ctrl+v puts it back as a line, ctrl+l selects it and ctrl+c copies; ctrl+w v reaches the windows",
+    name: "typing keys: ctrl+x cuts the line, ctrl+v puts it back as a line, ctrl+l l selects it and ctrl+c copies; ctrl+w v reaches the windows",
     covers: {
       cases: ["editing", "keys", "selection"],
       commands: [
@@ -33,7 +33,7 @@ export const TYPING_KEYS: Check[] = [
       await toSource(s);
       await findText(s, "Lunch: walk");
       await s.keys("i");
-      await s.status("INSERT");
+      await s.status("EDIT");
       // Nothing selected: ctrl+x takes the whole line; a line down, ctrl+v puts it above, as a line.
       await s.keys("ctrl+x");
       await s.until(() => s.clipboard() === `${LUNCH}\n`, 3000, "ctrl+x: the line cut, its break with it");
@@ -44,26 +44,26 @@ export const TYPING_KEYS: Check[] = [
         (t) => t === before.replace(`${LUNCH}\n${AFTERNOON}\n`, `${AFTERNOON}\n${LUNCH}\n`),
         "ctrl+x, down, ctrl+v: Lunch moved below Afternoon, saved",
       );
-      await s.status("INSERT");
-      // ctrl+l selects the cursor's line, its break with it; ctrl+c copies the selection.
-      await s.keys("ctrl+l", "ctrl+c");
-      await s.until(() => s.clipboard() === `${evening}\n`, 3000, "ctrl+l, ctrl+c: the Evening line copied");
+      await s.status("EDIT");
+      // ctrl+l l selects the cursor's line, its break with it; ctrl+c copies the selection, leaving SELECT.
+      await s.keys("ctrl+l", "l", "ctrl+c");
+      await s.until(() => s.clipboard() === `${evening}\n`, 3000, "ctrl+l l, ctrl+c: the Evening line copied");
       // The window keys aren't typing's: ctrl+w v splits, typing stopped in the window left.
       await s.keys("ctrl+w", "v");
       await s.until(() => windows(s) === 2, 3000, "ctrl+w v while typing: two windows");
       await s.keys("ctrl+w", "q");
       await s.until(() => windows(s) === 1, 3000, "ctrl+w q: one again");
-      // In the read view, ctrl+l selects the row, again the next one too; ctrl+c copies them, kept.
+      // In the read view, ctrl+l l selects the row, ctrl+l again the next one too; ctrl+c copies them, kept.
       await s.keys("ctrl+k");
-      await s.status("READ");
+      await s.status(CHIP.read);
       await findText(s, "Afternoon: write");
-      await s.keys("ctrl+l");
-      await s.status("V-LINE");
+      await s.keys("ctrl+l", "l");
+      await s.status("SELECT");
       await s.keys("ctrl+l", "ctrl+c");
       await s.until(
         () => /Afternoon: write it up\n.*Lunch: walk/.test(s.clipboard()),
         3000,
-        "ctrl+l twice, ctrl+c: the two rows copied",
+        "ctrl+l l ctrl+l, ctrl+c: the two rows copied",
       );
       await s.status("V-LINE");
     },

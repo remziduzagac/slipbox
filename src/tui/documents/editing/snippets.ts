@@ -85,12 +85,13 @@ function go(app: App, s: SnippetSession, k: number): void {
   if (stop.n === 0) end_(app, s);
 }
 
-/** Keys in insert mode while a snippet is open: `tab` and `shift+tab` move between stops; the first key typed at a fresh
- *  placeholder takes it away first. True when the key was the snippet's. */
+/** Keys while typing with a snippet open: `tab` and `shift+tab` move between stops, `escape` ends it; the first key typed
+ *  at a fresh placeholder takes it away first. True when the key was the snippet's. */
 export function snippetKey(app: App, view: View, key: string): boolean {
   const s = app.snippet;
   if (!s || s.view !== view) return false;
-  // `esc` leaves insert, which ends it (stopInsert).
+  // `escape` ends it, typing going on (KEY-D19): its stops are a popup's, closed before the selection and READ.
+  if (key === "escape" || key === "ctrl+[") return (end_(app, s), true);
   if (key === "tab") return (go(app, s, s.at + 1), true);
   if (key === "shift+tab") return (go(app, s, Math.max(0, s.at - 1)), true);
   if (!s.fresh) return false;

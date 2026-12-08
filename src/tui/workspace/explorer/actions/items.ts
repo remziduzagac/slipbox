@@ -181,13 +181,13 @@ export class ExplorerActions {
     return this.app.region === "sidebar" && this.app.panels.sidebarShown && this.app.leftView === "explorer";
   }
 
-  /** What `space f …` acts on (18.13, D274), or `space n o` with `of` "note": the explorer's selected file when it
-   *  has focus, else the one open; null (and said, in the words of the group that asked) without one. */
+  /** What a file's command acts on (18.13, D274), or exporting with `of` "note": the explorer's selected file when it
+   *  has focus (its keys, the palette), else the one open; null (and said, in the command's words) without one. */
   fileTarget(of: "file" | "note" = "file"): ExplorerItem | null {
     if (this.focused()) {
       const item = this.item();
       if (item && !item.dir) return item;
-      this.app.message("info", `space ${of[0]} acts on a ${of}: select one (space d on a folder)`);
+      this.app.message("info", `that acts on a ${of}: select one (a folder's are the explorer's own keys)`);
       return null;
     }
     const rel = this.app.view?.buf.rel ?? null;
@@ -195,7 +195,7 @@ export class ExplorerActions {
     return rel === null ? null : { rel, dir: false };
   }
 
-  /** What `space d …` acts on (18.13): the explorer's selected folder (or vault, or a file's folder)
+  /** What a folder's command acts on (18.13): the explorer's selected folder (or vault, or a file's folder)
    *  when it has focus, else this note's folder; null (and said) at the vault's root. */
   folderTarget(): ExplorerItem | null {
     const item = this.focused()

@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Config } from "../../../../src/core/application/config/config.ts";
+import { viewMode } from "../../../../src/tui/shell/input/modes.ts";
 import { makeSandbox, makeVault, harness, type Harness } from "../../../tui-harness.ts";
 
 // The model harness applies the file-local timeout and sandbox policy.
@@ -31,7 +32,9 @@ describe("review cycle 1 (TUI)", () => {
   });
   test("replace all keeps to the selection as it shrinks or grows", async () => {
     const { h, v } = await source("cat cat\ncat cat\ncat\n");
-    await h.keys("shift+v", "j", "space", "/", "r", ...[..."cat"], "tab", "c", "alt+a");
+    await h.keys("shift+v", "j");
+    await h.find("r");
+    await h.keys(...[..."cat"], "tab", "c", "alt+a");
     expect(v.buf.source).toBe("c c\nc c\ncat\n");
     await h.keys("enter"); // nothing left inside: the cat on line 3 stays
     expect(v.buf.source).toBe("c c\nc c\ncat\n");
@@ -106,5 +109,28 @@ describe("lists and commands no test had run (the TUI model)", () => {
     expect(h.app.overlay).toBeNull();
     expect(h.app.view!.buf.source).toBe("cat X\ncat\n");
     expect(last(h)).toBe("1 substitution");
+  });
+});
+
+describe(":s in the view it's run from (KEY-D28)", () => {
+  test("from RENDER · READ it stays there, its result rendered, u undoing it; with c the lens asks at each match", async () => {
+    const root = makeVault();
+    writeFileSync(join(root, "k.md"), "# K\n\n- pear\n- apple\n");
+    const h = await harness({ root, open: "k.md", width: 100, height: 30, config: (c) => (c.editor.edit_in = "lens") });
+    const v = h.app.view!;
+    const mode = () => [viewMode(v), v.insert ?? false];
+    expect(mode()).toEqual(["rendered", false]);
+    await h.keys(":", ..."%s/pear/plum/", "enter");
+    expect([...mode(), v.buf.source]).toEqual(["rendered", false, "# K\n\n- plum\n- apple\n"]);
+    expect(h.frame()).toContain("• plum"); // rendered
+    await h.keys("u");
+    expect([...mode(), v.buf.source]).toEqual(["rendered", false, "# K\n\n- pear\n- apple\n"]);
+    // With c, the editing view (edit_in's, the lens here): the rendered one can't show the match it asks about.
+    await h.keys(":", ..."%s/pear/plum/c", "enter");
+    expect(h.frame()).toContain("replace? y n a q");
+    expect(viewMode(v)).toBe("live");
+    await h.keys("y");
+    expect(v.buf.source).toBe("# K\n\n- plum\n- apple\n");
+    expect([...mode(), h.app.messages.at(-1)?.text]).toEqual(["live", true, "1 substitution"]); // typing in the lens
   });
 });

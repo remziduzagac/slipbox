@@ -1,35 +1,19 @@
-// Pasted text anywhere but the text being typed (bracketed paste, docs/manual/keys.md): the note in normal mode, the
-// git panel's message box, a side pane's filter, the open list or prompt. Input (input.ts) takes a paste in turn with
-// the keys, and typing's own paste there.
+// Pasted text anywhere but the text being typed (bracketed paste, docs/manual/keys.md): the git panel's message box, a
+// side pane's filter, the open list or prompt; a note in READ, nowhere. Input (input.ts) takes a paste in turn with the
+// keys, and typing's own paste there.
 
 import { sanitize } from "../../../core/foundation/text/sanitize.ts";
 import type { App } from "../../app/runtime/app.ts";
-import { editable } from "../../documents/editing/editable.ts";
 import * as R from "../../documents/search/replacing.ts";
 import { refilter } from "../overlays/overlays.ts";
-import { PASTE, put } from "./vim.ts";
 
-/** Pasted text, not into the text being typed: after the cursor in normal mode (as p), the git panel's message box
- *  (every line), the open list's filter or prompt and a side pane's filter (first line only, sanitized); reading,
- *  nowhere. */
+/** Pasted text, not into the text being typed: the git panel's message box (every line), the open list's filter or
+ *  prompt and a side pane's filter (first line only, sanitized); a note in READ, nowhere. */
 export async function pasteOutsideTyping(app: App, text: string): Promise<void> {
   const o = app.overlay;
   const iv = app.view;
-  // In normal mode where the text is editable: put after the cursor, as p does — and, as p is,
-  // a change `.` repeats (the paste a key of its own).
-  if (!o && app.region === "content" && iv && editable(iv)) {
-    const before = iv.buf.version;
-    await put(app, iv, true, text.replace(/\r\n?/g, "\n"));
-    const s = app.vim;
-    if (!s.replaying && iv.buf.version !== before) {
-      s.seq = [`${PASTE}${text}`];
-      s.seqVersion = before;
-      s.undoing = false;
-      s.inInsert = false;
-      s.lastChange = [...s.seq];
-    }
-    return;
-  }
+  // In READ, in either view, a note types nothing (KEY-D17): the paste goes nowhere.
+  if (!o && app.region === "content" && iv) return;
   // Into the git panel's message box, while it's typed in: every line of it.
   if (!o && app.region === "sidebar" && app.leftView === "git" && app.gitPanel.typing) {
     app.gitPanel.message += sanitize(text.replace(/\r\n?/g, "\n"));

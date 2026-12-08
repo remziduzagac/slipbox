@@ -19,10 +19,9 @@ export function caseAreas(): string[] {
 /** Which area's task owns a command, by its group (`edit` of `edit.insert`). */
 const COMMAND_OWNERS: Record<string, Area> = {
   ...Object.fromEntries(
-    ["edit", "visual", "copy", "change", "lens", "scratch", "spell", "task", "cursor", "scroll", "view"].map((g) => [
-      g,
-      "editing" as const,
-    ]),
+    ["edit", "visual", "select", "copy", "change", "lens", "scratch", "spell", "task", "cursor", "scroll", "view"].map(
+      (g) => [g, "editing" as const],
+    ),
   ),
   ...Object.fromEntries(
     [
@@ -36,6 +35,7 @@ const COMMAND_OWNERS: Record<string, Area> = {
       "switcher",
       "list",
       "palette",
+      "panel",
       "ui",
       "background",
       "help",
@@ -154,6 +154,7 @@ const CASE_OWNERS: Record<string, Area | "cli"> = {
       "vault-find",
       "switcher",
       "palette",
+      "panel",
       "help",
       "which-key",
       "ui",

@@ -67,15 +67,16 @@ describe("a note opened reads on a disk thread (SD-T5)", () => {
     await untilHeld(held);
     expect(h.frame()).toContain("reading held/a.md…");
     const j = press(h, "j");
-    const x = press(h, "x");
+    const i = press(h, "i");
+    const z = press(h, "shift+z");
     // A frame drawn while the read waits: the keys wait their turn, the window still says so.
     expect(held.waiting).toBeGreaterThanOrEqual(1);
     expect(h.frame()).toContain("reading held/a.md…");
     expect(h.app.view!.buf.key).toBe("index.md");
     held.release();
-    await Promise.all([enter, j, x]);
+    await Promise.all([enter, j, i, z]);
     expect(h.app.view!.buf.key).toBe("held/a.md");
-    expect(h.app.view!.buf.source).toBe("one\nwo\n");
+    expect(h.app.view!.buf.source).toBe("one\nZtwo\n");
     expect(h.frame()).not.toContain("reading held/a.md…");
     expect(held.gaveUp).toBe(0);
   });
@@ -347,9 +348,9 @@ describe("a note opened reads on a disk thread (SD-T5)", () => {
     expect(held.gaveUp).toBe(0);
   });
 
-  test("held: a note made by space f n is read on a disk thread, then typed into", async () => {
+  test("held: a note made by ctrl+f p n is read on a disk thread, then typed into", async () => {
     const h = await vaultWith({});
-    await h.keys("space", "f", "n");
+    await h.find("p", "n");
     for (const c of "held/idea") await h.keys(c);
     // The disk threads held alone: the note is made here, written and stamped, as a save is.
     const held = holding(() => false);
@@ -411,7 +412,7 @@ describe("a note opened reads on a disk thread (SD-T5)", () => {
     const h = await vaultWith({ "held/a.md": "one\ntwo\n" });
     await h.app.openInNewTab("held/a.md");
     await h.app.reads.settled();
-    await h.keys("x");
+    await h.keys("i", "delete", "escape");
     expect(h.app.view!.buf.source).toBe("ne\ntwo\n");
     const held = holding();
     const reverted = h.app.run("file.revert");

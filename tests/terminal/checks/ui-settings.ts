@@ -1,4 +1,4 @@
-import { type Check, HANDBOOK, leader, pos } from "../check.ts";
+import { type Check, find, HANDBOOK, leader, pos } from "../check.ts";
 import { goto, lineOf } from "../support/navigation.ts";
 import { drawnIn, TOKYO, NORD } from "../support/appearance.ts";
 
@@ -77,9 +77,12 @@ export const UI_SETTINGS: Check[] = [
           .slice(0, -1)
           .some((r) => r.includes("example.org/dark-sky/marrowby"));
       s.expect(!url(), "no URL in the text to begin with");
-      await toggle("r", "Show link URLs", "on");
+      // Its switch is the find-and-go panel's: ctrl+f k u.
+      await find(s, "k", "u");
+      await s.message("Show link URLs: on");
       await s.until(url, 3000, "the link's URL printed");
-      await toggle("r", "Show link URLs", "off");
+      await find(s, "k", "u");
+      await s.message("Show link URLs: off");
       await s.until(() => !url(), 3000, "the URL gone again");
       // Zen: the explorer, the tabs and the status line gone; back as they were.
       await toggle("z", "Zen mode", "on");

@@ -1,57 +1,10 @@
-// Source, visual, pane and modal bindings and their allowed actions.
-/** Source mode: these win over the reading keys there, as in vim. */
-export const DEFAULT_SOURCE_KEYS: Record<string, string> = {
-  x: "edit.delete_char",
-  d: "edit.op_delete",
-  c: "edit.op_change",
-  y: "edit.op_yank",
-  ">": "edit.op_indent",
-  "<": "edit.op_outdent",
-  "shift+d": "edit.delete_to_end",
-  "shift+c": "edit.change_to_end",
-  s: "edit.substitute",
-  "shift+s": "edit.substitute_line",
-  r: "edit.replace_char",
-  "shift+j": "edit.join",
-  p: "edit.paste_after",
-  "shift+p": "edit.paste_before",
-  "~": "edit.toggle_case",
-  ".": "edit.repeat",
-  "g c": "edit.op_comment",
-  "g q": "edit.op_reflow",
-  "g shift+q": "edit.op_unwrap",
-  "g w": "cursor.jump",
-  // Surround (EG-D8): read after the operators' keys, as their motions are; `s` is no motion there.
-  "y s": "edit.surround_add",
-  "d s": "edit.surround_delete",
-  "c s": "edit.surround_change",
-  "ctrl+/": "edit.comment_line",
-  "ctrl+_": "edit.comment_line",
-  // The matching bracket, as while typing (KEY-D6); the read view gets them with the character mapping (KEY-T6).
-  "ctrl+\\": "cursor.match_bracket",
-  "ctrl+shift+\\": "cursor.match_bracket",
-};
-
-/** Visual mode: these win over the normal keymap; movements extend the selection by themselves. */
+// Visual, pane and modal bindings and their allowed actions.
+/** Visual mode, READ's in either view (KEY-D22): these win over the normal keymap; movements extend the selection by
+ *  themselves. Nothing here edits: READ types nothing (KEY-D17). */
 export const DEFAULT_VISUAL_KEYS: Record<string, string> = {
   o: "visual.swap",
   "!": "shell.filter",
   y: "visual.yank",
-  // Source mode: edit the selection. backspace and delete too, as a desktop editor's
-  // (a shift selection is a visual one).
-  d: "visual.delete",
-  x: "visual.delete",
-  backspace: "visual.delete",
-  delete: "visual.delete",
-  c: "visual.change",
-  ">": "visual.indent",
-  "<": "visual.outdent",
-  "g c": "visual.comment",
-  "g q": "visual.reflow",
-  "g shift+q": "visual.unwrap",
-  "shift+s": "visual.surround",
-  "ctrl+/": "visual.comment",
-  "ctrl+_": "visual.comment",
   escape: "visual.exit",
   v: "visual.char",
   "shift+v": "visual.line",
@@ -80,7 +33,7 @@ export const DEFAULT_EXPLORER_KEYS: Record<string, string> = {
   "shift+h": "toggle_hidden",
   // Making and changing files (18.x), in the selected folder or on the selected row. nvim-tree's
   // keys where they fit: r renames, d deletes (to the trash), y x p copy, cut and paste; n makes a
-  // note (space f n too, as everywhere), N a folder.
+  // note (ctrl+f p n too, as everywhere), N a folder.
   n: "new_note",
   "shift+n": "new_folder",
   r: "rename",
@@ -276,11 +229,14 @@ export const DEFAULT_RESIZE_KEYS: Record<string, string> = {
   q: "leave",
 };
 
-/** A peek's own keys (VV-D7), over the note's while it's open: commands, as the note's keys are. */
+/** A peek's own keys (VV-D7), over the note's while it's open: commands, as the note's keys are. Back and forward
+ *  are `ctrl+f b`'s letters: the panel closes a peek (PNL-D7), so its history keeps keys of its own (PNL-T2). */
 export const DEFAULT_PEEK_KEYS: Record<string, string> = {
   o: "peek.go",
   t: "peek.tab",
   z: "peek.fill",
+  b: "history.back",
+  "shift+b": "history.forward",
 };
 
 /** The problem window's own keys (EG-D5), over the note's while it's open: commands, as a peek's are. */

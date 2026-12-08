@@ -258,7 +258,10 @@ export async function substitute(app: App, view: View, input: string): Promise<v
   // The cursor's line before the window changes mode.
   const span = exLines(app, view, sub.range);
   if (typeof span === "string") return app.message("warn", span);
-  if (!editable(view)) app.lens.setViewMode(view, app.lens.editMode(view));
+  // In the view and the mode it's run from, as the shell filter (KEY-D28): from READ, rendered or not, the result shows
+  // there and `u` undoes it. Only `c` opens the editing view (`edit_in`'s): the rendered one can't show the match it asks
+  // about, its markup hidden and the cursor on a row, not a character.
+  if (sub.confirm && !editable(view)) app.lens.setViewMode(view, app.lens.editMode(view));
   const text = view.buf.source;
   const starts = view.buf.lineStarts();
   const [a, b] = span;

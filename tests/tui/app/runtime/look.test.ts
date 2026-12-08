@@ -133,7 +133,7 @@ async function untilHeld(h: Hold, asked: Promise<unknown>): Promise<void> {
  *  the switcher: its preview's reads are a list's, SD-T5's.) */
 async function keyMeanwhile(h: Harness): Promise<string> {
   const frame = await h.keys("space");
-  expect(frame).toContain("+find");
+  expect(frame).toContain("+vault");
   await h.keys("escape");
   return frame;
 }

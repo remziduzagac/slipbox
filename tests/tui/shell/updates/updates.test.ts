@@ -274,13 +274,13 @@ describe("the update offer (UPG-T4)", () => {
     expect(h.app.messages.at(-1)?.text).toBe(found.said);
     expect(h.app.toasts.some((t) => t.text === found.said)).toBe(false);
     expect(h.app.overlay).toBeNull();
-    // Typing: inserting, a selection, a sequence pending, an operator or a count waiting — each holds it back, however
-    // long since the last key.
+    // Typing, a selection, a sequence pending, a count or a character waiting — each holds it back, however long since
+    // the last key.
     for (const [into, out] of [
       ["i", "escape"],
       ["v", "escape"],
       ["space", "escape"],
-      ["d", "escape"],
+      ["f", "escape"],
       ["3", "escape"],
     ]) {
       await h.keys(into!);

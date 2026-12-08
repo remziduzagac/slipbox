@@ -31,7 +31,7 @@ Other code opens in SOURCE view: HTML, CSS, SCSS, Dockerfiles, and Vue, Svelte a
 | Key or setting | What it does |
 | --- | --- |
 | `space n v` | Switches the file on screen between the code view and SOURCE view |
-| Read, Lens, Source | The window header's buttons: the code view, a cell's source in the lens, the file as written |
+| Render, Lens, Source | The window header's buttons: the code view, a cell's source in the lens, the file as written |
 | `render.code = false` | Opens all code in SOURCE view ([Configuration](configuration.md)) |
 
 Take this TypeScript file, `src/shelf.ts`:
@@ -261,11 +261,11 @@ A file slipbox can't outline itself takes its language server's outline, when it
 **Syntax errors**: where the parser finds an error, the text is underlined. The error is counted among the file's
 problems, described below. It's counted here and in the code view, where a cell's header counts its own.
 
-Syntax errors are checked as you pause typing. They show once you leave insert mode, since a half-typed line is always
+Syntax errors are checked as you pause typing. They show once you stop typing, since a half-typed line is always
 broken. Once a language server has answered, its own errors take their place.
 
 **Structure for editing**: the text objects `f` (a function), `c` (a class or type), `a` (an argument) and `o` (a
-block), so `d a f` deletes a function and `c i a` changes an argument. `] f`, `] a` and `] o` move to the next of each,
+block), so `v a f` selects a function and `v i a` an argument. `] f`, `] a` and `] o` move to the next of each,
 and `alt+o` grows a selection by the code's syntax. [Editing](editing.md#the-vim-keys) says what each takes. They work
 in a note's fenced block too, by the block's language.
 
@@ -561,7 +561,7 @@ What a server changes is made in slipbox's buffers. Each file's changes are one 
 
 ## Completion
 
-In insert mode in a code file, the server's completions show under the cursor. They show:
+While you type in a code file, the server's completions show under the cursor. They show:
 
 - at once, after a character the server names, such as a `.`
 - else once you've begun a word and paused
@@ -575,7 +575,7 @@ A completion that's a snippet leaves the cursor on its first placeholder. Typing
 to the next and previous placeholder.
 
 After `(` and `,`, the signature of the function being called shows above the cursor, with its current parameter
-marked. It stays until `)`, or until you leave insert mode.
+marked. It stays until `)`, or until you stop typing.
 
 [Editing](editing.md#completion) has the list's keys, and completion in notes.
 
@@ -703,7 +703,7 @@ count opens it on the file's problems, or on the vault's when the file has none.
 
 `] d` goes to the file's next problem and `[ d` to the one before, round from the last to the first. They visit the
 problems that show: those at `diagnostics.severity` and up, without the lint findings the Problems panel hides.
-`ctrl+o` comes back.
+`ctrl+f b` comes back.
 
 In SOURCE view and the code view, the cursor lands on the problem's first character. In a note drawn as a page, it
 lands on the link a link's problem is about, and on the problem's line for the others.

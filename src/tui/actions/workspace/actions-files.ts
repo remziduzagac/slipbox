@@ -63,7 +63,7 @@ export function fileActions(): Record<string, Run> {
       // Whether it's a file, asked of a disk thread: a key's own read (SD-T5).
       return a.reads.statted(abs, outside ? arg : rel, a.view, (st) => openFound(a, arg, rel, abs, outside, st));
     },
-    // A file by its path, asked for and completed as it's typed (`space f e`); given one, opened as `:e` opens it.
+    // A file by its path, asked for and completed as it's typed (`ctrl+f p e`); given one, opened as `:e` opens it.
     "file.open_path": (a, arg) => (arg ? a.run(`file.open ${arg}`) : openPathPrompt(a)),
     // note, vault, app
     // Unsaved changes and the file as it was (DF-D6): yours thrown away only when you say so, autosave as it was; a file
