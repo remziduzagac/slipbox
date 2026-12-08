@@ -88,11 +88,11 @@ describe("vaults in the TUI (17.x)", () => {
     expect((h.app.overlay as ListOverlay).title).toStartWith("projects/alpha.md → alpha.md: ");
   });
 
-  test("space n h renames the cursor's heading, r the outline's: a preview, then its links (11.9)", async () => {
+  test("ctrl+k r renames the cursor's heading, r the outline's: a preview, then its links (11.9)", async () => {
     const root = makeVault();
     const h = await harness({ root, open: "notes/alpha.md" });
     await h.app.run("cursor.goto_line 9"); // in Section One
-    await h.keys("space", "n", "h");
+    await h.keys("ctrl+k", "r");
     const p = h.app.overlay as import("../../../../src/tui/app/runtime/app.ts").PromptOverlay;
     expect(p.text).toBe("Section One");
     p.text = "Part One";
@@ -111,7 +111,7 @@ describe("vaults in the TUI (17.x)", () => {
     await h.keys("escape");
     // Above the first heading: nothing to rename.
     await h.app.run("cursor.goto_line 1");
-    await h.keys("space", "n", "h");
+    await h.keys("ctrl+k", "r");
     expect(h.app.messages.at(-1)!.text).toBe("no heading here: the cursor is above the first");
   });
 
@@ -153,7 +153,7 @@ describe("vaults in the TUI (17.x)", () => {
   test("a rename is refused while a file it rewrites is unsaved; :rename takes the path; the explorer's r asks", async () => {
     const root = makeVault();
     const h = await harness({ root, open: "index.md" });
-    await h.keys("space", "n", "v", "shift+a", "!", "escape");
+    await h.keys("ctrl+k", "k", "shift+a", "!", "escape");
     await h.app.run("tab.new");
     await h.app.run("file.open notes/alpha.md");
     await h.app.run("file.rename notes/first");

@@ -54,7 +54,7 @@ export const TYPING_KEYS: Check[] = [
       await s.keys("ctrl+w", "q");
       await s.until(() => windows(s) === 1, 3000, "ctrl+w q: one again");
       // In the read view, ctrl+l l selects the row, ctrl+l again the next one too; ctrl+c copies them, kept.
-      await s.keys("ctrl+k");
+      await s.keys("ctrl+k", "k");
       await s.status(CHIP.read);
       await findText(s, "Afternoon: write");
       await s.keys("ctrl+l", "l");

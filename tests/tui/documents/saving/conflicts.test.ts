@@ -100,7 +100,7 @@ describe("saving and conflicts (step 4)", () => {
   });
   test("(d) shows yours → theirs; (m) merges against the version you started from", async () => {
     const { h, file, v } = await setup("one\ntwo\nthree\n");
-    await h.keys("space", "n", "v", "g", "g", "shift+a", "!", "escape"); // yours: one!
+    await h.keys("ctrl+k", "k", "g", "g", "shift+a", "!", "escape"); // yours: one!
     await touch(file, "one\ntwo\nTHREE\n"); // theirs: THREE
     h.app.watch.reloadBuffer(v.buf);
     await h.keys("d");
@@ -216,7 +216,7 @@ describe("review cycle 1 (TUI)", () => {
     const file = join(root, "r.md");
     writeFileSync(file, text);
     const h = await harness({ root, open: "r.md", width, height, config });
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     const v = h.app.view!;
     const at = (row: number, col: number) => h.app.moveCursor(v, { row, col });
     const ex = (cmd: string) => h.keys(":", ...[...cmd].map((ch) => (ch === " " ? "space" : ch)), "enter");
@@ -249,7 +249,7 @@ describe("review cycle 4 (TUI)", () => {
     writeFileSync(file, "mine\n");
     const h = await harness({ root, open: "d.md" });
     const v = h.app.view!;
-    await h.keys("space", "n", "v", "shift+a", "!", "escape");
+    await h.keys("ctrl+k", "k", "shift+a", "!", "escape");
     rmSync(file);
     h.app.watch.reloadBuffer(v.buf, true);
     expect(v.buf.deleted).toBe(true);
@@ -265,7 +265,7 @@ describe("review cycle 4 (TUI)", () => {
     writeFileSync(file, "one\n");
     const h = await harness({ root, open: "c.md", width: 100, height: 30 });
     const v = h.app.view!;
-    await h.keys("space", "n", "v", "shift+a", "!", "escape");
+    await h.keys("ctrl+k", "k", "shift+a", "!", "escape");
     await touch(file, "theirs\n");
     h.app.watch.reloadBuffer(v.buf);
     h.frame();

@@ -186,11 +186,11 @@ export const UI_SETTINGS: Check[] = [
       // A cell's box: its corner and title (code, ¶, a definition's name) right of the explorer's border.
       const BOX = /[│┃]\s+┌─ \S/;
       await s.see(BOX);
-      await leader(s, "u", "c");
+      await s.keys("ctrl+k", "c", "b", "escape");
       await s.message("Code cells: bands");
       await s.notSee(BOX);
       await s.see("CALIBRATION = (");
-      await leader(s, "u", "c");
+      await s.keys("ctrl+k", "c", "b", "escape");
       await s.message("Code cells: boxes");
       await s.see(BOX);
     },
@@ -205,12 +205,12 @@ export const UI_SETTINGS: Check[] = [
       const typo = { line: lineOf(s, "~/notes/reading/okuma-notlari.md", "Bu hafta iki kitpa"), col: 14 };
       await s.keys("]", "s");
       s.expect(pos(s).line === 1, `off: ] s goes nowhere, not to L${pos(s).line}`);
-      await leader(s, "u", "s");
+      await s.keys("ctrl+k", "s", "o", "escape");
       await s.message("Spelling: on");
       // The dictionaries load in the background: ] s from the top, until it lands.
       const there = () => pos(s).line === typo.line && pos(s).col === typo.col;
       await s.retry(() => s.keys("g", "g", "]", "s"), there, "] s on the misspelt word", 1000, 20000);
-      await leader(s, "u", "s");
+      await s.keys("ctrl+k", "s", "o", "escape");
       await s.message("Spelling: off");
     },
   },

@@ -17,7 +17,8 @@ import { shellFilter, shellRun, shellStop } from "../documents/editing/shellrun.
 import { parseBang } from "../../core/foundation/platform/shell.ts";
 import { editable } from "../documents/editing/editable.ts";
 import { openPalette, openHelp } from "../shell/overlays/palette.ts";
-import { FIND_PANEL, SELECT_PANEL } from "../../core/application/commands/panels.ts";
+import { CONTENT_PANEL, FIND_PANEL, SELECT_PANEL } from "../../core/application/commands/panels.ts";
+import { foldHere, toRendered } from "../documents/editing/content.ts";
 import { viewActions } from "./documents/actions-view.ts";
 import { editActions } from "./documents/actions-edit.ts";
 import { linkActions, linkTarget } from "./documents/actions-links.ts";
@@ -198,6 +199,8 @@ export function registerActions(app: App): void {
     "panel.find": (a) => a.input.panel.open(FIND_PANEL),
     // `ctrl+l` opens SELECT (PNL-D9).
     "panel.select": (a) => a.input.panel.open(SELECT_PANEL),
+    // `ctrl+k` opens CONTENT (PNL-D10).
+    "panel.content": (a) => a.input.panel.open(CONTENT_PANEL),
     // Your shell (25.7): what you type, run; lines filtered through it. Without the command, the `:` line asks it.
     "shell.run": (a, arg) => (arg?.trim() ? shellRun(a, arg) : openPalette(a, "!")),
     "shell.filter": (a, arg) =>
@@ -321,6 +324,8 @@ export function registerActions(app: App): void {
   impl["html.details_toggle"] = (a) => {
     if (!a.html.toggle()) a.message("info", "no HTML details summary here");
   };
+  // ctrl+k f (PNL-T5): the innermost fold the cursor's line is in.
+  impl["fold.here"] = (a) => withView(a, (v) => foldHere(a, v));
   for (const t of UI_TOGGLES) impl[t.id] = (a) => toggle(a, t.key, t.title);
   // The marks, a level now (off → errors → warnings and up → all), not a switch.
   impl["ui.problem_marks"] = (a) => {
@@ -346,10 +351,12 @@ export function registerActions(app: App): void {
     a.settings.setUi("scratch_in", next);
     a.message("info", `Scratch opens: ${SCRATCH_SAID[next]}`);
   };
+  // From SOURCE view, a code file's window switched to its document first (PNL-T5).
+  const inCells = (a: App) => !a.view?.source || !a.isCodeDocument(a.view.buf) || toRendered(a, a.view);
   for (const action of ["fold", "edit", "copy", "references", "problems", "scratch"])
-    impl[`cell.${action}`] = (a) => a.code.cellAction(action);
+    impl[`cell.${action}`] = (a) => void (inCells(a) && a.code.cellAction(action));
   // The cells a change touched left open, the rest folded (GIT-D7).
-  impl["cell.fold_unchanged"] = (a) => a.code.foldUnchanged();
+  impl["cell.fold_unchanged"] = (a) => void (inCells(a) && a.code.foldUnchanged());
 
   for (const spec of COMMAND_SPECS) {
     const run = impl[spec.id];

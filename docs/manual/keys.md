@@ -230,7 +230,7 @@ Each copies, then leaves the which-key panel.
 | where the link under the cursor points | `ctrl+l y k` | `y l`, `ctrl+f k y` |
 | the problem at the cursor, as `path:line:col severity: message` | `ctrl+l y e` | |
 | the line's web link on GitHub or GitLab, at the commit checked out | `ctrl+l y w` | |
-| the code cell | `ctrl+l y c` | `space k y` |
+| the code cell | `ctrl+l y c` | `ctrl+k c y` |
 | a `▣` line's picture, under `ctrl+l y v`: its path / its caption | `ctrl+l y v p` / `ctrl+l y v c` | |
 | the picture itself, as an image | `ctrl+l y v i` | |
 | the scratch / its entry at the cursor | `ctrl+l y s` / `ctrl+l y shift+s` | |
@@ -366,14 +366,14 @@ In a code file, these keys ask its language server ([Code](code.md)). In a note,
 
 | What | Keys |
 | --- | --- |
-| what it is, in a floating window (on a note's link, where it lands) | `shift+k` |
+| what it is, in a floating window (on a note's link, where it lands) | `shift+k`, `ctrl+k h` |
 | go to its definition (in a note, follow the link) | `g d`, `f12` |
 | where it's used, to pick from (in a note, its backlinks) | `g r`, `shift+f12` |
 | where its type is defined | `g y` |
 | what implements it, to pick from | `g shift+i` |
-| rename it everywhere, after a preview (in a note, the heading the cursor is in) | `space c r`, `f2` |
-| code actions: the servers' fixes for the cursor's line, to pick from | `space c a`, `ctrl+.`, `alt+.` |
-| format the file as its server does, in one undo step | `space c f`, `alt+shift+f` |
+| rename it everywhere, after a preview (in a note, the heading the cursor is in) | `ctrl+k r`, `f2` |
+| code actions: the servers' fixes for the cursor's line, to pick from | `ctrl+k a`, `ctrl+.`, `alt+.` |
+| format the file as its server does, in one undo step | `ctrl+k shift+f`, `alt+shift+f` |
 
 <a id="history-space-h"></a>
 
@@ -570,7 +570,7 @@ Press the key again while the view has the focus to close it.
 | the footnotes: each one, its text and where it's referred to | `space n f` |
 | Info: the file's path, vault, counts, properties, tags and links | `ctrl+f p i` |
 
-`space n shift+f` adds a footnote after the word at the cursor, and asks for its text.
+`ctrl+k n` adds a footnote after the word at the cursor, and asks for its text.
 
 `:footnotes` shows or hides the footnotes, as the panel's `¹` button does. The `▤` button does the same for the
 outline.
@@ -622,7 +622,7 @@ The footnotes view has the outline's keys, and four of its own.
 | `esc` | back to the note |
 
 The properties editor floats over the windows with the note's front matter. Open it with `e` here, or with
-`space n shift+p`, typing at its top. Every editing key works in it.
+`ctrl+k p`, typing at its top. Every editing key works in it.
 
 - `esc` stops typing; then `esc`, `q` or `:q` close it and write back what changed.
 - `ctrl+s` or `:w` write it back and keep it open.
@@ -825,7 +825,7 @@ A key that starts typing works from the rendered note too: the lens opens, typin
 
 | What | Keys |
 | --- | --- |
-| this window's note as Markdown, or rendered again, keeping READ or EDIT | `ctrl+k`, `space n v` |
+| this window's note as Markdown, or rendered again, keeping READ or EDIT | `ctrl+k k`, `ctrl+k` twice |
 | the lens, at the cursor, typing (`esc` closes it) | `space n l` |
 | this window rendered, in the lens or as written | the header's `Render`, `Lens`, `Source` |
 | type before / after the cursor | `i` / `a` |
@@ -834,7 +834,7 @@ A key that starts typing works from the rendered note too: the lens opens, typin
 | type where you last stopped typing | `g i` |
 | stop typing: READ, in the same view | `esc` |
 | move the line, or the selected lines, up / down | the palette's **Move line up** / **Move line down** |
-| tick or untick the task at the cursor | `space n t` |
+| tick or untick the task at the cursor | `ctrl+k t` |
 | undo (all you typed in one go is one step) | `u` in READ, `ctrl+z` |
 | redo | `ctrl+y`, `shift+u` in READ |
 | save | `ctrl+s`, `space f w` |
@@ -933,8 +933,8 @@ While you type, the status chip reads `EDIT`. Keys are text, except these:
 | `ctrl+s` / `ctrl+shift+s` | save / save every changed file |
 
 Any other key with `ctrl`, `alt` or `cmd`, and the `f` keys, does what it does while you read, and you type on:
-`ctrl+w h` goes to the window on the left, `ctrl+p` opens the switcher, `ctrl+k` switches the view, `f12` goes to a
-definition. Typing stops only when the key takes you to another window.
+`ctrl+w h` goes to the window on the left, `ctrl+p` opens the switcher, `ctrl+k k` switches the view, `f12` goes to
+a definition. Typing stops only when the key takes you to another window.
 
 With [`editor.auto_pairs`](configuration.md) on:
 
@@ -969,7 +969,7 @@ After you put in a snippet completion, `tab` and `shift+tab` go to its next and 
 
 ### Spelling
 
-With spelling on (`space u s`), these keys work:
+With spelling on (`ctrl+k s o`), these keys work, and [`ctrl+k s`](#spelling-ctrlk-s) has them too:
 
 | What | Keys |
 | --- | --- |
@@ -987,6 +987,83 @@ With spelling on (`space u s`), these keys work:
 
 "Stop the running command", from the palette, ends one still running. [Editing](editing.md) explains these.
 
+## Content: `ctrl+k`
+
+`ctrl+k` opens the content which-key panel: what acts on the thing at the cursor, or on the whole file, in notes and
+code alike. The status line's chip says `CONTENT`.
+
+- **Most keys leave it.** Those that open a box, a list or a prompt leave, and so do those after which you'll move or
+  type: switching the view, ticking a task, folding, formatting, a copy. `esc` leaves, doing nothing.
+- **Problems, spelling and the picture stay open** after each key: `ctrl+k e e e` goes to the problem after next. A
+  list or a window opened from one comes back to it when it closes: `ctrl+k e e a`, a fix picked, and `e` is open
+  again.
+- **A count** before a step repeats it: `ctrl+k 2 s s` goes to the misspelt word after next. Other keys ignore one.
+- **In SOURCE view**, folding, the code cells' keys and the picture's switch to the rendered view first. In the lens
+  they act on what it shows.
+- **With several cursors**, its keys act at the first, and the others go.
+
+| What | Keys | Also |
+| --- | --- | --- |
+| the note as Markdown, or rendered, keeping the mode, the cursor and the selection | `ctrl+k k` | `ctrl+k` again |
+| tick or untick the task at the cursor | `ctrl+k t` | a click on its box |
+| rename what's at the cursor: in a note, the heading it's in, after saving; in code, the symbol | `ctrl+k r` | `f2` |
+| fold or unfold here: a code cell, its imports, HTML details, a diff's unchanged lines | `ctrl+k f` | `z a`, a cell |
+| what's under the cursor, in a floating window | `ctrl+k h` | `shift+k` |
+| code actions: the servers' fixes for the cursor's line, to pick from | `ctrl+k a` | `ctrl+.`, `alt+.` |
+| format the file as its server does, in one undo step | `ctrl+k shift+f` | `alt+shift+f` |
+| a link to a note or file, picked from a list, at the cursor | `ctrl+k i` | `ctrl+f k i` |
+| add a footnote after the word at the cursor, asking its text | `ctrl+k n` | |
+| edit the note's properties (its front matter) in a floating editor | `ctrl+k p` | |
+
+Folding goes by the file's lines, so the cursor can be anywhere in what folds, and the innermost thing folds when they
+nest. When what the cursor was on folds away, it goes to the header. Opened or closed HTML details stay so as you edit.
+
+### Problems: `ctrl+k e`
+
+| What | Keys | Also |
+| --- | --- | --- |
+| the next / previous problem, round the ends | `ctrl+k e e` / `ctrl+k e shift+e` | `f8` / `shift+f8`, `] d` / `[ d` |
+| the problems at the cursor, in full, in a floating window | `ctrl+k e d` | |
+| copy the problem at the cursor, then leave | `ctrl+k e y` | `ctrl+l y e` |
+| add the problems at the cursor to the scratch | `ctrl+k e s` | |
+
+### Spelling: `ctrl+k s`
+
+| What | Keys | Also |
+| --- | --- | --- |
+| the next / previous misspelt word | `ctrl+k s s` / `ctrl+k s shift+s` | `] s` / `[ s` |
+| suggestions for the word under the cursor (`enter` puts one in its place) | `ctrl+k s c` | `z =` |
+| add the word to your own words, so it isn't marked in any note again | `ctrl+k s a` | `z g` |
+| spelling on or off | `ctrl+k s o` | |
+
+<a id="code-cells-space-k"></a>
+
+### Code cells: `ctrl+k c`
+
+The code view draws a code file as a notebook ([Code](code.md)). Each definition is a cell, with buttons on its header.
+Each key acts on the cell at the cursor, then leaves.
+
+| What | Keys | Button |
+| --- | --- | --- |
+| fold the cell to its header, or unfold it | `ctrl+k f`, `z a` | `▾` / `▸` |
+| edit the cell, in the lens on its lines | the palette's **Edit the cell** | `✎` |
+| copy the cell's lines, as the file has them | `ctrl+k c y`, `ctrl+l y c` | `⧉` |
+| where the cell's definition is used, from its language server | `ctrl+k c u` | `⇢` |
+| the cell's problems, in the Problems panel on the first | `ctrl+k c p` | `⚠` and a count |
+| add the cell to the scratch, with its path and lines | `ctrl+k c s` | `◎` |
+| fold the cells with no change against what's staged, open the others; again, open them all | `ctrl+k c d` | |
+| the cells in boxes, or on tinted bands | `ctrl+k c b` | |
+
+### The picture: `ctrl+k v`
+
+Each key acts on the picture whose rows hold the cursor.
+
+| What | Keys | Also |
+| --- | --- | --- |
+| its own size, or fitted to the window | `ctrl+k v s` | |
+| at its own size, scroll it left / right | `ctrl+k v left` / `ctrl+k v right` | |
+| copy its path / its caption / the image, then leave | `ctrl+k v p` / `ctrl+k v c` / `ctrl+k v i` | `ctrl+l y v` |
+
 ## UI: `space u`
 
 | Keys | What |
@@ -1002,10 +1079,9 @@ With spelling on (`space u s`), these keys work:
 | `space u m` | the mouse on or off (when off, the terminal selects text as it does elsewhere) |
 | `space u d` | the problems bar beside the text, on or off |
 | `space u shift+d` | problems marked in the text: off, errors, warnings, all, in turn |
-| `space u c` | the code view's cells, in boxes or on tinted bands |
-| `space u s` | spelling on or off |
 
-A change applies at once, and is remembered for the folder ([The screen](screen.md#ui-settings)).
+A change applies at once, and is remembered for the folder ([The screen](screen.md#ui-settings)). Spelling and the
+code view's cells are switched in `ctrl+k`: `ctrl+k s o` and `ctrl+k c b`.
 
 Your configuration sets where each setting starts. Once you change that setting in the file, the file wins again.
 
@@ -1023,21 +1099,6 @@ The scratch is a note slipbox keeps for collecting references to hand to an agen
 | `space s x` | in the scratch: delete the entry under the cursor, with its rule (`u` brings it back) |
 | `ctrl+l y a` | copy the note's context for an agent: it, what it links to, what links to it |
 | `space s d` | clear the scratch, after asking |
-
-## Code cells: `space k`
-
-The code view draws a code file as a notebook ([Code](code.md)). Each definition is a cell, with buttons on its header.
-Each button has a key, which acts on the cell at the cursor.
-
-| Keys | What | Button |
-| --- | --- | --- |
-| `space k f`, `z a` | fold the cell to its header, or unfold it | `▾` / `▸` |
-| `space k e` | edit the cell, in the lens on its lines | `✎` |
-| `space k y` | copy the cell's lines, as the file has them | `⧉` |
-| `space k r` | where the cell's definition is used, from its language server | `⇢` |
-| `space k p` | the cell's problems, in the Problems panel on the first | `⚠` and a count |
-| `space k s` | add the cell to the scratch, with its path and lines | `◎` |
-| `space k d` | fold the cells with no change against what's staged, open the others; again, open them all | |
 
 ## Git: `space g`
 
@@ -1138,17 +1199,10 @@ leaves it, committing nothing.
 
 ### The note: `space n`
 
-What only a note has.
-
-| Keys | What |
-| --- | --- |
-| `space n h` | rename the heading the cursor is in, fixing every link to it after a preview |
-| `space n shift+p` | edit the note's properties (its front matter) in a floating editor |
-
-The rest of `space n` is with what it does: its views and its tasks (`space n v`, `space n l`, `space n t`) in
-[Modes, undo and saving](#modes-undo-and-saving), its footnotes (`space n f`, `space n shift+f`) in
-[Outline and the right panel](#outline-and-the-right-panel). Exporting it and handing it to your editor are
-`ctrl+f p w` and `ctrl+f p shift+e` ([Files and paths](#files-and-paths-ctrlf-p)).
+`space n l` opens the lens ([Modes, undo and saving](#modes-undo-and-saving)), and `space n f` the footnotes
+([Outline and the right panel](#outline-and-the-right-panel)). What acts on a note's content, its view, its tasks,
+renaming its heading, its footnotes and its properties, is in [`ctrl+k`](#content-ctrlk). Exporting it and handing it
+to your editor are `ctrl+f p w` and `ctrl+f p shift+e` ([Files and paths](#files-and-paths-ctrlf-p)).
 
 ### The file: `space f`
 
@@ -1216,7 +1270,7 @@ With the cursor on a problem, the status line says what's wrong
 | Keys | What |
 | --- | --- |
 | `] d` / `[ d`, `f8` / `shift+f8` | the file's next / previous problem, round from the last to the first |
-| `space c d` | the problems at the cursor, in full, in a floating window |
+| `ctrl+k e d` | the problems at the cursor, in full, in a floating window |
 | `y` | in that window, copy them, a line each: the place, the severity, the message and what found it |
 | `s` | in that window, add each to the scratch, its place and its message |
 | `esc`, `q` | close the window |
@@ -1442,7 +1496,7 @@ it back to the terminal.
 | the Problems panel's rule | dragged, resizes it |
 | a message's floating box | opens the messages list |
 | an entry in the which-key popup | opens a group, or runs a command |
-| a code cell's button | does what its key does ([Code cells](#code-cells-space-k)) |
+| a code cell's button | does what its key does ([Code cells](#code-cells-ctrlk-c)) |
 
 ### In the notes, panels and lists
 

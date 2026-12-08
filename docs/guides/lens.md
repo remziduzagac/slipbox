@@ -83,13 +83,13 @@ press; explicit saving makes the boundary clear when another editor or an agent 
 Use the lens for a local change while keeping a long document in view: a paragraph, list item, table or code block.
 Use SOURCE view to inspect or edit Markdown across the whole file.
 
-1. From reading, press `ctrl+k`. The status says `SOURCE │ READ`, and the whole note shows its Markdown.
+1. From reading, press `ctrl+k k`. The status says `SOURCE │ READ`, and the whole note shows its Markdown.
 2. Move to the text to change. You are still reading; no edit happened merely by switching views.
 3. Press `i` or `a` to start typing. The status says `SOURCE │ EDIT`.
 4. Type, press `esc` to stop, and `ctrl+s` to save. `esc` leaves you in SOURCE view, reading.
-5. Press `ctrl+k` again to return to the rendered note.
+5. Press `ctrl+k k` again to return to the rendered note.
 
-If you are typing in the lens when you press `ctrl+k`, SOURCE view takes its place and you go on typing at the same
+If you are typing in the lens when you press `ctrl+k k`, SOURCE view takes its place and you go on typing at the same
 place; the two are not nested editors. Cursor positions refer to the file's source lines across the views.
 
 ![Inbox in two windows: rendered on the left, and on the right in SOURCE view, its heading's #, the tasks' - [ ] and the
@@ -112,7 +112,7 @@ whole file. The [editing chapter](../manual/editing.md#the-lens) explains sizing
 | --- | --- |
 | Open the lens, typing | `i`, `a` or `o`, or `space n l` |
 | Close it and go back to reading | `esc` |
-| Switch to or from the whole source, still typing | `ctrl+k` |
+| Switch to or from the whole source, still typing | `ctrl+k k` |
 | Save | `ctrl+s` |
 | Undo / redo | `ctrl+z` / `ctrl+y` |
 

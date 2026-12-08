@@ -84,6 +84,20 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   `esc` leaves and keeps the selection. `space s y`, `space s e`, `space s c` and `space g y` are gone: `ctrl+l y s`,
   `ctrl+l y shift+s`, `ctrl+l y a` and `ctrl+l y w`. `delete` deletes the selection while you type, and `alt+i` shrinks
   it, while you read too. `[keys]` in your configuration binds an old key back.
+- **Breaking:** `ctrl+k` opens the content keys, a which-key panel for what's at the cursor or in the whole file, in
+  notes and code alike. On plain keys after it: `k` switches between the rendered note and SOURCE view (so does `ctrl+k`
+  again), keeping the mode, the cursor and now the selection; `t` ticks a task; `r` renames the heading or the symbol,
+  saving the note first; `f` folds or unfolds what the cursor is in, a code cell, the imports, HTML details or a
+  diff's unchanged lines, from a details' body too; `h` shows what's under the cursor, on a link while you type too;
+  `a` the code actions; `shift+f` formats; `i` puts in a link; `n` adds a footnote; `p` edits the properties. `e` holds
+  the problems (`ctrl+k e e` the next, `d` in full, `y` copies, `s` to the scratch), `s` spelling (`s s` the next word,
+  `c` suggestions, `a` adds it to your words, `o` on or off), `c` the code cells (`y`, `u`, `p`, `s`, `d`, `b` boxes or
+  bands) and `v` the picture at the cursor (`s` its own size, `left` and `right`, `p`, `c` and `i` copy); those four
+  stay open after a key. `space n v`, `space n t`, `space n h`, `space n shift+f`, `space n shift+p`, `space c` and its
+  keys, `space k` and its keys, `space u s` and `space u c` are gone: each is under `ctrl+k`, as the keys manual lists,
+  and editing a cell is its `✎` button's and the palette's. HTML details stay open or closed as you edit, and a language
+  server's edit that reaches a read-only file isn't made, and says why. `[keys]` in your configuration binds an old key
+  back.
 - **Breaking:** off macOS, `ctrl+a` selects everything, in the rendered note and while you type; it went to the row's
   start, and `ctrl+shift+a` no longer selects to it. To keep both, set `input.keyboard = "mac"`. Over SSH, `ctrl+a`
   stays the row's start, as the host can't tell the keyboard: from a PC, set `input.keyboard = "pc"`. The row's start is

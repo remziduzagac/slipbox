@@ -18,7 +18,7 @@ describe("word completion without a server (25.5)", () => {
     const h = await harness({ root: vault(files), open: others[0] ?? file, width: 160, height: 40 });
     for (const o of others.slice(1)) h.app.openInNewTab(o);
     if (others.length) h.app.openInNewTab(file);
-    if (!h.app.view!.source) await h.keys("ctrl+k");
+    if (!h.app.view!.source) await h.keys("ctrl+k", "k");
     return h;
   };
 

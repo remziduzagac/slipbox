@@ -6,6 +6,7 @@ import { TextDocument } from "vscode-languageserver-textdocument";
 import { readFileSync } from "node:fs";
 import { diffLines } from "../../../../core/workspace/git/merge/merge.ts";
 import type { App, ListItem } from "../../../app/runtime/app.ts";
+import { cannotEdit } from "../../editing/source/policy.ts";
 
 export interface WorkspaceEditContext {
   readonly app: Pick<App, "allViews" | "loc" | "buffer" | "saving" | "buffers" | "overlays" | "message">;
@@ -34,16 +35,24 @@ export function editsOf(edit: WorkspaceEdit): { path: string; edits: LspTextEdit
 
 /**
  * A server's edit made (19.15), through the buffers: each file's edits one undo step; a file no window
- * shows is saved (writeBuffer), so what's on disk is the edit's; one shown is left for its saving.
+ * shows is saved (writeBuffer), so what's on disk is the edit's; one shown is left for its saving. Refused whole, the
+ * reason said, when a file it changes can't be edited: read-only, deleted, not UTF-8 (PNL-D7).
  */
 export function applyWorkspaceEdit(owner: WorkspaceEditContext, edit: WorkspaceEdit): { files: number; edits: number } {
   let files = 0;
   let count = 0;
   const shown = new Set(owner.app.allViews().map((v) => v.buf));
-  for (const { path, edits } of owner.editsOf(edit)) {
+  const each = owner.editsOf(edit).flatMap(({ path, edits }) => {
     const inVault = path.startsWith(`${owner.app.loc.root}/`);
     const buf = owner.app.buffer(inVault ? path.slice(owner.app.loc.root.length + 1) : path);
-    if (!buf || !edits.length) continue;
+    return buf && edits.length ? [{ buf, edits }] : [];
+  });
+  const why = each.map(({ buf }) => cannotEdit({ buf })).find((w) => w);
+  if (why) {
+    owner.app.message("warn", why);
+    return { files: 0, edits: 0 };
+  }
+  for (const { buf, edits } of each) {
     const wasDirty = buf.dirty;
     // Offsets as the preview's (and LSP's): a character past its line's end is the line's end.
     const doc = TextDocument.create("", "", 0, buf.source);

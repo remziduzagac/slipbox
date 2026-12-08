@@ -224,7 +224,7 @@ export const TEXT_FILES: Check[] = [
     covers: { cases: ["unicode"], commands: ["view.source"] },
     options: { home: true, startAt: "home/hobbies/photography/trips/京都/2026-08-24-伏見稲荷.md" },
     run: async (s) => {
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await line(s, 10);
       // 千本鳥居は、… — each character is a word for w, b and e: two columns a step.
@@ -289,7 +289,7 @@ export const TEXT_FILES: Check[] = [
     covers: { cases: ["text-files"], commands: ["view.source", "file.save"] },
     options: { home: true, startAt: "home/notes/projects/kestrel-current.md" },
     run: async (s) => {
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await s.keys("G", "o");
       await s.status("EDIT");
@@ -317,14 +317,14 @@ export const TEXT_FILES: Check[] = [
       // A BOM before the frontmatter: the properties still read, nothing drawn for the BOM.
       await s.see(/date\s+2026-09-16/);
       s.expect(!s.text().includes("\uFEFF"), "no BOM drawn");
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await s.keys("G", "o");
       await s.type("BOM kept.");
       await s.keys("escape", "ctrl+s");
       await s.file("~/notes/daily/2026-09-16.md", (t) => t.includes("BOM kept."), "the edit saved");
       s.expect(s.read("~/notes/daily/2026-09-16.md").startsWith("\uFEFF---"), "the BOM kept by the save");
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       // CRLF: a CR never reaches the terminal (it would send the cursor to the row's start and write over the
       // explorer); a save keeps every line's CRLF.
       await edit(s, "daily/2026-09-15.md");
@@ -335,7 +335,7 @@ export const TEXT_FILES: Check[] = [
         "the CRLF note's row drawn in its place, the explorer beside it",
       );
       s.expect(Bun.stringWidth(row) <= s.cols, "the CRLF note's row no wider than the terminal");
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await s.keys("G", "o");
       await s.type("CRLF kept.");

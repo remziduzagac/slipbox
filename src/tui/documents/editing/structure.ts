@@ -221,7 +221,7 @@ export class Structure {
   async grow(view: View): Promise<void> {
     const read = !editable(view);
     if (read && !readsByPlace(this.app, view))
-      return this.app.message("info", "alt+o grows a selection by the text: in SOURCE view (space n v) or the lens");
+      return this.app.message("info", "alt+o grows a selection by the text: in SOURCE view (ctrl+k k) or the lens");
     const buf = view.buf;
     const source = buf.source;
     const sel = this.selection(view);

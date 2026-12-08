@@ -203,7 +203,7 @@ const FILES: Check[] = [
     covers: { cases: ["copy-move", "rename"], commands: ["folder.rename", "view.source", "file.save"] },
     options: { open: "people/contacts.md" },
     run: async (s) => {
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await s.keys("G", "o");
       await s.type("Typed before the move");
@@ -390,7 +390,7 @@ const RENAMES: Check[] = [
     run: async (s) => {
       await open(s, "kenji-mori");
       await s.ex("14");
-      await leader(s, "n", "h");
+      await s.keys("ctrl+k", "r");
       await s.see('rename the heading "Kenji Mori" to:');
       await s.keys("ctrl+u");
       await s.type("Kenji Mori, astronomer");

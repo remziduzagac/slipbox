@@ -12,6 +12,7 @@ import * as V from "../../shell/input/vim.ts";
 import { cellOfOffset, offsetOfCell, readsByPlace, selectText } from "../../documents/editing/reading-text.ts";
 import { selectObject } from "../../documents/editing/objects.ts";
 import * as M from "../../documents/editing/cursor-entries.ts";
+import { switchKeeping, toRendered } from "../../documents/editing/content.ts";
 import type { ViewMode } from "../../documents/editing/lens.ts";
 import type { Layout } from "../../../core/rendering/layout/ir.ts";
 import { rowPlaces } from "../../../core/rendering/layout/places.ts";
@@ -52,7 +53,7 @@ export function viewActions(): Record<string, Run> {
     "cursor.match_bracket": (a) =>
       withView(a, (v) => {
         const read = !editable(v) && readsByPlace(a, v);
-        if (!editable(v) && !read) return a.message("info", "% goes by the text: in SOURCE view (ctrl+k)");
+        if (!editable(v) && !read) return a.message("info", "% goes by the text: in SOURCE view (ctrl+k k)");
         const at = read ? offsetOfCell(a, v) : E.offsetOf(a, v);
         if (at === null) return;
         const text = v.buf.source;
@@ -87,12 +88,14 @@ export function viewActions(): Record<string, Run> {
         cycled.set(v, { i, top: v.top, row: v.cur.row });
       }),
     // The picture on the cursor's ▣ line (PIC-D3): at its own size or fitted to the window; scrolled sideways.
-    "picture.copy_path": (a, arg) => withView(a, (v) => a.pictures.copy(v, Number(arg ?? v.cur.row), "path")),
-    "picture.copy_caption": (a, arg) => withView(a, (v) => a.pictures.copy(v, Number(arg ?? v.cur.row), "caption")),
-    "picture.copy_image": (a, arg) => withView(a, (v) => a.pictures.copy(v, Number(arg ?? v.cur.row), "image")),
-    "picture.size": (a) => withView(a, (v) => a.pictures.toggle(v, v.cur.row)),
-    "picture.scroll_left": (a) => withView(a, (v) => a.pictures.scrollSideways(v, -1)),
-    "picture.scroll_right": (a) => withView(a, (v) => a.pictures.scrollSideways(v, 1)),
+    // A picture's (PNL-T5): from SOURCE view, in RENDER; the picture whose rows hold the cursor; a caption button's row.
+    "picture.copy_path": (a, arg) => withPicture(a, arg, (v, at) => a.pictures.copy(v, at.row, "path", at.layout)),
+    "picture.copy_caption": (a, arg) =>
+      withPicture(a, arg, (v, at) => a.pictures.copy(v, at.row, "caption", at.layout)),
+    "picture.copy_image": (a, arg) => withPicture(a, arg, (v, at) => a.pictures.copy(v, at.row, "image", at.layout)),
+    "picture.size": (a) => withPicture(a, undefined, (v, at) => a.pictures.toggle(v, at.row, undefined, at.layout)),
+    "picture.scroll_left": (a) => withPicture(a, undefined, (v, at) => a.pictures.scrollSideways(v, -1, at)),
+    "picture.scroll_right": (a) => withPicture(a, undefined, (v, at) => a.pictures.scrollSideways(v, 1, at)),
     "cursor.goto_line": (a, arg) =>
       withView(a, (v) => {
         const go = (text: string) => {
@@ -227,7 +230,8 @@ export function viewActions(): Record<string, Run> {
       }),
     // ctrl+k (KEY-D21): the other view, keeping the mode: READ stays READ, the lens goes to SOURCE · EDIT, and SOURCE ·
     // EDIT comes back to the lens on the cursor's block.
-    "view.source": (a) => withView(a, (v) => switchMode(a, v, v.source ? rendered(v) : "source")),
+    // ctrl+k k (PNL-T5): the selection kept too, by its place in the file.
+    "view.source": (a) => withView(a, (v) => switchKeeping(a, v, v.source ? rendered(v) : "source")),
     "view.live": (a) => withView(a, (v) => switchMode(a, v, v.live ? "rendered" : "live")),
     // The header's buttons (KEY-D23): Render and Source switch the view as ctrl+k does; Lens opens the lens; in the view
     // the window is in, nothing, but Render clicked in the lens closes it.
@@ -348,5 +352,18 @@ function lensStep(a: App, step: 1 | -1): void {
   withView(a, (v) => {
     if (!v.live) return a.message("info", "the lens isn't open — space n l opens it");
     Object.assign(v, { lensStep: step, layoutKey: "" });
+  });
+}
+
+/** A picture command's window and place: from SOURCE view, a note's switched to RENDER first (PNL-T5); the row a
+ *  caption's button gives, else the picture's rows holding the cursor, in the lens what it holds. */
+function withPicture(
+  a: App,
+  arg: string | undefined,
+  run: (v: View, at: { layout: Layout; row: number }) => void | Promise<void>,
+): void | Promise<void> {
+  return withView(a, (v) => {
+    if (v.source && v.buf.kind.group === "note" && !toRendered(a, v)) return;
+    return run(v, arg === undefined ? a.pictures.place(v) : { layout: a.currentLayout(v), row: Number(arg) });
   });
 }

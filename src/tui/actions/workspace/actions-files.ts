@@ -160,6 +160,8 @@ export function fileActions(): Record<string, Run> {
         const rel = v.buf.rel;
         if (!rel || !a.graph.notes.has(rel))
           return a.message("warn", "only a note of this vault has its headings renamed with their links");
+        // With unsaved changes, saved first: the rename rewrites the note, and its preview refuses one unsaved (PNL-T5).
+        if (v.buf.dirty && !a.saving.save(v.buf)) return;
         // The section the cursor is in: the last heading at or above its line.
         const line = a.cursorLine(v);
         const h = [...(a.graph.entry(rel)?.headings ?? [])].reverse().find((x) => x.line <= line);

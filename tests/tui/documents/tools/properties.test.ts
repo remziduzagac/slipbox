@@ -18,9 +18,9 @@ describe("the properties editor: a note's frontmatter in a floating window (3.20
   };
   const ask = (h: Harness) => h.app.overlay as import("../../../../src/tui/app/runtime/app.ts").PromptOverlay;
 
-  test("space n shift+p: the YAML in a floating editor with every editing key; esc closes it, writing back — one undo step in the note", async () => {
+  test("ctrl+k p: the YAML in a floating editor with every editing key; esc closes it, writing back — one undo step in the note", async () => {
     const { h, read } = await setup("---\ntitle: T\ntags: [a]\n---\n# T\n\nBody.\n");
-    await h.keys("space", "n", "shift+p");
+    await h.keys("ctrl+k", "p");
     const f = h.app.floating!;
     expect(f.view.buf.source).toBe("title: T\ntags: [a]\n");
     expect(f.view.buf.kind).toEqual({ group: "data", format: "yaml" });

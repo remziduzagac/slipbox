@@ -44,7 +44,7 @@ describe("review cycle 5 (editing against nvim)", () => {
             height: 40,
             config: (c) => (c.editor.edit_in = mode),
           });
-          if (mode === "source") await h.keys("space", "n", "v");
+          if (mode === "source") await h.keys("ctrl+k", "k");
           for (const k of keys) await h.keys(key(k));
           const got = h.app.view!.buf.source;
           if (got !== want) wrong.push(`${id}: ${JSON.stringify(got)} (nvim ${JSON.stringify(want)})`);

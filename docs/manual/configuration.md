@@ -46,7 +46,7 @@ show_urls = "auto"             # a link's address after its text: auto (only wit
 notes = true                  # Markdown opens rendered; false opens SOURCE
 code = true                   # supported code opens rendered; false opens SOURCE
 data = true                   # data that parses opens rendered; false opens SOURCE
-code_cells = "box"             # the code view's cells: box (framed) | band (on a tint); space u c switches
+code_cells = "box"             # the code view's cells: box (framed) | band (on a tint); ctrl+k c b switches
 code_wrap = "scroll"           # a code block too wide, in the TUI: scroll (sideways, its lines whole) | wrap (↪)
 caption = "bottom"            # caption box below or above a drawn picture: bottom | top
 images = "auto"                # a note's pictures: auto (drawn where the terminal can) | never
@@ -177,7 +177,7 @@ text_width = 0                 # 0–1000: g q wraps a note's paragraphs to this
 remote = ["nvim"]              # ctrl+f p s: an editor already running, to send the note to; "nvim" finds the
                                # running nvims (ctrl+f p shift+s picks); else commands, run in order; your file only
 
-[spell]                        # spelling in notes; space u s turns it on or off
+[spell]                        # spelling in notes; ctrl+k s o turns it on or off
 enabled = false                # misspelt words marked
 languages = ["en"]             # a note's languages when its front matter names none (lang: tr)
 dictionaries = {}              # your own, by language: { de = "~/dicts/de_DE.dic" }, its .aff beside it
@@ -565,7 +565,7 @@ That indentation is used in three places:
 
 - Editing indents by that step ([Indentation and comments](editing.md#indentation-and-comments)).
 - A tab is drawn that wide, else four columns wide.
-- A language server asked to format the file (`space c f`) is asked to indent it so.
+- A language server asked to format the file (`ctrl+k shift+f`) is asked to indent it so.
 
 A save does what `.editorconfig` asks, and only then:
 

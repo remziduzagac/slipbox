@@ -373,9 +373,9 @@ The header has three compact buttons, `R`, `L` and `S`, each padded for clicking
 
 | Button | Action | Keys |
 | --- | --- | --- |
-| **R** (RENDER) | Shows the file rendered, keeping READ or EDIT | `ctrl+k` from SOURCE; `esc` closes the lens |
+| **R** (RENDER) | Shows the file rendered, keeping READ or EDIT | `ctrl+k k` from SOURCE; `esc` closes the lens |
 | **L** (LENS) | Opens the lens at the cursor, typing | `i`, `a` or `o` on a rendered note, `space n l` |
-| **S** (SOURCE) | Shows the file as written, keeping READ or EDIT | `ctrl+k`, `space n v` |
+| **S** (SOURCE) | Shows the file as written, keeping READ or EDIT | `ctrl+k k`, `ctrl+k` twice |
 
 RENDER and SOURCE are a radio pair: one stays selected. With the lens open, both RENDER and LENS are lit, LENS in
 typing's colour. Clicking LENS in SOURCE opens the lens on the rendered file. A click on a button keeps typing: from
@@ -569,12 +569,13 @@ The same pause is how long a key waits before it runs, when it is both a command
 
 Some things show in a floating window over the note, framed, near the top of the content:
 
-- what's under the cursor (`shift+k`): a link's destination in a note, or a language server's description in code
-- the problems at the cursor, in full (`space c d`), where `y` copies them and `s` adds them to the scratch
+- what's under the cursor (`ctrl+k h`, `shift+k`): a link's destination in a note, or a language server's description in
+  code
+- the problems at the cursor, in full (`ctrl+k e d`), where `y` copies them and `s` adds them to the scratch
 - who last changed the cursor's line (Who changed this line, in the git panel's This file or the palette)
 - a change shown as a diff (Preview the change, in the palette)
 - a file as it was in an older commit (This file's history), or as it is on another branch when a link leads there
-- the properties editor (`space n shift+p`) and a commit's message, which you type into
+- the properties editor (`ctrl+k p`) and a commit's message, which you type into
 
 There is one at a time. In one you only read, you can move, select and copy as in a note. `esc` or `q` closes it, and
 so does a click outside it.
@@ -624,9 +625,9 @@ change it.
 | Window header | (only in the list) | the row atop each window: a split's name, the breadcrumb, Render, Lens, Source |
 | Breadcrumb | (only in the list) | the heading path on each window's header |
 | Problems bar | `space u d` | a column beside the text with each line's problems |
-| Spelling | `space u s` | misspelt words marked |
+| Spelling | `ctrl+k s o` | misspelt words marked |
 | Problems marked in the text | `space u shift+d` | none, errors, warnings and up, or all |
-| Code cells | `space u c` | the code view's cells in boxes, or on tinted bands |
+| Code cells | `ctrl+k c b` | the code view's cells in boxes, or on tinted bands |
 | Code blocks | (only in the list) | a code block too wide scrolls sideways, or wraps |
 | Scratch opens | (only in the list) | floating in the middle, or in the window on the right |
 | Hidden files in the explorer | `shift+h` in the explorer | lists the files and folders whose names start with `.` |

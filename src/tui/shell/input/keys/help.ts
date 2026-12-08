@@ -300,9 +300,7 @@ export const DEFAULT_GROUPS: Record<string, string> = {
   "leader f": "file: save, save all; this file's problems",
   "leader u": "ui: theme, icons, width, zen, toggles",
   "leader s": "scratch: collect references for agents",
-  "leader k": "cell: fold, edit, copy, references, problems, scratch — the code view's cell at the cursor",
-  "leader c": "code: rename, actions, format — the language server's; the problem at the cursor (d)",
-  "leader n": "note: a task ticked, source, the lens, a heading renamed, footnotes, properties — what only a note has",
+  "leader n": "note: the lens (l), the footnotes pane (f)",
   "leader v":
     "vault: its copies, name it, .slipbox/ in or out, the Problems panel, reindex, info, reload config, symlinks answered",
   "leader q": "session: quit",

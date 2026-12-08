@@ -52,7 +52,7 @@ describe("review cycle 2 (TUI navigation)", () => {
     expect(h.app.view!.buf.rel).toBe("wiki.md");
     expect(h.app.messages.at(-1)!.text).toMatch(/^attachment [ab]\/pic\.png — path copied$/); // nothing after (it said "images render in a later phase")
     // Source mode reads the wikilink around the cursor from the text.
-    await h.keys("space", "n", "v", "g", "g", "j", "j", "l", "l", "l", "enter");
+    await h.keys("ctrl+k", "k", "g", "g", "j", "j", "l", "l", "l", "enter");
     expect(h.app.view!.buf.rel).toBe("target.md");
   });
 });

@@ -14,7 +14,7 @@ describe("review cycle 1 (TUI)", () => {
     const file = join(root, "r.md");
     writeFileSync(file, text);
     const h = await harness({ root, open: "r.md", width, height, config });
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     const v = h.app.view!;
     const at = (row: number, col: number) => h.app.moveCursor(v, { row, col });
     const ex = (cmd: string) => h.keys(":", ...[...cmd].map((ch) => (ch === " " ? "space" : ch)), "enter");
@@ -61,7 +61,7 @@ describe("review cycle 3 (TUI)", () => {
     const root = makeVault();
     writeFileSync(join(root, "e.md"), text);
     const h = await harness({ root, open: "e.md", width, height, config });
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     const v = h.app.view!;
     return {
       h,
@@ -88,7 +88,7 @@ describe("review cycle 4 (TUI)", () => {
     writeFileSync(join(root, "s.md"), "a, b\r\naaa\r\n");
     const h = await harness({ root, open: "s.md" });
     const v = h.app.view!;
-    await h.keys("space", "n", "v", ":", ...[..."s/, /\\r/"].map((c) => (c === " " ? "space" : c)), "enter");
+    await h.keys("ctrl+k", "k", ":", ...[..."s/, /\\r/"].map((c) => (c === " " ? "space" : c)), "enter");
     expect(v.buf.source.replace(/\r\n/g, "")).not.toContain("\n");
     await h.keys("G", ":", ...[..."s/a*/X/gc"], "enter", "y");
     expect(h.app.overlay).toBeNull(); // one match asked about, as /g replaces one

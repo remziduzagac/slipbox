@@ -12,7 +12,7 @@ describe("review cycle 3 (TUI)", () => {
     const root = makeVault();
     writeFileSync(join(root, "e.md"), text);
     const h = await harness({ root, open: "e.md", width, height, config });
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     const v = h.app.view!;
     return {
       h,
@@ -38,7 +38,7 @@ describe("review cycle 5 (vim edges)", () => {
     writeFileSync(join(root, "r.md"), "a\nb\nc\n");
     const h = await harness({ root, open: "r.md" });
     const v = h.app.view!;
-    await h.keys("space", "n", "v", ":", ..."2,3s/b/X/", "enter");
+    await h.keys("ctrl+k", "k", ":", ..."2,3s/b/X/", "enter");
     expect(v.buf.source).toBe("a\nb\nc\n");
     expect(h.app.messages.some((m) => m.text.includes("'<,'>"))).toBe(true);
     await h.keys("shift+a", "Y", "Z", "ctrl+u", "escape");
@@ -52,7 +52,7 @@ describe("review (tui): vim and editing edges", () => {
     writeFileSync(join(root, name), text);
     for (const [f, t] of Object.entries(files)) writeFileSync(join(root, f), t);
     const h = await harness({ root, open: name, width: 100, height: 30 });
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     const v = h.app.view!;
     const keys = async (...ks: string[]) => {
       for (const k of ks) {
@@ -82,7 +82,7 @@ describe("lists and commands no test had run (the TUI model)", () => {
     const root = makeVault();
     writeFileSync(join(root, "v.md"), 'no quotes "here\ncall(a, b\n');
     const h = await harness({ root, open: "v.md" });
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     const v = h.app.view!;
     const before = v.buf.source;
     await h.keys(";");

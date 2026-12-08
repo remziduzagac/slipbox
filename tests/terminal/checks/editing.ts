@@ -80,7 +80,7 @@ async function line(s: Session, n: number): Promise<void> {
 
 /** Source mode, by its key (`ctrl+k`, which toggles it): a note opened in a window keeps the window's mode. */
 async function source(s: Session): Promise<void> {
-  if (!s.statusLine().includes("SOURCE")) await s.keys("ctrl+k");
+  if (!s.statusLine().includes("SOURCE")) await s.keys("ctrl+k", "k");
   await s.status("SOURCE");
 }
 
@@ -465,7 +465,7 @@ export const EDITING: Check[] = [
     options: { open: MEETING },
     run: async (s) => {
       await ready(s);
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await s.keys("i");
       await s.status("EDIT");
@@ -520,7 +520,7 @@ export const EDITING: Check[] = [
     run: async (s) => {
       await ready(s);
       const before = s.read(MEETING);
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE │ READ");
       // Normal mode's editing keys, gone with it (KEY-D2, KEY-D17): in READ they change nothing (the text at the end).
       await s.keys("shift+g", "x", "d", "d", "p", "shift+p");
@@ -561,7 +561,7 @@ export const EDITING: Check[] = [
       const before = s.read(MEETING);
       const lines = before.split("\n"); // its last element is the empty string after the last line break
       const last = lines.length - 2; // the last line's index
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE │ READ");
       // Visual mode selects and copies, and changes nothing (KEY-D17).
       await s.keys("shift+g", "shift+v", "k");
@@ -852,7 +852,7 @@ export const EDITING: Check[] = [
       const misspelt = () => s.cliIn("~/notes", "spell", "reading/okuma-notlari.md").out;
       s.expect(misspelt().includes("kitpa"), `the CLI finds kitpa misspelt:\n${misspelt()}`);
       await ready(s);
-      await leader(s, "u", "s");
+      await s.keys("ctrl+k", "s", "o", "escape");
       await s.message("Spelling: on");
       // "Bu hafta iki kitpa okudum": the note's one misspelt word (its code span's isn't).
       // The dictionaries load in the background: [ s from the end, until it lands.
@@ -890,7 +890,7 @@ export const EDITING: Check[] = [
     },
     run: async (s) => {
       await ready(s);
-      await leader(s, "u", "s");
+      await s.keys("ctrl+k", "s", "o", "escape");
       await s.message("Spelling: on");
       await heldSpell(s, "the spell checker's thread waiting before it builds Turkish");
       // Held: keys answered, and ] s says the dictionaries are loading.
@@ -925,7 +925,7 @@ export const EDITING: Check[] = [
     run: async (s) => {
       const said = /spelling: zz's dictionary didn't load \(/;
       await ready(s);
-      await leader(s, "u", "s");
+      await s.keys("ctrl+k", "s", "o", "escape");
       await s.message("Spelling: on");
       await s.message(said);
       await heldSpell(s, "English held before it's built");
@@ -1009,7 +1009,7 @@ export const EDITING: Check[] = [
     options: { open: MEETING },
     run: async (s) => {
       await ready(s);
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await s.keys("shift+g", "o");
       await s.type("last words");
@@ -1072,7 +1072,7 @@ export const EDITING: Check[] = [
     options: { open: MEETING },
     run: async (s) => {
       await ready(s);
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await s.keys("shift+g", "o");
       await s.type("mine");
@@ -1111,7 +1111,7 @@ export const EDITING: Check[] = [
     run: async (s) => {
       await ready(s);
       const before = s.read(MEETING);
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await s.keys("shift+g", "o");
       await s.type("kept after n");
@@ -1247,7 +1247,7 @@ export const EDITING: Check[] = [
   // --- tasks ----------------------------------------------------------------------------------
   {
     area: "editing",
-    name: "tasks: space n t ticks a checkbox in the render and writes it — the innermost of nested ones; in source mode with unsaved changes, in the text",
+    name: "tasks: ctrl+k t ticks a checkbox in the render and writes it — the innermost of nested ones; in source mode with unsaved changes, in the text",
     covers: { cases: ["tasks"], commands: ["task.toggle", "view.source", "edit.open_below"] },
     options: at("~/notes/daily/2026-08-21.md"),
     run: async (s) => {
@@ -1255,7 +1255,7 @@ export const EDITING: Check[] = [
       await ready(s);
       const before = s.read(NOTE);
       await findText(s, "Look in the other bag");
-      await leader(s, "n", "t");
+      await s.keys("ctrl+k", "t");
       await s.message("done ✓");
       // Only that one character, of the innermost task: its parents keep theirs.
       const ticked = before.replace("    - [ ] Look in the other bag", "    - [x] Look in the other bag");
@@ -1266,7 +1266,7 @@ export const EDITING: Check[] = [
       await s.type("one more");
       await s.keys("escape");
       await findText(s, "Charger and the adapter");
-      await leader(s, "n", "t");
+      await s.keys("ctrl+k", "t");
       await s.message("done ✓ (unsaved)");
       await s.see("- [x] Charger and the adapter");
       s.expect(s.read(NOTE) === ticked, "the file untouched while unsaved");
@@ -1274,7 +1274,7 @@ export const EDITING: Check[] = [
   },
   {
     area: "editing",
-    name: "tasks: none in a data file — space n t on a `- [ ]` in a YAML string changes nothing",
+    name: "tasks: none in a data file — ctrl+k t on a `- [ ]` in a YAML string changes nothing",
     covers: { cases: ["tasks-tags"], commands: ["task.toggle"] },
     options: at("~/work/kestrel/config/base.yaml"),
     run: async (s) => {
@@ -1282,7 +1282,7 @@ export const EDITING: Check[] = [
       await ready(s);
       const before = s.read(FILE);
       await findText(s, "bump tiles");
-      await leader(s, "n", "t");
+      await s.keys("ctrl+k", "t");
       await s.message("no task here");
       s.expect(s.read(FILE) === before, "the file untouched");
       s.expect(!s.statusLine().includes("unsaved"), "nothing changed in the text either");

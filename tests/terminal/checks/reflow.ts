@@ -51,7 +51,7 @@ export const wrapped = (text: string, blocks: string[][]) =>
 
 /** SOURCE view, by its key (`ctrl+k`, which toggles it). */
 async function source(s: Session): Promise<void> {
-  if (!s.statusLine().includes("SOURCE")) await s.keys("ctrl+k");
+  if (!s.statusLine().includes("SOURCE")) await s.keys("ctrl+k", "k");
   await s.status("SOURCE");
 }
 

@@ -91,8 +91,8 @@ When you're not typing, these work on the note:
 | --- | --- |
 | Save | `ctrl+s` |
 | Undo / redo | `ctrl+z` / `ctrl+y` |
-| Tick a task, or untick it | `space n t`, or a click on its box |
-| See the whole note as Markdown, and back | `ctrl+k` |
+| Tick a task, or untick it | `ctrl+k t`, or a click on its box |
+| See the whole note as Markdown, and back | `ctrl+k k` |
 
 A changed note saves itself after 30 seconds without a key pressed.
 

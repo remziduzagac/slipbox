@@ -47,10 +47,9 @@ const COMMAND_OWNERS: Record<string, Area> = {
     ].map((g) => [g, "navigating" as const]),
   ),
   ...Object.fromEntries(
-    ["theme", "glyphs", "cell", "info", "footnotes", "footnote", "heading", "type", "picture", "html"].map((g) => [
-      g,
-      "reading" as const,
-    ]),
+    ["theme", "glyphs", "cell", "info", "footnotes", "footnote", "heading", "type", "picture", "html", "fold"].map(
+      (g) => [g, "reading" as const],
+    ),
   ),
   ...Object.fromEntries(
     ["link", "links", "backlinks", "peek", "note", "file", "folder", "root", "vault", "trash", "rename", "git"].map(

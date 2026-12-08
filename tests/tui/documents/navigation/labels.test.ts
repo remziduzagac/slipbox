@@ -221,7 +221,7 @@ describe("jump labels: s and g w", () => {
 
   test("esc, or a key no label goes on with, leaves everything as it was: the cursor, the window, the text", async () => {
     const { h, a, b } = await split();
-    await h.keys("ctrl+k"); // b in SOURCE view: x deletes a character there
+    await h.keys("ctrl+k", "k"); // b in SOURCE view: x deletes a character there
     const before = { cur: { ...b.cur }, text: b.buf.source, active: h.app.tab!.active };
     const left = { ...a.cur };
     for (const k of ["escape", "x", "shift+a", "enter"]) {
@@ -239,7 +239,7 @@ describe("jump labels: s and g w", () => {
 
   test("in SOURCE · READ s and g w both label, no substitute left; while typing s is text", async () => {
     const { h, b } = await split();
-    await h.keys("ctrl+k");
+    await h.keys("ctrl+k", "k");
     expect(b.source).toBe(true);
     for (const keys of [["g", "w"], ["s"]]) {
       await h.keys(...keys);

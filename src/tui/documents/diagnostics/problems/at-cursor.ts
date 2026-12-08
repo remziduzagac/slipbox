@@ -151,7 +151,7 @@ const shownMessage = (p: Problem): string =>
  */
 export function showProblems(app: App, view: View): void {
   const here = problemsAt(app, view);
-  if (!here.length) return app.message("info", "no problem at the cursor — ] d goes to the next");
+  if (!here.length) return app.message("info", "no problem at the cursor — ctrl+k e e goes to the next");
   const path = view.buf.rel ?? view.buf.abs;
   const text = here
     .map(

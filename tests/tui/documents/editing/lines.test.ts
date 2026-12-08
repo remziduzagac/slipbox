@@ -47,7 +47,7 @@ describe("review (tui): vim and editing edges", () => {
     writeFileSync(join(root, name), text);
     for (const [f, t] of Object.entries(files)) writeFileSync(join(root, f), t);
     const h = await harness({ root, open: name, width: 100, height: 30 });
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     const v = h.app.view!;
     const keys = async (...ks: string[]) => {
       for (const k of ks) {

@@ -2,6 +2,7 @@
 // the code view's cells (24.13), and folding.
 
 import { placeAt } from "../editing/editing.ts";
+import { foldLayout } from "../editing/content.ts";
 import { formatEntry } from "../../../core/workspace/mutations/capture.ts";
 import { gitSigns } from "../../../core/workspace/git/gitsigns.ts";
 import { type Layout, scrolledCol, srcAt, unscrolledCol } from "../../../core/rendering/layout/ir.ts";
@@ -91,7 +92,8 @@ export class Code {
 
   /** The code view's cell (24.13) holding line `line` — the innermost (a method's, not its class's) — or starting there. */
   cellAt(view: View, line: number): NonNullable<Layout["cells"]>[number] | null {
-    const cells = this.app.currentLayout(view).cells ?? [];
+    // In the lens, what it holds, laid out with its cells (PNL-T5).
+    const cells = foldLayout(this.app, view).cells ?? [];
     return (
       cells.filter((c) => line >= c.from && line <= c.to).sort((a, b) => a.to - a.from - (b.to - b.from))[0] ?? null
     );
@@ -120,8 +122,9 @@ export class Code {
       case "fold":
         if (!v.buf.codeFolded.delete(cell.from)) v.buf.codeFolded.add(cell.from);
         for (const x of this.app.allViews()) if (x.buf === v.buf) x.layoutKey = "";
-        // The cursor stays with the cell: on its header, folded (its one row), or its first row, open.
-        if (from === undefined) {
+        // The cursor stays with the cell: on its header, folded (its one row), or its first row, open; in the lens, on
+        // its line, which the lens shows as text.
+        if (from === undefined && !v.live) {
           const rows = this.app.currentLayout(v).lines;
           const row = rows.findIndex((l) => !l.decor && l.src >= cell.from && l.src <= cell.to);
           if (row >= 0 && rows[row]!.srcMap) this.app.placeAtLine(v, rows[row]!.src);

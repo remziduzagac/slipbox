@@ -34,7 +34,7 @@ export const SELECT_CHECKS: Check[] = [
       const jo = "- [ ] Jo: the expiry banner copy, a little softer\n";
       s.expect(before.includes(jo), "the retro has Jo's item");
       await ready(s);
-      await s.keys("ctrl+k");
+      await s.keys("ctrl+k", "k");
       await s.status(CHIP.sourceRead);
       // Opened: its chip and its list; a move extends from the cursor; c copies, leaving it, in READ.
       await findText(s, "Pasted from");
@@ -82,7 +82,7 @@ export const SELECT_CHECKS: Check[] = [
       for (const [was] of steps) s.expect(before.includes(was), `the week has "${was}"`);
       const after = (n: number) => steps.slice(0, n).reduce((t, [was, now]) => t.replace(was, now), before);
       await ready(s);
-      await s.keys("ctrl+k");
+      await s.keys("ctrl+k", "k");
       await s.status(CHIP.sourceRead);
       // t b: the mark asked for, read before the panel's keys; t stays open after; escape, back to READ.
       await findText(s, "really");
@@ -123,7 +123,7 @@ export const SELECT_CHECKS: Check[] = [
       const before = s.read(WEEK);
       s.expect(before.split("release").length === 4, "the week says release three times");
       await ready(s);
-      await s.keys("ctrl+k");
+      await s.keys("ctrl+k", "k");
       await s.status(CHIP.sourceRead);
       await findText(s, "release");
       await s.keys("i");
@@ -153,7 +153,7 @@ export const SELECT_CHECKS: Check[] = [
       const [write, jo] = ["- [ ] Write up the retry budget", "- [ ] Jo: the expiry"];
       s.expect(before.includes(`${write}`) && before.includes(jo), "the retro has its two items");
       await ready(s);
-      await s.keys("ctrl+k");
+      await s.keys("ctrl+k", "k");
       await s.status(CHIP.sourceRead);
       // A cursor on the row below, one on the row above, that one taken away: two, typed at.
       await findText(s, "Write up");
@@ -191,7 +191,7 @@ export const SELECT_CHECKS: Check[] = [
         "the retro's words, as many times as the check takes them",
       );
       await ready(s);
-      await s.keys("ctrl+k");
+      await s.keys("ctrl+k", "k");
       await s.status(CHIP.sourceRead);
       // m * from READ: every banner, into EDIT, typed over.
       await findText(s, "banner");

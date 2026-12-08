@@ -17,7 +17,7 @@ describe("review cycle 1 (TUI)", () => {
       expect(statusRow(h.frame())).toContain(`READ ${chip}`);
       await h.keys("escape");
     }
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     for (const [keys, chip] of [
       [["2", "f"], " 2f "],
       [["t"], " t "],
@@ -45,13 +45,13 @@ describe("the status line's view and mode (KEY-D20)", () => {
     expect([chips(), roles("mode_normal", "view_read")]).toEqual(["RENDER │ READ", [true, true]]);
     await h.keys("i");
     expect([chips(), roles("mode_insert", "view_read")]).toEqual(["RENDER │ EDIT", [true, true]]); // the lens
-    await h.keys("ctrl+k");
+    await h.keys("ctrl+k", "k");
     expect([chips(), roles("mode_insert", "view_source")]).toEqual(["SOURCE │ EDIT", [true, true]]);
     await h.keys("escape", "v");
     expect([chips(), roles("mode_visual", "view_source")]).toEqual(["SOURCE │ VISUAL", [true, true]]);
     await h.keys("shift+v");
     expect(chips()).toBe("SOURCE │ V-LINE");
-    await h.keys("escape", "ctrl+k");
+    await h.keys("escape", "ctrl+k", "k");
     expect(v.source ?? false).toBe(false);
     // A count, a pane's name: a third segment, only then.
     await h.keys("3");
@@ -60,7 +60,7 @@ describe("the status line's view and mode (KEY-D20)", () => {
     // Short of room: the view's letter, then the mode's.
     const narrow = await harness({ open: "index.md", width: 34, height: 12 });
     expect(statusRow(narrow.frame()).trimStart()).toMatch(/^R │ R /);
-    await narrow.keys("ctrl+k", "i");
+    await narrow.keys("ctrl+k", "k", "i");
     expect(statusRow(narrow.frame()).trimStart()).toMatch(/^S │ E /);
   });
 
@@ -82,7 +82,7 @@ describe("review cycle 5 (TUI journeys: the status line when narrow)", () => {
     writeFileSync(file, "one\n");
     const h = await harness({ root, open: "deep/folder/logbook.md", width: 40, height: 12 });
     const v = h.app.view!;
-    await h.keys("space", "n", "v", "shift+a", "!", "escape");
+    await h.keys("ctrl+k", "k", "shift+a", "!", "escape");
     writeFileSync(file, "theirs\n");
     const t = Date.now() / 1000 + 5;
     (await import("node:fs")).utimesSync(file, t, t);
@@ -107,7 +107,7 @@ describe("word count, save all, the change list, moving lines", () => {
     writeFileSync(join(root, "w.md"), "one two three\nfour five\n");
     const h = await harness({ root, open: "w.md", width: 120 });
     expect(statusRow(h.frame())).toContain("5 words");
-    await h.keys("space", "n", "v", "v", "e", "e");
+    await h.keys("ctrl+k", "k", "v", "e", "e");
     expect(statusRow(h.frame())).toContain("2 words selected");
     await h.keys("escape");
     await h.app.run("file.info");

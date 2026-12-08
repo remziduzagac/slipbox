@@ -29,7 +29,7 @@ export const START: Check[] = [
       await s.notSee("To begin:");
       await s.see("x is not bound — type with i, ? lists keys");
       // From SOURCE view's READ, the same.
-      await s.keys("ctrl+k");
+      await s.keys("ctrl+k", "k");
       await s.status(CHIP.sourceRead);
       await s.keys("&");
       await s.see("& is not bound — type with i, ? lists keys");

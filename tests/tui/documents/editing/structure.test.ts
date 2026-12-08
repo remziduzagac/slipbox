@@ -22,7 +22,7 @@ async function open(name: string, text: string, config?: (c: Config) => void) {
       config?.(c);
     },
   });
-  if (name.endsWith(".md")) await h.keys("space", "n", "v");
+  if (name.endsWith(".md")) await h.keys("ctrl+k", "k");
   const v = h.app.view!;
   /** The cursor onto `needle`'s first character (its `nth` time), or `offset` after it. */
   const at = (needle: string, offset = 0, nth = 1) => {
@@ -337,7 +337,7 @@ describe("growing and shrinking the selection (EG-D7)", () => {
     const h = await harness({ root, open: "d.csv", width: 100, height: 40 });
     await h.keys("v", "alt+o");
     expect(h.app.messages.at(-1)?.text).toBe(
-      "alt+o grows a selection by the text: in SOURCE view (space n v) or the lens",
+      "alt+o grows a selection by the text: in SOURCE view (ctrl+k k) or the lens",
     );
   });
 });

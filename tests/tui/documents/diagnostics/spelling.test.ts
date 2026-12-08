@@ -27,7 +27,7 @@ describe("spelling (25.6)", () => {
     until(() => (h.frame(), h.app.speller.misspelt(h.app.view!) !== null && !h.app.speller.pending(h.app.view!)));
   /** Spelling turned on, its dictionaries loaded: the window's misspelt words. */
   const on = async (h: Harness) => {
-    await h.keys("space", "u", "s");
+    await h.keys("ctrl+k", "s", "o", "escape");
     expect(await checked(h)).toBe(true);
     return h.app.speller.misspelt(h.app.view!)!.map((w) => w.word);
   };
@@ -47,7 +47,7 @@ describe("spelling (25.6)", () => {
     expect(h.app.speller.misspelt(h.app.floating!.view)).toBeNull();
   });
 
-  test("off by default; space u s turns it on: misspelt words marked in the render and in source, not in code; ] s and [ s go to them", async () => {
+  test("off by default; ctrl+k s o turns it on: misspelt words marked in the render and in source, not in code; ] s and [ s go to them", async () => {
     const root = vault({
       "s1.md": "# Spelling\n\nThis has a recieve and a\nseccond word here.\n\n`recieve` is code; this recieve isn't.\n",
     });
@@ -88,7 +88,7 @@ describe("spelling (25.6)", () => {
     await h.keys("[", "s", "[", "s");
     expect(spot()).toBe(first); // the one before seccond, on its row
     // Source mode: by their offsets.
-    await h.keys("ctrl+k");
+    await h.keys("ctrl+k", "k");
     expect(styleAt(h, "seccond word here", "seccond")).toMatchObject({ fg: spell.fg, underline: true });
     expect(styleAt(h, "`recieve` is code", "recieve").fg).not.toBe(spell.fg);
     expect(styleAt(h, "this recieve isn't", "recieve")).toMatchObject({ fg: spell.fg, underline: true });
@@ -119,19 +119,19 @@ describe("spelling (25.6)", () => {
     expect(styleAt(h, "(recieve.md)", "recieve").fg).not.toBe(spell.fg);
     expect(styleAt(h, "likely lik", "likely").fg).not.toBe(spell.fg);
     expect(styleAt(h, "y lik", "lik")).toMatchObject({ fg: spell.fg, underline: true });
-    await h.keys("ctrl+k");
+    await h.keys("ctrl+k", "k");
     expect(styleAt(h, "recieve and likely", "recieve")).toMatchObject({ fg: spell.fg, underline: true });
     expect(styleAt(h, "and likely lik", "likely").fg).not.toBe(spell.fg);
     expect(styleAt(h, "y lik", "lik")).toMatchObject({ fg: spell.fg, underline: true });
-    await h.keys("ctrl+k");
+    await h.keys("ctrl+k", "k");
     // A find's match over one shows as the match.
     await h.keys("/", ...[..."seccond"], "enter");
     expect(styleAt(h, "seccond word here", "seccond").fg).not.toBe(spell.fg);
     // Off again: no marks, ] s says why.
-    await h.keys("escape", "space", "u", "s");
+    await h.keys("escape", "ctrl+k", "s", "o", "escape");
     expect(h.app.speller.misspelt(h.app.view!)).toBeNull();
     await h.keys("]", "s");
-    expect(h.app.messages.at(-1)?.text).toBe("spelling is off — space u s turns it on");
+    expect(h.app.messages.at(-1)?.text).toBe("spelling is off — ctrl+k s o turns it on");
   });
 
   test("z = suggests: enter puts one in its place, one undo step; its last row adds the word; z g too — another note's mark goes", async () => {
@@ -222,7 +222,7 @@ describe("spelling (25.6)", () => {
     const { h } = await turkish();
     try {
       const built = dictionariesBuilt();
-      await h.keys("space", "u", "s");
+      await h.keys("ctrl+k", "s", "o", "escape");
       expect(await until(() => (h.frame(), h.app.speller.misspelt(h.app.view!) !== null))).toBe(true);
       expect(dictionariesBuilt()).toBe(built); // none here: the thread built it
       expect(await checked(h)).toBe(true);
@@ -256,7 +256,7 @@ describe("spelling (25.6)", () => {
       // main thread, ends the hold first if the main thread is merely starved that long.
       const hold = await holdBuild(dic);
       try {
-        await h.keys("space", "u", "s");
+        await h.keys("ctrl+k", "s", "o", "escape");
         // The thread has the request and waits before building — unless the dictionary is there already, built here.
         expect(await until(() => hold.state() !== "set" || h.app.speller.misspelt(h.app.view!) !== null)).toBe(true);
         expect(hold.state()).toBe("waiting");
@@ -311,7 +311,7 @@ describe("spelling (25.6)", () => {
       const hold = await holdBuild(join(dict, "en.dic"));
       const said = () => h.app.messages.filter((m) => m.text.startsWith("spelling: zz's dictionary didn't load ("));
       try {
-        await h.keys("space", "u", "s");
+        await h.keys("ctrl+k", "s", "o", "escape");
         // zz is asked first and fails before English is asked for.
         expect(await until(() => hold.state() === "waiting")).toBe(true);
         for (let i = 0; i < 3; i++) h.frame();

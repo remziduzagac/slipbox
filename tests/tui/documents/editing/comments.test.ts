@@ -14,7 +14,7 @@ describe("comments toggled in the editor (25.2)", () => {
       writeFileSync(join(root, rel), text);
     }
     const h = await harness({ root, open: file });
-    if (!h.app.view!.source) await h.keys("ctrl+k");
+    if (!h.app.view!.source) await h.keys("ctrl+k", "k");
     await h.app.run(`cursor.goto_line ${line}`);
     return h;
   };
@@ -68,7 +68,7 @@ describe("comments toggled in the editor (25.2)", () => {
     await h.keys("i", "ctrl+/", "escape");
     expect(text(h)).toBe("# C\n\n<!-- some text -->\n");
     h.app.open("d.json");
-    if (!h.app.view!.source) await h.keys("ctrl+k");
+    if (!h.app.view!.source) await h.keys("ctrl+k", "k");
     await h.keys("i", "ctrl+/");
     expect(text(h)).toBe('{"a": 1}\n');
     expect(h.app.messages.at(-1)!.text).toBe("json has no comments");

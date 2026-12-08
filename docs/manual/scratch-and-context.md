@@ -25,7 +25,7 @@ Each vault has its own scratch, kept in slipbox's own state folder. It is outsid
 The scratch opens in a window floating in the middle of the screen. Use it to jot something down, or to read what
 you have gathered.
 
-It's a window like any other. The scratch is rendered, the lens edits it, and `ctrl+k` shows its Markdown. Every key
+It's a window like any other. The scratch is rendered, the lens edits it, and `ctrl+k k` shows its Markdown. Every key
 you move and edit with works there.
 
 - `q` closes it and takes you back where you were. What you typed is saved.
@@ -80,7 +80,7 @@ changed since, the **At:**'s line number turns to a warning, and the Problems pa
 | `lines 42–51 changed since captured` | The lines aren't in the file any more |
 | `ideas/coffee.md: no such file` | The file was moved or deleted |
 
-On a moved place, `space c a` offers to point the **At:** at the lines' new place. An entry without lines has nothing
+On a moved place, `ctrl+k a` offers to point the **At:** at the lines' new place. An entry without lines has nothing
 to compare: a cursor row's capture, text on its own, or a review's diff.
 
 Other programs add to the scratch with `slipbox capture`. That is how your editor or an agent puts things there:

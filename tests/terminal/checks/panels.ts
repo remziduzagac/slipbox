@@ -137,7 +137,7 @@ export const PANELS: Check[] = [
     options: { open: HANDBOOK },
     run: async (s) => {
       await inMode(s, "READ");
-      await s.keys("ctrl+k");
+      await s.keys("ctrl+k", "k");
       await s.status(CHIP.sourceRead);
       for (const [keys, chip] of [
         [["F"], " F "],

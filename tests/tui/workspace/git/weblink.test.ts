@@ -27,7 +27,7 @@ async function at(root: string, open: string, line: number) {
   const copied: string[] = [];
   p.app.host.osc52 = (t) => (copied.push(t), true);
   const view = p.app.view!;
-  if (view.source === false) await p.keys("ctrl+k");
+  if (view.source === false) await p.keys("ctrl+k", "k");
   toLine(p.app, view, line);
   return { ...p, view, copied };
 }

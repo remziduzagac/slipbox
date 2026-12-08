@@ -262,7 +262,7 @@ export interface Config {
   };
   /** Spelling in notes (25.6). */
   spell: {
-    /** Misspelt words marked in notes; `space u s` turns it on or off for the session. Off by default. */
+    /** Misspelt words marked in notes; `ctrl+k s o` turns it on or off for the session. Off by default. */
     enabled: boolean;
     /** The languages a note is checked in when its front matter names none (`lang: tr`). */
     languages: string[];

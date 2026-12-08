@@ -253,7 +253,7 @@ A link won by where it is written is **fragile**. It won either as the note in t
 with the shortest path. A note of the same name written nearer would take it, without a word.
 
 - A fragile link is among the note's problems, as information, with the path that names the note for sure.
-- `space c a` on the link writes that path.
+- `ctrl+k a` on the link writes that path.
 - `slipbox problems` lists every fragile link in the vault.
 
 A note you make or remove may send an existing link by name somewhere else. slipbox then says so in a message, even
@@ -463,7 +463,7 @@ Each link keeps the form it was written in:
 | To rename or move | Keys | Command |
 | --- | --- | --- |
 | a note, by its path | `ctrl+f p r` (`:rename`, `:mv`), or `r` and `m` in the explorer | `slipbox mv` |
-| a heading | `space n h` for the heading the cursor is under, or `r` in the outline | `slipbox rename-heading` |
+| a heading | `ctrl+k r` for the heading the cursor is under, or `r` in the outline | `slipbox rename-heading` |
 
 You always see a preview first, with every line that will change, in every vault. `enter` does it, and `esc` leaves
 everything as it was. [Files](files.md) describes renaming, moving and the preview in full.
@@ -501,7 +501,7 @@ Before a merge, slipbox can show the links the merge would break ([Git](git.md))
 
 `[[notes:coffee]]` and `[t](notes:coffee.md)` are an older way of naming a folder, and aren't links.
 
-Where a folder this machine knows has that name, slipbox flags them and offers the pointer that is one. `space c a`
+Where a folder this machine knows has that name, slipbox flags them and offers the pointer that is one. `ctrl+k a`
 writes it: a Markdown link, with its heading or block kept.
 
 ### Links that reach nothing

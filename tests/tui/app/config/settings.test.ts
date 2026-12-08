@@ -82,7 +82,7 @@ describe("UI settings (space u)", () => {
     ascii(h.frame(), "a link under the cursor");
     await h.keys("space");
     ascii(h.frame(), "the leader's popup");
-    await h.keys("escape", "space", "n", "v", "G", "A", "x", "escape");
+    await h.keys("escape", "ctrl+k", "k", "G", "A", "x", "escape");
     ascii(h.frame(), "a change unsaved");
     await h.keys("/", "t", "a", "s", "k");
     ascii(h.frame(), "the find row");

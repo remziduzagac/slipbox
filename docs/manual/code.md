@@ -30,7 +30,7 @@ Other code opens in SOURCE view: HTML, CSS, SCSS, Dockerfiles, and Vue, Svelte a
 
 | Key or setting | What it does |
 | --- | --- |
-| `space n v` | Switches the file on screen between the code view and SOURCE view |
+| `ctrl+k k` | Switches the file on screen between the code view and SOURCE view |
 | Render, Lens, Source | The window header's buttons: the code view, a cell's source in the lens, the file as written |
 | `render.code = false` | Opens all code in SOURCE view ([Configuration](configuration.md)) |
 
@@ -128,8 +128,8 @@ closing brace comes where the file has it.
 Other statements are cells too, such as top-level values or a script's lines. Each run of them is titled by the names
 it defines (`• limit`), or else `code`.
 
-Cells are boxes by default. `render.code_cells = "band"` draws each on a tinted band instead. `space u c` switches
-between the two.
+Cells are boxes by default. `render.code_cells = "band"` draws each on a tinted band instead. `ctrl+k c b`
+switches between the two.
 
 ### Documentation and comments
 
@@ -191,20 +191,23 @@ With wrapping off (`space u w`), lines run on and the view scrolls sideways.
 
 ### A cell's buttons and keys
 
-Each button in a cell's header is a key too. It acts on the cell at the cursor. Click the button or press the key:
+Each button in a cell's header has a key in `ctrl+k`, the content which-key panel, but one: editing the cell is the
+button's and the palette's. Each acts on the cell at the cursor. Click the button or press the key:
 
 | Button | Keys | What it does |
 | --- | --- | --- |
-| `▾` / `▸` | `space k f`, `z a` | Folds the cell to its header (a class with its members), or opens it |
-| `✎` | `space k e` | Edits the cell: the lens on all its lines |
-| `⧉` | `space k y` | Copies its lines, as the file has them |
-| `⇢` | `space k r` | Shows where its definition is used, from its language server |
-| `⚠ n` | `space k p` | Shows its problems, in the Problems panel. The button shows when the cell has some |
-| `◎` | `space k s` | Adds it to the scratch, with its path and lines, for an agent |
+| `▾` / `▸` | `ctrl+k f`, `z a` | Folds the cell to its header (a class with its members), or opens it |
+| `✎` | the palette's **Edit the cell** | Edits the cell: the lens on all its lines |
+| `⧉` | `ctrl+k c y` | Copies its lines, as the file has them |
+| `⇢` | `ctrl+k c u` | Shows where its definition is used, from its language server |
+| `⚠ n` | `ctrl+k c p` | Shows its problems, in the Problems panel. The button shows when the cell has some |
+| `◎` | `ctrl+k c s` | Adds it to the scratch, with its path and lines, for an agent |
 
-A cell folds whole. You can't fold part of one, such as an `if` or a loop.
+A cell folds whole. You can't fold part of one, such as an `if` or a loop. `ctrl+k f` folds the innermost thing the
+cursor is in: a cell, or the run of imports at the file's top. In SOURCE view, it and the `ctrl+k c` keys switch to
+the code view first.
 
-`space k d` folds every cell with no change against what's staged, and opens every cell with one. The changes are the
+`ctrl+k c d` folds every cell with no change against what's staged, and opens every cell with one. The changes are the
 lines the gutter marks ([Git](git.md#changed-lines-in-the-gutter)), so the file reads as which definitions changed. The
 cursor goes to the first changed cell. Press it again to open every cell.
 
@@ -223,7 +226,7 @@ Editing works as in a rendered note. [Editing](editing.md) has the lens and SOUR
 | --- | --- |
 | The editing keys (`i`, `a`, `o`…) | Open the lens on the cursor's cell. Then the key types there |
 | `space n l` | Opens the lens too |
-| `space k e` | Opens the lens on a whole cell, however tall |
+| `✎`, the palette's **Edit the cell** | Opens the lens on a whole cell, however tall |
 | `esc esc` | Closes the lens. The cell is drawn again |
 
 The lens shows the cell's lines as written, highlighted, with the code view around it.
@@ -544,17 +547,18 @@ A file with no server says so. `slipbox doctor` says which server it would have.
 
 ## Renaming, fixing and formatting
 
-- **`space c r`** renames the symbol under the cursor. The server's name for it is typed already. Then you see a
+- **`ctrl+k r`** renames the symbol under the cursor. The server's name for it is typed already. Then you see a
   preview of every line it changes in every file, before and after. `enter` makes the change, and `esc` changes
   nothing. In a note, the same key renames the heading the cursor is under, with every link to it.
-- **`space c a`** lists the code actions for the cursor's line. These are every server's fixes and refactorings, the
+- **`ctrl+k a`** lists the code actions for the cursor's line. These are every server's fixes and refactorings, the
   preferred ones first, each with the server it came from. In a note, slipbox's own fixes come first, such as naming a
   fragile link's note for sure.
-- **`space c f`** formats the file as its server does. The server is asked to indent as the file is indented: by its
-  `.editorconfig`, else by its own lines, else by its language's habit
+- **`ctrl+k shift+f`** formats the file as its server does. The server is asked to indent as the file is indented: by
+  its `.editorconfig`, else by its own lines, else by its language's habit
   ([Indentation](configuration.md#indentation-editorconfig)).
 
-What a server changes is made in slipbox's buffers. Each file's changes are one undo step.
+What a server changes is made in slipbox's buffers. Each file's changes are one undo step. A change that reaches a
+read-only or deleted file, or one slipbox can't save as it read it, isn't made at all, and slipbox says why.
 
 - A file on screen is left unsaved, for you to save.
 - A file that isn't on screen is saved at once, so an agent reading the disk sees the change.
@@ -713,7 +717,7 @@ With the cursor on a problem, the status line says what's wrong, in its severity
 a link with a problem, the problem comes first, then the link. When the line is short, the word count and the tab
 count give way first, then the link, and then the problem's words are cut short.
 
-`space c d` shows every problem at the cursor in full: each one's severity, what found it, where it is, and its whole
+`ctrl+k e d` shows every problem at the cursor in full: each one's severity, what found it, where it is, and its whole
 message. In that window:
 
 | Key | Does |

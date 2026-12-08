@@ -1,17 +1,17 @@
 // Heading renames and document types.
 
-import { type Check, leader, opened, find } from "../check.ts";
+import { type Check, opened, find } from "../check.ts";
 
 export const DOCUMENT_STRUCTURE: Check[] = [
   {
     area: "reading",
-    name: "headings: space n h renames the heading the cursor is in — a preview of each link to it, enter, every link rewritten",
+    name: "headings: ctrl+k r renames the heading the cursor is in — a preview of each link to it, enter, every link rewritten",
     covers: { cases: ["headings"], commands: ["heading.rename"] },
     options: { open: "equipment/telescope-comparison.md" },
     run: async (s) => {
       await s.ex("13");
       await s.see(/§ Telescope comparison › Fleet at a glance/);
-      await leader(s, "n", "h");
+      await s.keys("ctrl+k", "r");
       await s.see('rename the heading "Fleet at a glance" to:');
       await s.keys("ctrl+u");
       await s.type("The fleet");

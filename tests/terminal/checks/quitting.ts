@@ -1,4 +1,4 @@
-import { type Check, leader, MEETING } from "../check.ts";
+import { type Check, MEETING } from "../check.ts";
 import { exits, toSource } from "../support/navigation.ts";
 
 export const QUITTING: Check[] = [
@@ -47,7 +47,7 @@ export const QUITTING: Check[] = [
       s.expect(lines[0] === "---", "the note starts with its properties");
       // `o` on the properties' first line, out of typing: a line after it.
       const written = [lines[0], lines[1], "x: 1", ...lines.slice(2)].join("\n");
-      await leader(s, "n", "shift+p");
+      await s.keys("ctrl+k", "p");
       await s.see("Properties — public-nights.md (YAML)");
       await s.keys("escape", "o"); // it opens typing: escape to READ first
       await s.type("x: 1");
@@ -58,7 +58,7 @@ export const QUITTING: Check[] = [
       s.expect(s.read(NOTE) === written, `the edit written back before quitting:\n${s.read(NOTE)}`);
       // Text that doesn't parse: :x asks first, nothing quit, nothing written; declined, the editor kept.
       await s.restart();
-      await leader(s, "n", "shift+p");
+      await s.keys("ctrl+k", "p");
       await s.see("Properties — public-nights.md (YAML)");
       await s.keys("escape", "o"); // it opens typing: escape to READ first
       await s.type("broken: [");

@@ -36,7 +36,7 @@ export const SHOTS: Shot[] = [
       // The right window in source mode, the left with the lens open: the note's three views at once.
       await s.status("coffee.md");
       await s.keys("ctrl+w", "v");
-      await s.keys("ctrl+k");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await s.keys("ctrl+w", "w");
       await lensOnBrewing(s);
@@ -71,7 +71,7 @@ export const SHOTS: Shot[] = [
       await s.status("inbox.md");
       await at(s, "Ideas so far");
       await s.keys("ctrl+w", "v");
-      await s.keys("ctrl+k");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await s.notSee("the note's markdown", 8000);
     },

@@ -13,7 +13,7 @@ describe("the key map as agreed (vim first, desktop editors' ctrl keys, space fo
     writeFileSync(join(root, "s1.md"), "# One\n\nthe zebra line\n");
     writeFileSync(join(root, "s2.md"), "# Two\n\nno\n\nzebra again\n");
     const h = await harness({ root, open: "s2.md" });
-    await h.keys("space", "n", "v", "g", "g", "A");
+    await h.keys("ctrl+k", "k", "g", "g", "A");
     for (const c of " zebra") await h.keys(c === " " ? "space" : c);
     await h.keys("escape"); // unsaved: the search sees it
     await h.find("shift+f");

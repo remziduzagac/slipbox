@@ -96,9 +96,9 @@ describe("the window header's mode buttons (HDR-D2)", () => {
   test("Render and Source radio pair, Lens toggle, following ctrl+k, space n l, esc and the editing keys", async () => {
     const h = await harness({ open: NOTE, width: 120, height: 30, config: (c) => (c.editor.edit_in = "live") });
     expect(states(h)).toBe("Render:selected Lens:enabled Source:enabled");
-    await h.keys("ctrl+k");
+    await h.keys("ctrl+k", "k");
     expect(states(h)).toBe("Render:enabled Lens:enabled Source:selected");
-    await h.keys("ctrl+k");
+    await h.keys("ctrl+k", "k");
     expect(states(h)).toBe("Render:selected Lens:enabled Source:enabled");
     await h.keys("space", "n", "l");
     expect(states(h)).toBe("Render:selected Lens:selected Source:enabled");
@@ -274,7 +274,7 @@ describe("modes a window can't switch to are disabled (HDR-D2)", () => {
     const h = await harness({ open: YAML, width: 200, height: 30 });
     const v = h.app.view!;
     const parsedAt = () => (v.buf as unknown as { parsedVersion: number }).parsedVersion;
-    await h.keys("ctrl+k");
+    await h.keys("ctrl+k", "k");
     h.frame();
     const before = parsedAt();
     // Typing, then out of it: the text changes, no parse, Render and Lens not dimmed.
@@ -396,7 +396,7 @@ describe("modes a window can't switch to are disabled (HDR-D2)", () => {
     const [left, right] = [t.views[0]!, t.views[1]!];
     // The left in source mode; the right typing in the lens, breaking the data.
     t.active = 0;
-    await h.keys("ctrl+k");
+    await h.keys("ctrl+k", "k");
     t.active = 1;
     await h.keys("i", ":", "space", "[", "x");
     expect(right.insert).toBe(true);
@@ -590,7 +590,7 @@ describe("room: the buttons give way before the breadcrumb's innermost heading (
     const widths = [16, 20, 26, 38];
     const read = widths.map((w) => shape(form(w)));
     expect(new Set(read).size).toBeGreaterThan(1); // the widths span the forms
-    await h.keys("ctrl+k");
+    await h.keys("ctrl+k", "k");
     expect(viewMode(v)).toBe("source");
     expect(widths.map((w) => shape(form(w)))).toEqual(read);
   });

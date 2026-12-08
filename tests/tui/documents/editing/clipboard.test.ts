@@ -13,7 +13,7 @@ describe("the key map as agreed (vim first, desktop editors' ctrl keys, space fo
     writeFileSync(join(root, "c.md"), "alpha beta\n");
     const h = await harness({ root, open: "c.md" });
     const v = h.app.view!;
-    await h.keys("space", "n", "v", "i", "shift+right", "ctrl+x");
+    await h.keys("ctrl+k", "k", "i", "shift+right", "ctrl+x");
     expect([h.copied.at(-1), v.buf.source]).toEqual(["a", "lpha beta\n"]); // a cut: on the clipboard too
     await h.keys("right", "ctrl+v");
     expect(v.buf.source).toBe("lapha beta\n"); // nothing readable on the clipboard: the last cut
@@ -32,7 +32,7 @@ describe("the key map as agreed (vim first, desktop editors' ctrl keys, space fo
     writeFileSync(join(root, "c.md"), "alpha beta\ngamma\ndelta\n");
     const h = await harness({ root, open: "c.md" });
     const v = h.app.view!;
-    await h.keys("space", "n", "v", "i"); // SOURCE · EDIT
+    await h.keys("ctrl+k", "k", "i"); // SOURCE · EDIT
     // A selection cut: what ctrl+c would have copied, taken out.
     await h.keys("shift+right", "shift+right", "ctrl+c");
     const copied = h.copied.at(-1);
@@ -56,7 +56,7 @@ describe("the key map as agreed (vim first, desktop editors' ctrl keys, space fo
     // Reading, in either view, a selection isn't cut nor pasted over: READ types nothing (KEY-D17).
     for (const view of ["source", "render"]) {
       await h.keys("escape");
-      if (view === "render") await h.keys("ctrl+k");
+      if (view === "render") await h.keys("ctrl+k", "k");
       for (const key of ["ctrl+x", "ctrl+v"]) {
         await h.keys("escape", "shift+right", key);
         expect([view, key, v.buf.source]).toEqual([view, key, "ZEDa beta ZED\ngamma\ndelta\n"]);
