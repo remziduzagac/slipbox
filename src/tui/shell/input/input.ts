@@ -13,6 +13,8 @@ import {
 import { countKey, PASTE, visualKey } from "./vim.ts";
 import { pasteOutsideTyping } from "./paste.ts";
 import { KeyPanel } from "./key-panel.ts";
+import { escapeCursors, settleCursors, several } from "../../documents/editing/cursors.ts";
+import { pasteAtEach, typeKey } from "../../documents/editing/cursor-keys.ts";
 import type { Keymap } from "../../../core/application/commands/registry.ts";
 import { afterSnippetKey, snippetKey } from "../../documents/editing/snippets.ts";
 import { afterInsertKey, afterPaste, completionKey, openSuggestions } from "../../documents/editing/completion.ts";
@@ -80,6 +82,7 @@ export class Input {
     if (!o && this.app.region === "content" && iv?.insert) {
       // Into the text, its line breaks the note's own (over a selection made while typing).
       this.ownKey = true;
+      if (several(iv)) return pasteAtEach(this.app, iv, text); // its lines one at each cursor (PNL-T4)
       deleteTypedSelection(this.app, iv);
       insertText(this.app, iv, text.replace(/\r\n?/g, "\n").replaceAll("\n", iv.buf.eol));
       return afterPaste(this.app);
@@ -137,12 +140,14 @@ export class Input {
     if (seen !== undefined && seen <= this.app.reads.droppedThrough) return;
     this.app.panels.fixRegion();
     this.settleTyping();
+    settleCursors(this.app); // a click, or anything between keys, that moved the cursor leaves one (PNL-T4)
     this.ownKey = false;
     try {
       await this.dispatchKey(key, at);
     } catch (err) {
       this.app.message("error", (err as Error).message);
     }
+    settleCursors(this.app);
     this.settleTyping(this.ownKey);
     this.app.saving.scheduleAutosave(); // the idle clock starts again at each key
     this.app.session.publishDirty();
@@ -356,6 +361,10 @@ export class Input {
     // A which-key panel open (PNL-T1): every key is its own, or said and ignored.
     if (this.panel.active) return this.panel.key(key);
     if (!this.app.pending.length && this.panel.testChord(key)) return;
+    // Several cursors (PNL-T4): `escape` outside a panel leaves the first, where you started.
+    const escape = key === "escape" || key === "ctrl+[";
+    if (escape && this.app.region === "content" && iv && !this.app.pending.length && escapeCursors(this.app, iv))
+      return;
     // Typing: keys are text, or typing's own (editing.ts); a key it doesn't own goes on to the keymaps (KEY-D7).
     if (this.app.region === "content" && iv?.insert) {
       if (this.typingTakes(key)) {
@@ -376,6 +385,8 @@ export class Input {
         // A snippet's stops (25.8): tab and shift+tab between them, escape ending them; the first key at one replacing
         // its placeholder.
         if (snippetKey(this.app, iv, key)) return closed();
+        // At each of several cursors (PNL-T4), no popup: it would complete at one.
+        if (several(iv)) return typeKey(this.app, iv, key);
         await insertKey(this.app, iv, key);
         afterInsertKey(this.app, iv, key);
         return afterSnippetKey(this.app, iv);

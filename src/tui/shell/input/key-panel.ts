@@ -21,7 +21,6 @@ import {
   cannotEdit,
   deleteTypedSelection,
   editingFor,
-  insertKey,
   insertText,
   offsetAtPos,
   offsetOf,
@@ -32,6 +31,8 @@ import {
   typingOwns,
 } from "../../documents/editing/editing.ts";
 import { selectInRead } from "../../documents/editing/objects.ts";
+import { several } from "../../documents/editing/cursors.ts";
+import { pasteAtEach, typeKey } from "../../documents/editing/cursor-keys.ts";
 import { keyChar } from "./keys/decoding.ts";
 
 /** Floating windows that only show something: a panel closes one and acts on the note beneath (PNL-D7). */
@@ -163,7 +164,7 @@ export class KeyPanel {
 
   /** A paste while it's open (PNL-D18): SELECT's pastes over the selection as its `v` does, then leaves; the others'
    *  is ignored, with the panel's line. */
-  paste(text: string): void {
+  async paste(text: string): Promise<void> {
     const def = this.def!;
     const app = this.app;
     if (def.paste !== "paste") return app.message("info", `${def.name.toLowerCase()} panel open: escape leaves`);
@@ -174,6 +175,8 @@ export class KeyPanel {
     if (why) return app.message("warn", why);
     // A selection made in READ goes into EDIT selected (KEY-D10); else typing starts at the cursor.
     if (carrySelection(app, v) === false || !editingFor(app, v)) return;
+    // Its lines one at each of several cursors (PNL-T4).
+    if (several(v)) return void (await pasteAtEach(app, v, text), this.leave(false));
     deleteTypedSelection(app, v);
     insertText(app, v, text.replace(/\r\n?/g, "\n").replaceAll("\n", v.buf.eol));
     afterPaste(app);
@@ -263,7 +266,7 @@ export class KeyPanel {
     this.count = "";
     this.shown = false;
     for (let i = 0; i < times; i++)
-      if (v.insert && typingOwns(shifted, app.settings.keyboard)) await insertKey(app, v, shifted);
+      if (v.insert && typingOwns(shifted, app.settings.keyboard)) await typeKey(app, v, shifted);
       else await app.run(spec);
     return true;
   }

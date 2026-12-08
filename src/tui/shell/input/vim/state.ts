@@ -18,7 +18,7 @@ export interface VimState {
   /** Digits typed before a move (`3 j`, `5 w`), in READ. */
   count: string;
   /** A command waiting for one character (`f`, `t`, a surrounding mark). */
-  awaitChar: ((ch: string) => void) | null;
+  awaitChar: ((ch: string) => void | Promise<void>) | null;
   /** Which, as the status chip shows it while it waits (`2f`, `T`, `mark to delete?`). */
   awaitKey?: string;
   /** The last f / F / t / T and its character, for ; and ,. */

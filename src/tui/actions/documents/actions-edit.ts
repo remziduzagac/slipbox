@@ -4,6 +4,7 @@
 import { type Run, withView } from "../actions.ts";
 import { spellStep, spellSuggest, spellAdd } from "../../documents/diagnostics/spelling.ts";
 import { carrySelection } from "../../documents/editing/carry.ts";
+import { typeKey } from "../../documents/editing/cursor-keys.ts";
 import * as E from "../../documents/editing/editing.ts";
 import type { App, View } from "../../app/runtime/app.ts";
 import { endSnippet } from "../../documents/editing/snippets.ts";
@@ -76,10 +77,10 @@ export function editActions(): Record<string, Run> {
       }),
     // ctrl+x / ctrl+v (as every editor's), typing's own keys in EDIT: from the palette while typing, as they are typed.
     // READ types nothing (KEY-D17): there they do nothing to the text, and say how to type.
-    "edit.cut": (a) => withView(a, (v) => (v.insert ? E.insertKey(a, v, "ctrl+x") : readTypesNothing(a))),
-    "edit.paste": (a) => withView(a, (v) => (v.insert ? E.insertKey(a, v, "ctrl+v") : readTypesNothing(a))),
+    "edit.cut": (a) => withView(a, (v) => (v.insert ? typeKey(a, v, "ctrl+x") : readTypesNothing(a))),
+    "edit.paste": (a) => withView(a, (v) => (v.insert ? typeKey(a, v, "ctrl+v") : readTypesNothing(a))),
     // SELECT's `d` (PNL-D9): the selection taken out, as delete takes it while typing; with none, the character after.
-    "edit.delete": (a) => withView(a, (v) => (v.insert ? E.insertKey(a, v, "delete") : readTypesNothing(a))),
+    "edit.delete": (a) => withView(a, (v) => (v.insert ? typeKey(a, v, "delete") : readTypesNothing(a))),
     // Picked while typing (KEY-D10): the selection whole, kept; else the character after the cursor, typing on past it.
     "edit.toggle_case": (a) =>
       selectionEdit(a, (v) => {

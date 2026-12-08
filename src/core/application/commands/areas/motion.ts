@@ -187,6 +187,56 @@ export const MOTION_SPECS: CommandSpec[] = [
     cli: I,
     desc: "Then a letter or a mark: it whole, around the cursor: w a word and its space, ( with the brackets, h with its heading",
   },
+  // Several cursors (PNL-T4): SELECT's `m` entries.
+  {
+    id: "select.add_next",
+    title: "Add the next match",
+    cli: I,
+    desc: "A cursor on the next match of the selection, selecting it; nothing selected, the cursor's word selected first",
+  },
+  {
+    id: "select.add_previous",
+    title: "Add the previous match",
+    cli: I,
+    desc: "A cursor on the previous match of the selection, selecting it; nothing selected, the cursor's word first",
+  },
+  {
+    id: "select.skip_match",
+    title: "Skip the match",
+    cli: I,
+    desc: "The last match added dropped and the next one added instead; with one cursor, the selection moves on",
+  },
+  { id: "select.remove_cursor", title: "Remove the last cursor", cli: I, desc: "The cursor added last taken away" },
+  {
+    id: "select.add_above",
+    title: "Add a cursor above",
+    cli: I,
+    desc: "A cursor on the row above the top cursor, at its column",
+  },
+  {
+    id: "select.add_below",
+    title: "Add a cursor below",
+    cli: I,
+    desc: "A cursor on the row below the bottom cursor, at its column",
+  },
+  {
+    id: "select.row_ends",
+    title: "A cursor at each row's end",
+    cli: I,
+    desc: "A cursor at the end of every row the selection covers, typing there",
+  },
+  {
+    id: "select.every_match",
+    title: "A cursor on every match",
+    cli: I,
+    desc: "A cursor on every match in the note of the selection, or of the cursor's word, typing there",
+  },
+  {
+    id: "select.search_matches",
+    title: "A cursor on every search match",
+    cli: I,
+    desc: "A cursor on every match of the window's search, typing there; the find box's ctrl+l",
+  },
   // Growing the selection by syntax (EG-D7): a note's Markdown tree, code's grammar.
   {
     id: "visual.grow",

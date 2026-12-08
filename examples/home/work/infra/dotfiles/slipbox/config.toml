@@ -417,6 +417,16 @@ sidebar_vault = { bold = true, underline = true }
 "leader ; h l" = "edit.delete"
 "leader ; h m" = "select.inside"
 "leader ; h n" = "select.around"
+# several cursors, as SELECT's m adds them
+"leader ; 8 a" = "select.add_next"
+"leader ; 8 b" = "select.add_previous"
+"leader ; 8 c" = "select.skip_match"
+"leader ; 8 d" = "select.remove_cursor"
+"leader ; 8 e" = "select.add_above"
+"leader ; 8 f" = "select.add_below"
+"leader ; 8 g" = "select.row_ends"
+"leader ; 8 h" = "select.every_match"
+"leader ; 8 i" = "select.search_matches"
 # reflow, past the letters: wrapped to a width and joined back
 "leader ; 5 c" = "edit.reflow"
 "leader ; 5 d" = "edit.unwrap"

@@ -74,12 +74,15 @@ function onText(h: Harness, text: string): void {
 const selected = (h: Harness) => h.app.views.selectionText(h.app.view!);
 const panelId = (h: Harness) => h.app.input.panel.def?.id ?? null;
 
-/** design.md § `ctrl+l`'s tree written out but `m` (PNL-T4), each entry's path and its command. */
+/** design.md § `ctrl+l`'s tree written out, each entry's path and its command. */
 const OBJECTS = ["w", '"', "'", "`", "(", "[", "{", "<", "p", "h", "l", "k", "o", "f", "c", "a"];
 const TREE: [string, string][] = [
   ...`
   l = visual.select_line · a = edit.select_all · g = visual.grow · shift+g = visual.shrink · s = visual.swap
   c = copy.selection · x = edit.cut · v = edit.paste · d = edit.delete
+  m n = select.add_next · m shift+n = select.add_previous · m j = select.skip_match · m u = select.remove_cursor
+  m up = select.add_above · m down = select.add_below · m r = select.row_ends · m * = select.every_match
+  m f = select.search_matches
   y p = copy.path · y r = copy.ref · y k = copy.link · y e = problem.copy · y w = git.web_copy · y c = cell.copy
   y v p = picture.copy_path · y v c = picture.copy_caption · y v i = picture.copy_image · y s = scratch.copy
   y shift+s = scratch.copy_entry · y a = context.copy · y n = app.release_notes
@@ -97,7 +100,7 @@ const TREE: [string, string][] = [
 ];
 
 describe("its tree, from the data", () => {
-  test("the data is the design's tree but m: each entry, its command, none more", () => {
+  test("the data is the design's tree: each entry, its command, none more", () => {
     const entries = SELECT_PANEL.rows.filter((r) => r.run).map((r) => [r.path, r.run!]);
     expect(entries.sort()).toEqual([...TREE].sort());
   });

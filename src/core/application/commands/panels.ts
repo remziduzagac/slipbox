@@ -207,7 +207,7 @@ const OBJECTS: [string, string][] = [
   ["a", "an argument"],
 ];
 
-/** `ctrl+l`, SELECT (PNL-D9): design.md § `ctrl+l`'s tree but `m`, several cursors (PNL-T3). Moves extend the selection;
+/** `ctrl+l`, SELECT (PNL-D9): design.md § `ctrl+l`'s tree, `m` several cursors (PNL-T4). Moves extend the selection;
  *  a paste while it's open pastes as `v` does (PNL-D18). */
 export const SELECT_PANEL: PanelDef = {
   id: "select",
@@ -230,6 +230,17 @@ export const SELECT_PANEL: PanelDef = {
     { path: "x", run: "edit.cut", leaves: true, edits: true, also: ["ctrl+x"] },
     { path: "v", run: "edit.paste", leaves: true, edits: true, also: ["ctrl+v"] },
     { path: "d", run: "edit.delete", leaves: true, edits: true, also: ["delete"] },
+    // Several cursors (PNL-T4): adding them stays open; those putting a cursor on many leave, typing at them.
+    { path: "m", group: "cursors", stays: true },
+    { path: "m n", run: "select.add_next", count: "repeat" },
+    { path: "m shift+n", run: "select.add_previous", count: "repeat" },
+    { path: "m j", run: "select.skip_match" },
+    { path: "m u", run: "select.remove_cursor", count: "repeat" },
+    { path: "m up", run: "select.add_above", count: "repeat" },
+    { path: "m down", run: "select.add_below", count: "repeat" },
+    { path: "m r", run: "select.row_ends", leaves: true },
+    { path: "m *", run: "select.every_match", leaves: true },
+    { path: "m f", run: "select.search_matches", leaves: true },
     // Back to the top after the pick (PNL-D4): `ctrl+l i w c` selects the word, then copies it.
     { path: "i", group: "inside" },
     ...OBJECTS.map(

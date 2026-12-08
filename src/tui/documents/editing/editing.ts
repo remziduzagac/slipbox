@@ -11,4 +11,4 @@ export { backspace, deleteForward, deleteWordBack, deleteToLineStart } from "./s
 export { indentLine, commentStyleAt, commentLine, outdentLength, moveLines, selectionLines } from "./source/lines.ts";
 export { typedSelection, deleteTypedSelection, selectTyped } from "./source/selection.ts";
 export { copyLine, openLine, selectLine } from "./source/line-actions.ts";
-export { insertKey, restartStep, typingOwns } from "./source/keyboard.ts";
+export { insertKey, restartStep, typingMoves, typingOwns } from "./source/keyboard.ts";
