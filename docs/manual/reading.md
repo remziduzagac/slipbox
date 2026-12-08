@@ -100,7 +100,8 @@ The status line's `L18:1` is the line and column of the text under the cursor.
 
 You select and copy on the page as you would in the Markdown:
 
-1. Select with `v`, `shift` with an arrow, `ctrl+l` (the row; again, the next one too), or a drag.
+1. Select with `v`, `shift` with an arrow, `ctrl+l l` (the row; again, the next one too), or a drag. While `ctrl+l` is
+   open, every move selects ([Keys](keys.md#select-ctrll)).
 2. Copy with `y y` or `ctrl+c`. With nothing selected, they copy the cursor's row as it's drawn: a heading's bar, a
    task's box, a diagram's row or a code block's frame comes too.
 

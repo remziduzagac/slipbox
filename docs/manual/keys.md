@@ -166,9 +166,95 @@ block by the block's language. In a note, `] o` goes to the next fenced block. A
 | the picture on the cursor's `▣` line at its own size, or fitted to the window again | `z p` |
 | that picture at its own size, a quarter of the window left / right | `z h` / `z l` |
 
-## Selection and copy
+<a id="selection-and-copy"></a>
+
+## Select: `ctrl+l`
+
+`ctrl+l` opens the select which-key panel: selecting, the clipboard, copying things, and changing the selected text, on
+plain keys. The status line's chip says `SELECT`.
+
+- **Every move selects.** The arrows, `home` and `end`, the page keys, words and paragraphs select from where the
+  cursor was, `shift` with them too. Opening it selects nothing new, and a selection you had carries on.
+- **It stays open** after each key: `ctrl+l l l l` selects three rows. A copy, a cut, a paste or a delete leaves it,
+  and so does a key that opens a prompt. `esc` leaves, back to READ or EDIT, and keeps the selection; the next `esc`
+  lets it go. To type over the selection, leave first.
+- **From READ**, `x`, `v`, `d` and the keys under `t` go into EDIT first, the selection with them, then act.
+- **A count** before a key repeats it: `ctrl+l 5 l` selects five rows. Before a text object, it counts as visual mode's
+  does.
+- **From `ctrl+f`**, `ctrl+l` selects the match you're on: `ctrl+f n ctrl+l c` copies the next match.
+- A paste while it's open pastes over the selection, as `ctrl+l v` does.
+
+| What | Keys | Also |
+| --- | --- | --- |
+| select the row; again, the next row too | `ctrl+l l` | `ctrl+l` again |
+| select everything, the cursor at the end | `ctrl+l a` | `cmd+a`; `ctrl+a` on a PC's keyboard |
+| grow the selection to the next thing around it / back a step | `ctrl+l g` / `ctrl+l shift+g` | `alt+o` / `alt+i` |
+| go to the selection's other end | `ctrl+l s` | |
+| copy the selection, or the cursor's row when nothing is selected, then leave | `ctrl+l c` | `ctrl+c` |
+| cut it, or the cursor's line, then leave | `ctrl+l x` | `ctrl+x` |
+| paste over it, or at the cursor, then leave | `ctrl+l v` | `ctrl+v` |
+| delete it, copying nothing, then leave | `ctrl+l d` | `delete` |
+
+Its next keys follow: inside and around, `ctrl+l i` and `ctrl+l o`; copying, `ctrl+l y`; changing the text, `ctrl+l t`.
+Several cursors come later.
+
+### Inside and around: `ctrl+l i`, `ctrl+l o`
+
+What's inside a text object, or the whole of it, at the cursor ([Text objects](#text-objects)). In the rendered view,
+it goes by the file's characters. After the key, the which-key panel is back at its top: `ctrl+l i w c` selects the
+word, then copies it.
+
+| Text object | Inside | Around |
+| --- | --- | --- |
+| a word; around, with its space | `ctrl+l i w` | `ctrl+l o w` |
+| text in double / single quotes, on the line | `ctrl+l i "`, `ctrl+l i '` | `ctrl+l o "`, `ctrl+l o '` |
+| text in backticks, on the line | ``ctrl+l i ` `` | ``ctrl+l o ` `` |
+| text in brackets, nested, across lines | `ctrl+l i (`, `ctrl+l i [` | `ctrl+l o (`, `ctrl+l o [` |
+| … in braces or angle brackets | `ctrl+l i {`, `ctrl+l i <` | `ctrl+l o {`, `ctrl+l o <` |
+| a paragraph | `ctrl+l i p` | `ctrl+l o p` |
+| a section; around, with its heading | `ctrl+l i h` | `ctrl+l o h` |
+| a list item; inside, its text | `ctrl+l i l` | `ctrl+l o l` |
+| a link; inside, its text | `ctrl+l i k` | `ctrl+l o k` |
+| a block; in a note, a fenced block | `ctrl+l i o` | `ctrl+l o o` |
+| a function / a class, by the code's language | `ctrl+l i f` / `ctrl+l i c` | `ctrl+l o f` / `ctrl+l o c` |
+| an argument; around, with its comma | `ctrl+l i a` | `ctrl+l o a` |
+
+### Copy: `ctrl+l y`
+
+Each copies, then leaves the which-key panel.
+
+| What | Keys | Also |
+| --- | --- | --- |
+| the note's path | `ctrl+l y p` | `y p` |
+| `path:line` of the cursor's row | `ctrl+l y r` | `y r` |
+| where the link under the cursor points | `ctrl+l y k` | `y l`, `ctrl+f k y` |
+| the problem at the cursor, as `path:line:col severity: message` | `ctrl+l y e` | |
+| the line's web link on GitHub or GitLab, at the commit checked out | `ctrl+l y w` | |
+| the code cell | `ctrl+l y c` | `space k y` |
+| a `▣` line's picture, under `ctrl+l y v`: its path / its caption | `ctrl+l y v p` / `ctrl+l y v c` | |
+| the picture itself, as an image | `ctrl+l y v i` | |
+| the scratch / its entry at the cursor | `ctrl+l y s` / `ctrl+l y shift+s` | |
+| the note's context for an agent ([Scratch](#scratch-space-s)) | `ctrl+l y a` | |
+| the newer version's release notes address | `ctrl+l y n` | |
+
+### Transform: `ctrl+l t`
+
+Changing the selected text, or the cursor's line or character when nothing is selected. It stays open: `ctrl+l t j j`
+joins three lines.
+
+| What | Keys | Also |
+| --- | --- | --- |
+| join the lines | `ctrl+l t j` | |
+| the case of each letter turned the other way | `ctrl+l t u` | |
+| reflow its paragraphs to the width / each joined back to one line | `ctrl+l t w` / `ctrl+l t shift+w` | |
+| change the marks around it, then type the mark there and the one wanted | `ctrl+l t b` | |
+| delete the marks around it, then type the mark | `ctrl+l t shift+b` | |
+| move its lines up / down | `ctrl+l t alt+up` / `ctrl+l t alt+down` | `alt+up` / `alt+down` while you type |
+| filter its lines through a shell command (types `:'<,'>!`) | `ctrl+l t !` | `!` in visual mode |
 
 ### Selecting
+
+Without the which-key panel, `shift` with a move selects, in every view and mode.
 
 | What | Keys |
 | --- | --- |
@@ -184,10 +270,7 @@ block by the block's language. In a note, `] o` goes to the next fenced block. A
 | … the same, with `cmd` | `shift+cmd+up` / `shift+cmd+down` |
 | … by page | `shift+pageup` / `shift+pagedown` |
 | visual mode, by character / by whole rows (then any move selects) | `v` / `shift+v` |
-| the cursor's row, by whole rows; again, the next row too | `ctrl+l` |
-| everything, the cursor at the end | `cmd+a`; `ctrl+a` on a PC's keyboard |
 | in visual mode, select a text object ([Text objects](#text-objects)) | `i` or `a`, then the object |
-| select the word at the cursor; again, the next thing around it / back a step | `alt+o` / `alt+i` |
 | in visual mode, go to the selection's other end | `o` |
 | in visual mode, copy the selection and leave | `y` |
 | in visual mode, leave and copy nothing (the same `v` or `shift+v` too) | `esc` |
@@ -202,14 +285,13 @@ While you type, `shift` with a move selects as in a desktop editor ([Typing](#ty
 
 | What | Keys |
 | --- | --- |
-| copy the selection, or the cursor's row when nothing is selected | `ctrl+c`, `y y` |
-| cut the selection, or the cursor's line when nothing is selected, while you type | `ctrl+x` |
-| paste at the cursor, or over the selection, while you type | `ctrl+v` |
-| copy the note's path | `y p` |
-| copy `path:line` of the cursor's row | `y r` |
-| copy where the link under the cursor points | `y l`, `ctrl+f k y` |
+| copy the selection, or the cursor's row when nothing is selected | `ctrl+c`, `y y`, `ctrl+l c` |
+| cut the selection, or the cursor's line when nothing is selected, while you type | `ctrl+x`, `ctrl+l x` |
+| paste at the cursor, or over the selection, while you type | `ctrl+v`, `ctrl+l v` |
+| delete the selection, copying nothing, while you type | `delete`, `ctrl+l d` |
 
-A cut and a paste are edits, so they work while you type. In READ, `ctrl+x` and `ctrl+v` change nothing, and say so.
+A cut, a paste and a delete are edits, so they work while you type. In READ, `ctrl+x`, `ctrl+v` and `delete` change
+nothing, and say so; their keys in the which-key panel go into EDIT first.
 
 In vim, `ctrl+v` starts a block selection and `ctrl+x` makes a number less. Here they are paste and cut.
 
@@ -744,7 +826,8 @@ The palette has the editing that has no key. Run from READ, each starts typing a
 ### Text objects
 
 A text object follows `i` (inside) or `a` (around), in visual mode: `v i w`, `v i "`, `v a p`. A count before it takes
-the one around: `v 2 a h`.
+the one around: `v 2 a h`. The select which-key panel has them too, as `ctrl+l i` and `ctrl+l o`
+([Inside and around](#inside-and-around-ctrll-i-ctrll-o)).
 
 | Text object | Key after `i` or `a` |
 | --- | --- |
@@ -797,7 +880,7 @@ While you type, the status chip reads `EDIT`. Keys are text, except these:
 | `ctrl+/` | comment or uncomment the line, or the selected lines |
 | `ctrl+c` / `ctrl+x` | copy / cut the line, when nothing is selected |
 | `ctrl+v` | paste the clipboard; a line copied or cut whole goes in above the cursor's line |
-| `ctrl+l` | select the line; again, the next one too |
+| `ctrl+l` | the select which-key panel: `ctrl+l l` selects the line, again the next one too ([Select](#select-ctrll)) |
 | `cmd+a`, and `ctrl+a` on a PC's keyboard | select everything, the cursor at the end |
 | `alt+o` / `alt+i` | grow the selection by the text's structure / back a step |
 | `ctrl+z` / `ctrl+y` | undo / redo, and go on typing |
@@ -906,10 +989,10 @@ The scratch is a note slipbox keeps for collecting references to hand to an agen
 | `space s s` | open the scratch, floating or on the right as `capture.open_in` says (it updates as agents add) |
 | `space s r` | open the scratch in the window on the right |
 | `space s a` | add the selection with its `path:line-line`, or the cursor's row with its `path:line`, and show it |
-| `space s y` | copy the whole scratch |
-| `space s e` | in the scratch: copy the entry under the cursor |
+| `ctrl+l y s` | copy the whole scratch |
+| `ctrl+l y shift+s` | in the scratch: copy the entry under the cursor |
 | `space s x` | in the scratch: delete the entry under the cursor, with its rule (`u` brings it back) |
-| `space s c` | copy the note's context for an agent: it, what it links to, what links to it |
+| `ctrl+l y a` | copy the note's context for an agent: it, what it links to, what links to it |
 | `space s d` | clear the scratch, after asking |
 
 ## Code cells: `space k`
@@ -937,7 +1020,7 @@ Each button has a key, which acts on the cell at the cursor.
 | `space g d` | undo the change at the cursor, after asking: its lines as staged, one undo step |
 | `space g enter` | preview the change at the cursor, against what's staged |
 | `space g l` | this branch's commits since its base, as `:log` lists them |
-| `space g y` / `space g w` | copy / open the web link to the cursor's line, or the selection's, on GitHub or GitLab |
+| `space g w` | open the web link to the cursor's line, or the selection's, on GitHub or GitLab; `ctrl+l y w` copies |
 | `] c` / `[ c` | the next / previous line changed against what's staged, as the gutter marks them |
 
 The rest of git is the panel's, and the palette's: `:changes`, `:diff`, `:log`, `:worktrees`, `:merge-review`, and

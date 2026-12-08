@@ -2897,7 +2897,7 @@ The same notes, one per tab.
 - a branch's commits since its base: the panel's This branch's commits, a branch's under Branches, :log and space g l;
   a commit's files with their states, a rename's old name, a file's change in the diff window, esc back a step —
   `work/kestrel/README.md` (tui.md A branch's commits (EG-D4); tests 'this branch's commits', ':log')
-- a line's web link: space g y copies, space g w opens (copied over SSH or before a push); GitHub's and GitLab's remote
+- a line's web link: ctrl+l y w copies, space g w opens (copied over SSH or before a push); GitHub's and GitLab's remote
   forms, a selection's range, lines added since mapped, a line not committed or a remote elsewhere said —
   `work/kestrel/README.md`, `work/kestrel/src/sync/retry.ts` (tui.md A line's web link (EG-D18); tests 'web link')
 - signs in the gutter for unsaved edits, ] c, space g enter, space g d; an untracked file all added; staged, none —
@@ -2927,7 +2927,7 @@ The same notes, one per tab.
 - `git.review_go` — Go to the change (review) — `work/kestrel/docs/sync.md` (catalog.ts)
 - an agent's changes to three of kestrel's files reviewed among the working tree's others (`.editorconfig`, the
   untracked `docs/plan.md`): `n` and `p` through them; one kept (staged), one reverted (as staged, saved), one noted for
-  the agent (the scratch, `space s y`); `esc`'s summary; `enter` to a change in its file; a file with unsaved typing
+  the agent (the scratch, `ctrl+l y s`); `esc`'s summary; `enter` to a change in its file; a file with unsaved typing
   skipped — `work/kestrel/README.md`, `work/kestrel/docs/architecture.md`, `work/kestrel/docs/sync.md` (GIT's design.md
   Reviewing a change (GIT-D3); tests 'reviewing a change (GIT-D3)')
 - `git.merge_screen` — Settle the conflicts — `work/kestrel/docs/release-notes/2.3.md` (catalog.ts)

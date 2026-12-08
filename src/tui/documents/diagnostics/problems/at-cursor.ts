@@ -211,6 +211,6 @@ export function scratchProblems(app: App): void {
   }
   app.message(
     "info",
-    `${said(c.problems.length)} added to the scratch${app.scratch.notIndexed()} — space s y copies it`,
+    `${said(c.problems.length)} added to the scratch${app.scratch.notIndexed()} — ${app.scratch.copyKey()} copies it`,
   );
 }

@@ -66,7 +66,7 @@ Git's keys are a group: press `space g` and the which-key popup lists them.
 | `space g s` / `space g u` | Stages the change at the cursor (off a change, the file) / unstages the file |
 | `space g d` / `space g enter` | Undoes the change at the cursor, after asking / previews it |
 | `space g l` | This branch's commits since its base ([Commits on a branch](#commits-on-a-branch)) |
-| `space g y` / `space g w` | Copies / opens the cursor's line's web link ([A line's web link](#a-lines-web-link)) |
+| `ctrl+l y w` / `space g w` | Copies / opens the cursor's line's web link ([A line's web link](#a-lines-web-link)) |
 | `] c` / `[ c` | Goes to the next / previous changed line in this file |
 
 The rest are the panel's own keys, its buttons, and commands in the palette (`:`): `:changes`, `:diff`, `:log`,
@@ -336,7 +336,7 @@ wide. Above the diff are the file, where the change is (`line 12 · change 2 of 
 | `esc` | Ends the review |
 
 After `y`, `x` or `c`, the review moves on to the next change you haven't dealt with. When none is left, or when you
-press `esc`, a message says what you kept, reverted and noted. When you noted something, it names `space s y`, which
+press `esc`, a message says what you kept, reverted and noted. When you noted something, it names `ctrl+l y s`, which
 copies the scratch for the agent ([The scratch](scratch-and-context.md#the-scratch)).
 
 A revert is one step of the file's undo: open the file and press `u` to bring the change back. slipbox doesn't revert a
@@ -606,7 +606,7 @@ step each time: to the files, then the commits.
 
 ## A line's web link
 
-`space g y` copies the web link to the cursor's line on the forge the repository's remote is on: GitHub, or GitLab. A
+`ctrl+l y w` copies the web link to the cursor's line on the forge the repository's remote is on: GitHub, or GitLab. A
 selection gives its lines, as a range. `space g w` opens the link in your browser instead. Over SSH, the browser would
 open on the wrong machine, so slipbox copies the link and says so.
 

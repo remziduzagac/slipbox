@@ -134,8 +134,8 @@ The review goes through the uncommitted changes one at a time. They're in the ag
 
    After `y`, `x` or `c`, the next change you haven't dealt with comes up.
 4. When none is left, a message says what you did:
-   `review: 2 kept (staged), 1 note for the agent in the scratch — space s y copies it`.
-5. Press `space s y` and paste the scratch into the agent's prompt. The agent gets each change you sent back, where it
+   `review: 2 kept (staged), 1 note for the agent in the scratch — C-l y s copies it`.
+5. Press `ctrl+l y s` and paste the scratch into the agent's prompt. The agent gets each change you sent back, where it
    is, and what you said about it ([Working with agents](agents.md#hand-the-agent-references-the-scratch)).
 
 The review commits nothing. What you kept is staged, so a commit takes exactly that: press `i` in the git panel, type

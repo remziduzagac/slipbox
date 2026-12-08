@@ -46,15 +46,15 @@ describe("review cycle 2 (TUI editing)", () => {
     await h.keys("ctrl+z");
     expect(v.buf.source).toBe("one\n");
   });
-  test("ctrl+l, and an escape that typing goes on after, close typing's undo step (KEY-D26)", async () => {
-    // ctrl+l selects the line, moving the cursor: what's typed over it is a step of its own.
+  test("ctrl+l l, and an escape that typing goes on after, close typing's undo step (KEY-D26)", async () => {
+    // ctrl+l l selects the line, moving the cursor: what's typed over it is a step of its own.
     const { h, v } = await src("one\ntwo\n");
-    await h.keys("i", "x", "ctrl+l", "y");
+    await h.keys("i", "x", "ctrl+l", "l", "escape", "y");
     expect(v.buf.source).toBe("ytwo\n");
     await h.keys("ctrl+z");
     expect(v.buf.source).toBe("xone\ntwo\n");
     // escape lets the selection go, typing on: what's typed after it is a step of its own.
-    await h.keys("escape", "escape", "g", "g", "shift+a", "a", "ctrl+l", "escape", "b");
+    await h.keys("escape", "escape", "g", "g", "shift+a", "a", "ctrl+l", "l", "escape", "escape", "b");
     expect(v.insert).toBe(true);
     await h.keys("ctrl+z");
     expect(v.buf.source).toBe("xonea\ntwo\n");

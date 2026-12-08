@@ -26,6 +26,8 @@ export interface PanelRow {
   edits?: boolean;
   /** Its direct keys: the same command bound to them in the normal keymap. They work inside the panel too (PNL-D3). */
   also?: string[];
+  /** Its name in the popup where its command's title doesn't say it: `ctrl+l i w`, "a word". */
+  label?: string;
 }
 
 /** A which-key panel: a which-key popup that stays open as a mode (PNL-D3). */
@@ -48,6 +50,12 @@ export interface PanelDef {
   /** A paste while it's open (PNL-D18): `"paste"` pastes as its `v` does, then leaves; without, it's ignored with the
    *  panel's line. */
   paste?: "paste";
+  /** The entry its own chord runs inside it: `ctrl+l` again selects the next row, as `ctrl+l l` (PNL-D9). */
+  again?: string;
+  /** Every move extends the selection from its anchor, `shift` + a move too (SELECT, PNL-D9). */
+  extends?: boolean;
+  /** Its editing entries opened from READ carry the selection into EDIT first, then act (SELECT, PNL-D21). */
+  carries?: boolean;
   rows: PanelRow[];
 }
 
@@ -179,7 +187,28 @@ export const FIND_PANEL: PanelDef = {
   ],
 };
 
-/** `ctrl+l`, SELECT (PNL-D9): a paste while it's open pastes as `v` does (PNL-D18). Its rows come with PNL-T3. */
+/** What `ctrl+l i` and `ctrl+l o` select (PNL-D9): visual mode's text objects by their letter or mark, and their names. */
+const OBJECTS: [string, string][] = [
+  ["w", "a word"],
+  ['"', "double quotes"],
+  ["'", "single quotes"],
+  ["`", "backticks"],
+  ["(", "parentheses"],
+  ["[", "square brackets"],
+  ["{", "braces"],
+  ["<", "angle brackets"],
+  ["p", "a paragraph"],
+  ["h", "a section"],
+  ["l", "a list item"],
+  ["k", "a link"],
+  ["o", "a block"],
+  ["f", "a function"],
+  ["c", "a class"],
+  ["a", "an argument"],
+];
+
+/** `ctrl+l`, SELECT (PNL-D9): design.md § `ctrl+l`'s tree but `m`, several cursors (PNL-T3). Moves extend the selection;
+ *  a paste while it's open pastes as `v` does (PNL-D18). */
 export const SELECT_PANEL: PanelDef = {
   id: "select",
   name: "SELECT",
@@ -188,7 +217,56 @@ export const SELECT_PANEL: PanelDef = {
   role: "panel_select",
   anywhere: ["l", "g", "c", "x", "v", "d"],
   paste: "paste",
-  rows: [],
+  again: "l",
+  extends: true,
+  carries: true,
+  rows: [
+    { path: "l", run: "visual.select_line", count: "repeat" },
+    { path: "a", run: "edit.select_all", also: ["cmd+a"] },
+    { path: "g", run: "visual.grow", count: "repeat", also: ["alt+o"] },
+    { path: "shift+g", run: "visual.shrink", count: "repeat", also: ["alt+i"] },
+    { path: "s", run: "visual.swap" },
+    { path: "c", run: "copy.selection", leaves: true, also: ["ctrl+c"] },
+    { path: "x", run: "edit.cut", leaves: true, edits: true, also: ["ctrl+x"] },
+    { path: "v", run: "edit.paste", leaves: true, edits: true, also: ["ctrl+v"] },
+    { path: "d", run: "edit.delete", leaves: true, edits: true, also: ["delete"] },
+    // Back to the top after the pick (PNL-D4): `ctrl+l i w c` selects the word, then copies it.
+    { path: "i", group: "inside" },
+    ...OBJECTS.map(
+      ([ch, label]): PanelRow => ({ path: `i ${ch}`, run: `select.inside ${ch}`, count: "number", label }),
+    ),
+    { path: "o", group: "around" },
+    ...OBJECTS.map(
+      ([ch, label]): PanelRow => ({ path: `o ${ch}`, run: `select.around ${ch}`, count: "number", label }),
+    ),
+    // Each copy leaves (PNL-D3); `y m`, as Markdown, isn't in slipbox yet.
+    { path: "y", group: "copy" },
+    { path: "y p", run: "copy.path", leaves: true },
+    { path: "y r", run: "copy.ref", leaves: true },
+    { path: "y k", run: "copy.link", leaves: true },
+    { path: "y e", run: "problem.copy", leaves: true },
+    { path: "y w", run: "git.web_copy", leaves: true },
+    { path: "y c", run: "cell.copy", leaves: true },
+    { path: "y v", group: "picture" },
+    { path: "y v p", run: "picture.copy_path", leaves: true },
+    { path: "y v c", run: "picture.copy_caption", leaves: true },
+    { path: "y v i", run: "picture.copy_image", leaves: true },
+    { path: "y s", run: "scratch.copy", leaves: true },
+    { path: "y shift+s", run: "scratch.copy_entry", leaves: true },
+    { path: "y a", run: "context.copy", leaves: true },
+    { path: "y n", run: "app.release_notes", leaves: true },
+    // Changing the selected text, open after each (PNL-D16): KEY-D10's palette commands.
+    { path: "t", group: "transform", stays: true },
+    { path: "t j", run: "edit.join", edits: true, count: "repeat" },
+    { path: "t u", run: "edit.toggle_case", edits: true },
+    { path: "t w", run: "edit.reflow", edits: true },
+    { path: "t shift+w", run: "edit.unwrap", edits: true },
+    { path: "t b", run: "edit.surround_change", edits: true },
+    { path: "t shift+b", run: "edit.surround_delete", edits: true },
+    { path: "t alt+up", run: "edit.move_line_up", edits: true, count: "repeat" },
+    { path: "t alt+down", run: "edit.move_line_down", edits: true, count: "repeat" },
+    { path: "t !", run: "shell.filter", edits: true },
+  ],
 };
 
 /** `ctrl+k`, CONTENT (PNL-D10): no subgroup reuses `k`, `t`, `r` or `f`, one you pick from included. Its rows come

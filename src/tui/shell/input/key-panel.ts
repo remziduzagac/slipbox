@@ -3,19 +3,34 @@
 // open, after a key awaited as a character and the jump labels; its trees are data
 // (src/core/application/commands/panels.ts), the user's remapping merged in by Settings.
 
-import { type PanelDef, type PanelRow, PANELS, rowAt, TEST_PANEL } from "../../../core/application/commands/panels.ts";
+import {
+  FIND_PANEL,
+  type PanelDef,
+  type PanelRow,
+  PANELS,
+  rowAt,
+  SELECT_PANEL,
+  TEST_PANEL,
+} from "../../../core/application/commands/panels.ts";
+import { canonKey } from "../../../core/application/commands/registry.ts";
 import type { App } from "../../app/runtime/app.ts";
 import { afterPaste } from "../../documents/editing/completion.ts";
 import { carrySelection } from "../../documents/editing/carry.ts";
+import { editable } from "../../documents/editing/editable.ts";
 import {
   cannotEdit,
   deleteTypedSelection,
   editingFor,
+  insertKey,
   insertText,
+  offsetAtPos,
   offsetOf,
+  selectTyped,
   startInsert,
   stopInsert,
+  typingOwns,
 } from "../../documents/editing/editing.ts";
+import { keyChar } from "./keys/decoding.ts";
 
 /** Floating windows that only show something: a panel closes one and acts on the note beneath (PNL-D7). */
 const READ_ONLY_POPUPS = new Set(["hover", "problem", "peek"]);
@@ -31,6 +46,16 @@ export interface PanelEntry {
 
 /** The parent path of a row's: `g` for `g h`, `""` for `g`. */
 const parentOf = (path: string) => path.split(" ").slice(0, -1).join(" ");
+
+/** A shifted mark as the character it types (`shift+9` is `(`), as the trees name it; any other key as it is. */
+const asTyped = (key: string) => {
+  const ch = /^shift\+[^a-z]$/.test(key) ? keyChar(key) : null;
+  return ch && ch.length === 1 ? ch : key;
+};
+
+/** The word moves a Mac's terminal sends for option+← / option+→ (meta-b, meta-f): selecting, it sends them as
+ *  alt+shift+arrows, which select by words. */
+const EXTEND_AS: Record<string, string> = { "alt+b": "alt+shift+left", "alt+f": "alt+shift+right" };
 
 export class KeyPanel {
   constructor(private readonly app: App) {}
@@ -71,13 +96,15 @@ export class KeyPanel {
     return !!this.def && !this.under;
   }
 
-  /** Opens a panel, or switches to it from the one open, keeping the cursors and the selection (PNL-D5). */
+  /** Opens a panel, or switches to it from the one open, keeping the cursors and the selection (PNL-D5): from FIND to
+   *  SELECT, the match you're on is the selection. */
   open(def: PanelDef): void {
-    const switching = !!this.def;
+    const was = this.def;
     Object.assign(this, { def, level: [], count: "", shown: true, under: null });
     this.app.vim.count = "";
     this.window();
-    if (!switching) this.from = this.app.view?.insert ? "edit" : "read";
+    if (!was) this.from = this.app.view?.insert ? "edit" : "read";
+    if (was === FIND_PANEL && def === SELECT_PANEL) this.takeMatch();
   }
 
   /** The test panel's chord (`f9`), only while `SLIPBOX_TEST_PANEL` is set: the terminal check's way in, no user's. */
@@ -114,13 +141,18 @@ export class KeyPanel {
       this.window();
       return void (await this.app.run(key === "ctrl+z" ? "edit.undo" : "edit.redo"));
     }
-    const row = this.find(key) ?? this.rows(def).find((r) => r.run && r.also?.includes(key));
+    const row = this.find(asTyped(key)) ?? this.direct(key);
     if (row?.group) {
       this.level = row.path.split(" ");
       this.shown = true;
       return;
     }
     if (row) return this.run(row);
+    if (key === def.chord && def.again) {
+      const again = rowAt(this.rows(def), def.again);
+      if (again) return this.run(again);
+    }
+    if (def.extends && (await this.extend(key))) return;
     const other = this.panels.find((p) => p.chord === key);
     if (other) return this.open(other);
     this.count = "";
@@ -171,7 +203,13 @@ export class KeyPanel {
         const key = r.path.split(" ").at(-1)!;
         if (r.group) return { key, label: `+${r.group}`, desc: "", group: true, spec: null };
         const cmd = this.app.registry.get(r.run!.split(" ")[0]!);
-        return { key, label: cmd?.title ?? r.run!, desc: cmd?.description ?? "", group: false, spec: r.run! };
+        return {
+          key,
+          label: r.label ?? cmd?.title ?? r.run!,
+          desc: cmd?.description ?? "",
+          group: false,
+          spec: r.run!,
+        };
       });
   }
 
@@ -190,6 +228,58 @@ export class KeyPanel {
   /** A command's keys in the panels (help, `?`): the chord and the entry's path, `ctrl+f g h`. */
   keysFor(command: string): string[] {
     return this.panels.flatMap((p) => this.rows(p).flatMap((r) => (r.run === command ? [`${p.chord} ${r.path}`] : [])));
+  }
+
+  /** An entry by its direct key (PNL-D3): one of its "also" keys; else a chord the keymap binds to its command, the
+   *  keyboard's own among them (`ctrl+a` selecting all with a PC's, PNL-D9). */
+  private direct(key: string): PanelRow | undefined {
+    const rows = this.rows(this.def!);
+    const also = rows.find((r) => r.run && r.also?.includes(key));
+    if (also || !/(^|\+)(ctrl|alt|cmd)\+/.test(key)) return also;
+    const spec = this.app.keymap.lookup(key);
+    return spec ? rows.find((r) => r.run === spec) : undefined;
+  }
+
+  /**
+   * A move in SELECT (PNL-D9): it extends the selection from its anchor, at the cursor; `shift` + a move as well. The
+   * key's `shift` form is run as the mode runs it: typing's own while typing, else the keymap's `cursor.… extend`. False
+   * for a key that isn't a move that selects.
+   */
+  private async extend(key: string): Promise<boolean> {
+    const app = this.app;
+    const v = app.region === "content" ? app.view : null;
+    if (!v) return false;
+    const shifted = EXTEND_AS[key] ?? (/(^|\+)shift\+/.test(key) ? key : canonKey(`shift+${key}`));
+    const spec = app.keymap.lookup(shifted);
+    if (!spec?.startsWith("cursor.") || !spec.endsWith(" extend")) return false;
+    // A count before a move repeats it, as an entry's (PNL-D5): `ctrl+l 3 down` selects three rows on.
+    const times = Math.min(Number(this.count) || 1, 10000);
+    this.count = "";
+    this.shown = false;
+    for (let i = 0; i < times; i++)
+      if (v.insert && typingOwns(shifted, app.settings.keyboard)) await insertKey(app, v, shifted);
+      else await app.run(spec);
+    return true;
+  }
+
+  /** From FIND to SELECT (PNL-D5): the match the cursor is on selected, as the view and mode select it. */
+  private takeMatch(): void {
+    const app = this.app;
+    const v = app.view;
+    const f = v?.find;
+    const m = f && !f.pending ? f.matches[f.current] : undefined;
+    if (!v || !m || v.cur.row !== m.row || v.cur.col < m.col || v.cur.col >= m.col + Math.max(1, m.len)) return;
+    const end = { row: m.row, col: m.col + Math.max(1, m.len) - 1 };
+    if (v.insert)
+      return selectTyped(
+        app,
+        v,
+        offsetAtPos(app, v, { row: m.row, col: m.col }),
+        offsetAtPos(app, v, { ...end, col: end.col + 1 }),
+      );
+    app.views.select(v, { row: m.row, col: m.col }, false);
+    app.moveCursor(v, end, { extend: true });
+    if (editable(v)) v.visual = "char";
   }
 
   /** An entry at the level you're in, then at each level above it (PNL-D4). */
@@ -223,6 +313,10 @@ export class KeyPanel {
     this.window();
     const why = row.edits && app.view ? cannotEdit(app.view) : null;
     if (why) return app.message("warn", why);
+    // From READ, SELECT's editing entries carry the selection into EDIT first, then act (PNL-D21).
+    const v = app.view;
+    if (row.edits && this.def?.carries && v && !v.insert && (carrySelection(app, v) === false || !editingFor(app, v)))
+      return;
     // A list that waits for a read (the notes, off the screen's thread) opens when it's done: the panel waits for it,
     // so it leaves as for one opened at once; `esc` meanwhile gives the read up and keeps it.
     const settled = async () => app.reads.busy && (await app.reads.settled());

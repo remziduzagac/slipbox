@@ -266,7 +266,8 @@ ctrl+l  select
 
 - **Entering** selects nothing new: the anchor is where the cursor is, or the selection you had carries on. Grow, `i`
   and `m n` then start from the cursor, not from a whole row.
-- **Moves extend.** Every move extends from the anchor, at every cursor; `shift` + a move still works.
+- **Moves extend.** Every move extends from the anchor, at every cursor; `shift` + a move still works. A move is a key
+  whose `shift` form extends; `alt+b` / `alt+f` extend by word; a count before one repeats it (PNL-D30).
 - **Typing over the selection:** `escape` first, since the panel ignores letters. The selection stays after that first
   `escape`; a second drops it. Typing after leaving the panel types when it was opened from EDIT; from READ, `i` goes
   into EDIT first (PNL-D18). The everyday examples below that type start from EDIT.
@@ -277,7 +278,8 @@ ctrl+l  select
 - **A one-key mark** that `t b` or `t shift+b` asks for is read before the panel's keys, and `t` stays open after it: a
   one-key mark isn't a prompt, which would close the panel (PNL-D18).
 - **From find:** in the find box, `ctrl+l` puts a cursor on every match and closes the box, so typing replaces them
-  all. From the `ctrl+f` panel, `ctrl+l` takes the match you're on, and `m n` / `m f` follow the search.
+  all; it's built with several cursors (PNL-D31). From the `ctrl+f` panel, `ctrl+l` takes the match you're on, and
+  `m n` / `m f` follow the search.
 - **Everyday use:** `ctrl+l l l l x` cuts three rows; `ctrl+l i p c` copies a paragraph; `ctrl+l g g g c` grows the
   selection three times, then copies; `ctrl+l i p t w` reflows a paragraph; `ctrl+l y r` copies path:line; `ctrl+l a v`
   replaces the note with the clipboard; `ctrl+l m n n n`, `escape`, then typing changes three matches;

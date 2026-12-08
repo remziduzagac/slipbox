@@ -756,9 +756,9 @@ const REVIEW: Check[] = [
       await said(
         s,
         "review kept reverted",
-        "review: 1 kept (staged), 1 reverted, 1 note for the agent in the scratch — space s y copies it",
+        "review: 1 kept (staged), 1 reverted, 1 note for the agent in the scratch — C-l y s copies it",
       );
-      await leader(s, "s", "y");
+      await s.keys("ctrl+l", "y", "s");
       await s.until(
         () =>
           /\*\*At:\*\* `camp\.md:1`/.test(s.clipboard()) && s.clipboard().includes("**Note:** ask why it starts late"),
@@ -1064,7 +1064,7 @@ const MERGE: Check[] = [
       s.expect(s.read(`${TRAIL}/ridge.md`).includes("<<<<<<< HEAD"), "nothing written yet");
       // The lens it opened types (KEY-D17): READ first, for the leader's keys.
       await s.keys("escape");
-      await leader(s, "s", "y");
+      await s.keys("ctrl+l", "y", "s");
       await s.until(
         () =>
           s.clipboard().includes("**Note:** keep both, gate first") &&

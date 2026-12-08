@@ -79,7 +79,6 @@ function testOwns(kb: "mac" | "pc"): void {
     "ctrl+shift+right",
     "alt+shift+up",
     "alt+pagedown",
-    "ctrl+l",
     "ctrl+d",
     "alt+delete",
     "ctrl+enter",
@@ -92,6 +91,7 @@ function testOwns(kb: "mac" | "pc"): void {
   ])
     expect([kb, k, typingOwns(k, kb)]).toEqual([kb, k, true]);
   for (const k of [
+    "ctrl+l",
     "ctrl+w",
     "ctrl+t",
     "ctrl+p",
@@ -210,22 +210,22 @@ for (const mode of ["source", "lens"] as const) {
       expect([a.v.cur, a.v.source, a.v.live, a.src()]).toEqual([b.v.cur, b.v.source, b.v.live, b.src()]);
     });
 
-    test("ctrl+l selects the line, its break too; again, the next line too", async () => {
+    test("ctrl+l l selects the line, its break too; again, the next line too", async () => {
       const { h, to, selected } = await typing(mode);
       to("para line one");
-      await h.keys("ctrl+l");
+      await h.keys("ctrl+l", "l");
       expect(selected()).toBe("first para line one\n");
-      await h.keys("ctrl+l");
+      await h.keys("l");
       expect(selected()).toBe("first para line one\nfirst para line two\n");
     });
 
-    test("ctrl+l on a selection ending at a line's start takes the lines it covers, not the one it ends at", async () => {
+    test("ctrl+l l on a selection ending at a line's start takes the lines it covers, not the one it ends at", async () => {
       const { h, v, to, selected, src } = await typing(mode);
       to("line one");
       h.app.views.select(v, { ...v.cur }, false);
       placeAt(h.app, v, src().indexOf("first para line two"), true);
       expect(selected()).toBe("line one\n");
-      await h.keys("ctrl+l");
+      await h.keys("ctrl+l", "l");
       expect(selected()).toBe("first para line one\n");
     });
 

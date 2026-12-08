@@ -62,11 +62,11 @@ describe("the scratch's entries (D268)", () => {
     expect(h.app.floating).toBeNull();
   });
 
-  test("space s e copies the entry under the cursor; space s x deletes it with its rule, u brings it back", async () => {
+  test("ctrl+l y shift+s copies the entry under the cursor; space s x deletes it with its rule, u brings it back", async () => {
     const h = await harness({ open: "notes/alpha.md", width: 120, height: 40 });
     const path = h.app.scratch.location().path;
     await scratchWith(h, ENTRIES, 6);
-    await h.keys("space", "s", "e");
+    await h.keys("ctrl+l", "y", "shift+s");
     expect(h.copied.at(-1)).toBe("**At:** `notes/alpha.md:13`\\\n**Note:** two\n");
     await h.keys("space", "s", "x");
     expect(readFileSync(path, "utf8")).toBe("**At:** `notes/alpha.md:9`\\\n**Note:** one\n\n---\n\nthree\n");
@@ -77,7 +77,7 @@ describe("the scratch's entries (D268)", () => {
     await h.keys("space", "s", "x");
     expect(readFileSync(path, "utf8")).toBe("**At:** `notes/alpha.md:13`\\\n**Note:** two\n\n---\n\nthree\n");
     // Not in the scratch: said, nothing done.
-    await h.keys("q", "space", "s", "e");
+    await h.keys("q", "ctrl+l", "y", "shift+s");
     expect(h.app.messages.at(-1)!.text).toContain("in the scratch");
   });
 

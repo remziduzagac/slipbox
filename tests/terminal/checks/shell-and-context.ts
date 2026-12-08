@@ -1,4 +1,4 @@
-import { CHIP, type Check, leader, MEETING, opened } from "../check.ts";
+import { CHIP, type Check, MEETING, opened } from "../check.ts";
 import { KENJI, typedAtEnd } from "../support/outside-and-code.ts";
 
 export const SHELL_AND_CONTEXT: Check[] = [
@@ -118,13 +118,13 @@ export const SHELL_AND_CONTEXT: Check[] = [
   },
   {
     area: "outside-and-code",
-    name: "context: space s c copies the note, its links and its backlinks for an agent; an unsaved change saved first",
+    name: "context: ctrl+l y a copies the note, its links and its backlinks for an agent; an unsaved change saved first",
     covers: { cases: ["context"], commands: ["context.copy"] },
     options: { open: KENJI },
     run: async (s) => {
       await typedAtEnd(s, "- Back in November.");
       await s.status("• unsaved");
-      await leader(s, "s", "c");
+      await s.keys("ctrl+l", "y", "a");
       await s.message("copied the context of people/kenji-mori.md"); // the box wraps the counts
       await s.file(KENJI, (t) => t.includes("- Back in November."), "the note saved first");
       await s.until(() => s.clipboard().startsWith("# Context: people/kenji-mori.md"), 3000, "the bundle copied");

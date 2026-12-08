@@ -3,10 +3,10 @@
 Settled with the maintainer on 2026-12-06, over the table of every action's keys that KEY started from and the grouping
 of those actions into panels; the three panels' letters in a letter pass the same day; PNL-D17 on 2026-12-02, while the
 keys were chosen; PNL-D18 to PNL-D23 on 2026-12-06, the maintainer's answers to the design's open points, each the
-recommended one; PNL-D24 to PNL-D29 on 2026-12-08, while PNL-T2 was built, each the recommended answer the maintainer's
-standing answer for this build takes. Each says what was chosen and why, and what was offered beside it where that was
-recorded; the design settles what they leave to it. An entry is never rewritten; a dated note goes under it
-(blueprint/README.md § How things are recorded).
+recommended one; PNL-D24 to PNL-D29 on 2026-12-08, while PNL-T2 was built, and PNL-D30 and PNL-D31 the same day, while
+PNL-T3 was built, each the recommended answer the maintainer's standing answer for this build takes. Each says what was
+chosen and why, and what was offered beside it where that was recorded; the design settles what they leave to it. An
+entry is never rewritten; a dated note goes under it (blueprint/README.md § How things are recorded).
 
 ## PNL-D1: This workstream: three panels, the rules every panel follows, READ without vim keys (2026-12-06)
 
@@ -392,4 +392,38 @@ opened by another chord counts: `ctrl+p`'s is `ctrl+f o`, `ctrl+w f`'s `ctrl+f k
 free, and none takes `ctrl+f`.
 
 **Not chosen:** keeping those `space` chords beside the panel, which PNL-D19 decided against.
+
+## PNL-D30: PNL-T3's smaller choices (2026-12-08)
+
+**Decision:**
+
+- Inside a panel, an entry's direct key is its `also` key, or a `ctrl`, `alt` or `cmd` key your keymap binds to the
+  entry's command: `ctrl+a` selects everything in SELECT on a PC's keyboard, and so does a key of your own.
+- In SELECT, a move is a key whose `shift` form the keymap binds to a cursor move that extends: the arrows, `home` and
+  `end`, the page keys, `alt` with an arrow, `ctrl` with an arrow or `home` / `end`. `alt+b` and `alt+f` extend by
+  word, as `alt+shift+left` / `right`. Moves with no extending form (half a page, `ctrl+d`) aren't moves there. A count
+  before a move repeats it, as an entry's.
+- `delete` and `alt+i` are bound while you read too, to `edit.delete` and `visual.shrink`; `delete` in READ says READ
+  types nothing, as `ctrl+x` does.
+- `ctrl+l t j` takes a count; `ctrl+l t alt+up` / `alt+down` too.
+- Typing no longer owns `ctrl+l`: selecting the line while you type is `ctrl+l l`, as in READ.
+- The popup names each text object under `ctrl+l i` and `ctrl+l o` ("a word", "parentheses"), a row's own label, since
+  their command's title is the same for all of them.
+- `space k y` stays until PNL-T5, with the `space k` group; `ctrl+l y c` copies the cell meanwhile too.
+- A message naming the scratch's copy (a review's end, the problems or a conflict sent to the scratch) names the key
+  that copies it, as configured (`C-l y s`), as PNL-D28 has it for the others.
+
+**Why:** Each was the recommended answer while the task was built.
+
+**Not chosen:** a count before a move moving once; the text objects listed under their command's one title.
+
+## PNL-D31: The find box's `ctrl+l` comes with several cursors (2026-12-08)
+
+**Decision:** In the find box, `ctrl+l` putting a cursor on every match and closing the box is built with several
+cursors (PNL-T4), not with SELECT (PNL-T3). Until then, the find box keeps its keys, and `ctrl+l` there does what it
+did.
+
+**Why:** A cursor on every match is several cursors; built before them, it would have nothing to put.
+
+**Changes:** PNL-T3's description, which listed it, and PNL-T4's, which takes it.
 

@@ -65,6 +65,7 @@ import { START } from "./start.ts";
 import { STATUS_LINE } from "./status-line.ts";
 import { LINKED } from "./symlinks.ts";
 import { SURROUND } from "./surround.ts";
+import { SELECT_CHECKS } from "./select.ts";
 import { SYNTAX_STRUCTURE } from "./syntax-structure.ts";
 import { TERMINAL_INPUT } from "./terminal-input.ts";
 import { TERMINAL_STATE } from "./terminal-state.ts";
@@ -105,6 +106,8 @@ export const CHECK_FILES: Record<string, Check[]> = {
   reflow: REFLOW,
   // Surround (EG-D8): the editing area's, in a file of their own.
   surround: SURROUND,
+  // SELECT, `ctrl+l`'s which-key panel (PNL-T3): the editing area's, in a file of its own.
+  select: SELECT_CHECKS,
   // Typing's keys as a desktop editor's, the read view's the same (KEY-T1): the editing area's, in a file of their own.
   "typing-keys": TYPING_KEYS,
   // The read view's cursor on a character (KEY-D14): `i` and `a` there; the editing area's, in a file of its own.

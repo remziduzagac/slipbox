@@ -39,8 +39,8 @@ saved files. Unsaved TUI changes remain in its buffer until saved.
    a folder with `.slipbox/`. Links resolve and search works within the vault. The home folder is a vault too, home,
    and everything outside home and every vault is Elsewhere, with no index. A link into another vault opens a peek;
    `o` goes there ([Working across folders and vaults](https://remziduzagac.github.io/slipbox/docs/guides/vaults/)).
-7. **Working with an agent.** The scratch collects places to hand to an agent (`space s a` adds one, `space s y`
-   copies the scratch). `space s c` copies a note with what it links to and what links to it.
+7. **Working with an agent.** The scratch collects places to hand to an agent (`space s a` adds one, `ctrl+l y s`
+   copies the scratch). `ctrl+l y a` copies a note with what it links to and what links to it.
 8. **Trust.** A folder's own tools, scripts and hooks run only once the person trusts that vault.
 
 The full list of terms is the [Glossary](https://remziduzagac.github.io/slipbox/docs/manual/concepts/) page.

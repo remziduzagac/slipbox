@@ -163,6 +163,12 @@ export const WINDOW_SPECS: CommandSpec[] = [
     desc: "The find-and-go panel: finding, going, reading, history, links, files and folders, a key each; open until esc",
   },
   {
+    id: "panel.select",
+    title: "Select",
+    cli: I,
+    desc: "The select panel: every move extends the selection; rows, all, text objects; copy, cut, paste; copies; changes",
+  },
+  {
     id: "find.replace",
     title: "Find and replace",
     cli: "slipbox replace <note> <old> <new>",
