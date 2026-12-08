@@ -236,7 +236,9 @@ export const TEXT_FILES: Check[] = [
       await moveTo(s, ["ctrl+left"], (_, c) => c === 1, "ctrl+left again");
       await s.keys("ctrl+l", "i", "w", "c", "escape");
       await s.until(() => s.clipboard() === "千本鳥居は", 3000, "ctrl+l i w c copying the run");
-      // Typing, the run selected a character at a time and typed over.
+      // Typing, the run selected a character at a time and typed over, from its start: SELECT's c left the cursor at the
+      // run's end, as ctrl+c does (Visual mode's y went back to its start).
+      await moveTo(s, ["ctrl+left"], (_, c) => c === 1, "ctrl+left back to the run's start");
       await s.keys("i", ..."千本鳥居は".split("").map(() => "shift+right"));
       await s.type("鳥居の道");
       await s.keys("escape", "ctrl+s");

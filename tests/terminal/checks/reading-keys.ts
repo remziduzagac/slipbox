@@ -20,14 +20,7 @@ export const READING_KEYS: Check[] = [
     name: "read view: ctrl+f 3 space j and ctrl+f 4 l; ctrl+\\, ctrl+shift+\\ to the matching bracket; alt+o and alt+i; ctrl+l i ( by the text",
     covers: {
       cases: ["cursor", "selection"],
-      commands: [
-        "cursor.down",
-        "cursor.top",
-        "cursor.goto_line",
-        "cursor.match_bracket",
-        "visual.grow",
-        "visual.shrink",
-      ],
+      commands: ["cursor.down", "cursor.goto_line", "cursor.match_bracket", "visual.grow", "visual.shrink"],
     },
     options: { open: HANDBOOK },
     run: async (s) => {
@@ -123,8 +116,9 @@ export const READING_KEYS: Check[] = [
       await s.status(/^ RENDER [│|] READ .* selected /);
       await moveTo(s, ["ctrl+l", "s", "escape"], (_, c) => c === c0, "SELECT's s to the selection's other end");
       await s.keys("ctrl+c");
-      await s.message(/copied 3 characters/);
-      await s.until(() => [...s.clipboard()].length === 3, 3000, "shift+right ×3, ctrl+c to copy three characters");
+      // Four: READ's cursor is a character's cell, and the selection takes it in, as Visual mode's did.
+      await s.message(/copied 4 characters/);
+      await s.until(() => [...s.clipboard()].length === 4, 3000, "shift+right ×3, ctrl+c to copy four characters");
       await s.status(/ selected /); // kept
       await s.keys("escape");
       await s.until(() => !/ selected /.test(s.statusLine()), 3000, "escape lets it go");

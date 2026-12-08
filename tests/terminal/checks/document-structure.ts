@@ -31,7 +31,7 @@ export const DOCUMENT_STRUCTURE: Check[] = [
 
   {
     area: "reading",
-    name: "document types: ctrl+f d lists them with their notes; :type adr the ADRs in order, each its status; ] t and [ t step through them",
+    name: "document types: ctrl+f d lists them with their notes; :type adr the ADRs in order, each its status; ctrl+f g t and g shift+t step through them",
     covers: { cases: ["notes"], commands: ["type.list", "type.next", "type.prev"] },
     options: { home: true, startAt: "home/work/kestrel/docs/adr/0002-route-engine-in-rust.md" },
     run: async (s) => {
@@ -55,14 +55,17 @@ export const DOCUMENT_STRUCTURE: Check[] = [
       await s.see(/1 +ADR 1: Offline-first sync with an op log +accepted · docs\/adr\/0001-offline-first-sync\.md/);
       await s.see(/4 +ADR 4: A retry budget for the sync queue +proposed · docs\/adr\/0004-retry-budget\.md/);
       await s.keys("escape");
-      await s.keys("ctrl+f", "g", "t", "escape");
+      // FIND's g stays open, t and shift+t again for each step; each file waited for before the next key, as esc gives
+      // up an open still under way.
+      await s.keys("ctrl+f", "g", "t");
       await opened(s, "docs/adr/0003-sharing-links.md");
-      await s.keys("ctrl+f", "g", "t", "escape");
+      await s.keys("t");
       await opened(s, "docs/adr/0004-retry-budget.md");
-      await s.keys("ctrl+f", "g", "shift+t", "escape");
-      await s.keys("ctrl+f", "g", "shift+t", "escape");
-      await s.keys("ctrl+f", "g", "shift+t", "escape");
-      await opened(s, "docs/adr/0001-offline-first-sync.md");
+      for (const adr of ["0003-sharing-links", "0002-route-engine-in-rust", "0001-offline-first-sync"]) {
+        await s.keys("shift+t");
+        await opened(s, `docs/adr/${adr}.md`);
+      }
+      await s.keys("escape");
     },
   },
 ];

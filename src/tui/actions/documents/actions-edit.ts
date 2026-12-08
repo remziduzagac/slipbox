@@ -170,7 +170,10 @@ export function revert(a: App, buf: View["buf"]): Promise<void> | void {
   return a.reads.reload(buf, (there) => {
     if (!there) return a.message("warn", `${buf.key} is gone from disk`);
     for (const w of a.allViews()) if (w.buf === buf) w.layoutKey = "";
-    a.message("info", `${a.displayName(buf)} reloaded from disk — u brings your changes back`);
+    a.message(
+      "info",
+      `${a.displayName(buf)} reloaded from disk — ${a.input.keyFor("edit.undo", "undo")} brings your changes back`,
+    );
   });
 }
 

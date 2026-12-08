@@ -292,7 +292,11 @@ export async function reviewKeep(app: App): Promise<void> {
   if (!cur) return;
   const { r, it } = cur;
   if (it.state === "kept") return app.message("info", "kept already: staged");
-  if (it.state === "reverted") return app.message("info", "reverted already — u in the file brings it back");
+  if (it.state === "reverted")
+    return app.message(
+      "info",
+      `reverted already — ${app.input.keyFor("edit.undo", "undo")} in the file brings it back`,
+    );
   const c = app.git.checkout!;
   let why: string | null;
   if (it.kind === "changed") {
@@ -329,7 +333,11 @@ export async function reviewRevert(app: App): Promise<void> {
   const cur = current(app, "x", "reverts a change");
   if (!cur) return;
   const { r, it } = cur;
-  if (it.state === "reverted") return app.message("info", "reverted already — u in the file brings it back");
+  if (it.state === "reverted")
+    return app.message(
+      "info",
+      `reverted already — ${app.input.keyFor("edit.undo", "undo")} in the file brings it back`,
+    );
   if (it.state === "kept") return app.message("info", "kept already: staged — u in source control unstages it");
   if (it.rel === null) return app.message("warn", `${it.path} is outside this vault: slipbox writes only inside it`);
   const open = [...app.buffers.values()].find((b) => b.abs === it.abs);
@@ -372,7 +380,12 @@ export async function reviewRevert(app: App): Promise<void> {
   for (const v of app.allViews()) if (v.buf === buf) v.layoutKey = "";
   moveOthers(r, it, ch, "reverted", linesOf(buf.source));
   if (!app.saving.save(buf, true)) return app.message("warn", `${it.path}: reverted, but not saved — :w saves it`);
-  reverted(app, r, it, `reverted a change of ${it.path}, saved — u in the file brings it back`);
+  reverted(
+    app,
+    r,
+    it,
+    `reverted a change of ${it.path}, saved — ${app.input.keyFor("edit.undo", "undo")} in the file brings it back`,
+  );
 }
 
 function reverted(app: App, r: Review, it: Item, said: string): void {

@@ -1,6 +1,6 @@
 import { type Check, follow, goInto, opened, find } from "../check.ts";
 import { type Session, sleep } from "../session.ts";
-import { linkHere, ARCHITECTURE, PEEK_HINT } from "../support/links.ts";
+import { linkHere, ARCHITECTURE, PEEK_HINT, peekLink } from "../support/links.ts";
 
 /** The peek's title, `kestrel › docs/architecture.md`: the column it starts at, -1 while no peek shows it. */
 function peekTitleAt(s: Session, title: string): number {
@@ -89,14 +89,17 @@ export const PEEK: Check[] = [
       await follow(s, ARCHITECTURE);
       await s.see("kestrel › docs/architecture.md", 5000);
       // Its own vault's: the peek moves there; b comes back inside the peek, notes untouched.
-      await follow(s, "sync.md, if you work");
+      // Inside the peek, near its end: "sync.md, if you work" (each link by its target as written, not a backlink's).
+      await peekLink(s, /^sync\.md$/, "up", 59);
+      await s.keys("enter");
       await s.see("kestrel › docs/sync.md", 5000);
       await s.see("b back");
       await s.keys("b");
       await s.see("kestrel › docs/architecture.md", 5000);
       await s.where(/^notes(?: │|$)/);
       // This vault's: the peek closes, the note opens in the tabs, as usual.
-      await follow(s, "sync-rewrite in his");
+      await peekLink(s, /^\.\.\/\.\.\/\.\.\/notes\/projects\/sync-rewrite\.md$/, "up", 53);
+      await s.keys("enter");
       await s.notSee(PEEK_HINT, 5000);
       await opened(s, "projects/sync-rewrite.md");
       await s.where(/^notes(?: │|$)/);
@@ -104,7 +107,8 @@ export const PEEK: Check[] = [
       await s.restart({ startAt: "home/notes/meetings/2026-09-05-feedback-synthesis.md" });
       await follow(s, "the pricing section");
       await s.see("product › prd/route-sharing.md", 5000);
-      await follow(s, "the feature doc");
+      await peekLink(s, /^\.\.\/\.\.\/kestrel\/docs\/features\/route-sharing\.md$/, "up", 99); // "the feature doc"
+      await s.keys("enter");
       await s.see("kestrel › docs/features/route-sharing.md", 5000);
       await s.where(/^notes(?: │|$)/);
       await s.keys("b");

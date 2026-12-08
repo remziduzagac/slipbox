@@ -12,7 +12,7 @@ export const HELP: Check[] = [
       await s.keys("?");
       await s.see("Keys — type to filter");
       await s.see("CURSOR");
-      await s.see(/Cursor left\s+h\s+left/);
+      await s.see(/Cursor left\s+left\b/); // h went with READ's vim keys (PNL-T6)
       await s.type("split side");
       await s.see("WINDOWS");
       await s.see(/Split side by side\s+ctrl\+w v/);

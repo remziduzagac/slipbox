@@ -117,8 +117,8 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
     `ctrl+k s a`, `ctrl+k f`.
   - `u` / `shift+u`: `ctrl+z` / `ctrl+y`. `q`: `ctrl+w q`; a floating window closes on `esc`, the scratch on
     `ctrl+w q`.
-  - `shift+i` / `shift+a`: `home`, then `i` / `end`, then `a`. `g i`: `ctrl+f v c`, then `a`. A count: a number in a
-    which-key panel, before its key (`ctrl+f 3 n`).
+  - `shift+i` / `shift+a`: `i`, then `home` / `end`, which go by the whole line while you type. `g i`: `ctrl+f v c`,
+    then `a`. A count: a number in a which-key panel, before its key (`ctrl+f 3 n`).
 
   `[keys]` in your configuration binds any of them back (`j = "cursor.down"`). A binding or an alias of a command gone
   with them (`visual.char`, `cursor.find_char`, `copy.smart`…) says what does its work now, and `[keys.visual]` is no

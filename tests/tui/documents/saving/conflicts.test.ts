@@ -78,7 +78,7 @@ describe("saving and conflicts (step 4)", () => {
     expect(h.app.overlay).toMatchObject({
       kind: "prompt",
       confirm: true,
-      label: "Discard your changes to c.md? It's loaded from disk again: u brings them back.",
+      label: "Discard your changes to c.md? It's loaded from disk again: ctrl+z brings them back.",
     });
     await h.keys("n");
     expect(v.buf.source).toBe("line!\n");

@@ -150,6 +150,21 @@ describe("commands run by your shell (25.7)", () => {
     expect(h.app.messages.at(-1)?.text).toBe("line 9 isn't in the note (it has 3)");
   });
 
+  test("ctrl+l l, down, t !: the two rows' lines through the command, not the line after (carried into EDIT, PNL-D21)", async () => {
+    for (const view of ["render", "source"] as const) {
+      const h = await harness({ root: vault({ "t.md": "# T\n\n- one\n- two\n- three\n" }), open: "t.md" });
+      if (view === "source") await h.keys("ctrl+k", "k");
+      await h.app.run("cursor.goto_line 3");
+      await h.keys("ctrl+l", "l", "down", "t", "!");
+      await h.keys(..."tr a-z A-Z".split("").map((c) => (c === " " ? "space" : c)), "enter");
+      expect(await until(() => h.app.shellJob === null)).toBe(true);
+      expect([view, h.app.view!.buf.source, h.app.messages.at(-1)?.text]).toEqual([
+        view,
+        "# T\n\n- ONE\n- TWO\n- three\n",
+        "2 lines through tr a-z A-Z",
+      ]);
+    }
+  });
   test("from RENDER · READ a filter stays there, its result rendered, u undoing it (KEY-D28); in the lens typing goes on", async () => {
     const root = vault({ "r.md": "# Fruit\n\n- pear\n- apple\n- fig\n" });
     const h = await harness({ root, open: "r.md", width: 120, height: 30, config: (c) => (c.editor.edit_in = "lens") });

@@ -29,54 +29,51 @@ export const WHICH_KEY: Check[] = [
       await s.until(() => s.rowOf("+tabs") >= 0 && s.rowOf("Lens / rendered") < 0, 3000, "backspace up to the groups");
       await s.keys("escape");
       await s.until(() => s.rowOf("+tabs") < 0, 3000, "esc closing the popup");
-      // g, another prefix: nothing until its delay (1.5 s here), then its entries.
-      s.term.key("g");
+      // ctrl+w, another prefix (READ's g and z went with its vim keys, PNL-T6): nothing until its delay (1.5 s here),
+      // then its entries.
+      s.term.key("ctrl+w");
       await sleep(400); // well inside the delay: a popup now would be early
-      s.expect(s.rowOf("g › go") < 0, "g's popup before its delay");
-      await s.see("g › go", 4000);
-      await s.see("Top of note");
+      s.expect(s.rowOf("› window: split") < 0, "ctrl+w's popup before its delay");
+      await s.see("› window: split", 4000);
+      await s.see("Split side by side");
       await s.keys("escape");
-      await s.notSee("g › go");
+      await s.notSee("› window: split");
     },
   },
   {
     area: "navigating",
-    name: "which-key: z, [ and ] list every key under them, each titled with what it holds",
+    name: "which-key: FIND's space, g and v groups list every key under them, each titled with what it holds",
     covers: { cases: ["which-key"] },
     options: { config: "[input]\nwhich_key_delay_ms = 100\n" },
     run: async (s) => {
-      /** The popup's entry for `key`: a row with the key, then its name. */
+      /** The popup's entry for `key`: a row with the key as drawn, then its name. */
       const entry = (key: string, name: string) =>
         new RegExp(`(^|\\s)${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s+(→\\s+)?${name}`);
-      const popup = async (prefix: string, title: string, entries: [string, string][]) => {
-        s.term.key(prefix);
+      // READ's z, [ and ] went with its vim keys (PNL-T6): their work is in FIND's groups, whose popup is the panel's,
+      // titled with the chord, the group's key and its name.
+      const popup = async (group: string, title: RegExp, entries: [string, string][]) => {
+        await s.keys("ctrl+f", group);
         await s.see(title);
         for (const [key, name] of entries) await s.see(entry(key, name));
         await s.keys("escape");
         await s.notSee(title);
       };
-      // The title: the keys, the group's name and its explanation, whose start fits any terminal.
-      await popup("z", "z › scroll: the cursor's line to the middle (z), top (t)", [
-        ["z", "Cursor's line to the middle"],
-        ["t", "Cursor's line to the top"],
-        ["b", "Cursor's line to the bottom"],
-        ["=", "Spelling suggestions"],
-        ["g", "Add the word to your words"],
-        ["a", "Fold or unfold the cell"],
+      await popup("space", /› ␣ › reading|› space › reading/, [
+        ["d", "Half page down"],
+        ["z", "Cursor's line to the middle, top, bottom"],
+        ["S-h", "Top of the screen"],
+        ["S-g", "Bottom of note"],
       ]);
-      await popup("[", "[ › previous: heading ([), link (l), misspelt word (s)", [
-        ["[", "Previous heading"],
-        ["l", "Previous link"],
-        ["s", "Previous misspelt word"],
-        ["c", "Previous change"],
-        ["t", "Previous of this type"],
-      ]);
-      await popup("]", "] › next: heading (]), link (l), misspelt word (s)", [
-        ["]", "Next heading"],
-        ["l", "Next link"],
+      await popup("g", /› g › go to/, [
+        ["h", "Next heading"],
+        ["S-h", "Previous heading"],
+        ["k", "Next link"],
         ["s", "Next misspelt word"],
-        ["c", "Next change"],
         ["t", "Next of this type"],
+      ]);
+      await popup("v", /› v › history/, [
+        ["c", "Older change"],
+        ["S-c", "Newer change"],
       ]);
     },
   },

@@ -155,7 +155,7 @@ describe("git's review, merge screen, pull and rebase (GIT-D3, GIT-D5, GIT-D6)",
         // x: b.md's lines back as staged, saved; u in it brings the change back.
         await h.keys("x");
         expect(readFileSync(join(root, "b.md"), "utf8")).toBe("b one\nb two\n");
-        expect(await said(h, "reverted a change of b.md, saved — u in the file brings it back")).toBe(true);
+        expect(await said(h, "reverted a change of b.md, saved — ctrl+z in the file brings it back")).toBe(true);
         const b = h.app.buffers.get("b.md")!;
         b.undo();
         expect(b.source).toBe("b one\nb TWO\n");

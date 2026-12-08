@@ -273,7 +273,7 @@ describe("a changed note's text read on a disk thread (SD-T6)", () => {
     await until(() => buf.source === "# N, theirs\n", "theirs loaded");
     expect(h.app.overlay).toBeNull();
     expect(buf.dirty).toBe(false);
-    expect(said(h)).toContain("loaded theirs — u brings yours back");
+    expect(said(h)).toContain("loaded theirs — ctrl+z brings yours back");
     expect(held.gaveUp).toBe(0);
   });
 

@@ -177,7 +177,7 @@ select and copy, `ctrl+k` for what's at the cursor. Each stays open while you re
 | `z=` / `zg`, `za` | `ctrl+k s c` / `ctrl+k s a`, `ctrl+k f` |
 | `u` / `U` | `ctrl+z` / `ctrl+y` |
 | `q` | `ctrl+w q` |
-| `I` / `A` | `home`, then `i` / `end`, then `a` |
+| `I` / `A` | `i`, then `home` / `end` |
 | `gi` | `ctrl+f v c`, then `a` |
 
 You can bind any of them back in [`[keys]`](../manual/configuration.md): `j = "cursor.down"` makes `j` move down again.

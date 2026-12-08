@@ -37,8 +37,8 @@ export const GONE_COMMANDS: ReadonlyMap<string, string> = new Map([
   ["copy.smart", "ctrl+c copies the selection, or the row"],
   ["cursor.find_char", "ctrl+f j jumps to a place on the screen; ctrl+f f finds"],
   ["cursor.find_repeat", "ctrl+f n finds the next match, as f3 does"],
-  ["edit.insert_line_start", "home, then i"],
-  ["edit.append_line_end", "end, then a"],
+  ["edit.insert_line_start", "i, then home"],
+  ["edit.append_line_end", "i, then end"],
   ["edit.insert_last", "ctrl+f v c steps back to the last change; then a"],
 ]);
 

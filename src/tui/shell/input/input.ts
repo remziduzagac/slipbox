@@ -227,6 +227,12 @@ export class Input {
     return [...this.app.keymap.keysFor(command), ...this.panel.keysFor(command)];
   }
 
+  /** The key a message names for a command: its first, as configured (`ctrl+z` for undo: READ's `u` went with its vim
+   *  keys, PNL-T6); else `fallback`. */
+  keyFor(command: string, fallback: string): string {
+    return this.keysFor(command)[0] ?? fallback;
+  }
+
   /** which-key entries one level below the pending prefix, across the active keymaps. */
   whichKeyEntries(): { key: string; label: string; desc: string; group: boolean }[] {
     if (this.panel.active && !this.app.pending.length) return mergeSameAction(this.panel.entries());

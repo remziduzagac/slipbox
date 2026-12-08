@@ -71,7 +71,12 @@ async function click(s: Session, x: number, y: number): Promise<void> {
 async function toPicture(s: Session, alt: string): Promise<void> {
   await s.keys("ctrl+f", "f");
   await s.type(alt);
-  await s.keys("enter", "escape", "up", "ctrl+f", "space", "z", "z", "escape");
+  await s.keys("enter", "escape", "up");
+  // The cursor's line to the top, from the palette: `ctrl+f space z` cycles middle, top, bottom from where it last left
+  // this window and line, so twice lands elsewhere the second time.
+  await s.keys("f1");
+  await s.type("Cursor's line to the top");
+  await s.keys("enter");
   await s.settle();
 }
 

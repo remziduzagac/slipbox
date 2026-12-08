@@ -71,10 +71,37 @@ export async function lastMessage(s: Session, needle: string): Promise<string> {
 export const linkHere = (s: Session) => /→ (\S+)/.exec(s.statusLine())?.[1] ?? "";
 
 /**
- * From the top, `ctrl+f g k` from link to link until the one under the cursor is `target` (as the status line names it). Each
- * move is seen on the screen before the link is read: a note's place comes back at a start, the cursor maybe on this
- * very link, and a loaded machine's frame reaches the terminal after slipbox has drawn it — read before it lands, the
- * status line still names the link while the cursor is at the top, and `enter` sent then follows nothing.
+ * Inside a peek, the cursor onto a link (one whose target, as the status line names it, matches `target`), a word at a
+ * time: down from the top (`alt+right`), or up from the end (`alt+left`), for one near it. FIND's `g k` and `f` would
+ * close the peek (PNL-D7), and `] l` and `/` went with READ's vim keys (PNL-T6). Where word moves leave the status
+ * line's place as it was (a table's row), a row at a time until it changes. Up, `from` a line of the note: reached a row
+ * at a time first, past the backlinks listed under it (a dozen words each).
+ */
+export async function peekLink(s: Session, target?: RegExp, way: "down" | "up" = "down", from?: number): Promise<void> {
+  const ok = () => {
+    const l = linkHere(s);
+    return !!l && (!target || target.test(l));
+  };
+  await s.keys(way === "down" ? "ctrl+home" : "ctrl+end");
+  if (way === "up" && from !== undefined) {
+    for (let i = 0; i < 300 && pos(s).line > from; i++) await s.keys("up");
+    await s.keys("end");
+  }
+  const at = () => / L\d+:\d+ /.exec(s.statusLine())?.[0];
+  for (let i = 0, same = 0; i < 400 && !ok(); i++) {
+    const before = at();
+    if (same < 3) await s.keys(way === "down" ? "alt+right" : "alt+left");
+    else await s.keys(...(way === "down" ? ["down", "home"] : ["up", "end"]));
+    same = at() === before ? same + 1 : 0;
+  }
+  await s.until(ok, 1000, `the cursor on a link${target ? ` to ${target}` : ""} in the peek`);
+}
+
+/**
+ * From the top, `ctrl+f g k` from link to link until the one under the cursor is `target` (as the status line names
+ * it). Each move is seen on the screen before the link is read: a note's place comes back at a start, the cursor maybe
+ * on this very link, and a loaded machine's frame reaches the terminal after slipbox has drawn it — read before it
+ * lands, the status line still names the link while the cursor is at the top, and `enter` sent then follows nothing.
  */
 export async function toLink(s: Session, target: string | RegExp): Promise<void> {
   const is = () => (typeof target === "string" ? linkHere(s) === target : target.test(linkHere(s)));

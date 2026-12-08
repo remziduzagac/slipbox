@@ -35,7 +35,7 @@ were new there). Every action with a panel entry is in a tree of design.md, unde
 The inventory's actions that exist only for vim's way of editing have their work done another way. Those READ has today
 are in design.md § READ's keys: the end of a word (`alt+right` with a Mac keyboard), the first non-blank (`home`), a
 move to a character and its repeat (jump to a label, find), inserting where you last did (stepping back to the last
-change), Visual mode (SELECT), inserting at the line's start or end (`home`, then `i`; `end`, then `a`). The editing
+change), Visual mode (SELECT), inserting at the line's start or end (`i`, then `home` or `end`). The editing
 view's are in KEY's design (../typing-keys/design.md § Normal mode's editing keys, and where each goes), going with
 KEY-T7: the operators with a move (select, then act), substituting and replacing a character (select, then type),
 putting (paste), and repeating the last change, which has no counterpart.

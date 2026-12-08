@@ -17,7 +17,6 @@ describe("vaults in the TUI (17.x)", () => {
   let made = 0;
   /** Two vaults the machine knows: `tnotesN` (opened) and `tappN`, whose index links into it.
    *  Names are unique on a machine, so each call numbers its own. */
-  /** Inside a peek, onto its next (or previous) link with the arrows: a panel would close the peek (PNL-D7). */
   async function twoVaults() {
     const n = ++made;
     const { initVault, locateVault: locate } = await import("../../../../src/core/workspace/vaults/vault.ts");

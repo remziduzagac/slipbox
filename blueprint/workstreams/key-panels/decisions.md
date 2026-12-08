@@ -519,13 +519,17 @@ applying a language server's edit to the files that can be changed and skipping 
 - A which-key panel open, waiting for its next key, has your keys as READ's `f` waiting for its character had them: a
   question that git or a helper answers later isn't opened over it (`Overlays.keysGo`), now that READ's prefixes are the
   panels' subgroups.
-- `shift+a` and `g i` become `end`, then `a`, and `ctrl+f v c`, then `a`, not `i` as design.md first had it: READ's
-  cursor is on a character, the last one after `end` and the last one typed after `ctrl+f v c`, and `i` types before
-  it. `shift+i` stays `home`, then `i`.
+- `shift+i` and `shift+a` become `i`, then `home` or `end`, not `home` or `end`, then `i`, as design.md first had it:
+  READ's `end` stops at a wrapped row's end and its cursor is on a character, where typing's `home` and `end` go by the
+  whole line. `g i` becomes `ctrl+f v c`, then `a`: the change list keeps the last character a change put in (a
+  paste's last, not its first).
 - `ctrl+c` on a selection in SOURCE view keeps its text for a paste where the system clipboard can't be read, as Visual
   mode's `y` did; whole rows (`ctrl+l l`) paste as lines.
 - A prompt opened from a subgroup that stays (`ctrl+l t !`'s `:` line) leaves the panel, as a box does; only a list to
   pick from returns to the subgroup.
+- The messages and questions that said `u` brings something back (a reload, a discard, theirs loaded in a conflict, an
+  entry deleted from the scratch, a git change undone or reverted) name undo's key as configured, `ctrl+z` by default,
+  as the hint for the next link names its key.
 
 **Why:** Each was the recommended answer while the task was built.
 
