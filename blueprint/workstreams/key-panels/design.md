@@ -22,6 +22,8 @@ windows and other panels come later (PNL-D1).
   gone closes it: one that opens a box, a list or a prompt (find, rename, open a file, tags), or takes you out of the
   view; so does one that finishes the job, after which you'll move or type: copy, cut, paste, deleting the selection,
   and the cursor entries that place every cursor at once. Every copy leaves, in every panel, `ctrl+l y`'s included.
+  An entry whose list waits for the notes to be read (tags, backlinks) leaves once its list opens, as a list opened at
+  once does; the keys after it wait for the read, and `escape` gives it up.
 - **Every entry works while it's open**, not just the one pressed first.
 - **Levels** (PNL-D4): a key is looked up in the level you're in, then in each level above it. After `ctrl+f g h`, `h`
   steps headings again, `n` is the top level's next match and `v` goes into history. A subgroup's letter shadows the top
