@@ -175,7 +175,7 @@ auto_pairs = false             # typing ( [ { " ' or ` puts its closing pair aft
 text_width = 0                 # 0–1000: g q wraps a note's paragraphs to this; 0, the folder's markdownlint
                                # line_length, else .editorconfig's max_line_length, else 80 (see Editing)
 remote = ["nvim"]              # ctrl+f p s: an editor already running, to send the note to; "nvim" finds the
-                               # running nvims (space f p picks); else commands, run in order; your file only
+                               # running nvims (ctrl+f p shift+s picks); else commands, run in order; your file only
 
 [spell]                        # spelling in notes; space u s turns it on or off
 enabled = false                # misspelt words marked

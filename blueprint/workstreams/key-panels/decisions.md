@@ -331,7 +331,8 @@ peek first (PNL-D7). A peek reads, so plain letters are free in it, and `b` is t
 
 **Decision:** `ctrl+f i` finds inside the selection and drops it, as `:` drops it for `'<,'>`: the find row's matches
 are those inside it, its ends included and whole lines for a line selection, and the first match inside it is the first
-you go to. The tree's "from SELECT, the selection kept" is read as PNL-D5's switch keeping the selection up to `i`.
+you go to. A selection made while typing ends between characters, so the character after it is outside. The tree's
+"from SELECT, the selection kept" is read as PNL-D5's switch keeping the selection up to `i`.
 
 **Why:** A find's jump moves the cursor; a selection kept would grow with it, and the scope would move. No scope is
 drawn, so nothing on screen claims a selection that no longer limits anything.
@@ -342,7 +343,8 @@ cursor without touching the selection.
 ## PNL-D26: `home` as VS Code's, `shift+home` with it (2026-12-08)
 
 **Decision:** `home` goes to the line's first character that isn't a space, and from there to its start (PNL-D8);
-`shift+home` selects to the same places, in every view and mode.
+`shift+home` selects to the same places, in every view and mode. On a source row that wraps, the line is the source
+line, in READ as while typing.
 
 **Why:** A VS Code user's `shift+home` follows their `home`; two rules for one key would surprise them.
 

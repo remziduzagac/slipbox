@@ -3,7 +3,7 @@
 
 import { cancelRegex, matchText, retryRegex } from "../../../core/workspace/search/regex-jobs.ts";
 import { type Run, withView, lay } from "../actions.ts";
-import { computeFind, computeFindReady } from "../../documents/search/find.ts";
+import { computeFind, computeFindReady, textPointAt } from "../../documents/search/find.ts";
 import { compilePattern } from "../../../core/documents/editing/replace.ts";
 import type { FindState, ListItem, PromptOverlay, App, View } from "../../app/runtime/app.ts";
 import { andThen } from "../../app/runtime/key-reads.ts";
@@ -34,7 +34,8 @@ export function findActions(): Record<string, Run> {
     // find
     "find.open": (a) => withView(a, (v) => openFind(a, v)),
     // Inside the selection (`ctrl+f i`; PNL-D5, from SELECT its selection kept): its ends kept by where they are in the
-    // text, so the matches stay inside across a re-layout; the selection let go, as the find moves the cursor.
+    // text (a source row's line and offset, else the cursor's anchor), so the matches stay inside across a re-layout;
+    // typing's end is between characters, the one after it left out; the selection let go, as the find moves the cursor.
     "find.in_selection": (a) =>
       withView(a, (v) => {
         if (!v.sel) return a.message("info", "nothing selected: select the text to find in first");
@@ -43,7 +44,8 @@ export function findActions(): Record<string, Run> {
             ? [v.sel.anchor, v.cur]
             : [v.cur, v.sel.anchor];
         const layout = lay(a, v);
-        const within = { from: cursorAnchorFor(layout, p), to: cursorAnchorFor(layout, q), line: v.sel.line };
+        const end = (x: C.Pos) => textPointAt(layout, x) ?? cursorAnchorFor(layout, x);
+        const within = { from: end(p), to: end(q), line: v.sel.line, exclusive: !!v.insert && !v.sel.line };
         // Out of the selection, as `:` leaves it: the find's jump moves the cursor, not a selection's end. From its start,
         // the first match inside it first.
         const line = v.sel.line;

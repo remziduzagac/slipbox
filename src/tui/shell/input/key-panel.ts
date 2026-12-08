@@ -223,10 +223,14 @@ export class KeyPanel {
     this.window();
     const why = row.edits && app.view ? cannotEdit(app.view) : null;
     if (why) return app.message("warn", why);
-    if (row.count === "number" && count) await app.run(`${row.run} ${count}`);
+    // A list that waits for a read (the notes, off the screen's thread) opens when it's done: the panel waits for it,
+    // so it leaves as for one opened at once; `esc` meanwhile gives the read up and keeps it.
+    const settled = async () => app.reads.busy && (await app.reads.settled());
+    if (row.count === "number" && count) await app.run(`${row.run} ${count}`).then(settled);
     else
       for (let i = 0; i < (row.count === "repeat" && count ? Math.min(count, 10000) : 1); i++) {
         await app.run(row.run!);
+        await settled();
         if (app.overlay || this.def === null) break;
       }
     this.shown = false;
