@@ -46,10 +46,11 @@ describe("space g, a group (EG-D15)", () => {
       "Undo the change",
       "Preview the change",
       "This branch's commits",
-      "Copy the line's web link",
       "Open the line's web link",
     ])
       expect([title, popup.includes(title)]).toEqual([title, true]);
+    // Copying it is SELECT's, `ctrl+l y w` (PNL-D19).
+    expect(popup).not.toContain("Copy the line's web link");
     await keys("g");
     expect([app.leftView, app.region, app.panels.sidebarShown]).toEqual(["git", "sidebar", true]);
     await keys("space", "g", "g");

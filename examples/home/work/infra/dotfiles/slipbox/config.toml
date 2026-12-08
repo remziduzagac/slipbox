@@ -414,6 +414,9 @@ sidebar_vault = { bold = true, underline = true }
 "leader ; a x" = "edit.toggle_case"
 "leader ; h j" = "edit.cut"
 "leader ; h k" = "edit.paste"
+"leader ; h l" = "edit.delete"
+"leader ; h m" = "select.inside"
+"leader ; h n" = "select.around"
 # reflow, past the letters: wrapped to a width and joined back
 "leader ; 5 c" = "edit.reflow"
 "leader ; 5 d" = "edit.unwrap"
@@ -437,6 +440,7 @@ sidebar_vault = { bold = true, underline = true }
 "leader ; s c" = "outline.pick"
 "leader ; L a" = "palette.open"
 "leader ; L b" = "panel.find"
+"leader ; L c" = "panel.select"
 "leader ; d f" = "file.open"
 "leader ; e a" = "ui.list"
 "leader ; y a" = "theme.pick"

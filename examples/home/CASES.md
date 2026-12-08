@@ -2732,6 +2732,7 @@ Notes being written today: lists, tasks, tables, quotes, code to change.
   (catalog.ts)
 - `edit.cut` — Cut — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`, `notes/daily/2026-10-05.md`
   (catalog.ts)
+- `edit.delete` — Delete the selection — `notes/weekly/2026-W39.md` (catalog.ts)
 - `edit.paste` — Paste — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`, `notes/daily/2026-10-05.md`
   (catalog.ts)
 - `edit.toggle_case` — Toggle case — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
@@ -3071,6 +3072,12 @@ The same notes, one per tab.
 
 - `panel.find` — Find and go — `notes/meetings/all-hands-archive.md`, `work/kestrel/api/kestrel_api/sync.py`
   (catalog.ts)
+- `panel.select` — Select — `work/product/drafts/2.3-retro.md`, `notes/weekly/2026-W39.md` (catalog.ts)
+
+### select
+
+- `select.inside` — Select inside — `work/product/drafts/2.3-retro.md`, `notes/weekly/2026-W39.md` (catalog.ts)
+- `select.around` — Select around — `notes/weekly/2026-W39.md` (catalog.ts)
 
 ### ui
 
