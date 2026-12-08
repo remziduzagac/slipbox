@@ -152,7 +152,7 @@ So the two can show different notes, or two places in the same one.
 | move this window out into a tab of its own | `ctrl+t c` |
 | follow the link under the cursor into the other window | `ctrl+w f`, `ctrl+f k s` |
 
-Every `ctrl+w` key also works as `space w`.
+Every `ctrl+w` key also works as `space w`, but `ctrl+w f`: following a link is `ctrl+f k s` there.
 
 Going left from the leftmost window focuses the explorer. Going right from the rightmost window focuses the outline.
 

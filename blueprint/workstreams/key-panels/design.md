@@ -189,7 +189,8 @@ ctrl+f  find and go
   reaches the same files (`src/core/workspace/mutations/replace-files.ts:1`), so it's "Replace in all files" (PNL-D28).
 - **Find inside the selection** (`i`): a switch from SELECT keeps the selection up to `i` (PNL-D5). `i` lets it go, as
   `:` does, and the find row's matches are those inside it, its ends included, whole lines for a line selection; the
-  first one inside it is the first you go to (PNL-D25).
+  first one inside it is the first you go to. Typing's selection ends between characters, so the one after it is
+  outside. On source rows its ends are kept as lines and offsets in the text, so a re-wrap keeps the stretch (PNL-D25).
 - **A peek's history:** a peek goes back and forward with its own `b` and `shift+b`, as it did with `ctrl+o`, which is
   free (PNL-D24).
 - **With the explorer focused:** the entries act on the note's window, where the focus goes (PNL-D7); the explorer's
@@ -434,7 +435,8 @@ more than one cursor, the third segment says `3 cursors` outside SELECT too (PNL
 (`home`: PNL-T2. The rest: PNL-T6.)
 
 - `home` goes to the line's first non-blank character, then, pressed again, to its very start, as VS Code's does, in
-  every view and mode (PNL-D8): the work of vim's `^`. `shift+home` selects to the same places (PNL-D26).
+  every view and mode (PNL-D8): the work of vim's `^`. On a source row (SOURCE view, the lens) it's the source line's,
+  over the rows it wraps onto, as typing's is. `shift+home` selects to the same places (PNL-D26).
 - With a Mac keyboard (`[input] keyboard = "mac"`), `alt+right` stops at a word's end; with a PC one it goes on to the
   next word's start, as today (`src/tui/shell/input/keys/bindings.ts:13`) (PNL-D15).
 - `ctrl+\` and `ctrl+shift+\` find the matching bracket by typing's rule in every view: the bracket just after the

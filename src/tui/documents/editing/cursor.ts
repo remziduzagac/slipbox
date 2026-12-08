@@ -133,12 +133,27 @@ export function lineEnd(layout: Layout, p: Pos): Pos {
 }
 
 /** `home` (PNL-D8): the row's first non-blank character, or, the cursor there already, the row's start, as VS Code's.
- *  A code block's row that scrolls sideways counts from its code, past its gutter (`lineStart`). */
+ *  A code block's row that scrolls sideways counts from its code, past its gutter (`lineStart`). On a source row (SOURCE
+ *  view, the lens) it's the source line's, over the rows it wraps onto, as typing's `home` goes (PNL-D26). */
 export function home(layout: Layout, p: Pos): Pos {
-  const start = lineStart(layout, p);
-  const c = cells(layout.lines[p.row]).find((x) => x.x >= start.col && !/^\s$/.test(x.g));
-  const first = { row: p.row, col: c?.x ?? start.col };
-  return p.col === first.col ? start : first;
+  const line = layout.lines[p.row];
+  let r0 = p.row;
+  let r1 = p.row;
+  if (line?.srcMap) {
+    const same = (r: number) => layout.lines[r]?.srcMap && layout.lines[r]!.src === line.src;
+    while (same(r0 - 1)) r0--;
+    while (same(r1 + 1)) r1++;
+  }
+  const start = lineStart(layout, { row: r0, col: 0 });
+  let first: Pos = start;
+  for (let r = r0; r <= r1; r++) {
+    const c = cells(layout.lines[r]).find((x) => (r > r0 || x.x >= start.col) && !/^\s$/.test(x.g));
+    if (c) {
+      first = { row: r, col: c.x };
+      break;
+    }
+  }
+  return p.row === first.row && p.col === first.col ? start : first;
 }
 
 export function firstNonBlank(layout: Layout, p: Pos): Pos {
