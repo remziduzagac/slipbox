@@ -38,7 +38,7 @@ const NOTE = [
   "- item one",
   "- item two",
   "",
-  "Last paragraph here, a word misspelt: recieve.",
+  "Last paragraph here, a word misspelt: recieve.", // typos: ignore-line
   "",
 ].join("\n");
 
@@ -108,7 +108,7 @@ describe("READ without vim keys (PNL-T6)", () => {
     });
   }
 
-  test("i, a, o and shift+o type where vim's do; end then a, home then i, as shift+a and shift+i did; : and ? stay", async () => {
+  test("i, a, o and shift+o type where vim's do; : and ? stay", async () => {
     const { h, v, row, col } = await reading("source");
     const typed = async (...keys: string[]) => {
       h.app.moveCursor(v, { row, col });
@@ -122,13 +122,32 @@ describe("READ without vim keys (PNL-T6)", () => {
     expect(await typed("a")).toEqual(["", "First (Xpara) with [a link](notes/alpha.md) and words.", ""]);
     expect(await typed("o")).toEqual(["", "First (para) with [a link](notes/alpha.md) and words.", "X"]);
     expect(await typed("shift+o")).toEqual(["", "X", "First (para) with [a link](notes/alpha.md) and words."]);
-    // READ's cursor is on a character, the last one after end: a types after it.
-    expect(await typed("end", "a")).toEqual(["", "First (para) with [a link](notes/alpha.md) and words.X", ""]);
-    expect(await typed("home", "i")).toEqual(["", "XFirst (para) with [a link](notes/alpha.md) and words.", ""]);
     await h.keys(":");
     expect(h.app.overlay?.kind).toBe("list");
     await h.keys("escape", "?");
     const help = h.app.overlay as ListOverlay;
     expect([help.kind, help.items.some((i) => i.header && i.label === "Cursor")]).toEqual(["list", true]);
+  });
+
+  test("i, then home or end, is shift+i or shift+a: typing's go by the whole line, wrapped or not, in either view", async () => {
+    // An indented list item wrapped over several rows; the cursor on its second row.
+    const item = `  - ${"word ".repeat(24).trim()}`;
+    for (const view of ["render", "source"] as const) {
+      for (const [key, want] of [
+        ["home", `  X- ${"word ".repeat(24).trim()}`], // before the first non-blank, as shift+i
+        ["end", `${item}X`], // after the last character, as shift+a
+      ] as const) {
+        const root = makeVault();
+        writeFileSync(join(root, "w.md"), `${item}\n\nafter\n`);
+        const h = await harness({ root, open: "w.md", width: 50, height: 20 });
+        if (view === "source") await h.keys("ctrl+k", "k");
+        const v = h.app.view!;
+        const rows = h.app.currentLayout(v).lines.filter((l) => l.src === 1 && !l.decor).length;
+        expect(rows).toBeGreaterThan(2);
+        await h.keys("ctrl+home", "down");
+        await h.keys("i", key, "X", "escape");
+        expect([view, key, v.buf.source.split("\n")[0]]).toEqual([view, key, want]);
+      }
+    }
   });
 });

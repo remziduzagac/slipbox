@@ -619,7 +619,7 @@ The footnotes view has the outline's keys, and four of its own.
 The properties editor floats over the windows with the note's front matter. Open it with `e` here, or with
 `ctrl+k p`, typing at its top. Every editing key works in it.
 
-- `esc` stops typing; then `esc`, `q` or `:q` close it and write back what changed.
+- `esc` stops typing; then `esc` or `:q` close it and write back what changed.
 - `ctrl+s` or `:w` write it back and keep it open.
 
 <a id="find-space-f"></a>

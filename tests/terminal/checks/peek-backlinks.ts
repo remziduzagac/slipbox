@@ -22,7 +22,7 @@ import { setLinkAnswer } from "../../../src/core/workspace/vaults/symlinks.ts";
 import { configFilesFor, initVault, recordLocation, rootAt } from "../../../src/core/workspace/vaults/vault.ts";
 import { type Check, explorerOpen, follow, inSwitcher, opened, find } from "../check.ts";
 import { type Session, sleep } from "../session.ts";
-import { ARCHITECTURE } from "../support/links.ts";
+import { ARCHITECTURE, peekLink } from "../support/links.ts";
 import { markOf } from "../support/vaults.ts";
 
 const TITLE = "kestrel › docs/architecture.md";
@@ -155,9 +155,7 @@ export const PEEK_BACKLINKS: Check[] = [
       await s.see(TITLE, 5000);
       await listed(s);
       // A row of kestrel's own, followed: the peek moves to the file linking here.
-      await s.keys("ctrl+f", "f");
-      await s.type("mkdocs.yml:21");
-      await s.keys("enter", "escape");
+      await peekLink(s, /mkdocs\.yml/, "up");
       const row = line(s);
       await s.keys("enter");
       await s.see("kestrel › mkdocs.yml", 5000);
@@ -296,7 +294,7 @@ export const PEEK_BACKLINKS: Check[] = [
       await s.keys("ctrl+end");
       await s.see(/Linked from(:| \()/, SLOW);
       s.expect(!s.text().includes("not worked out"), "the backlinks worked out");
-      await s.keys("ctrl+home", "ctrl+f", "g", "k", "escape");
+      await peekLink(s);
       await s.status(/\[\[Far Name\]\] \(resolved/, SLOW);
     },
   },
@@ -324,7 +322,7 @@ export const PEEK_BACKLINKS: Check[] = [
       await s.see("kestrel › docs/points.md", 5000);
       await answered(s);
       // Its graph here caught up after the list shows: the hint once it has.
-      await s.keys("ctrl+home", "ctrl+f", "g", "k", "escape");
+      await peekLink(s);
       await s.retry(
         () => s.keys("enter"),
         () => s.rowOf("moved to") >= 0,
@@ -350,14 +348,14 @@ export const PEEK_BACKLINKS: Check[] = [
       await s.keys("ctrl+f", "g", "k", "escape", "enter");
       await s.see("kestrel › docs/with-chart.md", 5000);
       await answered(s);
-      await s.keys("ctrl+home", "ctrl+f", "g", "k", "escape");
+      await peekLink(s);
       await s.status(/chart\.csv \((broken|unresolved)/, 5000);
       await s.keys("escape");
       s.write("~/work/kestrel/docs/chart.csv", "a,b\n1,2\n");
       await s.keys("enter");
       await s.see("kestrel › docs/with-chart.md", 5000);
       await answered(s);
-      await s.keys("ctrl+home", "ctrl+f", "g", "k", "escape");
+      await peekLink(s);
       await s.status(/chart\.csv \(resolved/, SLOW);
     },
   },
@@ -596,7 +594,7 @@ export const PEEK_BACKLINKS: Check[] = [
       await s.keys("ctrl+f", "g", "k", "escape", "enter");
       await s.see("kestrel › docs/third.md", 5000);
       await answered(s);
-      await s.keys("ctrl+home", "ctrl+f", "g", "k", "escape");
+      await peekLink(s);
       await s.retry(
         () => s.keys("enter"),
         () => s.rowOf("slipbox://product/prd/far-product.md") >= 0,

@@ -1075,7 +1075,7 @@ export const EDITING: Check[] = [
   },
   {
     area: "editing",
-    name: "reload: ctrl+f p shift+r on a note with unsaved changes, the file as it was — asks to discard; n keeps them, autosave still on; y reloads, u brings them back (DF-D6)",
+    name: "reload: ctrl+f p shift+r on a note with unsaved changes, the file as it was — asks to discard; n keeps them, autosave still on; y reloads, ctrl+z brings them back (DF-D6)",
     covers: {
       cases: ["autosave", "reload"],
       commands: ["view.source", "file.reload", "edit.undo"],

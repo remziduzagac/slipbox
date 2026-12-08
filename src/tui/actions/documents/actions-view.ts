@@ -2,7 +2,7 @@
 // motions; scrolling; a picture's size; selecting, SELECT's and select all; the view, keeping the mode; and the lens's
 // size.
 
-import { type Run, lay, withView } from "../actions.ts";
+import { letGo, type Run, lay, withView } from "../actions.ts";
 import * as C from "../../documents/editing/cursor.ts";
 import type { App, View } from "../../app/runtime/app.ts";
 import { editable } from "../../documents/editing/editable.ts";
@@ -58,7 +58,7 @@ export function viewActions(): Record<string, Run> {
         if (at === null) return;
         const to = bracketNear(v.buf.source, at);
         if (to < 0) return a.message("info", "no bracket at the cursor to match");
-        if (!read) return E.placeAt(a, v, to);
+        if (!read) return void (letGo(v) && E.placeAt(a, v, to)); // not a selecting move: the selection let go
         // A bracket the read view doesn't draw (a link's): the next drawn cell (KEY-D14).
         const cell = cellOfOffset(a, v, to, "next");
         if (cell) extendOrMove(a, v, cell, false);
@@ -106,19 +106,22 @@ export function viewActions(): Record<string, Run> {
         if (arg) return go(arg);
         a.overlays.prompt("line", go, undefined, undefined, v);
       }),
-    "cursor.half_down": (a) => withView(a, (v) => a.views.scrollBy(v, Math.max(1, Math.floor(v.height / 2)), true)),
-    "cursor.half_up": (a) => withView(a, (v) => a.views.scrollBy(v, -Math.max(1, Math.floor(v.height / 2)), true)),
+    // A page or half without `shift` lets the selection go, as any move does (PNL-T6).
+    "cursor.half_down": (a) =>
+      withView(a, (v) => letGo(v) && a.views.scrollBy(v, Math.max(1, Math.floor(v.height / 2)), true)),
+    "cursor.half_up": (a) =>
+      withView(a, (v) => letGo(v) && a.views.scrollBy(v, -Math.max(1, Math.floor(v.height / 2)), true)),
     "cursor.page_down": (a, arg) =>
       withView(a, (v) => {
         const n = Math.max(1, v.height - 2);
         if (arg === "extend") extendOrMove(a, v, C.vertical(lay(a, v), v.cur, n, v.goal, goalAt(a, v)), true, true);
-        else a.views.scrollBy(v, n, true);
+        else letGo(v) && a.views.scrollBy(v, n, true);
       }),
     "cursor.page_up": (a, arg) =>
       withView(a, (v) => {
         const n = Math.max(1, v.height - 2);
         if (arg === "extend") extendOrMove(a, v, C.vertical(lay(a, v), v.cur, -n, v.goal, goalAt(a, v)), true, true);
-        else a.views.scrollBy(v, -n, true);
+        else letGo(v) && a.views.scrollBy(v, -n, true);
       }),
     // SELECT's `l` (PNL-D9): the row selected (the line where the text is editable; while typing, as typing selects),
     // and each press the next one too.
@@ -238,6 +241,8 @@ function extendOrMove(a: App, v: View, to: C.Pos, extend: boolean, keepGoal?: bo
 function toEdge(a: App, v: View, edge: "top" | "bottom", extend: boolean): void {
   const layout = lay(a, v);
   const cell = extend && !editable(v) && readsByPlace(a, v) ? edgeCell(layout, edge) : null;
+  // Anchored where the cursor is before the last line's place is found, which moves it.
+  if (extend && !v.sel) a.views.select(v, { ...v.cur }, v.visual === "line");
   const to = cell ?? (edge === "top" ? C.top(layout) : editable(v) ? lastLine(a, v) : C.bottom(layout));
   extendOrMove(a, v, to, extend);
   if (cell && v.sel) v.sel.inward = true;

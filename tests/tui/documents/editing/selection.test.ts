@@ -38,19 +38,53 @@ describe("selection", () => {
     const v = h.app.view!;
     await h.keys("ctrl+k", "k");
     expect([v.source, !!v.insert]).toEqual([true, false]);
-    for (const [ctrl, alt] of [
-      ["ctrl+shift+end", "alt+shift+end"],
-      ["ctrl+shift+home", "alt+shift+home"],
+    for (const [ctrl, alt, text] of [
+      // From where the cursor was, not from where it goes (the last line's place found first moved it).
+      ["ctrl+shift+end", "alt+shift+end", "beta gamma\n\nl"],
+      ["ctrl+shift+home", "alt+shift+home", "# Top\n\nalpha b"],
     ]) {
       await h.app.run("cursor.goto_line 3");
       await h.keys("alt+right", ctrl!);
       const want = [{ ...v.cur }, v.visual, h.app.views.selectionText(v)];
-      expect(v.cur.row).toBe(ctrl === "ctrl+shift+end" ? 4 : 0);
+      expect([v.cur.row, h.app.views.selectionText(v)]).toEqual([ctrl === "ctrl+shift+end" ? 4 : 0, text!]);
       await h.keys("escape");
       await h.app.run("cursor.goto_line 3");
       await h.keys("alt+right", alt!);
       expect([alt, { ...v.cur }, v.visual, h.app.views.selectionText(v)]).toEqual([alt, ...want]);
       await h.keys("escape");
+    }
+  });
+  test("READ, either view: a page, a bracket's match and a change list step let a selection go, as typing's moves (PNL-T6)", async () => {
+    const root = makeVault();
+    const lines = Array.from({ length: 60 }, (_, i) => `line ${i} (words) here`);
+    writeFileSync(join(root, "s.md"), `${lines.join("\n")}\n`);
+    for (const view of ["render", "source"] as const) {
+      const h = await harness({ root, open: "s.md", width: 60, height: 20 });
+      const v = h.app.view!;
+      if (view === "source") await h.keys("ctrl+k", "k");
+      // A change for the change list to step back to: typed and undone leaves the note as it was, the change kept.
+      await h.keys("ctrl+end", "i", "x", "escape", "ctrl+z");
+      const kept: string[] = [];
+      for (const move of [
+        ["pagedown"],
+        ["pageup"],
+        ["alt+pagedown"],
+        ["alt+pageup"],
+        ["ctrl+\\"],
+        ["ctrl+shift+\\"],
+        ["ctrl+f", "v", "c", "escape"],
+      ]) {
+        h.app.moveCursor(v, { row: 3, col: 7 }); // on the "(" of "(words)"
+        await h.keys("shift+right");
+        expect(v.sel).not.toBeNull();
+        await h.keys(...move);
+        if (v.sel) kept.push(move.join(" "));
+      }
+      expect([view, kept]).toEqual([view, []]);
+      // With shift, a page selects on.
+      h.app.moveCursor(v, { row: 3, col: 7 });
+      await h.keys("shift+right", "shift+pagedown");
+      expect(v.sel).not.toBeNull();
     }
   });
   test("a shift selection while typing, in SOURCE view or the lens: backspace and delete delete it, as a desktop editor's", async () => {

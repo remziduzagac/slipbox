@@ -298,7 +298,7 @@ When git refuses something, slipbox says why in git's own words.
 For a longer message, press `c`, or `enter` in the box, or Commit with the box empty. A floating editor opens for the
 message, with the box's text, and you type on. Lines starting with `#` say what's staged. They're left out of the
 message. When the message you start from has a line starting with `#`, those lines start with `;` instead, and your
-`#` lines are kept. `ctrl+s` (or `:w`) commits. `esc` or `q` leaves the editor and commits nothing.
+`#` lines are kept. `ctrl+s` (or `:w`) commits. `esc` leaves the editor and commits nothing.
 
 If the message is empty, or a hook refuses, slipbox says so in git's words. The editor stays open.
 
@@ -571,7 +571,7 @@ floating window. The window shows the commit's:
 It reads the last commit. So a line you've changed since says it isn't committed yet. A file that isn't in the last
 commit has no one to name.
 
-`esc` or `q` closes the window.
+`esc` closes the window.
 
 ## A file's history
 
@@ -965,8 +965,8 @@ by side). A note's diff is never side by side.
 #### Going to a line
 
 `enter` on a line goes to it in the file. On a line in a `before` frame, it goes to that line where it is now; a line
-that changed or went goes to where its change is, as on a removed line in the diff's lines. `esc` or `q` closes the
-diff, and goes back to the panel, the list or the question it came from. The conflict prompt's diff goes back to the
+that changed or went goes to where its change is, as on a removed line in the diff's lines. `esc` closes the diff,
+and goes back to the panel, the list or the question it came from. The conflict prompt's diff goes back to the
 prompt on `enter` too.
 
 In the terminal's theme and without colour, the changed words are bold and underlined instead of tinted.

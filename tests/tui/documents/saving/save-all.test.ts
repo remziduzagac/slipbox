@@ -31,4 +31,15 @@ describe("word count, save all, the change list, moving lines", () => {
     await h.keys("ctrl+f", "v", "shift+c", "escape");
     expect(line()).toBe(4);
   });
+  test("a paste is one change, kept at its last character: ctrl+f v c then a types on after it, as vim's gi (PNL-T6)", async () => {
+    const root = makeVault();
+    writeFileSync(join(root, "p.md"), "first line\n\nlast line here\n");
+    const h = await harness({ root, open: "p.md" });
+    const v = h.app.view!;
+    await h.keys("ctrl+k", "k");
+    h.app.vim.register = { text: "ABC", linewise: false }; // what a paste puts where the clipboard can't be read
+    h.app.moveCursor(v, { row: 2, col: 4 });
+    await h.keys("i", "ctrl+v", "escape", "ctrl+home", "ctrl+f", "v", "c", "escape", "a", "X", "escape");
+    expect(v.buf.source.split("\n")[2]).toBe("lastABCX line here");
+  });
 });

@@ -47,6 +47,13 @@ export function withView<T>(a: App, fn: (v: View) => T): T | void {
   return fn(v); // an async command's promise goes back to the dispatcher, which awaits it
 }
 
+/** Before a move that sets the cursor itself (a page, a place in the text): the selection let go, as `moveCursor` lets
+ *  it go for a move without `shift` (PNL-T6). True, to go on with the move. */
+export function letGo(v: View): true {
+  if (v.sel && !v.insert) Object.assign(v, { sel: null, visual: null });
+  return true;
+}
+
 export function lay(a: App, v: View) {
   return a.currentLayout(v);
 }

@@ -323,10 +323,18 @@ export class Views {
   /** The selection's first and last lines as the buffer's `'<` `'>` marks, which move with the text. */
   markSelection(view: View, layout: Layout = this.app.currentLayout(view)): void {
     if (!view.sel) return;
-    const x = layout.lines[view.sel.anchor.row]?.src ?? 1;
-    const y = layout.lines[view.cur.row]?.src ?? 1;
+    const { anchor } = view.sel;
+    const [lo, hi] =
+      anchor.row < view.cur.row || (anchor.row === view.cur.row && anchor.col <= view.cur.col)
+        ? [anchor, view.cur]
+        : [view.cur, anchor];
+    const first = layout.lines[lo.row]?.src ?? 1;
+    let last = layout.lines[hi.row]?.src ?? 1;
+    // While typing, a last line only reached at its start isn't one (`selectedLines`): rows selected in READ and
+    // carried into EDIT end at the next line's start (PNL-D21), and `'<,'>` is their lines alone.
+    if (view.insert && hi.col === 0 && last > first && layout.lines[hi.row - 1]?.src !== last) last--;
     const starts = view.buf.lineStarts();
-    view.buf.visualMarks = [starts[Math.min(x, y) - 1] ?? 0, starts[Math.max(x, y) - 1] ?? 0];
+    view.buf.visualMarks = [starts[first - 1] ?? 0, starts[last - 1] ?? 0];
   }
 
   /** Scroll by rows; the cursor moves with the view (ctrl+d/u, pages) or only as needed (wheel). */

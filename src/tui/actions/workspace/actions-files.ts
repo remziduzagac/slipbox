@@ -73,7 +73,7 @@ export function fileActions(): Record<string, Run> {
         const buf = v.buf;
         if (!buf.dirty || buf.deleted || buf.changedOnDisk()) return a.watch.reloadBuffer(buf);
         a.overlays.confirm(
-          `Discard your changes to ${a.displayName(buf)}? It's loaded from disk again: u brings them back.`,
+          `Discard your changes to ${a.displayName(buf)}? It's loaded from disk again: ${a.input.keyFor("edit.undo", "undo")} brings them back.`,
           () => revert(a, buf),
         );
       }),

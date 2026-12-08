@@ -100,7 +100,7 @@ describe("space g, a group (EG-D15)", () => {
     expect([ask.kind, ask.confirm, ask.label]).toEqual([
       "prompt",
       true,
-      "Undo the change at line 7? Its lines go back as staged; u brings them back.",
+      "Undo the change at line 7? Its lines go back as staged; ctrl+z brings them back.",
     ]);
     await keys("n");
     expect(app.overlay).toBeNull();
@@ -108,7 +108,7 @@ describe("space g, a group (EG-D15)", () => {
     await keys("space", "g", "d", "y");
     expect(view.buf.source).toBe("# A\n\nONE\n\ntwo\n\nthree\n");
     expect(view.buf.dirty).toBe(true);
-    await keys("u");
+    await keys("ctrl+z");
     expect(view.buf.source).toBe("# A\n\nONE\n\ntwo\n\nTHREE\n");
   });
 

@@ -144,7 +144,7 @@ export class Saving {
       return void this.app.reads.reload(buf, (there) => {
         if (!there) return this.app.message("warn", `${buf.key} is gone from disk`);
         for (const v of views) v.layoutKey = "";
-        this.app.message("info", `loaded theirs — u brings yours back`);
+        this.app.message("info", `loaded theirs — ${this.app.input.keyFor("edit.undo", "undo")} brings yours back`);
       });
     if (choice === "k") {
       buf.conflictKept = true;

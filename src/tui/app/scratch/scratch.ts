@@ -173,7 +173,11 @@ export class Scratch {
     const starts = e.view.buf.lineStarts();
     const at = starts[e.cut[0] - 1] ?? 0;
     const end = starts[e.cut[1]] ?? e.view.buf.source.length;
-    this.app.views.applyNoteEdits([{ at, length: end - at, text: "" }], "entry deleted · u brings it back", at);
+    this.app.views.applyNoteEdits(
+      [{ at, length: end - at, text: "" }],
+      `entry deleted · ${this.app.input.keyFor("edit.undo", "undo")} brings it back`,
+      at,
+    );
   }
 
   /** The scratch's empty notes dropped as it closes (D229): a capture with nothing said about it is its reference. */

@@ -437,11 +437,14 @@ export class NoteBuffer {
     this.cancelParse();
     this.parseFailed = false;
     this.source = this.source.slice(0, at) + text + this.source.slice(at + length);
+    // Where the change is: the last character it put in (a paste's last, not its first), so that `ctrl+f v c` then `a`
+    // types on after it, as vim's gi did (PNL-T6); a deletion's place.
+    const mark = text ? at + text.length - 1 : at;
     const last = this.changes[this.changes.length - 1];
-    if (last !== undefined && !this.source.slice(Math.min(last, at), Math.max(last, at)).includes("\n"))
-      this.changes[this.changes.length - 1] = at;
+    if (last !== undefined && !this.source.slice(Math.min(last, mark), Math.max(last, mark)).includes("\n"))
+      this.changes[this.changes.length - 1] = mark;
     else {
-      this.changes.push(at);
+      this.changes.push(mark);
       if (this.changes.length > 100) this.changes.shift();
     }
     this.changeAt = this.changes.length;

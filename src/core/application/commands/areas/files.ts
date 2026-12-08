@@ -124,7 +124,7 @@ export const FILE_SPECS: CommandSpec[] = [
     id: "note.properties",
     title: "Edit the properties",
     cli: "slipbox write <note> --stdin",
-    desc: "The note's frontmatter (YAML or TOML) in a floating editor; closed (esc, q) or saved (ctrl+s), written back as one undo step",
+    desc: "The note's frontmatter (YAML or TOML) in a floating editor; closed (esc) or saved (ctrl+s), written back as one undo step",
   },
   {
     id: "info.toggle",

@@ -465,8 +465,8 @@ reflow, unwrap, toggle case, the surrounding marks, moving the line) are SELECT'
 
 (PNL-T5.) `ctrl+k` opens CONTENT, from every view and mode; `ctrl+k k`, or `ctrl+k` twice, switches the view as
 `ctrl+k` does after KEY-T7, keeping the mode, the cursor and the selection. `i`, `a`, `o` and `shift+o` are READ's only
-plain letters (PNL-D12); `shift+i`, `shift+a` and `g i` go: `home`, then `i`; `end`, then `a` (READ's cursor is on a
-character, the last one after `end`); stepping back to the last change (`ctrl+f v c`), then `a`, does `g i`'s job.
+plain letters (PNL-D12); `shift+i`, `shift+a` and `g i` go: `i`, then `home` or `end`, which go by the whole line
+while you type; stepping back to the last change (`ctrl+f v c`), then `a`, does `g i`'s job.
 
 ## MODIFIED design/tui.md § History (plan `3.6`), § Files in the explorer (plans `18.1`–`18.10`)
 
@@ -533,7 +533,7 @@ for their panels (§ The app's keys); `?`. Where each vim key's work goes:
 | `u` / `shift+u` | `ctrl+z` / `ctrl+y` |
 | `q` | `ctrl+w q` (PNL-D20) |
 | a count | digits in a panel (PNL-D5) |
-| `shift+i`, `shift+a`, `g i` | `home`, then `i`; `end`, then `a`; `ctrl+f v c`, then `a` |
+| `shift+i`, `shift+a`, `g i` | `i`, then `home` or `end`; `ctrl+f v c`, then `a` |
 
 `u`, `shift+u`, `g t` and `g shift+t` go because a direct key does each one's work (PNL-D12); `ctrl+d` and `ctrl+u`
 because KEY kept them in the read view for its phase alone (KEY-D6). `q` goes as they do (PNL-D20), in a floating

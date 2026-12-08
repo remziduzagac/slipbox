@@ -32,10 +32,10 @@ export const CODE_CELLS: Check[] = [
 
   {
     area: "reading",
-    name: "code cells: z a folds one to its header and opens it again; ctrl+k c y copies its lines, c s adds it to the scratch, the palette's Edit the cell edits it in the lens, c p its problems",
+    name: "code cells: ctrl+k f folds one to its header, the palette's Fold or unfold the cell opens it again; ctrl+k c y copies its lines, c s adds it to the scratch, the palette's Edit the cell edits it in the lens, c p its problems",
     covers: {
       cases: ["code-files"],
-      commands: ["cell.fold", "cell.copy", "cell.scratch", "cell.edit", "cell.problems"],
+      commands: ["fold.here", "cell.fold", "cell.copy", "cell.scratch", "cell.edit", "cell.problems"],
     },
     options: { home: true, startAt: "home/work/kestrel/src/routes/name.ts" },
     run: async (s) => {
@@ -44,11 +44,14 @@ export const CODE_CELLS: Check[] = [
       const end = text.indexOf("}", badge) + 1;
       await s.see("export function badge(name: string): string {");
       await line(s, badge);
-      // Folded to its header, and open again by the same key.
+      // Folded to its header by CONTENT's fold, and open again by the palette's cell command (READ's `z a` went with its
+      // vim keys, PNL-T6).
       await s.keys("ctrl+k", "f");
       await s.notSee("export function badge(name: string): string {");
       await s.see("function: badge");
-      await s.keys("ctrl+k", "f");
+      await s.keys("f1");
+      await s.type("Fold or unfold the cell");
+      await s.keys("enter");
       await s.see("export function badge(name: string): string {");
       // Its lines, as the file has them.
       await line(s, badge);

@@ -126,8 +126,8 @@ export function shellFilter(app: App, text: string): void {
   view.visual = null;
   const cmd = prepared(app, bang.command);
   if (cmd === null) return;
-  // In the view and the mode it was run from (KEY-D28): from READ, rendered or not, the result shows there and `u` undoes
-  // it; from EDIT typing goes on.
+  // In the view and the mode it was run from (KEY-D28): from READ, rendered or not, the result shows there and ctrl+z
+  // undoes it; from EDIT typing goes on.
   filter(app, view, span, bang.command, cmd);
 }
 

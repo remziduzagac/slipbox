@@ -99,7 +99,7 @@ export const LANGUAGE_SERVERS: Check[] = [
   },
   {
     area: "outside-and-code",
-    name: "language servers: g y goes to the type's definition, g shift+i lists the implementations to pick from (19.13)",
+    name: "language servers: ctrl+f g y goes to the type's definition, g i lists the implementations to pick from (19.13)",
     covers: { cases: ["lsp"], commands: ["lsp.type_definition", "lsp.implementation"] },
     // A share link's lifetime: an interface two classes implement, a default of its type.
     options: { home: true, startAt: "home/work/kestrel/src/routes/expiry.ts", config: TS_CONFIG },
@@ -109,14 +109,16 @@ export const LANGUAGE_SERVERS: Check[] = [
       await s.status(/L27:/);
       await s.keys("ctrl+f", "g", "y", "escape");
       await s.status(/L3:18\b/, 15000);
-      // On Expiry: the two classes that implement it, a list; the second picked.
-      await s.keys("ctrl+f", "g", "i", "escape");
+      // On Expiry: the two classes that implement it, a list; the second picked. FIND stays open until it's there (a key
+      // meanwhile lets the server's late answer go) and waits under the list; escape leaves it after.
+      await s.keys("ctrl+f", "g", "i");
       await s.see("2 implementations", 10000);
       await s.see(/expiry\.ts:8 +export class FixedExpiry implements Expiry/);
       await s.see(/expiry\.ts:17 +export class RideExpiry implements Expiry/);
       await s.keys("down", "enter");
       await s.status(/L17:14\b/);
       await s.notSee("2 implementations");
+      await s.keys("escape");
     },
   },
   {

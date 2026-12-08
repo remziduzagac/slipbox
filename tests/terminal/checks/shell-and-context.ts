@@ -60,7 +60,7 @@ export const SHELL_AND_CONTEXT: Check[] = [
   },
   {
     area: "outside-and-code",
-    name: "shell: lines filtered through a command — :17,20!sort -r, one undo step; ! on a visual selection",
+    name: "shell: lines filtered through a command — :17,20!sort -r, one undo step; SELECT's t ! on two rows",
     covers: { commands: ["shell.filter", "edit.undo"] },
     options: { open: MEETING },
     run: async (s) => {
