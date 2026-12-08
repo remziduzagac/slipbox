@@ -5,13 +5,23 @@
 // comes after them is typing at each.
 
 import type { App, View } from "../../app/runtime/app.ts";
+import { graphemes, graphemeWidth, stringWidth } from "../../../core/foundation/text/width.ts";
 import { computeFindReady } from "../search/find.ts";
 import { addCursors, type Cursor, cursorsOf, ends, leaveOne, removeLast } from "./cursors.ts";
 import * as E from "./editing.ts";
 import { selectInRead } from "./objects.ts";
 import { selectedRange } from "./reading-text.ts";
 
-const WORD = /[\p{L}\p{N}_]/u;
+const WORD = /^[\p{L}\p{N}_]$/u;
+
+/** Whether the character starting at `i` is a word's, a letter past the basic plane (two UTF-16 units) among them. */
+const wordStarts = (src: string, i: number) =>
+  i >= 0 && i < src.length && WORD.test(String.fromCodePoint(src.codePointAt(i)!));
+/** The start of the character before `i`. */
+const before = (src: string, i: number) =>
+  i >= 2 && /[\uDC00-\uDFFF]/.test(src[i - 1]!) && /[\uD800-\uDBFF]/.test(src[i - 2]!) ? i - 2 : i - 1;
+/** Whether the character ending at `i` is a word's. */
+const wordEnds = (src: string, i: number) => i > 0 && wordStarts(src, before(src, i));
 
 /** The window in SOURCE view: from RENDER switched, what was selected selected there. False when it can't be. */
 function inSource(app: App, view: View): boolean {
@@ -33,11 +43,10 @@ function select(app: App, view: View, from: number, to: number): void {
 
 /** The word at a place: the one it's in, or just after one. */
 function wordAt(src: string, at: number): [number, number] | null {
-  let from = WORD.test(src[at] ?? "") ? at : WORD.test(src[at - 1] ?? "") ? at - 1 : -1;
-  if (from < 0) return null;
-  let to = from;
-  while (from > 0 && WORD.test(src[from - 1]!)) from--;
-  while (to < src.length && WORD.test(src[to]!)) to++;
+  if (!wordStarts(src, at) && !wordEnds(src, at)) return null;
+  let [from, to] = [at, at];
+  while (wordEnds(src, from)) from = before(src, from);
+  while (wordStarts(src, to)) to += src.codePointAt(to)! > 0xffff ? 2 : 1;
   return [from, to];
 }
 
@@ -45,7 +54,7 @@ function wordAt(src: string, at: number): [number, number] | null {
 function occurrences(src: string, text: string, whole = false): number[] {
   const out: number[] = [];
   for (let i = src.indexOf(text); i >= 0; i = src.indexOf(text, i + text.length))
-    if (!whole || (!WORD.test(src[i - 1] ?? "") && !WORD.test(src[i + text.length] ?? ""))) out.push(i);
+    if (!whole || (!wordEnds(src, i) && !wordStarts(src, i + text.length))) out.push(i);
   return out;
 }
 
@@ -112,21 +121,33 @@ export function removeCursor(app: App, view: View): void {
   if (!removeLast(app, view)) app.message("info", "one cursor: none to remove");
 }
 
-/** `m up` / `m down`: a plain cursor on the row above the top cursor (below the bottom one), at its column where the
- *  row reaches. */
+/** Where a cursor shows: while typing, at its place; in READ, on its character, a selection's last when it ends
+ *  there. */
+function shown(view: View, c: Cursor): number {
+  const src = view.buf.source;
+  return !view.insert && c.anchor !== null && c.at > c.anchor ? E.prevBoundary(src, c.at) : c.at;
+}
+
+/** `m up` / `m down`: a plain cursor on the row above the top cursor (below the bottom one), at the column it shows
+ *  at, as drawn, where the row reaches. */
 export function addRow(app: App, view: View, dir: 1 | -1): void {
   if (!inSource(app, view)) return;
   const list = cursorsOf(app, view);
-  const lineOf = (c: Cursor) => E.lineOf(view, c.at);
+  const lineOf = (c: Cursor) => E.lineOf(view, shown(view, c));
   const from = list.reduce((a, c) => ((dir > 0 ? lineOf(c) > lineOf(a) : lineOf(c) < lineOf(a)) ? c : a));
   const line = lineOf(from) + dir;
   const starts = view.buf.lineStarts();
   if (line < 1 || line > starts.length) return app.message("info", `no row ${dir > 0 ? "below" : "above"}`);
-  const column = from.at - starts[lineOf(from) - 1]!;
-  const length = E.lineText(view, line).length;
-  // In READ a cursor is on a character: the row's last, past its end.
-  const at = starts[line - 1]! + Math.min(column, view.insert ? length : Math.max(0, length - 1));
-  addCursors(app, view, [{ anchor: null, at }]);
+  const column = stringWidth(view.buf.source.slice(starts[lineOf(from) - 1]!, shown(view, from)));
+  // The row's characters to that column; in READ a cursor is on a character, so the row's last past its end.
+  const text = E.lineText(view, line);
+  let [offset, width] = [0, 0];
+  for (const g of graphemes(text)) {
+    width += graphemeWidth(g);
+    if (width > column || (!view.insert && offset + g.length >= text.length)) break;
+    offset += g.length;
+  }
+  addCursors(app, view, [{ anchor: null, at: starts[line - 1]! + offset }]);
 }
 
 /** `m r`: a plain cursor at the end of every row the cursors' selections cover, into EDIT. */
