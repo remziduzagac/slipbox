@@ -56,7 +56,7 @@ describe("vaults in the TUI (17.x)", () => {
     expect(h.copied.length).toBe(copies);
     expect(h.app.messages.at(-1)).toMatchObject({
       level: "warn",
-      text: "context: ctx.md changed on disk while unsaved — ␣ n c resolves it first",
+      text: "context: ctx.md changed on disk while unsaved — C-f p c resolves it first",
     });
     expect(readFileSync(join(root, "ctx.md"), "utf8")).toBe("# Ctx, rewritten by an agent\n");
   });

@@ -3,7 +3,7 @@
 Settled with the maintainer on 2026-12-06, over the table of every action's keys that KEY started from and the grouping
 of those actions into panels; the three panels' letters in a letter pass the same day; PNL-D17 on 2026-12-02, while the
 keys were chosen; PNL-D18 to PNL-D23 on 2026-12-06, the maintainer's answers to the design's open points, each the
-recommended one; PNL-D24 to PNL-D28 on 2026-12-08, while PNL-T2 was built, each the recommended answer the maintainer's
+recommended one; PNL-D24 to PNL-D29 on 2026-12-08, while PNL-T2 was built, each the recommended answer the maintainer's
 standing answer for this build takes. Each says what was chosen and why, and what was offered beside it where that was
 recorded; the design settles what they leave to it. An entry is never rewritten; a dated note goes under it
 (blueprint/README.md § How things are recorded).
@@ -379,3 +379,15 @@ always had.
 **Why:** Each was the recommended answer while the task was built.
 
 **Not chosen:** the palette showing panel paths too, which waits for the other panels.
+
+## PNL-D29: A `ctrl` chord's other way can be its entry in a which-key panel (2026-12-08)
+
+**Decision:** Every `ctrl` chord outside cursor movement keeps another way, as before, but its entry in a which-key panel
+opened by another chord counts: `ctrl+p`'s is `ctrl+f o`, `ctrl+w f`'s `ctrl+f k s`. A panel's own chord needs none.
+
+**Why:** PNL-D19 takes the `space` chords the panel holds, which were the other way of `ctrl+p`, `ctrl+r`,
+`ctrl+shift+f`, `ctrl+shift+h`, `ctrl+shift+o` and `ctrl+w f`; PNL-D17 counts a key only Zellij or GNU screen takes as
+free, and none takes `ctrl+f`.
+
+**Not chosen:** keeping those `space` chords beside the panel, which PNL-D19 decided against.
+

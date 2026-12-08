@@ -34,8 +34,8 @@ describe("OpenTUI end to end", () => {
     await renderOnce();
     expect(captureCharFrame()).toContain("Home");
     const wait = () => new Promise((r) => setTimeout(r, 20));
-    // The test renderer has no kitty protocol, so ctrl+tab would arrive as tab: use the leader.
-    for (const k of [" ", "l", "n"]) {
+    // The test renderer has no kitty protocol, so ctrl+tab would arrive as tab: `] l`, the next link.
+    for (const k of ["]", "l"]) {
       mockInput.pressKey(k);
       await wait();
     }
@@ -46,7 +46,7 @@ describe("OpenTUI end to end", () => {
     mockInput.pressKey(" ");
     await wait();
     await renderOnce();
-    expect(captureCharFrame()).toContain("+links");
+    expect(captureCharFrame()).toContain("+vault");
     renderer.destroy();
   });
 
