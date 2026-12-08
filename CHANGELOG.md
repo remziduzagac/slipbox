@@ -8,6 +8,11 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 
 ### Added
 
+- **Several cursors**: `ctrl+l m` adds them in the source view, on the next or previous match of the selection, on
+  the rows above and below, at the end of each selected row, or on every match in the note or of the last search, and
+  in the find box `ctrl+l` puts one on every match. What you type, the moves and the `ctrl+l` keys that select or
+  change text act at each; copy puts each cursor's text on its own line, paste one line at each when the counts match,
+  and one undo takes it all back. The status line says `3 cursors`.
 - Every `ctrl` key works with `cmd` in its place too, while you read and while you type, where your terminal passes
   `cmd` on: `cmd+s` saves, `cmd+z` undoes, `cmd+p` opens the switcher. A `cmd` key with a meaning of its own keeps it.
 - **Select all**: `cmd+a` and the palette, in the rendered note and while you type. In the rendered note it takes the

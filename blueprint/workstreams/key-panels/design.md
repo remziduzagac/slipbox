@@ -303,7 +303,10 @@ New with SELECT (PNL-D9), in § Editing:
   cursor, and so does `escape` outside the panel, keeping the first, where you started; a second `escape` drops its
   selection;
 - CONTENT's entries act at the first cursor, where you started;
-- outside SELECT, the chip's third segment says `3 cursors` while there are more than one, in EDIT too (PNL-D21).
+- outside SELECT, the chip's third segment says `3 cursors` while there are more than one, in EDIT too (PNL-D21);
+- `m r`, `m *`, `m f` and the find box's `ctrl+l` go into EDIT from READ, typing being what follows; anything but the
+  cursors that moves the window's cursor or changes its text (a click, a search, undo, a command not built for several,
+  such as `t !`) leaves one; `f`, `t`, `t b` and `t shift+b` read their key once, then act at each (PNL-D32).
 
 EG-T17's several selections keep what's left beside these cursors (splitting on a regex, keeping or dropping, aligning)
 as SELECT entries, settled in its task (PNL-D22).

@@ -3,8 +3,9 @@
 Settled with the maintainer on 2026-12-06, over the table of every action's keys that KEY started from and the grouping
 of those actions into panels; the three panels' letters in a letter pass the same day; PNL-D17 on 2026-12-02, while the
 keys were chosen; PNL-D18 to PNL-D23 on 2026-12-06, the maintainer's answers to the design's open points, each the
-recommended one; PNL-D24 to PNL-D29 on 2026-12-08, while PNL-T2 was built, and PNL-D30 and PNL-D31 the same day, while
-PNL-T3 was built, each the recommended answer the maintainer's standing answer for this build takes. Each says what was
+recommended one; PNL-D24 to PNL-D29 on 2026-12-08, while PNL-T2 was built, PNL-D30 and PNL-D31 the same day, while
+PNL-T3 was built, and PNL-D32 the same day, while PNL-T4 was built, each the recommended answer the maintainer's
+standing answer for this build takes. Each says what was
 chosen and why, and what was offered beside it where that was recorded; the design settles what they leave to it. An
 entry is never rewritten; a dated note goes under it (blueprint/README.md § How things are recorded).
 
@@ -431,3 +432,34 @@ did.
 
 **Changes:** PNL-T3's description, which listed it, and PNL-T4's, which takes it.
 
+## PNL-D32: PNL-T4's smaller choices (2026-12-08)
+
+**Decision:**
+
+- `m r`, `m *` and `m f`, and the find box's `ctrl+l`, go into EDIT from READ, as SELECT's editing entries do
+  (PNL-D21): what comes after a cursor on every match or at every row's end is typing there. `m n`, `m shift+n`,
+  `m j`, `m u`, `m up` and `m down` keep the mode.
+- The cursors follow every edit, and anything but them that moves the window's cursor or changes its text leaves one:
+  a click, a search, undo and redo, another window's edit, and a command that isn't built for several, such as
+  `ctrl+l t !`, which filters the window's cursor's selection alone, its prompt and its process being one per run.
+- The moves to one place, which leave one cursor, are the note's top and bottom, a line by its number, the screen's
+  top, middle and bottom rows and a jump label; every other move acts at each. `f` and `t` read their character once,
+  then move at each; so do `ctrl+l t b` and `t shift+b` with their marks.
+- `m n` and `m shift+n` find the selection's text as it is, letters' case and inside longer words too; `m *` from a
+  word it selects first finds that word whole. `m j` drops the match added last and adds the next one after it, the
+  way `m n` goes; with one cursor, it moves the selection on to the next match.
+- `m up` and `m down` add from the top or bottom cursor, a line up or down, at the same place in the line where the
+  line reaches, a plain cursor.
+- `m f` takes the window's search as it finds: inside a selection (`ctrl+f i`), whole words, a regex. The match you're
+  on is the first cursor; empty matches (a regex's `^`) get none.
+- With several cursors, the completion popup, the signature and a snippet's stops are closed and don't open: each
+  completes at one place.
+- A cursor with nothing selected copies or cuts its line, as one does; when none selects, the copy is lines, a paste
+  of it going above each cursor's line, as a copied line does.
+- A count before `m n`, `m shift+n`, `m u`, `m up` or `m down` repeats it.
+- The other cursors are drawn as the selection is, or, plain, as a cursor's cell.
+
+**Why:** Each was the recommended answer while the task was built.
+
+**Not chosen:** `m r`, `m *` and `m f` leaving READ as it was, where typing would take an `i` that moves only the
+window's cursor; `m j` skipping in the way the last cursor was added.
