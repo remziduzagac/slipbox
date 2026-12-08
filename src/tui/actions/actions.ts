@@ -354,7 +354,7 @@ export function registerActions(app: App): void {
   // From SOURCE view, a code file's window switched to its document first (PNL-T5).
   const inCells = (a: App) => !a.view?.source || !a.isCodeDocument(a.view.buf) || toRendered(a, a.view);
   for (const action of ["fold", "edit", "copy", "references", "problems", "scratch"])
-    impl[`cell.${action}`] = (a) => void (inCells(a) && a.code.cellAction(action));
+    impl[`cell.${action}`] = (a) => (inCells(a) ? a.code.cellAction(action) : undefined);
   // The cells a change touched left open, the rest folded (GIT-D7).
   impl["cell.fold_unchanged"] = (a) => void (inCells(a) && a.code.foldUnchanged());
 

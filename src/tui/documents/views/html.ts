@@ -20,11 +20,13 @@ export class Html {
     this.states.set(buf, state);
     buf.editListeners.add((at, length, text) => {
       if (!state.size) return;
-      // Past the edit, moved by what it added or took; text put in where a line starts pushes that line on.
-      const moved = [...state].map(([o, open]): [number, boolean] => [
-        o > at || (o === at && !length) ? Math.max(at, o + text.length - length) : o,
-        open,
-      ]);
+      // Past the edit, moved by what it added or took; text put in where a line starts pushes that line on. Details
+      // whose start the edit took are gone, their state with them: it isn't handed to what's there now.
+      const moved = [...state].flatMap(([o, open]): [number, boolean][] =>
+        length && o >= at && o < at + length
+          ? []
+          : [[o > at || (o === at && !length) ? o + text.length - length : o, open]],
+      );
       state.clear();
       for (const [o, open] of moved) state.set(o, open);
     });
@@ -36,6 +38,11 @@ export class Html {
     const details = new Map<number, boolean>();
     for (const [o, open] of this.stateOf(buf)) details.set(lineAt(starts, o), open);
     return { htmlTheme: this.app.theme.kind, htmlDetails: details };
+  }
+
+  /** Whether the details starting on `line` were opened (true) or closed (false) by hand; undefined when not. */
+  openedByHand(buf: NoteBuffer, line: number): boolean | undefined {
+    return this.stateOf(buf).get(buf.lineStarts()[line - 1] ?? 0);
   }
 
   /** The details starting on `line` opened or closed, each window on the note laid out again. */

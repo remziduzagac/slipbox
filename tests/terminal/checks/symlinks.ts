@@ -256,7 +256,8 @@ export const LINKED: Check[] = [
   {
     area: "links-and-files",
     name: "links: a note looked at through a link, its task toggled; followed, typed into, the link forgotten, saved — nothing written through the link",
-    covers: { cases: ["links/state", "safety"], commands: ["link.follow", "vault.links", "task.toggle"] },
+    // The toggle's own refusal isn't reached: ctrl+k t refuses a read-only note first (PNL-D7).
+    covers: { cases: ["links/state", "safety"], commands: ["link.follow", "vault.links"] },
     options: {
       home: true,
       startAt: "home/notes/to-tasks.md",
@@ -284,8 +285,10 @@ export const LINKED: Check[] = [
       await s.keys("l");
       await opened(s, "shelf/tasks.md");
       await s.keys("shift+g");
-      await s.keys("ctrl+k", "t");
-      s.expect((await lastMessage(s, "not toggled")).includes("tasks.md: not toggled"), "the toggle refused");
+      // Refused by the panel first, with the file's reason (PNL-D7); the panel stays open, as for any entry refused,
+      // and escape leaves it.
+      await s.keys("ctrl+k", "t", "escape");
+      s.expect((await lastMessage(s, "just looking")).includes("isn't followed — read-only"), "the toggle refused");
       s.expect(s.read("~/shelf/tasks.md") === kept, "the task not toggled through the link");
       // Followed, typed into, then forgotten: what's typed isn't written through the link, :w or not.
       await forget();
@@ -307,8 +310,9 @@ export const LINKED: Check[] = [
       await sleep(2500);
       s.expect(!s.screen().some((r) => r.includes("you have unsaved changes")), "no conflict asked: theirs not read");
       await s.keys("k");
-      await s.keys("ctrl+k", "t");
-      s.expect((await lastMessage(s, "not toggled")).includes("tasks.md: not toggled"), "the toggle refused");
+      // Refused by the panel first again: the link forgotten, the note is read-only until opened again.
+      await s.keys("ctrl+k", "t", "escape");
+      s.expect((await lastMessage(s, "followed now")).includes("isn't followed now — read-only"), "the toggle refused");
       await s.notSee("Changed out there.");
       await s.ex("w");
       s.expect((await lastMessage(s, "not written")).includes("tasks.md not written"), ":w refused");

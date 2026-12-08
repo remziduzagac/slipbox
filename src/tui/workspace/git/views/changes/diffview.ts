@@ -188,8 +188,8 @@ export function openDiff(app: App, d: DiffRequest): void {
   app.region = "content";
 }
 
-/** A diff window's fold of unchanged lines under the cursor opened (`enter`, `ctrl+k f`): its lines, or its blocks, in its
- *  place, the cursor on its row, now their first. False off a fold, or in no diff window. */
+/** A diff window's fold of unchanged lines under the cursor opened (`enter`, `ctrl+k f`): its lines, or its blocks, in
+ *  its place, the cursor on its row, now their first. False off a fold, or in no diff window. */
 export function diffFold(app: App, view: View): boolean {
   const f = app.floating;
   if (f?.kind !== "diff" || f.view !== view) return false;

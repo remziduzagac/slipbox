@@ -101,9 +101,10 @@ export class Code {
 
   /**
    * A cell's action (24.13), from its header's button or the key on the cursor's cell: fold it to its header, edit it (the
-   * lens on its lines), copy its code, where its definition is used, its problems, or add it to the scratch.
+   * lens on its lines), copy its code, where its definition is used, its problems, or add it to the scratch. Done when
+   * what it opens is open: where its definition is used waits for the server's list, so a panel leaves after it.
    */
-  cellAction(action: string, from?: number): void {
+  cellAction(action: string, from?: number): void | Promise<void> {
     const v = this.app.view;
     if (!v || !this.app.isCodeDocument(v.buf) || v.source)
       return this.app.message("info", "a cell is the code view's: a file of a language it maps, as a document");
@@ -144,8 +145,7 @@ export class Code {
       case "references":
         if (!cell.name) return this.app.message("info", `${cell.title}: no definition to look for`);
         placeAt(this.app, v, (v.buf.lineStarts()[cell.name.line - 1] ?? 0) + cell.name.column);
-        void this.app.run("lsp.references");
-        return;
+        return this.app.run("lsp.references");
       case "problems": {
         this.app.problems.open("file");
         const list = this.app.problems.fileRows();

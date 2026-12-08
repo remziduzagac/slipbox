@@ -151,8 +151,9 @@ export class Pictures {
   }
 
   /**
-   * A click on a picture, or `ctrl+k v s` on its rows (PIC-D3, PNL-T5): the cursor to its first image row — the keys act on it next, and
-   * it stays on screen as the picture grows below it — and the picture at its own size, or fitted to its window again.
+   * A click on a picture, or `ctrl+k v s` on its rows (PIC-D3, PNL-T5): the cursor to its first image row — the keys
+   * act on it next, and it stays on screen as the picture grows below it — and the picture at its own size, or fitted
+   * to its window again.
    * With the lens open, the cursor stays, and the lens with it: on the picture's line it would show its markdown.
    */
   toggle(view: View, row: number, file?: string, layout = this.app.currentLayout(view)): void {
@@ -178,8 +179,8 @@ export class Pictures {
   }
 
   /**
-   * `ctrl+k v left` / `v right` (PIC-D3, PNL-T5): the picture whose rows hold the cursor, at its own size and wider than its room, a quarter of
-   * its room sideways; with wrapping off, where it scrolls with the window, the window.
+   * `ctrl+k v left` / `v right` (PIC-D3, PNL-T5): the picture whose rows hold the cursor, at its own size and wider
+   * than its room, a quarter of its room sideways; with wrapping off, where it scrolls with the window, the window.
    */
   scrollSideways(view: View, dir: -1 | 1, { layout, row } = this.place(view)): void {
     const at = pictureAt(layout, row);

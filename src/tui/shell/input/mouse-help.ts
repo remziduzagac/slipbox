@@ -78,7 +78,11 @@ export const MOUSE_HELP: [string, string[], string][] = [
   ],
   ["The messages", ["click"], "On a message's floating box: the messages list"],
   ["which-key's entries", ["click"], "A group opens it; a command runs"],
-  ["A code cell's buttons", ["click"], "As its keys (space k): fold, edit, copy, references, problems, scratch"],
+  [
+    "A code cell's buttons",
+    ["click"],
+    "As their keys (ctrl+k f, ctrl+k c): fold, edit, copy, references, problems, scratch",
+  ],
   // In the panels and lists.
   [
     "Open a note as a tab",

@@ -42,12 +42,17 @@ export function applyWorkspaceEdit(owner: WorkspaceEditContext, edit: WorkspaceE
   let files = 0;
   let count = 0;
   const shown = new Set(owner.app.allViews().map((v) => v.buf));
+  let missing: string | null = null;
   const each = owner.editsOf(edit).flatMap(({ path, edits }) => {
+    if (!edits.length) return [];
     const inVault = path.startsWith(`${owner.app.loc.root}/`);
-    const buf = owner.app.buffer(inVault ? path.slice(owner.app.loc.root.length + 1) : path);
-    return buf && edits.length ? [{ buf, edits }] : [];
+    const key = inVault ? path.slice(owner.app.loc.root.length + 1) : path;
+    const buf = owner.app.buffer(key);
+    if (!buf) missing ??= `${key} can't be read, so the change isn't made`;
+    return buf ? [{ buf, edits }] : [];
   });
-  const why = each.map(({ buf }) => cannotEdit({ buf })).find((w) => w);
+  // A file it can't load (gone before the edit came) refuses it whole too: half an edit is worse than none.
+  const why = missing ?? each.map(({ buf }) => cannotEdit({ buf })).find((w) => w);
   if (why) {
     owner.app.message("warn", why);
     return { files: 0, edits: 0 };

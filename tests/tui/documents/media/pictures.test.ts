@@ -342,7 +342,7 @@ describe("scrolled sideways (PIC-D3)", () => {
     const { h, v } = await open({ placeholders: true });
     h.app.moveCursor(v, { row: rowsOf(layoutOf(h)).caption[0]!, col: 0 });
     await h.keys("z", "l");
-    expect(h.app.messages.at(-1)!.text).toContain("z p shows it at its own size");
+    expect(h.app.messages.at(-1)!.text).toContain("ctrl+k v s shows it at its own size");
     await h.keys("z", "p");
     const { first } = rowsOf(layoutOf(h));
     const r = drawnRect(h);
@@ -882,16 +882,16 @@ describe("found in review (PIC, round 2, the rest)", () => {
     h.app.mouse.handle({ type: "up", x: r.x + 1, y: r.y + 1, button: 0 });
     expect(rowsOf(layoutOf(h), "other.png").p.own).toBeUndefined();
   });
-  test("z p with the lens open, or in source mode, says where it acts", async () => {
+  test("with the lens open it acts on what the lens holds; from SOURCE view it renders first (PNL-T5)", async () => {
     const { h, v } = await open({ config: (c) => (c.editor.edit_in = "live") });
     h.app.moveCursor(v, { row: layoutOf(h).lines.findIndex((l) => lineText(l).includes("Paragraph 3,")), col: 0 });
     await h.keys("i", "escape");
     v.live = true;
     await h.keys("z", "p");
-    expect(h.app.messages.at(-1)!.text).toContain("with the lens open");
+    expect(h.app.messages.at(-1)!.text).toContain("no picture here");
     h.app.lens.setViewMode(v, "source");
     await h.keys("z", "p");
-    expect(h.app.messages.at(-1)!.text).toContain("rendered view");
+    expect([!!v.source, h.app.messages.at(-1)!.text]).toEqual([false, expect.stringContaining("no picture here")]);
   });
 });
 
