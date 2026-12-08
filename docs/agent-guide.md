@@ -34,7 +34,7 @@ saved files. Unsaved TUI changes remain in its buffer until saved.
 4. **Moving and finding.** `ctrl+p` opens a note by name, `enter` follows a link, `ctrl+f b` goes back, `ctrl+f s`
    searches every note.
 5. **Editing.** `i` opens the lens (the Markdown around the cursor), `i` again types, `esc` steps back out, `ctrl+s`
-   saves. `ctrl+k` shows the whole note as Markdown.
+   saves. `ctrl+k k` shows the whole note as Markdown.
 6. **Vaults.** A vault is a folder whose notes belong together: a git repository, an Obsidian vault, a zk notebook, or
    a folder with `.slipbox/`. Links resolve and search works within the vault. The home folder is a vault too, home,
    and everything outside home and every vault is Elsewhere, with no index. A link into another vault opens a peek;

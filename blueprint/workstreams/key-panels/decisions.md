@@ -465,3 +465,29 @@ did.
 
 **Not chosen:** `m r`, `m *` and `m f` leaving READ as it was, where typing would take an `i` that moves only the
 window's cursor; `m j` skipping in the way the last cursor was added.
+
+## PNL-D33: PNL-T5's smaller choices (2026-12-08)
+
+**Decision:**
+
+- CONTENT's commands act at the first cursor, the others going, by their command from any route: `f2`, `alt+.` and the
+  palette as well as the panel. Its switches (`s o`, `c b`) leave the cursors as they are.
+- `r` saves the note it's in, and only that one, before a heading's preview; a save refused stops it there. In code it
+  saves nothing: the server's edits go to the buffers, as before.
+- In a diff, `f` opens the unchanged lines the cursor is on, as `enter` there does; it doesn't fold them back.
+- In the lens, folding leaves the cursor on its line: the lens shows that line as text, folded or not.
+- Pictures in the lens are the lens's: `v` acts on the picture whose source line the cursor is on, in what it holds.
+- A popup a top-level entry opens (`h`) leaves the panel; one opened inside `e`, `s` or `v` (`e d`) keeps it, waiting
+  at that subgroup, as a list does. The next entry closes it, as PNL-D7 has.
+- A language server's edit that reaches a file it can't change is refused whole, in every file, with the first reason:
+  half an edit across files is worse than none.
+- From SOURCE view, `c` switches to RENDER only in a code file's code view, and `v` only in a note, the views those
+  keys act in; elsewhere they say what they say today.
+- HTML details keep their state by where they start in the text: an edit before them moves it, and text typed exactly
+  where they start pushes them on.
+- A message naming a key that toggles a task names the first key bound to it, so a key of your own shows there.
+
+**Why:** Each was the recommended answer while the task was built.
+
+**Not chosen:** the last cursor added acting (the maintainer chose the first); a rename saving every file it reaches;
+applying a language server's edit to the files that can be changed and skipping the others.

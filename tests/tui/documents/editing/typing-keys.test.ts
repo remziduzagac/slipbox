@@ -423,11 +423,11 @@ describe("keys typing doesn't own go on to the keymaps (KEY-D7)", () => {
     expect(second.insert).toBe(false);
     await h.keys("i");
     expect(v.insert && v.source).toBe(true);
-    await h.keys("ctrl+k");
+    await h.keys("ctrl+k", "k");
     expect(v.source).toBe(false);
     expect(v.buf.source).toBe(NOTE);
     const lens = await typing("lens");
-    await lens.h.keys("ctrl+k");
+    await lens.h.keys("ctrl+k", "k");
     expect(lens.v.source).toBe(true);
     expect(lens.v.live).toBe(false);
   });

@@ -83,8 +83,8 @@ describe("problems where they are (EG-D5)", () => {
     const h = await harness({ root, open: "clean.md" });
     await h.keys("]", "d");
     expect(h.app.messages.at(-1)?.text).toBe("no problems in this file");
-    await h.keys("space", "c", "d");
-    expect(h.app.messages.at(-1)?.text).toBe("no problem at the cursor — ] d goes to the next");
+    await h.keys("ctrl+k", "e", "d", "escape");
+    expect(h.app.messages.at(-1)?.text).toBe("no problem at the cursor — ctrl+k e e goes to the next");
     expect(h.app.floating).toBeNull();
   });
 
@@ -208,11 +208,11 @@ describe("problems where they are (EG-D5)", () => {
     expect(statusRow(h.frame())).toContain("⚠ hidden diagnostic  ");
   });
 
-  test("space c d: each problem at the cursor in full; y copies, s adds to the scratch, esc closes", async () => {
+  test("ctrl+k e d: each problem at the cursor in full; y copies, s adds to the scratch, esc closes", async () => {
     const h = await setup();
     await h.app.run("view.source");
     serve(h, [...FOUR, problem(5, 1, 3, "warning", "a *second* one_here")]);
-    await h.keys("]", "d", "]", "d", "space", "c", "d");
+    await h.keys("]", "d", "]", "d", "ctrl+k", "e", "d", "escape");
     expect(h.app.floating).toMatchObject({ kind: "problem", path: "probe.md", title: "2 problems at probe.md:5" });
     const shown = h.frame();
     expect(shown).toContain("✖ error · fake E1 · probe.md:5:1");
@@ -248,7 +248,7 @@ describe("problems where they are (EG-D5)", () => {
     const h = await setup();
     await h.app.run("view.source");
     serve(h, FOUR);
-    await h.keys("]", "d", "space", "c", "d");
+    await h.keys("]", "d", "ctrl+k", "e", "d", "escape");
     expect(h.app.floating?.kind).toBe("problem");
     await h.keys("q");
     expect(h.app.floating).toBeNull();

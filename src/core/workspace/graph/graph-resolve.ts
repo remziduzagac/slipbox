@@ -109,7 +109,7 @@ export class LinkResolver {
           fragment: null,
         });
     }
-    const reason = `${name}:${rest} names a folder the old way — not a link${suggest ? `; ${suggest} is (space c a writes it)` : ""}`;
+    const reason = `${name}:${rest} names a folder the old way — not a link${suggest ? `; ${suggest} is (ctrl+k a writes it)` : ""}`;
     return { resolvedKind: "unresolved", path: null, candidates: [], reason, ...(suggest ? { suggest } : {}) };
   }
 

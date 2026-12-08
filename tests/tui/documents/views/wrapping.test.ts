@@ -36,7 +36,7 @@ describe("review round 1", () => {
   }); // 29 harnesses
 });
 
-describe("wrap (space u s, ui.wrap)", () => {
+describe("wrap (space u w, ui.wrap)", () => {
   test("off: natural width, one row per paragraph, the view follows the cursor sideways", async () => {
     const h = await harness({
       open: "samples/equipment/telescope-comparison.md",

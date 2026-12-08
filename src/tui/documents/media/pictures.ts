@@ -87,8 +87,7 @@ export class Pictures {
     const drawn = this.app.config.render.images !== "never" && !!this.app.host.images?.supported();
     if (!drawn)
       return 'no pictures drawn: the terminal draws none, or [render] images = "never" — ▣ and its text stand in';
-    if (view?.live) return "with the lens open, a click on a picture changes its size; z p acts in the rendered view";
-    if (view?.source) return "pictures show in the rendered view: z p acts there";
+    if (view?.source) return "pictures show in the rendered view: ctrl+k v acts there";
     // On a picture's ▣ line whose picture isn't drawn: why.
     if (view && imageLinkAt(this.app.currentLayout(view), view.cur.row))
       return "this picture isn't drawn: its file isn't found or isn't a picture, or it's on the internet, not fetched (enter)";
@@ -101,8 +100,26 @@ export class Pictures {
     return view.picturesOwn.files;
   }
 
-  async copy(view: View, row: number, what: "path" | "caption" | "image"): Promise<void> {
-    const line = this.app.currentLayout(view).lines[row];
+  /** Where the commands find the picture (PNL-T5): its rows in the window's, those holding the cursor; in the lens,
+   *  what the lens holds, the picture drawn from the cursor's line. */
+  place(view: View): { layout: Layout; row: number } {
+    if (!view.live || !view.liveBase) return { layout: this.app.currentLayout(view), row: view.cur.row };
+    const layout = view.liveBase.rendered;
+    const line = this.app.cursorLine(view);
+    return { layout, row: layout.lines.findIndex((l) => l.pic?.row === 0 && l.src === line) };
+  }
+
+  /** The picture's path, caption or image copied: the picture whose rows hold `row`, its caption box's own too. */
+  async copy(
+    view: View,
+    row: number,
+    what: "path" | "caption" | "image",
+    layout = this.app.currentLayout(view),
+  ): Promise<void> {
+    const at = pictureAt(layout, row);
+    const line = layout.lines[row]?.caption
+      ? layout.lines[row]
+      : layout.lines.find((l) => at && l.pic?.p === at.p && l.caption);
     const caption = line?.caption;
     if (!caption) return this.app.message("info", "no picture caption here");
     if (what === "caption") {
@@ -134,12 +151,11 @@ export class Pictures {
   }
 
   /**
-   * A click on a picture, or `z p` on its `▣` line (PIC-D3): the cursor to its first image row — the keys act on it next, and
+   * A click on a picture, or `ctrl+k v s` on its rows (PIC-D3, PNL-T5): the cursor to its first image row — the keys act on it next, and
    * it stays on screen as the picture grows below it — and the picture at its own size, or fitted to its window again.
    * With the lens open, the cursor stays, and the lens with it: on the picture's line it would show its markdown.
    */
-  toggle(view: View, row: number, file?: string): void {
-    const layout = this.app.currentLayout(view);
+  toggle(view: View, row: number, file?: string, layout = this.app.currentLayout(view)): void {
     // A click's picture by its file: the note laid out again since the press (a fetch landing), its row may have moved.
     // (Gone since the press: nothing — never the picture now on its row.)
     const at = file ? pictureNear(layout, row, file) : pictureAt(layout, row);
@@ -154,7 +170,7 @@ export class Pictures {
     if (files.delete(at.p.file)) this.app.message("info", `${name} fitted to the window`);
     else {
       files.add(at.p.file);
-      this.app.message("info", `${name} at its own size — z p fits it to the window again`);
+      this.app.message("info", `${name} at its own size — ctrl+k v s fits it to the window again`);
     }
     // An explicit size change draws immediately, even when its new layout moves the viewport.
     view.pictures = undefined;
@@ -162,12 +178,11 @@ export class Pictures {
   }
 
   /**
-   * `z h` / `z l` (PIC-D3): the picture on the cursor's `▣` line, at its own size and wider than its room, a quarter of
+   * `ctrl+k v left` / `v right` (PIC-D3, PNL-T5): the picture whose rows hold the cursor, at its own size and wider than its room, a quarter of
    * its room sideways; with wrapping off, where it scrolls with the window, the window.
    */
-  scrollSideways(view: View, dir: -1 | 1): void {
-    const layout = this.app.currentLayout(view);
-    const at = pictureAt(layout, view.cur.row);
+  scrollSideways(view: View, dir: -1 | 1, { layout, row } = this.place(view)): void {
+    const at = pictureAt(layout, row);
     if (!at?.p.file) return this.app.message("info", this.none(view));
     const s = layout.lines[at.first]?.scroll;
     if (s) {
@@ -183,7 +198,7 @@ export class Pictures {
     this.app.message(
       "info",
       at.p.toggles && !at.p.own
-        ? "fitted to the window: z p shows it at its own size, to scroll"
+        ? "fitted to the window: ctrl+k v s shows it at its own size, to scroll"
         : "it fits the window: nothing to scroll",
     );
   }

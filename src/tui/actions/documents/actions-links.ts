@@ -182,7 +182,7 @@ export function linkActions(): Record<string, Run> {
  * `[[wikilink]]`, an `![[embed]]` or a `[text](url)` around the cursor. Rendered rows carry their
  * links; source rows are the text itself.
  */
-function sourceLinkAt(a: App, v: View): LayoutLink | null {
+export function sourceLinkAt(a: App, v: View): LayoutLink | null {
   const row = lay(a, v).lines[v.cur.row];
   if (!row?.srcMap) return null;
   const at = E.offsetOf(a, v);

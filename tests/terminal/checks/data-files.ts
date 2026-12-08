@@ -25,7 +25,7 @@ export const DATA_FILES: Check[] = [
 
   {
     area: "reading",
-    name: "data: the lens edits one key of a TOML file on its own line; space n v shows the source",
+    name: "data: the lens edits one key of a TOML file on its own line; ctrl+k k shows the source",
     covers: { cases: ["data-modes"], commands: ["view.live", "view.source", "file.save"] },
     options: { open: TOML },
     run: async (s) => {
@@ -39,7 +39,7 @@ export const DATA_FILES: Check[] = [
       await s.type("0");
       await s.keys("escape", "ctrl+s");
       await s.file(TOML, (t) => t.includes("bias_frames = 210"), "the lens edit saved");
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await s.see("bias_frames = 210");
     },
@@ -58,7 +58,7 @@ export const DATA_FILES: Check[] = [
       await s.see(/│ date\s+│ utc/);
       await s.keys("G");
       await s.see("… 600 more rows");
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await moveTo(s, ["G"], (l) => l === 2601, "G to the CSV's last line in source mode");
     },

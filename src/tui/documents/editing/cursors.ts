@@ -5,6 +5,7 @@
 // window put there and read back. They live in SOURCE view: leaving it, another file shown, the window's cursor moved or
 // the text changed by anything but them (a click, a search, a move to one place, an undo), leaves one.
 
+import { CONTENT_PANEL } from "../../../core/application/commands/panels.ts";
 import type { NoteBuffer } from "../buffers/buffer.ts";
 import type { App, View } from "../../app/runtime/app.ts";
 import * as E from "./editing.ts";
@@ -66,7 +67,7 @@ export const ends = (c: { at: number; anchor: number | null }): [number, number]
 /** The window's cursor as a Cursor's place: while typing, as typing has it; in READ, the character it's on, a visual
  *  selection's characters as the text from the first to after the last, a selection by rows as their lines whole, the
  *  last one's break with them. */
-function fromView(app: App, view: View): Omit<Cursor, "seq"> {
+export function fromView(app: App, view: View): Omit<Cursor, "seq"> {
   const at = E.offsetOf(app, view);
   const sel = view.sel;
   const from = view.insert ? view.insertFrom : undefined;
@@ -81,7 +82,7 @@ function fromView(app: App, view: View): Omit<Cursor, "seq"> {
 }
 
 /** The window put at a cursor: typing's selection while typing; in READ, a visual one on its characters. */
-function toView(app: App, view: View, c: Cursor): void {
+export function toView(app: App, view: View, c: Omit<Cursor, "seq">): void {
   if (view.insert) {
     view.insertFrom = c.from;
     if (c.anchor === null || c.anchor === c.at) {
@@ -286,6 +287,9 @@ const EDITS = /^edit\.(join|toggle_case|reflow|unwrap|move_line_up|move_line_dow
 const ONE = /^(cursor\.(jump|top|bottom|goto_line|screen_)|edit\.select_all\b|find\.(next|prev|word_next|word_prev)\b)/;
 /** Those that ask for a key first (`f`, the surrounding marks): run once, the key then used at each (`markAtEach`). */
 const ASKS = /^(cursor\.find_char|edit\.surround_(change|delete))\b/;
+/** CONTENT's commands (design.md § Several cursors): one thing at the cursor, at the first cursor, where you started —
+ *  but the switches, which act on no place. */
+const FIRST = new Set(CONTENT_PANEL.rows.flatMap((r) => (r.run && !r.run.startsWith("ui.") ? [r.run] : [])));
 
 /** A command run (`App.run`): typing's undo step closed first, so its edits are a step of their own (KEY-D26); at each
  *  cursor, one that acts at each. False for a command there's no such. */
@@ -295,6 +299,7 @@ export async function runCommand(app: App, spec: string): Promise<boolean> {
   const view = app.region === "content" ? app.view : null;
   const edits = EDITS.test(spec);
   if (view && !inEach && ONE.test(spec)) leaveOne(app, view);
+  if (view && !inEach && FIRST.has(spec.split(" ")[0]!)) leaveOne(app, view, true);
   if (!view || inEach || !several(view) || !(EACH.test(spec) || edits)) return run();
   if (ASKS.test(spec)) {
     const found = await run();

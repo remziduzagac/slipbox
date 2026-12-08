@@ -5,7 +5,7 @@ makeSandbox();
 
 test("source editor: the gutter its lines' own numbers (KEY-D15); a bar cursor typing, a block in READ", async () => {
   const h = await harness({ config: (c) => (c.ui.line_numbers = true) });
-  await h.keys("ctrl+k", "j", "j");
+  await h.keys("ctrl+k", "k", "j", "j");
   const v = h.app.view!;
   let c = h.canvas();
   const pane = h.app.geometry!.panes[0]!;
@@ -36,7 +36,7 @@ test("the view and the mode stay visible together through escape and selection (
     const divider = glyphs === "ascii" ? "|" : "│";
     const chip = () => h.canvas().line(h.app.height - 1);
     expect(chip()).toContain(` RENDER ${divider} READ `);
-    await h.keys("ctrl+k", "i");
+    await h.keys("ctrl+k", "k", "i");
     expect(chip()).toContain(` SOURCE ${divider} EDIT `);
     await h.keys("escape");
     expect(chip()).toContain(` SOURCE ${divider} READ `);
@@ -45,7 +45,7 @@ test("the view and the mode stay visible together through escape and selection (
     await h.keys("shift+v");
     expect(chip()).toContain(`SOURCE ${divider} V-LINE`);
     // The lens is RENDER in EDIT (KEY-D17).
-    await h.keys("escape", "ctrl+k", "space", "n", "l");
+    await h.keys("escape", "ctrl+k", "k", "space", "n", "l");
     expect(chip()).toContain(` RENDER ${divider} EDIT `);
   }
 });

@@ -33,11 +33,11 @@ export const STATUS_LINE: Check[] = [
       await s.keys("escape");
       await s.status(/^ RENDER │ READ .*› • unsaved /);
       // SOURCE view, in READ and typing.
-      await s.keys("ctrl+k");
+      await s.keys("ctrl+k", "k");
       await s.status(/^ SOURCE │ READ /);
       await s.keys("i");
       await s.status(/^ SOURCE │ EDIT /);
-      await s.keys("escape", "ctrl+k");
+      await s.keys("escape", "ctrl+k", "k");
       await s.status(/^ RENDER │ READ /);
       // A selection: its words.
       await s.keys("v", "e");

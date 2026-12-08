@@ -230,7 +230,7 @@ describe("going into another vault asks first (D270)", () => {
   test("unsaved notes: their question the only one, saved and gone; a vault made gone into unasked", async () => {
     const { base, notes, app } = place();
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("ctrl+k", "i", "x", "escape");
+    await h.keys("ctrl+k", "k", "i", "x", "escape");
     expect(h.app.view!.buf.dirty).toBe(true);
     h.app.explorer.zoomTo(base);
     select(h, "app");

@@ -99,7 +99,7 @@ export const PROBLEMS_AND_LINT: Check[] = [
   },
   {
     area: "outside-and-code",
-    name: "problems where they are: ] d / [ d round the file's problems; the status line says the cursor's; space c d shows them whole, y copies, s adds to the scratch, q closes",
+    name: "problems where they are: ] d / [ d round the file's problems; the status line says the cursor's; ctrl+k e d shows them whole, y copies, s adds to the scratch, q closes",
     covers: {
       cases: ["problems", "lint"],
       commands: ["problem.next", "problem.prev", "problem.show", "problem.copy", "problem.scratch"],
@@ -130,8 +130,8 @@ export const PROBLEMS_AND_LINT: Check[] = [
       await s.status(/L147:/);
       await s.keys("[", "d");
       await s.status(/ \+1 .*L143:/);
-      // space c d: both, in full; y copies them, a line each.
-      await leader(s, "c", "d");
+      // ctrl+k e d: both, in full; y copies them, a line each.
+      await s.keys("ctrl+k", "e", "d", "escape");
       await s.see("2 problems at equipment/instrument-inventory.md:143");
       await s.see("Images should have alternate text");
       await s.see("broken link: images/tern-frame.jpg");

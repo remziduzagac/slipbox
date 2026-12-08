@@ -198,7 +198,7 @@ changed since, the scratch says so ([Going back to a place](../manual/scratch-an
 
 `space s d` clears the scratch, after asking.
 
-In a code file's code view, `space k s` adds the cell at the cursor, with its path and lines.
+In a code file's code view, `ctrl+k c s` adds the cell at the cursor, with its path and lines.
 
 When you review what the agent changed, a change at a time, `c` sends one back the same way: the file, its lines, the
 diff and your note ([Review an agent's change](code-and-git.md#review-an-agents-change)).

@@ -329,6 +329,7 @@ export class KeyPanel {
     // A list that waits for a read (the notes, off the screen's thread) opens when it's done: the panel waits for it,
     // so it leaves as for one opened at once; `esc` meanwhile gives the read up and keeps it.
     const settled = async () => app.reads.busy && (await app.reads.settled());
+    const floating = app.floating;
     if (row.count === "number" && count) await app.run(`${row.run} ${count}`).then(settled);
     else
       for (let i = 0; i < (row.count === "repeat" && count ? Math.min(count, 10000) : 1); i++) {
@@ -344,7 +345,11 @@ export class KeyPanel {
       else this.leave(false);
       return;
     }
-    if (row.leaves || app.region !== "content") return this.leave(false);
+    // A popup it opened (what's under the cursor, the problem in full): from a subgroup that stays, the panel waits at
+    // it, the next key closing the popup (PNL-D6); else it leaves, as for a box.
+    const popup = app.floating !== floating && !!app.floating && READ_ONLY_POPUPS.has(app.floating.kind);
+    const stays = !!rowAt(this.rows(this.def), this.level.join(" "))?.stays;
+    if (row.leaves || app.region !== "content" || (popup && !stays)) return this.leave(false);
     while (this.level.length && !rowAt(this.rows(this.def), this.level.join(" "))?.stays) this.level.pop();
   }
 }

@@ -122,10 +122,10 @@ everything else, and `?` lists every key. These are the keys to start with:
 | Split the window | `ctrl+w v` |
 | Open a new tab | `ctrl+t c` |
 | Start typing in the lens, then stop | `i`, `a` or `o`, then `esc` |
-| Show the whole note as Markdown (SOURCE view), and back | `ctrl+k` (or `space n v`) |
+| Show the whole note as Markdown (SOURCE view), and back | `ctrl+k k`, or `ctrl+k` twice |
 | Open the git panel: review, commit, pull and push | `space g g` |
 | Save | `ctrl+s` |
-| Tick a task | `space n t` (or a click) |
+| Tick a task | `ctrl+k t` (or a click) |
 | Hand the note to your editor | `ctrl+f p shift+e` |
 | Hand the note to a running nvim | `ctrl+f p s` |
 | Quit | `ctrl+q` |

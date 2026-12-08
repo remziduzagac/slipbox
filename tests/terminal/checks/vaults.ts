@@ -14,7 +14,7 @@ export const VAULTS: Check[] = [
     options: { home: true, startAt: "home/notes/index.md" },
     run: async (s) => {
       await s.status("index.md");
-      await s.keys("ctrl+k", "i");
+      await s.keys("ctrl+k", "k", "i");
       await s.type("probe ");
       await s.keys("escape", ":");
       await s.type(`e ${s.path("~/work/kestrel/README.md")}`);
@@ -32,7 +32,7 @@ export const VAULTS: Check[] = [
       await s.status("README.md");
       await find(s, "p", "shift+v");
       await s.see("Vaults — enter goes into one; / filters");
-      await s.keys("escape", "ctrl+k", "i");
+      await s.keys("escape", "ctrl+k", "k", "i");
       await s.type("saved ");
       await s.keys("escape");
       await s.ex(`e ${s.path("~/notes/index.md")}`);

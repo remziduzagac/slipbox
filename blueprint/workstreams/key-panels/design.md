@@ -362,8 +362,8 @@ ctrl+k  content
   unchanged lines or, once built, the section the cursor is in, the innermost when they nest, and says "nothing to fold
   here" otherwise. "In" goes by source lines, a body included: details fold today only from their summary row
   (`src/tui/documents/views/html.ts:42-49`). When the body the cursor is on folds away, the cursor moves to the header,
-  as it does for cells (`src/tui/documents/views/code.ts:118-126`). Folding the cells that didn't change acts on the
-  whole note, so it stays in `c`.
+  as it does for cells (`src/tui/documents/views/code.ts:118-126`); in the lens it stays, and a diff's lines only open
+  (PNL-D33). Folding the cells that didn't change acts on the whole note, so it stays in `c`.
 - **`h`** finds a link from the text in the editing views too, as following a link does; today it finds one in the read
   view only.
 - **Views:** in SOURCE view, `f`, `c` and `v` switch to RENDER first, as SELECT's `m` switches to SOURCE view; in the

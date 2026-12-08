@@ -545,7 +545,7 @@ describe("the user documentation (DOC)", () => {
       "plans `0",
     ]);
     expect(blueprintIds("Bun 1.4.2, git 2.42, `ctrl+d`, a 3D chart.\n")).toEqual([]);
-    expect(keysLeftOut("")).toContain("DEFAULT_KEYS: space n t");
+    expect(keysLeftOut("")).toContain("DEFAULT_KEYS: space n l");
     expect(
       keysUnbound(
         '`ctrl+shift+k` `ctrl+f` `ctrl+f o` `backspace` `INSERT` `editor.edit_in = "x"` `alt+backspace` `alt+x`',

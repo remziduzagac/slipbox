@@ -36,7 +36,7 @@ describe("selection", () => {
     writeFileSync(join(root, "s.md"), "# Top\n\nalpha beta gamma\n\nlast line\n");
     const h = await harness({ root, open: "s.md" });
     const v = h.app.view!;
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     expect([v.source, !!v.insert]).toEqual([true, false]);
     for (const [ctrl, alt] of [
       ["ctrl+shift+end", "alt+shift+end"],
@@ -58,14 +58,14 @@ describe("selection", () => {
     writeFileSync(join(root, "s.md"), "alpha beta gamma\n");
     const h = await harness({ root, open: "s.md", config: (c) => (c.editor.edit_in = "live") });
     const v = h.app.view!;
-    await h.keys("space", "n", "v", "w", "i", "shift+right", "shift+right", "shift+right"); // "bet"
+    await h.keys("ctrl+k", "k", "w", "i", "shift+right", "shift+right", "shift+right"); // "bet"
     await h.keys("delete");
     expect(v.buf.source).toBe("alpha a gamma\n");
     expect([v.visual ?? null, v.sel]).toEqual([null, null]);
     await h.keys("shift+left", "shift+left", "backspace"); // "a " before the cursor
     expect(v.buf.source).toBe("alpha gamma\n");
     // The lens: RENDER while typing opens it (KEY-D23), and a shift selection there deletes the same way.
-    await h.keys("ctrl+k", "home");
+    await h.keys("ctrl+k", "k", "home");
     expect([v.live, v.insert]).toEqual([true, true]);
     await h.keys("shift+right", "shift+right", "delete"); // "al"
     expect(v.buf.source).toBe("pha gamma\n");
@@ -81,7 +81,7 @@ describe("selection", () => {
     writeFileSync(join(root, "s.md"), "alpha beta gamma delta\n");
     const h = await harness({ root, open: "s.md" });
     const v = h.app.view!;
-    await h.keys("space", "n", "v", "w", "shift+right", "shift+right"); // on "beta": b, e and t
+    await h.keys("ctrl+k", "k", "w", "shift+right", "shift+right"); // on "beta": b, e and t
     expect(v.visual).toBe("char");
     expect(statusRow(h.frame())).toContain("VISUAL");
     await h.keys("d", "x", "c", "delete"); // READ types nothing (KEY-D17)
@@ -92,7 +92,7 @@ describe("selection", () => {
     await h.keys("shift+right", "escape");
     expect([v.visual, v.sel]).toEqual([null, null]);
     // Reading in RENDER, a shift selection stays a plain one: a move without shift clears it.
-    await h.keys("ctrl+k", "shift+right");
+    await h.keys("ctrl+k", "k", "shift+right");
     expect(v.visual).toBeNull();
   });
   test("v, V, o, y and esc", async () => {
@@ -178,7 +178,7 @@ describe("review cycle 1 (TUI)", () => {
     const file = join(root, "r.md");
     writeFileSync(file, text);
     const h = await harness({ root, open: "r.md", width, height, config });
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     const v = h.app.view!;
     const at = (row: number, col: number) => h.app.moveCursor(v, { row, col });
     const ex = (cmd: string) => h.keys(":", ...[...cmd].map((ch) => (ch === " " ? "space" : ch)), "enter");
@@ -220,7 +220,7 @@ describe("review cycle 5 (TUI journeys: a drag in source)", () => {
     const root = makeVault();
     writeFileSync(join(root, "d.md"), "alpha beta gamma\n");
     const h = await harness({ root, open: "d.md" });
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     const pane = h.app.geometry!.panes[0]!;
     const y = pane.y + h.app.view!.cur.row - h.app.view!.top;
     h.app.mouse.handle({ type: "down", x: pane.textX + 6, y, button: 0 });
@@ -241,7 +241,7 @@ describe("review (tui): vim and editing edges", () => {
     writeFileSync(join(root, name), text);
     for (const [f, t] of Object.entries(files)) writeFileSync(join(root, f), t);
     const h = await harness({ root, open: name, width: 100, height: 30 });
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     const v = h.app.view!;
     const keys = async (...ks: string[]) => {
       for (const k of ks) {

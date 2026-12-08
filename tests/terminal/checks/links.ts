@@ -1,17 +1,6 @@
 // Links followed, listed and completed in each root's convention (TT-T6).
 
-import {
-  type Check,
-  downloadsElsewhere,
-  follow,
-  type LeftOut,
-  leader,
-  moveTo,
-  open,
-  opened,
-  pos,
-  find,
-} from "../check.ts";
+import { type Check, downloadsElsewhere, follow, type LeftOut, moveTo, open, opened, pos, find } from "../check.ts";
 import { git, lastMessage, linkHere, toLink } from "../support/links.ts";
 
 export const LINKS: Check[] = [
@@ -238,7 +227,7 @@ export const LINKS: Check[] = [
       await opened(s, "research/link-styles.md");
       s.expect(!s.exists("~/notes/projects/kestrel-v2-33.md"), "nothing made");
       // In source mode, each written as the file has it.
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await s.see("[from the root](/projects/kestrel-v2-3.md)");
       await s.see("[[kestrel-v2-3]]");
@@ -395,7 +384,7 @@ export const LINKS: Check[] = [
       );
       await s.message("linked Recipes/Weeknight/Shakshuka.md");
       // [[ completed in source mode: the other Notes, by its path — the name is this folder's own.
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.keys("shift+g", "o");
       for (const k of ["[", "[", ..."Recipes/No"]) await s.keys(k);
       await s.see(/Recipes\/Notes +Recipes\/Notes\.md/);
@@ -423,7 +412,7 @@ export const LINKS: Check[] = [
     options: { home: true, startAt: "home/notes/index.md" },
     run: async (s) => {
       const inbox = /inbox\.md +~\/notes\/inbox\.md/;
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.keys("shift+g", "o");
       // A markdown link's target: the list as it's typed.
       for (const k of "[x](inb") await s.keys(k);
@@ -492,7 +481,7 @@ export const LINKS: Check[] = [
     run: async (s) => {
       const inbox = /inbox\.md +~\/notes\/inbox\.md/;
       const interviews = /research\/user-interviews-2026-08\.md +~\/notes\/research/;
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.keys("shift+g", "o");
       // `in`, a long list; `inbox`, inbox alone; back to `in`, the long list again.
       for (const k of "[x](in") await s.keys(k);
@@ -530,7 +519,7 @@ export const LINKS: Check[] = [
         const r = s.cliIn(vault, "index", "--refresh");
         s.expect(r.code === 0, `${vault} indexed: ${r.out}`);
       };
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.keys("shift+g", "o");
       // Another line's target, the cursor gone there from a list kept: its own list, made then.
       for (const k of "[b](shaksh") await s.keys(k);
@@ -579,7 +568,7 @@ export const LINKS: Check[] = [
       },
     },
     run: async (s) => {
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.keys("shift+g", "o");
       for (const k of "[x](photography/index") await s.keys(k);
       await s.see("~/hobbies/photography/index.md");

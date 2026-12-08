@@ -44,8 +44,8 @@ describe("big notes (15.1)", () => {
     // The key moved the cursor from there: one row down from line 6001's.
     expect(v.cur.row).toBe(h.app.currentLayout(v).lines.findIndex((l) => l.src === 6001) + 1);
     // An edit's parse is small: done here, at once — no placeholder.
-    await h.keys("space", "n", "v", "shift+a", "!", "escape");
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k", "shift+a", "!", "escape");
+    await h.keys("ctrl+k", "k");
     expect(buf.parsing).toBeNull();
     expect(h.frame()).not.toContain("reading big.md");
   });

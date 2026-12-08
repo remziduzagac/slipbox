@@ -437,7 +437,7 @@ The view changes footnotes too:
 
 | Press | To |
 | --- | --- |
-| `a` | Add one at the note's cursor, as `space n shift+f` does from anywhere |
+| `a` | Add one at the note's cursor, as `ctrl+k n` does from anywhere |
 | `e` | Edit the selected footnote's text |
 | `r` | Rename its label in every reference |
 | `d` | Delete it, its references too, after asking |

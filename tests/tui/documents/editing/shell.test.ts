@@ -108,7 +108,7 @@ describe("commands run by your shell (25.7)", () => {
     await h.keys("u");
     expect(h.app.view!.buf.source).toBe("pear\napple\nfig\n");
     // In SOURCE view, where `.` is the cursor's line (in the render, the lines its row draws: here the paragraph's).
-    await h.keys("ctrl+k");
+    await h.keys("ctrl+k", "k");
     expect(viewMode(h.app.view!)).toBe("source");
     await h.app.run("cursor.goto_line 2");
     await ex(h, ".!tr a-z A-Z");

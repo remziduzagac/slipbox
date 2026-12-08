@@ -13,7 +13,7 @@ describe("review cycle 1 (TUI)", () => {
     const file = join(root, "r.md");
     writeFileSync(file, text);
     const h = await harness({ root, open: "r.md", width, height, config });
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     const v = h.app.view!;
     const at = (row: number, col: number) => h.app.moveCursor(v, { row, col });
     const ex = (cmd: string) => h.keys(":", ...[...cmd].map((ch) => (ch === " " ? "space" : ch)), "enter");
@@ -39,7 +39,7 @@ describe("review cycle 5 (TUI, behaviour no test had pinned)", () => {
     writeFileSync(join(root, "c.md"), "a b c d e\n1\n2\n3\n4\n5\n6\n");
     const h = await harness({ root, open: "c.md" });
     const v = h.app.view!;
-    await h.keys("space", "n", "v", "3", "w");
+    await h.keys("ctrl+k", "k", "3", "w");
     expect(v.cur.col).toBe(6);
     await h.keys("5", "j");
     expect(rowText(h)).toBe("5");

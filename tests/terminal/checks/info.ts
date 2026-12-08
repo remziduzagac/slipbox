@@ -34,11 +34,11 @@ export const INFO: Check[] = [
 
   {
     area: "reading",
-    name: "properties: space n shift+p edits the frontmatter's YAML in a floating editor, written back, the Info view updated",
+    name: "properties: ctrl+k p edits the frontmatter's YAML in a floating editor, written back, the Info view updated",
     covers: { cases: ["properties", "yaml-frontmatter"], commands: ["note.properties", "file.info"] },
     run: async (s) => {
       await open(s, "kenji-mori");
-      await leader(s, "n", "shift+p");
+      await s.keys("ctrl+k", "p");
       await s.see("Properties — people/kenji-mori.md (YAML)");
       // It opens typing (KEY-D25): escape to READ, then G o under the last line.
       await s.keys("escape", "shift+g", "o");

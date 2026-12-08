@@ -47,7 +47,7 @@ export const SYNTAX_STRUCTURE: Check[] = [
     options: at(NOTE),
     run: async (s) => {
       await ready(s);
-      await s.keys("ctrl+k");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
 
       // The fenced blocks, from the top: the file tree's (31), RetryPolicy's TypeScript (50), and back.

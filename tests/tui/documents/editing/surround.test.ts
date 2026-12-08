@@ -34,7 +34,7 @@ describe("surround in the editor (EG-D8)", () => {
       },
     });
     if (opts.lens) await h.keys("space", "n", "l");
-    else if (!h.app.view!.source) await h.keys("space", "n", "v");
+    else if (!h.app.view!.source) await h.keys("ctrl+k", "k");
     cursorTo(h, at);
     return h;
   };

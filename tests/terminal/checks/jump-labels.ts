@@ -67,13 +67,13 @@ export const JUMP_LABELS: Check[] = [
         );
       }
       // In SOURCE view g w labels too (s as well, now that it substitutes nowhere); esc leaves it.
-      await s.keys("ctrl+k");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await s.keys("g", "w");
       await s.status("JUMP");
       await s.keys("escape");
       await s.until(() => !s.statusLine().includes("JUMP"), 3000, "the labels gone");
-      await s.keys("ctrl+k");
+      await s.keys("ctrl+k", "k");
       await s.status(CHIP.read);
       // On a link: enter follows it, here.
       await jumpTo(s, placeOf(s, "home", "or start at "));

@@ -274,7 +274,7 @@ describe("code as a notebook (24.x, 24.13)", () => {
     expect(r[x + 2]).toBe("  │ x = 1");
   });
 
-  test("a cell folds to its header — z a, space k f, its ▾ — and opens again; the imports fold on enter", async () => {
+  test("a cell folds to its header — z a, ctrl+k f, its ▾ — and opens again; the imports fold on enter", async () => {
     const h = await open();
     const v = h.app.view!;
     h.app.placeAtLine(v, 13);
@@ -296,7 +296,7 @@ describe("code as a notebook (24.x, 24.13)", () => {
     expect(rows(h)[rowIndex(h, "method: textOf")]).toMatch(/^├─┬─ method: textOf ─+ 18–21 ⇢ ⧉ ✎ ◎ ▸ ──$/);
     // A class folded: its methods with it.
     h.app.placeAtLine(v, 16);
-    await h.keys("space", "k", "f");
+    await h.keys("ctrl+k", "f");
     expect(rowIndex(h, "method: textOf")).toBe(-1);
     // The imports: enter on their row.
     h.app.moveCursor(v, { row: 0, col: 0 });
@@ -528,9 +528,9 @@ describe("code as a notebook (24.x, 24.13)", () => {
     expect(hot(h, "cell:problems:1")).toBeUndefined();
   });
 
-  test("boxes or bands: space u c; a band's header and code on a tint, no borders", async () => {
+  test("boxes or bands: ctrl+k c b; a band's header and code on a tint, no borders", async () => {
     const h = await open();
-    await h.keys("space", "u", "c");
+    await h.keys("ctrl+k", "c", "b", "escape");
     expect(h.app.messages.at(-1)!.text).toBe("Code cells: bands");
     h.app.dismissToasts(); // the messages' boxes off the header
     const r = rows(h);
@@ -556,7 +556,7 @@ describe("code as a notebook (24.x, 24.13)", () => {
     ]).toEqual(["code_block", " }"]);
     expect(layout.lines[layout.lines.indexOf(brace) - 1]!.srcMap).toBeDefined(); // right under the last member's band
     expect(r.some((x) => x.includes("┌"))).toBe(false);
-    await h.keys("space", "u", "c");
+    await h.keys("ctrl+k", "c", "b", "escape");
     expect(h.app.messages.at(-1)!.text).toBe("Code cells: boxes");
   });
 
@@ -650,14 +650,14 @@ describe("code as a notebook (24.x, 24.13)", () => {
     expect(rows(h)[rowIndex(h, "method: xtextOf")]).toMatch(/^│ ┌─ method: xtextOf ─/);
   });
 
-  test("space n v: source and back; edit_in = source: editing goes to source; [render] code = source; Go in source", async () => {
+  test("ctrl+k k: source and back; edit_in = source: editing goes to source; [render] code = source; Go in source", async () => {
     const h = await open();
     const v = h.app.view!;
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     expect(v.source).toBe(true);
     expect(h.app.messages.some((m) => m.text.startsWith("source —"))).toBe(false);
     expect(h.app.currentLayout(v).cells).toBeUndefined();
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     expect(v.source).toBeFalsy();
     expect(h.app.messages.some((m) => m.text === "the code as a document")).toBe(false);
     await h.keys("i");

@@ -16,7 +16,7 @@ describe("indentation in the editor (25.1)", () => {
     }
     const h = await harness({ root, open: file });
     // Source mode, whatever the file opens in (a note's render, code's document view).
-    if (!h.app.view!.source) await h.keys("ctrl+k");
+    if (!h.app.view!.source) await h.keys("ctrl+k", "k");
     await h.app.run(`cursor.goto_line ${line}`);
     return h;
   };
@@ -106,7 +106,7 @@ describe("indentation in the editor (25.1)", () => {
     await h.keys("shift+a", "enter", "p", "escape");
     expect(text(h)).toBe("def g():\n    p\n");
     h.app.open("n.md");
-    await h.keys("ctrl+k", "shift+a", "enter", "escape");
+    await h.keys("ctrl+k", "k", "shift+a", "enter", "escape");
     expect(text(h)).toBe("Items (\n\n");
   });
 });

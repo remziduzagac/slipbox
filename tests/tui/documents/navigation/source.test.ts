@@ -14,7 +14,7 @@ describe("review cycle 2 (TUI navigation)", () => {
       writeFileSync(join(root, "s.md"), "# S\n\nSee [alpha](notes/alpha.md) and [beta](notes/beta.md).\n");
       const h = await harness({ root, open: "s.md", width: 100, height: 30 });
       const v = h.app.view!;
-      await h.keys("space", "n", mode);
+      await h.keys(...(mode === "v" ? ["ctrl+k", "k"] : ["space", "n", "l"]));
       h.app.moveCursor(v, {
         row: h.app.currentLayout(v).lines.findIndex(
           (l) =>
@@ -47,7 +47,7 @@ describe("review cycle 5 (TUI, behaviour no test had pinned)", () => {
     const root = makeVault();
     writeFileSync(join(root, "m.md"), LINKS);
     const h = await harness({ root, open: "m.md", width: 160, height: 40 });
-    await h.keys("space", "n", "v", "j", "j", "l", "l", "enter");
+    await h.keys("ctrl+k", "k", "j", "j", "l", "l", "enter");
     expect(h.app.view!.buf.rel).toBe("notes/alpha.md");
   });
 });

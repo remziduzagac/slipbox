@@ -1,6 +1,6 @@
 // Additional language outlines and code cell actions.
 
-import { CHIP, type Check, type LeftOut, leader, pos, SCRATCH_FLOATING, signed, TSC, find } from "../check.ts";
+import { CHIP, type Check, type LeftOut, pos, SCRATCH_FLOATING, signed, TSC, find } from "../check.ts";
 import { line, outlinePicker } from "../support/reading.ts";
 
 export const CODE_CELLS: Check[] = [
@@ -32,7 +32,7 @@ export const CODE_CELLS: Check[] = [
 
   {
     area: "reading",
-    name: "code cells: z a folds one to its header and opens it again; space k y copies its lines, space k s adds it to the scratch, space k e edits it in the lens, space k p its problems",
+    name: "code cells: z a folds one to its header and opens it again; ctrl+k c y copies its lines, c s adds it to the scratch, the palette's Edit the cell edits it in the lens, c p its problems",
     covers: {
       cases: ["code-files"],
       commands: ["cell.fold", "cell.copy", "cell.scratch", "cell.edit", "cell.problems"],
@@ -52,7 +52,7 @@ export const CODE_CELLS: Check[] = [
       await s.see("export function badge(name: string): string {");
       // Its lines, as the file has them.
       await line(s, badge);
-      await leader(s, "k", "y");
+      await s.keys("ctrl+k", "c", "y");
       await s.message(`copied badge — lines ${badge}–${end}`);
       await s.until(
         () => s.clipboard() === text.slice(badge - 1, end).join("\n"),
@@ -60,21 +60,24 @@ export const CODE_CELLS: Check[] = [
         "the cell's lines on the clipboard",
       );
       // In the scratch, with its path and lines, for an agent.
-      await leader(s, "k", "s");
+      await s.keys("ctrl+k", "c", "s", "escape");
       await s.message(`badge — lines ${badge}–${end} added to the scratch`);
       // Shown at once, floating (#43), typing a note (D229); esc then q, back at the cell.
       await s.see(SCRATCH_FLOATING);
       await s.keys("escape", "q");
       await s.notSee(SCRATCH_FLOATING);
       // Its problem (a syntax error slipbox found itself): the Problems panel on it.
-      await leader(s, "k", "p");
+      await s.keys("ctrl+k", "c", "p");
       await s.status("PROBLEMS");
       await s.see(signed(`{error} ${badge + 2}:`));
       await s.keys("q");
       await s.until(() => !s.statusLine().includes("PROBLEMS"), 3000, "the Problems panel closed");
       // The lens on its lines whole, typing.
       await line(s, badge);
-      await leader(s, "k", "e");
+      // Editing the cell is its edit button's and the palette's, its chord gone with `space k` (PNL-D19).
+      await s.keys("f1");
+      await s.type("Edit the cell");
+      await s.keys("enter");
       await s.status(CHIP.lens);
       await s.see(`editing · lines ${badge}–${end}`);
     },
@@ -82,7 +85,7 @@ export const CODE_CELLS: Check[] = [
 
   {
     area: "reading",
-    name: "code cells: space k r — where the cell's definition is used, from TypeScript's own server",
+    name: "code cells: ctrl+k c u — where the cell's definition is used, from TypeScript's own server",
     covers: { cases: ["code-ts"], commands: ["cell.references"] },
     options: {
       open: "software/nightjar/src/server.ts",
@@ -93,7 +96,7 @@ export const CODE_CELLS: Check[] = [
       const text = s.read("software/nightjar/src/server.ts").split("\n");
       const use = text.findIndex((l) => l.includes("archive.byNight(night)")) + 1;
       await line(s, text.findIndex((l) => l.includes("byNight(night: string)")) + 1);
-      await leader(s, "k", "r");
+      await s.keys("ctrl+k", "c", "u");
       await s.see(/1 reference/, 20_000);
       await s.see(`software/nightjar/src/server.ts:${use}`);
       await s.keys("enter");
@@ -106,6 +109,6 @@ export const LEFT_OUT_READING: LeftOut = {
   commands: {
     "cell.fold_unchanged":
       "GIT's terminal checks come in one pass when the workstream is done; " +
-      "tests/tui/workspace/git/signs.test.ts's 'space k d folds' runs it",
+      "tests/tui/workspace/git/signs.test.ts's 'ctrl+k c d folds' runs it",
   },
 };

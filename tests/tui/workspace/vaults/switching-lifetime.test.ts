@@ -17,7 +17,7 @@ test("vault switch choices: stay, save all, discard and return from disk", async
     const b = makeVault();
     const original = readFileSync(join(a, "index.md"), "utf8");
     const h = await harness({ root: a, open: "index.md" });
-    await h.keys("ctrl+k", "i", "x", "escape");
+    await h.keys("ctrl+k", "k", "i", "x", "escape");
     expect(h.app.view!.buf.dirty).toBe(true);
     expect(h.app.vaults.switchVault(rootAt(b), null)).toBe(false);
     expect((h.app.overlay as ListOverlay).title).toBe("Unsaved notes — change vault?");
@@ -46,7 +46,7 @@ test("vault switch choices: stay, save all, discard and return from disk", async
 test("a failed save keeps the vault and its unsaved buffer", async () => {
   const a = makeVault();
   const h = await harness({ root: a });
-  await h.keys("ctrl+k", "i", "x", "escape");
+  await h.keys("ctrl+k", "k", "i", "x", "escape");
   const buffer = h.app.view!.buf;
   const write = h.app.writeBuffer;
   h.app.writeBuffer = () => {
@@ -172,7 +172,7 @@ test("back after an unsaved choice consumes its stop once; stay preserves it", a
     const b = makeVault();
     const h = await harness({ root: a });
     h.app.vaults.switchVault(rootAt(b), null, undefined, { asked: true });
-    await h.keys("ctrl+k", "i", "x", "escape");
+    await h.keys("ctrl+k", "k", "i", "x", "escape");
     expect(h.app.vaults.back()).toBe(true);
     await h.app.run(`vault.switch_${choice}`);
     expect(h.app.loc.root).toBe(choice === "stay" ? b : a);
@@ -184,7 +184,7 @@ test("dirty advisory is republished for the same relative path in a new vault", 
   const a = makeVault();
   const b = makeVault();
   const h = await harness({ root: a, open: "index.md" });
-  await h.keys("ctrl+k", "i", "x", "escape");
+  await h.keys("ctrl+k", "k", "i", "x", "escape");
   h.app.session.publishDirty();
   expect(readStale(rootAt(a)).map((entry) => entry.path)).toContain("index.md");
   h.app.vaults.switchVault(rootAt(b), join(b, "index.md"));

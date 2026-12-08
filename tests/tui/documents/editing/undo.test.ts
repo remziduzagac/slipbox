@@ -12,7 +12,7 @@ describe("review cycle 2 (TUI editing)", () => {
     const root = makeVault();
     writeFileSync(join(root, "e.md"), text);
     const h = await harness({ root, open: "e.md", width: 100, height: 30, config });
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     const v = h.app.view!;
     return { h, v, root, at: (row: number, col: number) => h.app.moveCursor(v, { row, col }) };
   };
@@ -88,7 +88,7 @@ describe("the key map as agreed (vim first, desktop editors' ctrl keys, space fo
     writeFileSync(join(root, "long.md"), Array.from({ length: 80 }, (_, i) => `Line ${i + 1}.`).join("\n\n") + "\n");
     return root;
   };
-  test("go to line: ctrl+g asks, :42 goes; ctrl+z undoes, ctrl+y redoes; space n v toggles source", async () => {
+  test("go to line: ctrl+g asks, :42 goes; ctrl+z undoes, ctrl+y redoes; ctrl+k k toggles source", async () => {
     const h = await harness({ root: long(), open: "long.md" });
     const v = h.app.view!;
     const line = () => h.app.currentLayout(v).lines[v.cur.row]!.src;
@@ -96,13 +96,13 @@ describe("the key map as agreed (vim first, desktop editors' ctrl keys, space fo
     expect(line()).toBe(21);
     await h.keys(":", "4", "1", "enter");
     expect(line()).toBe(41);
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     expect(v.source).toBe(true);
     await h.keys("A", "!", "escape", "ctrl+z");
     expect(v.buf.source).not.toContain("!");
     await h.keys("ctrl+y");
     expect(v.buf.source).toContain("Line 21.!");
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     expect(v.source).toBe(false);
   });
 });

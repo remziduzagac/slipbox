@@ -280,8 +280,8 @@ export const SELECT_PANEL: PanelDef = {
   ],
 };
 
-/** `ctrl+k`, CONTENT (PNL-D10): no subgroup reuses `k`, `t`, `r` or `f`, one you pick from included. Its rows come
- *  with PNL-T5. */
+/** `ctrl+k`, CONTENT (PNL-D10): design.md § `ctrl+k`'s tree. No subgroup reuses `k`, `t`, `r` or `f`, one you pick from
+ *  included; only stepping takes a count; `ctrl+k` again switches the view, as `k`. */
 export const CONTENT_PANEL: PanelDef = {
   id: "content",
   name: "CONTENT",
@@ -290,7 +290,47 @@ export const CONTENT_PANEL: PanelDef = {
   role: "panel_content",
   anywhere: ["k", "t", "r", "f"],
   strict: true,
-  rows: [],
+  again: "k",
+  rows: [
+    // After these you'll move or type: they leave (PNL-D3). Those opening a box, a list or a prompt leave anyway.
+    { path: "k", run: "view.source", leaves: true },
+    { path: "t", run: "task.toggle", leaves: true, edits: true },
+    { path: "r", run: "lsp.rename", edits: true, also: ["f2"] },
+    { path: "f", run: "fold.here", leaves: true },
+    { path: "h", run: "lsp.hover" },
+    { path: "a", run: "lsp.code_action", edits: true, also: ["alt+."] },
+    { path: "shift+f", run: "lsp.format", leaves: true, edits: true, also: ["alt+shift+f"] },
+    { path: "i", run: "link.insert", edits: true },
+    { path: "n", run: "footnote.add", leaves: true, edits: true },
+    { path: "p", run: "note.properties", leaves: true },
+    { path: "e", group: "problems", stays: true },
+    { path: "e e", run: "problem.next", count: "repeat", also: ["f8"] },
+    { path: "e shift+e", run: "problem.prev", count: "repeat", also: ["shift+f8"] },
+    { path: "e d", run: "problem.show" },
+    { path: "e y", run: "problem.copy", leaves: true },
+    { path: "e s", run: "problem.scratch" },
+    { path: "s", group: "spelling", stays: true },
+    { path: "s s", run: "spell.next", count: "repeat" },
+    { path: "s shift+s", run: "spell.prev", count: "repeat" },
+    { path: "s c", run: "spell.suggest", edits: true },
+    { path: "s a", run: "spell.add" },
+    { path: "s o", run: "ui.spell" },
+    // Back to the top after the pick (PNL-D4).
+    { path: "c", group: "code cells" },
+    { path: "c y", run: "cell.copy", leaves: true },
+    { path: "c u", run: "cell.references" },
+    { path: "c p", run: "cell.problems" },
+    { path: "c s", run: "cell.scratch" },
+    { path: "c d", run: "cell.fold_unchanged", leaves: true },
+    { path: "c b", run: "ui.code_cells" },
+    { path: "v", group: "picture", stays: true },
+    { path: "v s", run: "picture.size" },
+    { path: "v left", run: "picture.scroll_left", count: "repeat" },
+    { path: "v right", run: "picture.scroll_right", count: "repeat" },
+    { path: "v p", run: "picture.copy_path", leaves: true },
+    { path: "v c", run: "picture.copy_caption", leaves: true },
+    { path: "v i", run: "picture.copy_image", leaves: true },
+  ],
 };
 
 export const PANELS: readonly PanelDef[] = [FIND_PANEL, SELECT_PANEL, CONTENT_PANEL];
