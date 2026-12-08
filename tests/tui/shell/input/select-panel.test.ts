@@ -28,17 +28,19 @@ const NOTE = [
   "",
 ].join("\n");
 
-/** `n.md` open, READ: in SOURCE view (its rows its lines), or rendered; typing when asked. */
-async function note(source = true, typing = false, text = NOTE): Promise<Harness> {
+/** `n.md` open, READ: in SOURCE view (its rows its lines), or rendered, where typing opens the lens; typing when
+ *  asked. */
+async function note(source = true, typing = false, text = NOTE, file = "n.md"): Promise<Harness> {
   const root = makeVault();
-  writeFileSync(join(root, "n.md"), text);
+  writeFileSync(join(root, file), text);
   const h = await harness({
     root,
-    open: "n.md",
+    open: file,
     width: 120,
     height: 30,
     config: (c) => {
       c.render.notes = !source;
+      if (!source) c.editor.edit_in = "live";
     },
   });
   if (typing) await h.keys("i");
@@ -109,6 +111,7 @@ describe("its tree, from the data", () => {
     test(`every entry runs its command: ${what}`, async () => {
       const h = await note(source, typing);
       const v = h.app.view!;
+      expect([!!v.source, !!v.live, !!v.insert]).toEqual([source, !source && typing, typing]);
       const ran = recording(h);
       const entries = SELECT_PANEL.rows.filter((r) => r.run);
       expect(entries.length).toBe(TREE.length);
@@ -214,6 +217,49 @@ describe("selecting", () => {
     expect([h.app.view!.sel, h.app.view!.insert]).toEqual([null, true]);
   });
 
+  test("s swaps the ends while typing too, the selection kept", async () => {
+    const h = await note(true, true);
+    const v = h.app.view!;
+    onText(h, "line here");
+    const at = { ...v.cur };
+    await h.keys("ctrl+l", "right", "right", "right", "s");
+    expect([selected(h), v.cur]).toEqual(["lin", at]);
+    await h.keys("shift+left"); // from the other end now: the selection grows at its start
+    expect(selected(h)).toBe(" lin");
+  });
+
+  test("after an edit from READ, the first escape keeps the selection, in READ; the second lets it go", async () => {
+    for (const source of [true, false]) {
+      const h = await note(source);
+      const v = h.app.view!;
+      const rows = h.app.currentLayout(v).lines;
+      const row = rows.findIndex((l) =>
+        l.spans
+          .map((s) => s.text)
+          .join("")
+          .includes("marked"),
+      );
+      h.app.moveCursor(v, {
+        row,
+        col:
+          rows[row]!.spans.map((s) => s.text)
+            .join("")
+            .indexOf(" word") + 1,
+      });
+      await h.keys("ctrl+l", "i", "w", "t", "u");
+      expect([source, v.buf.source.includes("*marked* WORD"), panelId(h), !!v.insert]).toEqual([
+        source,
+        true,
+        "select",
+        true,
+      ]);
+      await h.keys("escape");
+      expect([source, panelId(h), !!v.insert, selected(h)]).toEqual([source, null, false, "WORD"]);
+      await h.keys("escape");
+      expect([source, v.sel]).toEqual([source, null]);
+    }
+  });
+
   test("from FIND, ctrl+l takes the match you're on", async () => {
     for (const typing of [false, true]) {
       const h = await note(true, typing);
@@ -261,6 +307,30 @@ describe("text objects (i, o)", () => {
     expect(h.copied.at(-1)).toBe("marked");
   });
 
+  test("in a rendered code file, by its characters: i w selects the word, o ( the brackets", async () => {
+    const h = await note(false, false, "def alpha(beta, gamma):\n    return beta + gamma\n", "a.py");
+    const v = h.app.view!;
+    expect(h.app.isCodeDocument(v.buf)).toBe(true);
+    const rows = h.app.currentLayout(v).lines;
+    const row = rows.findIndex((l) =>
+      l.spans
+        .map((s) => s.text)
+        .join("")
+        .includes("def alpha"),
+    );
+    h.app.moveCursor(v, {
+      row,
+      col: rows[row]!.spans.map((s) => s.text)
+        .join("")
+        .indexOf("beta"),
+    });
+    await h.keys("ctrl+l", "i", "w", "c");
+    expect(h.copied.at(-1)).toBe("beta");
+    await h.keys("escape");
+    await h.keys("ctrl+l", "o", "(", "c");
+    expect(h.copied.at(-1)).toBe("(beta, gamma)");
+  });
+
   test("ctrl+l i p t w reflows the paragraph, t still open", async () => {
     const h = await note();
     onText(h, "alpha");
@@ -294,6 +364,26 @@ describe("the clipboard and the edits", () => {
     const v = h.app.view!;
     expect([panelId(h), v.insert, h.copied.at(-1)]).toEqual([null, true, "second line here\n"]);
     expect(v.buf.source).not.toContain("second line here");
+  });
+
+  test("ctrl+l l x on a rendered list item cuts its line whole, its bullet and break with it", async () => {
+    const h = await note(false, false, "# N\n\n- item\n- other\n");
+    const v = h.app.view!;
+    const rows = h.app.currentLayout(v).lines;
+    const row = rows.findIndex((l) =>
+      l.spans
+        .map((s) => s.text)
+        .join("")
+        .includes("item"),
+    );
+    h.app.moveCursor(v, {
+      row,
+      col: rows[row]!.spans.map((s) => s.text)
+        .join("")
+        .indexOf("item"),
+    });
+    await h.keys("ctrl+l", "l", "x");
+    expect([v.buf.source, h.copied.at(-1)]).toEqual(["# N\n\n- other\n", "- item\n"]);
   });
 
   test("d deletes the selection, delete too; nothing copied", async () => {

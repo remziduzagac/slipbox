@@ -16,19 +16,28 @@ import { selectedRange } from "./reading-text.ts";
  */
 export function carrySelection(app: App, view: View): boolean | null {
   if (view.insert || E.cannotEdit(view)) return null;
-  const r = editable(view) ? sourceSelected(app, view) : selectedRange(app, view);
+  const r = editable(view) ? sourceSelected(app, view) : wholeRows(view, selectedRange(app, view));
   if (!r) return null;
   if (!editable(view)) {
     const mode = app.lens.editMode(view);
     app.lens.setViewMode(view, mode);
     if (!editable(view)) return false;
     // Read by the lens's next layout, as typing starts.
-    if (mode === "live") view.lensRange = [E.lineOf(view, r.from), E.lineOf(view, r.to)];
+    if (mode === "live") view.lensRange = [E.lineOf(view, r.from), E.lineOf(view, Math.max(r.from, r.to - 1))];
   }
   E.startInsert(app, view, () => r.from);
   if (!view.insert) return false;
   E.selectTyped(app, view, r.from, r.to);
   return true;
+}
+
+/** A selection by whole rows in RENDER (`ctrl+l l`) as its lines whole, the marks the rows draw (a bullet, a quote's
+ *  `>`) and the break after them with it, as SOURCE view carries one (PNL-D30); else the text the selection holds. */
+function wholeRows(view: View, r: { from: number; to: number } | null): { from: number; to: number } | null {
+  if (!r || !view.sel?.line) return r;
+  const starts = view.buf.lineStarts();
+  const last = E.lineOf(view, Math.max(r.from, r.to - 1));
+  return { from: starts[E.lineOf(view, r.from) - 1] ?? 0, to: starts[last] ?? view.buf.source.length };
 }
 
 /** Visual mode's selection in SOURCE · READ, as typing would select it: from its first character to after its last; a
