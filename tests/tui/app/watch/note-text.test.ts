@@ -5,7 +5,7 @@
 // back here holds the test past the hold's deadline (`gaveUp`), and it fails. A key's read made, its answer not taken
 // yet, waits for its test the same way (`keyAnswersKept`).
 
-import { describe, expect, spyOn, test } from "bun:test";
+import { describe, expect, onTestFinished, spyOn, test } from "bun:test";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { stamp } from "../../../../src/core/foundation/platform/fsutil.ts";
@@ -32,10 +32,12 @@ function tree(files: Record<string, string>): string {
 
 /** slipbox in a vault of `files`, `open` open: its reads on the disk threads, as the TUI's are — started, its graph
  *  built, its note read and its notes parsed (SD-T10), then drawn, before anything's held: the open note's own problems
- *  are read here as the graph changes, which isn't this task's read. */
+ *  are read here as the graph changes, which isn't this task's read. Quit as its test ends: a note left unsaved
+ *  would be autosaved half a minute later, its stat of `held/…` made in a later file's test, held there as its own. */
 async function vaultWith(files: Record<string, string>, open = "index.md"): Promise<Harness> {
   const root = tree({ ".slipbox/config.toml": "", "index.md": "# Index\n", ...files });
   const h = await harness({ root, open, listOffThread: true, config: (c) => void (c.render.notes = false) });
+  onTestFinished(() => h.app.quit());
   await h.app.reads.settled();
   const g = () => h.app.graph;
   await until(() => g().builds > 0 && !!h.app.view && !h.app.indexing && !g().unparsedOver(0).length, "the start");
