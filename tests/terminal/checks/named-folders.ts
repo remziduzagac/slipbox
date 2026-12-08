@@ -1,7 +1,7 @@
 // Named folders, their copies and pointers, and linked-folder search (TT-T6).
 
 import { readFileSync } from "node:fs";
-import { type Check, follow, goInto, leader, moveTo, opened } from "../check.ts";
+import { type Check, follow, goInto, leader, moveTo, opened, find } from "../check.ts";
 import type { Session } from "../session.ts";
 import { lastMessage, PEEK_HINT } from "../support/links.ts";
 
@@ -241,7 +241,7 @@ export const NAMED: Check[] = [
     run: async (s) => {
       // link-styles.md points into the worktree by `@agent/sync-retry` (its runbook says "parks at once"); kestrel's
       // own sync doc says it too.
-      await leader(s, "/", "s");
+      await find(s, "s");
       await s.type("parks");
       await s.see(/"parks" — \d+ files?/, 15000); // once notes/ is indexed
       await s.keys("ctrl+a");

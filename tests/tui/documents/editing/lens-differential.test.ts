@@ -85,7 +85,7 @@ describe("review cycle 2 (TUI)", () => {
   test("the lens: a find to a match inside a multi-line block outside it, typing there", async () => {
     const { h, v, goto } = await open("live");
     goto("Para 2");
-    await h.keys("i", "ctrl+f", ...[..."zebra"], "enter", "Z", "escape");
+    await h.keys("i", "ctrl+f", "f", ...[..."zebra"], "enter", "Z", "escape");
     expect(v.buf.source).toContain("the Zzebra here");
   });
   test("the lens: an agent's edit elsewhere doesn't stretch it", async () => {

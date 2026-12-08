@@ -26,7 +26,7 @@ slipbox outline ~/notes/inbox.md
 ```
 
 These commands print and exit. They do not provide a live follow stream, and they read saved files. You can also
-use your own editor for the same Markdown files, or hand off the current note with `space n e`.
+use your own editor for the same Markdown files, or hand off the current note with `ctrl+f p shift+e`.
 
 ## Terminal-specific problems
 

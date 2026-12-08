@@ -55,7 +55,7 @@ export function ownPath(app: App, path: string): string {
 
 /**
  * Go where a file is (VV-D4): into its vault — Elsewhere among them (VV-D3) — the tabs becoming its own, as a switch
- * does (`ctrl+o` back); `after` once it's open there (`SwitchHow`). A switch refused (a note unsaved, said) leaves the
+ * does (`b` back); `after` once it's open there (`SwitchHow`). A switch refused (a note unsaved, said) leaves the
  * peek as it was.
  */
 export function goThere(app: App, abs: string, loc: VaultLocation, anchor?: Anchor, after?: () => void): void {

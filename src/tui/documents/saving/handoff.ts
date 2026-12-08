@@ -51,13 +51,13 @@ export class Handoff {
   /** How the running nvims are found and asked; tests replace these. */
   nvimDiscovery: () => NvimServer[] = () => discoverNvims();
   nvimProbe: (socket: string) => NvimServer | null = (s) => probeNvim(s);
-  /** The nvim `space f s` sends to, picked once per vault and kept while it answers. */
+  /** The nvim `ctrl+f p s` sends to, picked once per vault and kept while it answers. */
   remoteServer: string | undefined;
 
   /**
-   * `space f s`: the note, at the cursor's line, to an editor running elsewhere. With the nvim
+   * `ctrl+f p s`: the note, at the cursor's line, to an editor running elsewhere. With the nvim
    * preset (the default) or a `{server}` template, the nvim is the one picked before while it
-   * answers; else the only one running; else a picker — which `choose` (`space f p`) always opens.
+   * answers; else the only one running; else a picker — which `choose` (`ctrl+f p shift+s`) always opens.
    */
   sendToEditor(from: View, choose = false): void {
     const target = this.target(from);
@@ -158,7 +158,7 @@ export class Handoff {
       if (!d.changedOnDisk() || d.deleted)
         this.app.message("warn", `${what}: ${this.app.displayName(d)} couldn't be saved — ${not}`);
       else {
-        const key = this.app.keymap.keysFor("note.resolve")[0];
+        const key = this.app.input.keysFor("note.resolve")[0];
         this.app.message(
           "warn",
           `${what}: ${this.app.displayName(d)} changed on disk while unsaved — ${key ? prettyKey(key, this.app.leader) : "note.resolve"} resolves it first`,

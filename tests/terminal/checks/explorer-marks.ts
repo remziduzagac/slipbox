@@ -2,7 +2,7 @@
 
 import { readFileSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Check, explorerOpen, explorerRow, goInto, leader, opened } from "../check.ts";
+import { type Check, explorerOpen, explorerRow, goInto, opened, find } from "../check.ts";
 import { CheckFailed } from "../session.ts";
 import { crumbs, lastMessage, listed } from "../support/links.ts";
 import { markOf, rowEnd, symlinkOnce, UNWALKED, WIDE } from "../support/vaults.ts";
@@ -20,9 +20,9 @@ const VIEW: Check[] = [
       await explorerRow(s, "logs");
       await s.keys("z");
       await s.until(() => / logs ›$/.test(crumbs(s)), 3000, "z: the view at logs");
-      // space d r: the open note's folder, the view's own, renamed after its preview.
+      // ctrl+f p f r: the open note's folder, the view's own, renamed after its preview.
       await s.keys("escape");
-      await leader(s, "d", "r");
+      await find(s, "p", "f", "r");
       await s.see("rename logs/ to:");
       await s.keys("ctrl+u");
       await s.type("journal");
@@ -32,8 +32,8 @@ const VIEW: Check[] = [
       await s.until(() => s.exists("journal/observing-log-2026.md"), 5000, "logs renamed journal");
       await s.until(() => / journal ›$/.test(crumbs(s)), 3000, "the view gone along to journal");
       await s.until(() => listed(s, /\sobserving-log-2026\.md$/), 3000, "journal's notes in the view");
-      // space d d: deleted (to the trash) — the view on the nearest folder still there, the vault's top, said.
-      await leader(s, "d", "d");
+      // ctrl+f p f d: deleted (to the trash) — the view on the nearest folder still there, the vault's top, said.
+      await find(s, "p", "f", "d");
       await s.see("Delete journal/ and everything in it?");
       await s.keys("y");
       await s.until(() => !s.exists("journal"), 5000, "journal deleted");
@@ -137,7 +137,7 @@ const MARKED: Check[] = [
       await s.until(() => markOf(s, "dep") === "⊘" && markOf(s, "lib") === "⊘", 3000, "dep and lib, zoomed into: ⊘");
       await s.keys("escape");
       // Search finds the vault's note, and nothing in node_modules.
-      await leader(s, "/", "s");
+      await find(s, "s");
       await s.see("search here — words");
       await s.type("mangosteen");
       await s.see(/"mangosteen" — 1 file\b/, 20_000);
@@ -162,7 +162,7 @@ const MARKED: Check[] = [
       await explorerOpen(s);
       await s.keys("escape"); // the keys back to the note: no menu over a row's marks
       await s.until(() => markOf(s, "build") === "●", 20_000, "build, indexed: ●");
-      await leader(s, "/", "s");
+      await find(s, "s");
       await s.see("search here — words");
       await s.type("marjoram");
       await s.see(/"marjoram" — 1 file\b/, 20_000);
@@ -205,7 +205,7 @@ const MARKED: Check[] = [
       await explorerRow(s, "api.md");
       await s.keys("enter");
       await opened(s, "docs/generated/api.md");
-      await leader(s, "f", "i");
+      await find(s, "p", "i");
       await s.status("INFO");
       await s.see(/index +not indexed: walk\.exclude/);
     },

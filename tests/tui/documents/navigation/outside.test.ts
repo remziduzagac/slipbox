@@ -57,7 +57,7 @@ describe("out of the vault open, the links of the place a file is in: the peek, 
     expect(held(h)).toBe(false);
   });
 
-  test("inside a peek, a link its vault hasn't followed moves it without reading; ctrl+o and forward read only what may be", async () => {
+  test("inside a peek, a link its vault hasn't followed moves it without reading; b and forward read only what may be", async () => {
     const { notes, cloned } = places();
     const h = await harness({ root: notes, open: "via.md" });
     await h.keys("]", "l", "enter");
@@ -65,14 +65,14 @@ describe("out of the vault open, the links of the place a file is in: the peek, 
     await h.keys("]", "l", "enter");
     expect(peeked(h)?.abs).toBe(join(cloned, "docs.md"));
     expect(held(h)).toBe(false);
-    await h.keys("ctrl+o");
+    await h.keys("b");
     expect(peeked(h)?.source).toContain("# Hub");
     // Followed there since: forward, read.
     setLinkAnswer(join(cloned, "docs.md"), "follow");
     await h.app.run("history.forward");
     expect(peeked(h)?.source).toContain("not for a peek");
     // Said no since: back and forward again, not read.
-    await h.keys("ctrl+o");
+    await h.keys("b");
     setLinkAnswer(join(cloned, "docs.md"), "no");
     await h.app.run("history.forward");
     expect(peeked(h)?.abs).toBe(join(cloned, "docs.md"));
@@ -126,7 +126,7 @@ describe("out of the vault open, the links of the place a file is in: the peek, 
         await h.keys("enter");
         expect(peeked(h)?.abs).toBe(join(other, name));
         expect(h.app.view!.curAnchor.anchor.line).toBe(3);
-        await h.keys("ctrl+o");
+        await h.keys("b");
         await peekOf(h.app)!.reading;
       }
     });

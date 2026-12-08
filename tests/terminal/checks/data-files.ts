@@ -1,6 +1,6 @@
 // Structured data files and their source view.
 
-import { CHIP, type Check, leader, moveTo, open, TOML } from "../check.ts";
+import { CHIP, type Check, leader, moveTo, open, TOML, find } from "../check.ts";
 import { edit, followLink, KESTREL } from "../support/reading.ts";
 
 const INFRA = "home/work/infra/README.md";
@@ -18,7 +18,7 @@ export const DATA_FILES: Check[] = [
       // A value that is a path is a link: find it, follow it, come back.
       await followLink(s, "pipeline-cookbook");
       await s.status("pipeline-cookbook.md");
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await s.status("halley.toml");
     },
   },

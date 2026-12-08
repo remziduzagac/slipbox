@@ -382,7 +382,7 @@ export class Watch {
     if (this.app.overlay || this.app.view?.insert)
       return this.app.message(
         "warn",
-        `${what}: ${links} line${links === 1 ? "" : "s"} of links broke — space v p shows them, space l r relinks a note's`,
+        `${what}: ${links} line${links === 1 ? "" : "s"} of links broke — space v p shows them, ctrl+f k r relinks a note's`,
       );
     this.app.message(
       "info",

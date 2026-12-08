@@ -228,7 +228,7 @@ Some of it is as personal as your notes:
 - **The state folder** holds the scratch, and the trash. A note you delete in slipbox is moved to the trash, so it can
   be put back. It stays there for 30 days, unless you restore it.
 
-  To be rid of a deleted note for good sooner, empty the trash. Use the last row of its list (`space v t`), or
+  To be rid of a deleted note for good sooner, empty the trash. Use the last row of its list (`ctrl+f p t`), or
   `slipbox trash empty --yes`.
 
   The state folder also records which files you read, and where you were in them. It records the folders slipbox has

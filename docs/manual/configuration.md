@@ -101,7 +101,7 @@ readable_width = false         # the text column at most readable_max wide, cent
 readable_max = 100             # 20–1000
 zen = false                    # only the text: no bars, panes, tabs or frame; readable width on; space u z
 scrolloff = 3                  # 0–50: rows kept between the cursor and the window's top or bottom
-history_limit = 100            # 0–2000: notes read elsewhere that the history lists (space h h); 0, none
+history_limit = 100            # 0–2000: notes read elsewhere that the history lists (ctrl+f v v); 0, none
 
 [input]
 leader = "space"               # the key `leader` stands for in [keys] and [groups]
@@ -134,7 +134,7 @@ diff = "blocks"                # a note's diff opens as: blocks (each changed bl
 diff_layout = "auto"           # a code file's diff: auto (side by side where each side gets 80 columns) | unified
                                # (one column) | split (side by side)
 
-[search]                       # searching across notes: space / s, slipbox search
+[search]                       # searching across notes: ctrl+f s, slipbox search
 engine = "auto"                # auto (the index once it's built, else a scan) | index (built first) | scan (no index)
 
 [index]                        # the background index of your home folder, in the TUI
@@ -164,7 +164,7 @@ backlinks = true               # the files linking to it, too
 limit = 25                     # 1–500: at most this many files; the rest are named, not included
 
 [editor]
-command = ""                   # space n e: your editor, run here while slipbox waits; "": $VISUAL, else $EDITOR,
+command = ""                   # ctrl+f p shift+e: your editor, run here while slipbox waits; "": $VISUAL, else $EDITOR,
                                # else vi; your file only (see Commands in settings)
 autosave_ms = 30000            # 0–3600000: a changed note saved after this long without a key; 0, never
 edit_in = "lens"               # where i, a, o… take a rendered window: lens | source
@@ -174,7 +174,7 @@ auto_pairs = false             # typing ( [ { " ' or ` puts its closing pair aft
                                # selection (in a note, * and ~ too; see Editing)
 text_width = 0                 # 0–1000: g q wraps a note's paragraphs to this; 0, the folder's markdownlint
                                # line_length, else .editorconfig's max_line_length, else 80 (see Editing)
-remote = ["nvim"]              # space f s: an editor already running, to send the note to; "nvim" finds the
+remote = ["nvim"]              # ctrl+f p s: an editor already running, to send the note to; "nvim" finds the
                                # running nvims (space f p picks); else commands, run in order; your file only
 
 [spell]                        # spelling in notes; space u s turns it on or off
@@ -230,7 +230,7 @@ require-marker = true          # …and only where there is one
 [keys]                         # key sequence = command, over the defaults; "" unbinds one
 "leader j s" = "scratch.open"
 "g m" = "shell.run make"       # a command with its argument; one that runs a program, in your file only
-"ctrl+o" = ""                  # ctrl+o does nothing now
+"ctrl+o" = "history.back"      # back, as vim's ctrl+o goes
 
 [keys.visual]                  # visual mode (the moving keys extend the selection by themselves)
 "shift+y" = "visual.yank"
@@ -287,7 +287,7 @@ What each setting does in use is in its chapter:
 `[keys]` binds a key sequence to a command, over the defaults. `""` unbinds a default.
 
 Keys are written as the [Keys](keys.md) chapter writes them. They are key names separated by spaces, such as `g g`,
-`ctrl+w shift+h` or `leader l n`.
+`ctrl+w shift+h` or `leader n t`.
 
 - `G` means `shift+g`.
 - Modifiers may come in any order.
@@ -391,7 +391,7 @@ What types are for, and how they are listed and ordered, is in [Finding things](
 ## The links' convention
 
 `[links]` sets how the links slipbox writes for you look. slipbox writes them with completion, the link picker
-(`space l i`) or `slipbox link`.
+(`ctrl+f k i`) or `slipbox link`.
 
 `[links]` has three settings, one for each part of a link:
 
@@ -574,7 +574,7 @@ A save does what `.editorconfig` asks, and only then:
 
 Each is done in the text first, as an undo step of its own.
 
-The Info view (`space f i`) says how a file is indented, and what said so.
+The Info view (`ctrl+f p i`) says how a file is indented, and what said so.
 
 ## Spelling dictionaries
 

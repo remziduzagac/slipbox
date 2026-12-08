@@ -700,7 +700,7 @@ describe("loading the header's modules", () => {
 });
 
 describe("the two settings (HDR-D3)", () => {
-  test("ui.breadcrumb = false keeps the header, its name, buttons and ▤; space / b's list then centred", async () => {
+  test("ui.breadcrumb = false keeps the header, its name, buttons and ▤; ctrl+f g p's list then centred", async () => {
     const h = await harness({
       open: NOTE,
       width: 160,
@@ -717,7 +717,7 @@ describe("the two settings (HDR-D3)", () => {
     expect(out.y).toBeGreaterThan(0); // on a header, not the top bar
     expect(buttons(h, 1)[0]!.y).toBe(out.y);
     expect(h.app.geometry!.crumbAnchors).toEqual({});
-    await h.keys("space", "/", "b");
+    await h.find("g", "p");
     expect(h.app.overlay?.kind).toBe("list");
   });
 

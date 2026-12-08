@@ -20,7 +20,7 @@ describe("questions float in a window of their own", () => {
   test("a prompt: the question, the answer typed under it, OK and Cancel clicked; outside it cancels; too small: the status line", async () => {
     const root = makeVault();
     const h = await harness({ root, open: "notes/alpha.md" });
-    await h.keys("space", "f", "n");
+    await h.find("p", "n");
     const d = h.app.geometry!.dialog!;
     for (const ch of "fresh") await h.keys(ch);
     const f = h.frame().split("\n");
@@ -44,19 +44,20 @@ describe("questions float in a window of their own", () => {
       ),
     ).toBe(false);
     // OK, clicked: done.
-    await h.keys("space", "f", "n");
+    await h.find("p", "n");
     for (const ch of "fresh") await h.keys(ch);
     clickHot(h, "dlg:ok");
     expect(existsSync(join(root, "notes", "fresh.md"))).toBe(true);
     // A click outside the window cancels.
-    await h.keys("escape", "space", "f", "n");
+    await h.keys("escape");
+    await h.find("p", "n");
     for (const ch of "other") await h.keys(ch);
     click(h, 1, h.app.geometry!.dialog!.y + h.app.geometry!.dialog!.h + 2);
     expect(h.app.overlay).toBeNull();
     expect(existsSync(join(root, "notes", "other.md"))).toBe(false);
     // A screen too small for the window: over the status line, as before.
     const small = await harness({ root, open: "notes/alpha.md", height: 8 });
-    await small.keys("space", "f", "n");
+    await small.find("p", "n");
     expect(small.app.geometry!.dialog ?? null).toBeNull();
     expect(statusRow(small.frame())).toContain("new note in notes/");
   });
@@ -102,10 +103,10 @@ describe("questions float in a window of their own", () => {
     expect(f.at(-1)).toContain("Really? y / n");
   });
 
-  test("ctrl+shift+n makes a folder, as space d n does", async () => {
+  test("ctrl+f p f n makes a folder in this note's folder", async () => {
     const root = makeVault();
     const h = await harness({ root, open: "notes/alpha.md" });
-    await h.keys("ctrl+shift+n");
+    await h.find("p", "f", "n");
     expect(ask(h).label).toBe("new folder in notes/");
     for (const ch of "ideas") await h.keys(ch);
     await h.keys("enter");

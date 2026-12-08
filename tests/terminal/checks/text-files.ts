@@ -2,7 +2,7 @@
 
 import { lstatSync, readlinkSync } from "node:fs";
 import { UNSAFE } from "../../../src/core/foundation/text/sanitize.ts";
-import { type Check, downloadsVault, leader, moveTo, opened, pos } from "../check.ts";
+import { type Check, downloadsVault, leader, moveTo, opened, pos, find } from "../check.ts";
 import type { Session } from "../session.ts";
 import { edit, ex, line, tablesAligned } from "../support/reading.ts";
 
@@ -37,10 +37,10 @@ export const TEXT_FILES: Check[] = [
       await s.see("A title in the name");
       clean(s, "the note");
       s.expect(!s.title().includes("PWNED") && s.title().startsWith("slipbox"), `the title: ${s.title()}`);
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "stray-note.md");
       // Two of them link to the stray note: its backlinks name them, cleaned.
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see("Linking to");
       await s.until(
         () => {
@@ -94,7 +94,7 @@ export const TEXT_FILES: Check[] = [
       await s.see(/research\/gps-traces\.md — larger than walk\.max_file_size/);
       await s.keys("escape");
       // A coordinate only it has finds nothing.
-      await leader(s, "/", "s");
+      await find(s, "s");
       await s.type("47.37706");
       await s.until(() => /"47\.37706"/.test(s.text()), 5000, "the search to answer");
       s.expect(!s.text().includes("gps-traces.md:"), "search never reads the file over the cap");

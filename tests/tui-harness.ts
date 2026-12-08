@@ -47,6 +47,9 @@ export interface Harness {
   copied: string[];
   quit: { called: boolean };
   keys: (...ks: string[]) => Promise<string>;
+  /** The find-and-go panel's keys (`ctrl+f`, PNL-D8): `ctrl+f`, an entry's path, then out of the panel if the entry
+   *  left it open with its keys, as the `space` chords it took over left nothing open. */
+  find: (...ks: string[]) => Promise<string>;
   frame: () => string;
   canvas: () => TextCanvas;
   root: string;
@@ -149,7 +152,12 @@ export async function harness(opts: Opts = {}): Promise<Harness> {
     }
     return frame();
   };
-  return { app, copied, quit, keys, frame, canvas, root };
+  const find = async (...ks: string[]) => {
+    await keys("ctrl+f", ...ks);
+    if (app.input.panel.active) await keys("escape"); // not when it waits under a list it opened (PNL-D6)
+    return frame();
+  };
+  return { app, copied, quit, keys, find, frame, canvas, root };
 }
 
 /** An idle job stepped to its end as the TUI steps it, the answers of its walks awaited (made on their own thread). */

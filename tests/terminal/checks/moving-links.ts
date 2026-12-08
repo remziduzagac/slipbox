@@ -18,7 +18,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
-import { type Check, explorerOpen, explorerRow, leader, opened } from "../check.ts";
+import { type Check, explorerOpen, explorerRow, opened, find } from "../check.ts";
 import { vaultKey } from "../../../src/core/foundation/platform/paths.ts";
 import type { Session } from "../session.ts";
 import { toLink } from "../support/links.ts";
@@ -165,7 +165,7 @@ export const MOVING_LINKS: Check[] = [
       await s.ex("mv s.md");
       await s.message("outdir/s.md resolves outside the vault");
       s.expect(s.exists(join(s.dir, "out", "s.md")) && !s.exists(join(v, "s.md")), "nothing moved out");
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "b.md");
       await s.ex("mv outdir/b.md");
       await s.message("outdir/b.md would land outside the vault");
@@ -250,7 +250,7 @@ export const MOVING_LINKS: Check[] = [
       await s.message("renamed ext.md → box/ext.md");
       s.expect(isLink(s.path("~/box/ext.md")), "moved as a link");
       s.expect(s.read(far).includes("see [a](../z.md)"), "its own link written from box, through it");
-      await leader(s, "v", "shift+u");
+      await find(s, "p", "shift+u");
       await s.see("undo: box/ext.md → ext.md");
       await s.keys("enter");
       await s.message("renamed box/ext.md back to ext.md");
@@ -292,7 +292,7 @@ export const MOVING_LINKS: Check[] = [
       s.expect(markOf(s, "lnk2") === "⊘", `lnk2 not indexed (its mark: ${markOf(s, "lnk2")})`);
       // Undone, it's back where its answer stayed: followed again, and indexed.
       await s.keys("escape");
-      await leader(s, "v", "shift+u");
+      await find(s, "p", "shift+u");
       await s.see("undo: lnk2/ → lnk/");
       await s.keys("enter");
       await s.message("moved lnk2/ back to");
@@ -340,7 +340,7 @@ export const MOVING_LINKS: Check[] = [
       s.expect(s.read(join(v, "shelf", "kept.md")) === "# Kept\n\n[b](../b.md)\n", "its note left as it is");
       s.expect(s.read(join(v, "deep", "shelf", "kept.md")) === "# Decoy\n", "never where the moved link leads");
       s.expect(isLink(join(v, "deep", "docs", "kept.md")), "the link moved with its folder, a link");
-      await leader(s, "v", "shift+u");
+      await find(s, "p", "shift+u");
       await s.see("undo: deep/docs/ → docs/");
       await s.keys("enter");
       await s.message("moved deep/docs/ back to");
@@ -565,7 +565,7 @@ export const MOVING_LINKS: Check[] = [
       await s.keys("escape");
       await s.ex("e b.md");
       await opened(s, "b.md");
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see("deep/box/e3.md");
       await s.see("deep/box/e4.md");
       await s.keys("escape");
@@ -781,7 +781,7 @@ export const MOVING_LINKS: Check[] = [
         "c.md's note written for its new place",
       );
       await s.keys("escape");
-      await leader(s, "v", "shift+u");
+      await find(s, "p", "shift+u");
       await s.see("undo: deep/box/ → box/");
       await s.keys("enter");
       await s.message("moved deep/box/ back to");
@@ -818,7 +818,7 @@ export const MOVING_LINKS: Check[] = [
       await s.message("moved a/ → b/a/");
       s.expect(s.read(note) === "# S\n\n[z](../z.md)\n", "the link's note as it was");
       await s.keys("escape");
-      await leader(s, "v", "shift+u");
+      await find(s, "p", "shift+u");
       await s.see("undo: b/a/ → a/");
       await s.keys("enter");
       await s.message("moved b/a/ back to");
@@ -959,7 +959,7 @@ export const MOVING_LINKS: Check[] = [
       // A pull made it a link out of the vault.
       rmSync(join(v, "b2"), { recursive: true });
       symlinkSync(join(s.dir, "ext"), join(v, "b2"));
-      await leader(s, "v", "shift+u");
+      await find(s, "p", "shift+u");
       await s.message("b2 resolves outside the vault");
       s.expect(isLink(join(v, "b2")) && !s.exists(join(v, "a")), "nothing moved back through it");
       s.expect(s.read(join(s.dir, "ext", "n.md")).includes("from outside"), "what it leads to as it was");

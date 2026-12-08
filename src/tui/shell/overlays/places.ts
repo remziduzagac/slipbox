@@ -1,5 +1,5 @@
 // The lists of places (EG-D2): where a pick opens — `alt+enter` asks: here, the split or a new tab — and the last
-// one again (`space '`), as it was: its kind, its query, its rows (not asked again), the row selected, its scroll,
+// one again (`ctrl+f v '`), as it was: its kind, its query, its rows (not asked again), the row selected, its scroll,
 // its preview shown or hidden. Kept while slipbox runs in this vault; going into another drops it.
 
 import { sanitize } from "../../../core/foundation/text/sanitize.ts";
@@ -19,7 +19,7 @@ export class Places {
 
   constructor(readonly app: App) {}
 
-  /** A list of places opened: the one `space '` brings back once it's closed. */
+  /** A list of places opened: the one `ctrl+f v '` brings back once it's closed. */
   opened(o: ListOverlay): void {
     this.last = o;
   }
@@ -30,7 +30,7 @@ export class Places {
     this.app.preview.reset();
   }
 
-  /** `space '` (`list.resume`): the last list of places, as it was when it closed. */
+  /** `ctrl+f v '` (`list.resume`): the last list of places, as it was when it closed. */
   resume(): void {
     const o = this.last;
     if (!o)

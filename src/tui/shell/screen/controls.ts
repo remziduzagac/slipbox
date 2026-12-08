@@ -13,7 +13,7 @@ export interface ButtonContext {
   theme: Theme;
   mouse: { hover: string | null };
 }
-/** A key as which-key and the status line show it (`␣ l y`; with ASCII glyphs `SPC l y`). */
+/** A key as which-key and the status line show it (`␣ n t`; with ASCII glyphs `SPC n t`). */
 export function keyText(app: KeyContext, key: string): string {
   const k = prettyKey(key, app.leader);
   return app.glyphs.mode === "ascii" ? k.replaceAll("␣", "SPC") : k;

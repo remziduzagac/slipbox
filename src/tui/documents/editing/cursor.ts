@@ -132,6 +132,15 @@ export function lineEnd(layout: Layout, p: Pos): Pos {
   return { row: p.row, col: cs[cs.length - 1]?.x ?? 0 };
 }
 
+/** `home` (PNL-D8): the row's first non-blank character, or, the cursor there already, the row's start, as VS Code's.
+ *  A code block's row that scrolls sideways counts from its code, past its gutter (`lineStart`). */
+export function home(layout: Layout, p: Pos): Pos {
+  const start = lineStart(layout, p);
+  const c = cells(layout.lines[p.row]).find((x) => x.x >= start.col && !/^\s$/.test(x.g));
+  const first = { row: p.row, col: c?.x ?? start.col };
+  return p.col === first.col ? start : first;
+}
+
 export function firstNonBlank(layout: Layout, p: Pos): Pos {
   const cs = cells(layout.lines[p.row]);
   const c = cs.find((x) => !/^\s$/.test(x.g));

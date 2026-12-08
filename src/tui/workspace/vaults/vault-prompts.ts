@@ -246,7 +246,7 @@ export class VaultPrompts {
   private known: VaultEntry[] | null = null;
 
   /**
-   * The named folders (`:folders`, `space v v`): enter goes into one (17.10). Off the screen's thread (SD-T9), drawn
+   * The named folders (`:folders`, `ctrl+f p shift+v`): enter goes into one (17.10). Off the screen's thread (SD-T9), drawn
    * from the list it last read — none yet, said — the list read on a disk thread and put in its place once it answers,
    * while the window is the one open (SD-D5), the row selected kept.
    */

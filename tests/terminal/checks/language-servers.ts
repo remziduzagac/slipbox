@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { type Check, leader, opened, problemListed, signed, TSC } from "../check.ts";
+import { type Check, leader, opened, problemListed, signed, TSC, find } from "../check.ts";
 import { numberStyle } from "../support/diagnostics.ts";
 import { onto } from "../support/outside-and-code.ts";
 
@@ -84,7 +84,7 @@ export const LANGUAGE_SERVERS: Check[] = [
       await s.keys("g", "d");
       await opened(s, "src/routes/sign.ts");
       await s.status(/L6:17\b/, 10000);
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "src/routes/share.ts");
       // formatKm's uses, to pick from: here, and in format.mts beside its definition.
       await onto(s, "formatKm(km");

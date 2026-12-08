@@ -108,10 +108,10 @@ everything else, and `?` lists every key. These are the keys to start with:
 | Move by heading | `[ [` / `] ]` |
 | Move by paragraph | `alt+up`/`alt+down` or `{` / `}` |
 | Follow the link under the cursor | `enter` |
-| Go back | `ctrl+o` (or `space h p`) |
-| Go forward | `space h n` |
+| Go back | `ctrl+f b` |
+| Go forward | `ctrl+f shift+b` |
 | Switch notes | `ctrl+p` |
-| Find | `ctrl+f` |
+| Find | `ctrl+f f` (`ctrl+f` opens the find-and-go keys) |
 | Find and replace | `ctrl+r` (or vim's `:%s/old/new/g`) |
 | Find and replace in every note | `ctrl+shift+h` |
 | Open the command palette | `:` |
@@ -126,8 +126,8 @@ everything else, and `?` lists every key. These are the keys to start with:
 | Open the git panel: review, commit, pull and push | `space g g` |
 | Save | `ctrl+s` |
 | Tick a task | `space n t` (or a click) |
-| Hand the note to your editor | `space n e` |
-| Hand the note to a running nvim | `space f s` |
+| Hand the note to your editor | `ctrl+f p shift+e` |
+| Hand the note to a running nvim | `ctrl+f p s` |
 | Quit | `ctrl+q` |
 
 Everything is clickable too.

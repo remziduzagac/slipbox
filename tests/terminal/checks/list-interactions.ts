@@ -1,4 +1,4 @@
-import { type Check, HANDBOOK, leader, open, pos } from "../check.ts";
+import { type Check, HANDBOOK, open, pos, find } from "../check.ts";
 import { lineOf } from "../support/navigation.ts";
 
 export const LIST_INTERACTIONS: Check[] = [
@@ -83,7 +83,7 @@ export const LIST_INTERACTIONS: Check[] = [
       const NOTE = "scratch/wrap-probe.md";
       const ASKED = "Delete scratch/wrap-probe.md?";
       const ask = async () => {
-        await leader(s, "f", "d");
+        await find(s, "p", "d");
         await s.see(ASKED);
       };
       await ask();

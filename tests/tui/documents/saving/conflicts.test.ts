@@ -71,9 +71,10 @@ describe("saving and conflicts (step 4)", () => {
     expect(readFileSync(file, "utf8")).toBe("line!\n");
     expect(v.buf.conflictKept).toBe(false);
   });
-  test("space f r with unsaved changes, the file as it was: asks to discard them — y reloads, n and esc keep yours, autosave as it was (DF-D6)", async () => {
+  test("ctrl+f p shift+r with unsaved changes, the file as it was: asks to discard them — y reloads, n and esc keep yours, autosave as it was (DF-D6)", async () => {
     const { h, file, v } = await setup("line\n");
-    await h.keys("shift+a", "!", "escape", "space", "f", "r");
+    await h.keys("shift+a", "!", "escape");
+    await h.find("p", "shift+r");
     expect(h.app.overlay).toMatchObject({
       kind: "prompt",
       confirm: true,
@@ -81,18 +82,20 @@ describe("saving and conflicts (step 4)", () => {
     });
     await h.keys("n");
     expect(v.buf.source).toBe("line!\n");
-    await h.keys("space", "f", "r", "escape");
+    await h.find("p", "shift+r");
+    await h.keys("escape");
     expect(h.app.overlay).toBeNull();
     expect(v.buf.source).toBe("line!\n");
     expect(v.buf.conflictKept).toBe(false); // autosave left on, as the conflict prompt's esc wouldn't
-    await h.keys("space", "f", "r", "y");
+    await h.find("p", "shift+r");
+    await h.keys("y");
     expect(v.buf.source).toBe("line\n");
     expect(v.buf.dirty).toBe(false);
     await h.keys("u");
     expect(v.buf.source).toBe("line!\n");
     // The file changed too: the conflict prompt, as before.
     await touch(file, "theirs\n");
-    await h.keys("space", "f", "r");
+    await h.find("p", "shift+r");
     expect((h.app.overlay as ListOverlay).title).toContain("changed on disk");
   });
   test("(d) shows yours → theirs; (m) merges against the version you started from", async () => {
@@ -196,7 +199,8 @@ describe("saving and conflicts (step 4)", () => {
     const host = (h.app as unknown as { host: Host }).host;
     let seen = "";
     host.runForeground = async () => ((seen = readFileSync(file, "utf8")), 0);
-    await h.keys("shift+a", "y", "escape", "space", "n", "e");
+    await h.keys("shift+a", "y", "escape");
+    await h.find("p", "shift+e");
     expect(seen).toBe("xy\n");
   });
 });
@@ -278,13 +282,13 @@ describe("review cycle 4 (TUI)", () => {
 describe("lists and commands no test had run (the TUI model)", () => {
   const last = (h: Harness) => h.app.messages.at(-1)!.text;
 
-  test("a conflict prompt dismissed keeps yours and says how to come back; space n c brings it back, and says when there is none", async () => {
+  test("a conflict prompt dismissed keeps yours and says how to come back; ctrl+f p c brings it back, and says when there is none", async () => {
     const root = makeVault();
     const file = join(root, "c.md");
     writeFileSync(file, "line\n");
     const h = await harness({ root, open: "c.md" });
     const v = h.app.view!;
-    await h.keys("space", "n", "c");
+    await h.find("p", "c");
     expect(last(h)).toBe("c.md has no conflict with the file on disk");
     expect(h.app.overlay).toBeNull();
     await h.keys("shift+a", "!", "escape");
@@ -296,8 +300,8 @@ describe("lists and commands no test had run (the TUI model)", () => {
     await h.keys("escape");
     expect(v.buf.conflictKept).toBe(true);
     expect(v.buf.source).toBe("line!\n");
-    expect(last(h)).toBe("c.md: keeping yours for now — space n c to resolve");
-    await h.keys("space", "n", "c");
+    expect(last(h)).toBe("c.md: keeping yours for now — ctrl+f p c to resolve");
+    await h.find("p", "c");
     expect((h.app.overlay as ListOverlay).title).toContain("changed on disk");
     await h.keys("l");
     expect(v.buf.source).toBe("theirs\n");

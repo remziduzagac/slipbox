@@ -94,7 +94,7 @@ export class Overlays {
     input?: string;
     fold?: (item: ListItem, open: boolean) => boolean;
     widen?: () => void;
-    /** A list of places (EG-D2), of this kind: its rows' places previewed, `space '` opens it again. */
+    /** A list of places (EG-D2), of this kind: its rows' places previewed, `ctrl+f v '` opens it again. */
     places?: string;
   }): void {
     const o: ListOverlay = {

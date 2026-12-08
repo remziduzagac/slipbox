@@ -11,7 +11,7 @@ import { makeSandbox, harness } from "../../../tui-harness.ts";
 makeSandbox();
 
 describe("vaults in the TUI (17.x)", () => {
-  test("the link picker (21.5): space l i, a note picked, its link written as the convention writes it — reading, after the word; typing, at the cursor; saved", async () => {
+  test("the link picker (21.5): ctrl+f k i, a note picked, its link written as the convention writes it — reading, after the word; typing, at the cursor; saved", async () => {
     const root = mkdtempSync(join(tmpdir(), "slipbox-picker-"));
     mkdirSync(join(root, ".slipbox"));
     mkdirSync(join(root, "sub"));
@@ -20,7 +20,7 @@ describe("vaults in the TUI (17.x)", () => {
     const h = await harness({ root, open: "a.md" });
     // Reading: on "here", the link goes after the word — markdown, relative, the note's title its text.
     await h.keys("j", "j", "w");
-    await h.keys("space", "l", "i");
+    await h.find("k", "i");
     expect((h.app.overlay as ListOverlay).title).toBe("Link to…");
     expect((h.app.overlay as ListOverlay).items.map((i) => i.label)).toEqual(["sub/b.md"]); // never the note itself
     await h.keys("enter");

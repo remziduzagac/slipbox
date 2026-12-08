@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { type Check, leader } from "../check.ts";
+import { type Check, find } from "../check.ts";
 
 export const NEW_FILE: Check[] = [
   {
@@ -33,7 +33,7 @@ export const NEW_FILE: Check[] = [
       await s.see("(l) Load theirs", 5000);
       await s.keys("escape");
       await s.notSee("(l) Load theirs");
-      await leader(s, "n", "c");
+      await find(s, "p", "c");
       await s.see("(l) Load theirs");
       s.expect(s.read("collision.md") === "Written elsewhere.\n", "resolving hasn't replaced the file");
       await s.keys("l");

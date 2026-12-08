@@ -15,6 +15,7 @@ import { shellFilter, shellRun, shellStop } from "../documents/editing/shellrun.
 import { parseBang } from "../../core/foundation/platform/shell.ts";
 import { editable } from "../documents/editing/editable.ts";
 import { openPalette, openHelp } from "../shell/overlays/palette.ts";
+import { FIND_PANEL } from "../../core/application/commands/panels.ts";
 import { viewActions } from "./documents/actions-view.ts";
 import { editActions } from "./documents/actions-edit.ts";
 import { linkActions, linkTarget } from "./documents/actions-links.ts";
@@ -190,6 +191,8 @@ export function registerActions(app: App): void {
     },
     "app.upgrade": (a) => void a.updates.check(),
     "palette.open": (a) => openPalette(a),
+    // The which-key panels (PNL-T1): `ctrl+f` opens find-and-go (PNL-D8).
+    "panel.find": (a) => a.input.panel.open(FIND_PANEL),
     // Your shell (25.7): what you type, run; lines filtered through it. Without the command, the `:` line asks it.
     "shell.run": (a, arg) => (arg?.trim() ? shellRun(a, arg) : openPalette(a, "!")),
     "shell.filter": (a, arg) =>

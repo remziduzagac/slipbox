@@ -5,6 +5,21 @@ import { compilePattern, findAll } from "../../../core/documents/editing/replace
 import type { Layout } from "../../../core/rendering/layout/ir.ts";
 import type { FindState } from "../../app/runtime/app.ts";
 import { stringWidth, prefixWidths } from "../../../core/foundation/text/width.ts";
+import { cursorFromAnchor } from "../views/layout/anchors.ts";
+
+/** A find's matches inside `within` alone (`ctrl+f i`): each wholly in the selection it was, as `layout` draws them —
+ *  its two ends' characters included, as a selection's are; whole rows for a line-wise one. */
+function inside(layout: Layout, state: FindState, within?: FindState["within"]): FindState {
+  if (!within) return state;
+  const from = cursorFromAnchor(layout, within.from);
+  const to = cursorFromAnchor(layout, within.to);
+  const atOrAfter = (row: number, col: number, p: { row: number; col: number }) =>
+    row > p.row || (row === p.row && (within.line || col >= p.col));
+  const matches = state.matches.filter(
+    (m) => atOrAfter(m.row, m.col, from) && atOrAfter(to.row, to.col, { row: m.row, col: m.col + m.len - 1 }),
+  );
+  return { ...state, matches, current: Math.min(state.current, Math.max(0, matches.length - 1)), within };
+}
 
 const findReady = new WeakMap<FindState, Promise<FindState>>();
 
@@ -16,6 +31,7 @@ export function computeFind(
   regex = false,
   ignoreCase = false,
   owner: object = layout,
+  within?: FindState["within"],
 ): FindState {
   const matches: FindState["matches"] = [];
   let error: string | undefined;
@@ -35,6 +51,7 @@ export function computeFind(
             regex,
             error: entry.error ?? "search cancelled",
             failed: true,
+            within,
           };
         const columns = new Map<number, number[]>();
         const offsets = new Map<number, number[]>();
@@ -54,17 +71,21 @@ export function computeFind(
             len: stringWidth(lines[match.row]!.slice(match.from, match.to)),
           };
         });
-        return {
-          query,
-          matches,
-          current: Math.min(current, Math.max(0, matches.length - 1)),
-          whole,
-          regex,
-          limited: entry.value.limited,
-        };
+        return inside(
+          layout,
+          {
+            query,
+            matches,
+            current: Math.min(current, Math.max(0, matches.length - 1)),
+            whole,
+            regex,
+            limited: entry.value.limited,
+          },
+          within,
+        );
       };
       if (entry.value || entry.error || entry.abort.signal.aborted) return finish();
-      const pending: FindState = { query, matches: [], current: 0, whole, regex, pending: true };
+      const pending: FindState = { query, matches: [], current: 0, whole, regex, pending: true, within };
       findReady.set(pending, entry.pending.then(finish));
       return pending;
     } else {
@@ -81,14 +102,11 @@ export function computeFind(
       });
     }
   }
-  return {
-    query,
-    matches,
-    current: Math.min(current, Math.max(0, matches.length - 1)),
-    whole,
-    regex,
-    error,
-  };
+  return inside(
+    layout,
+    { query, matches, current: Math.min(current, Math.max(0, matches.length - 1)), whole, regex, error },
+    within,
+  );
 }
 
 export async function computeFindReady(...args: Parameters<typeof computeFind>): Promise<FindState> {

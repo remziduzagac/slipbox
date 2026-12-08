@@ -363,10 +363,12 @@ describe("git worktrees in the TUI (17.19)", () => {
     await h.keys("g", "g", "]", "l", "enter");
     expect(h.app.view!.buf.rel).toBe("n.md");
     expect(src()).toBe(7);
-    await h.keys("ctrl+o", "g", "g", "]", "l", "]", "l", "enter");
+    await h.find("b");
+    await h.keys("g", "g", "]", "l", "]", "l", "enter");
     expect(h.app.view!.buf.rel).toBe("n.md");
     expect(src()).toBe(13);
-    await h.keys("ctrl+o", "g", "g", "]", "l", "]", "l", "]", "l", "enter");
+    await h.find("b");
+    await h.keys("g", "g", "]", "l", "]", "l", "]", "l", "enter");
     expect(h.app.view!.buf.rel).toBe("a.md");
     expect(src()).toBe(7); // the anchor's own line
   });

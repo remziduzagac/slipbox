@@ -184,9 +184,18 @@ ctrl+f  find and go
 
 - **Outside the panel:** `f3` / `shift+f3` keep stepping matches and `escape` clears the highlights. `home` goes to the
   first non-blank character, then to the line's very start (§ MODIFIED § The cursor).
-- **Find in all files:** the command now called "Find in every note" searches every note and every file the explorer
-  lists (`src/tui/actions/documents/actions-find.ts:95`), so its title becomes "Find in all files". What replace in
-  every note reaches is checked before it's renamed the same (PNL-T2).
+- **Find in all files:** the command once called "Find in every note" searches every note and every file the explorer
+  lists (`src/tui/actions/documents/actions-find.ts:95`), so its title is "Find in all files". Replace in every note
+  reaches the same files (`src/core/workspace/mutations/replace-files.ts:1`), so it's "Replace in all files" (PNL-D28).
+- **Find inside the selection** (`i`): a switch from SELECT keeps the selection up to `i` (PNL-D5). `i` lets it go, as
+  `:` does, and the find row's matches are those inside it, its ends included, whole lines for a line selection; the
+  first one inside it is the first you go to (PNL-D25).
+- **A peek's history:** a peek goes back and forward with its own `b` and `shift+b`, as it did with `ctrl+o`, which is
+  free (PNL-D24).
+- **With the explorer focused:** the entries act on the note's window, where the focus goes (PNL-D7); the explorer's
+  own keys act on its selection, as `space f` and `space d` did with its keys (D274, PNL-D27).
+- **Messages name the path:** a message naming a command's key says its own key, else its path in a panel
+  (`ctrl+f p c`), through `Input.keysFor` (`src/tui/shell/input/input.ts`) (PNL-D28).
 - **Replace's matches:** after the replace row closes, the search is kept (`src/tui/shell/overlays/overlays.ts:254`),
   so `ctrl+f n` and `f3` step through them. With the row open, it steps with `down` / `ctrl+n` and `up` / `ctrl+p`,
   `enter` replaces one, `alt+enter` all (`src/tui/documents/search/controls.ts:44`).
@@ -422,11 +431,10 @@ more than one cursor, the third segment says `3 cursors` outside SELECT too (PNL
 
 ## MODIFIED design/tui.md § The cursor
 
-(PNL-T6.)
+(`home`: PNL-T2. The rest: PNL-T6.)
 
 - `home` goes to the line's first non-blank character, then, pressed again, to its very start, as VS Code's does, in
-  every view and mode (PNL-D8): the work of vim's `^`. Today it goes to the start
-  (`src/tui/shell/input/keys/bindings.ts:20`).
+  every view and mode (PNL-D8): the work of vim's `^`. `shift+home` selects to the same places (PNL-D26).
 - With a Mac keyboard (`[input] keyboard = "mac"`), `alt+right` stops at a word's end; with a PC one it goes on to the
   next word's start, as today (`src/tui/shell/input/keys/bindings.ts:13`) (PNL-D15).
 - `ctrl+\` and `ctrl+shift+\` find the matching bracket by typing's rule in every view: the bracket just after the
@@ -451,8 +459,8 @@ change (`ctrl+f v c`) does `g i`'s job.
 ## MODIFIED design/tui.md § History (plan `3.6`), § Files in the explorer (plans `18.1`–`18.10`)
 
 (PNL-T2.) `ctrl+o` no longer goes back (`src/tui/shell/input/keys/bindings.ts:119`): back and forward are `ctrl+f b` and
-`ctrl+f shift+b`. `ctrl+shift+n` no longer makes a folder (`src/tui/shell/input/keys/bindings.ts:357`): it's
-`ctrl+f p f n`. Both keys are free (PNL-D2).
+`ctrl+f shift+b`; a peek's own are `b` and `shift+b` (PNL-D24). `ctrl+shift+n` no longer makes a folder
+(`src/tui/shell/input/keys/bindings.ts:357`): it's `ctrl+f p f n`. Both keys are free (PNL-D2).
 
 ## MODIFIED design/tui.md § What's under the cursor (plans `19.12`, `19.13`)
 

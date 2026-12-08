@@ -1,7 +1,7 @@
 // docs/manual/introduction.md: an ordinary reading session, a note with its properties, headings and links rendered
 // beside the explorer.
 
-import { HOME, leader, type Shot } from "../shot.ts";
+import { find, HOME, type Shot } from "../shot.ts";
 
 export const SHOTS: Shot[] = [
   {
@@ -10,7 +10,7 @@ export const SHOTS: Shot[] = [
     take: async (s) => {
       await s.status("kestrel-v2-3.md");
       // The explorer zoomed in on the note's folder, projects: its notes, not the reference set's odd names.
-      await leader(s, "shift+e");
+      await find(s, "p", "v");
       await s.status("FILES");
       await s.keys("z");
       await s.see("› projects ›");
