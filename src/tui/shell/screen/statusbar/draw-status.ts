@@ -15,6 +15,7 @@ import type { Role, Color } from "../../../../core/rendering/theme/theme.ts";
 import { SEVERITIES, worst } from "../../../../core/documents/diagnostics/diagnostics.ts";
 import { severityGlyph, SEVERITY_ROLE } from "../../../documents/views/drawing/marks/problems.ts";
 import { oneLine, problemsAt } from "../../../documents/diagnostics/problems/at-cursor.ts";
+import { cursorCount } from "../../../documents/editing/cursors.ts";
 
 export function drawStatus(app: App, c: Canvas, band: Band, geo: Geometry): void {
   const theme = app.theme;
@@ -28,36 +29,40 @@ export function drawStatus(app: App, c: Canvas, band: Band, geo: Geometry): void
   // character (vim's showcmd) — a which-key panel's count as it's typed (PNL-T1) — RESIZE, JUMP, or the focused pane's
   // name.
   const panel = app.input.panel.active ? app.input.panel : null;
+  // Several cursors (PNL-D21): SELECT's chip says how many; anywhere else, in EDIT too, the third segment.
+  const cursors = cursorCount(app.region === "content" ? view : null);
   const third = app.pending.length
     ? ` ${app.pending.map((k) => keyText(app, k)).join(" ")} `
     : panel?.count && !vim.awaitChar
       ? ` ${panel.count} `
       : vim.count || vim.awaitChar
         ? ` ${vim.awaitChar ? (vim.awaitKey ?? "") : vim.count} `
-        : app.panels.resizeMode
-          ? " RESIZE "
-          : app.labels.shown // jump labels showing (EG-D3): the keys are theirs
-            ? " JUMP "
-            : app.region === "sidebar"
-              ? app.leftView === "git"
-                ? " GIT "
-                : " FILES "
-              : app.region === "problems"
-                ? " PROBLEMS "
-                : app.region === "outline"
-                  ? app.rightView === "footnotes"
-                    ? " FOOTNOTES "
-                    : app.rightView === "info"
-                      ? " INFO "
-                      : " OUTLINE "
-                  : "";
+        : cursors > 1 && panel?.def?.id !== "select"
+          ? ` ${cursors} cursors `
+          : app.panels.resizeMode
+            ? " RESIZE "
+            : app.labels.shown // jump labels showing (EG-D3): the keys are theirs
+              ? " JUMP "
+              : app.region === "sidebar"
+                ? app.leftView === "git"
+                  ? " GIT "
+                  : " FILES "
+                : app.region === "problems"
+                  ? " PROBLEMS "
+                  : app.region === "outline"
+                    ? app.rightView === "footnotes"
+                      ? " FOOTNOTES "
+                      : app.rightView === "info"
+                        ? " INFO "
+                        : " OUTLINE "
+                    : "";
   // The view and the mode (KEY-D17, KEY-D20): RENDER or SOURCE — the lens is RENDER in EDIT — then READ or EDIT, or
   // VISUAL / V-LINE while READ keeps vim's Visual mode (KEY-D24), or the which-key panel open (PNL-T1); with no window,
   // READ alone.
   let x = 0;
   let label = view ? (view.source ? " SOURCE " : " RENDER ") : "";
   let mode = panel?.def
-    ? ` ${panel.def.name} `
+    ? ` ${panel.def.name}${cursors > 1 && panel.def.id === "select" ? ` · ${cursors} cursors` : ""} `
     : view?.visual === "line"
       ? " V-LINE "
       : view?.visual

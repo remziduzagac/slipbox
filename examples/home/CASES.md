@@ -3078,6 +3078,15 @@ The same notes, one per tab.
 
 - `select.inside` — Select inside — `work/product/drafts/2.3-retro.md`, `notes/weekly/2026-W39.md` (catalog.ts)
 - `select.around` — Select around — `notes/weekly/2026-W39.md` (catalog.ts)
+- `select.add_next` — Add the next match — `work/product/drafts/2.3-retro.md` (catalog.ts)
+- `select.add_previous` — Add the previous match — `work/product/drafts/2.3-retro.md` (catalog.ts)
+- `select.skip_match` — Skip the match — `work/product/drafts/2.3-retro.md` (catalog.ts)
+- `select.remove_cursor` — Remove the last cursor — `work/product/drafts/2.3-retro.md` (catalog.ts)
+- `select.add_above` — Add a cursor above — `work/product/drafts/2.3-retro.md` (catalog.ts)
+- `select.add_below` — Add a cursor below — `work/product/drafts/2.3-retro.md` (catalog.ts)
+- `select.row_ends` — A cursor at each row's end — `work/product/drafts/2.3-retro.md` (catalog.ts)
+- `select.every_match` — A cursor on every match — `work/product/drafts/2.3-retro.md` (catalog.ts)
+- `select.search_matches` — A cursor on every search match — `work/product/drafts/2.3-retro.md` (catalog.ts)
 
 ### ui
 

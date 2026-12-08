@@ -72,6 +72,8 @@ export class NoteBuffer {
   private undoStack: UndoStep[] = [];
   private redoStack: UndoStep[] = [];
   private openStep: UndoStep | null = null;
+  /** Several cursors' edits (PNL-T4): while held, `endStep` keeps the step open, one undo step for them all. */
+  held = false;
   stamp: Stamp | null = null;
   /** Read at least once: later loads are reloads, kept in the undo history. */
   private loaded = false;
@@ -463,6 +465,7 @@ export class NoteBuffer {
   }
 
   endStep(cursor: number): void {
+    if (this.held) return;
     const step = this.openStep;
     this.openStep = null;
     if (!step?.edits.length) return;

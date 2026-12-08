@@ -37,7 +37,8 @@ import { stopSpellThread } from "../../../core/documents/diagnostics/spell-threa
 import { stopSyntaxThread } from "../../../core/documents/syntax/syntax-thread.ts";
 import { appendFileSync } from "node:fs";
 import { writeDirty } from "../../../core/workspace/git/merge/stale.ts";
-import { commandStep, placeAt, stopInsert } from "../../documents/editing/editing.ts";
+import { placeAt, stopInsert } from "../../documents/editing/editing.ts";
+import { runCommand } from "../../documents/editing/cursors.ts";
 import { newVimState } from "../../shell/input/vim.ts";
 import { homedir } from "node:os";
 import { Clipboard } from "../clipboard/clipboard.ts";
@@ -524,8 +525,7 @@ export class App {
     spec = currentCommand(spec); // named by an id it had before, as a script may still name it: by its id now (D274)
     // The terminal tests' coverage (tests/terminal): every command run, one id per line.
     if (TRACE) appendFileSync(TRACE, `${spec.split(" ")[0]}\n`);
-    commandStep(this); // run while typing, its edits a step of their own (KEY-D26)
-    if (!(await this.registry.run(this, spec))) this.message("error", `unknown command: ${spec}`);
+    if (!(await runCommand(this, spec))) this.message("error", `unknown command: ${spec}`); // at each cursor (PNL-T4)
   }
 
   /** Remember a command run from the palette or help, for the palette's "Recent" group. */

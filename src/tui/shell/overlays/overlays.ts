@@ -244,6 +244,12 @@ export class Overlays {
         return;
       }
       if (o.view && key === "alt+h") return void this.app.search.toggleReplaceRow(o.view);
+      // A cursor on every match, the box closed, so typing replaces them all (PNL-D31).
+      if (o.view && !o.replace && key === "ctrl+l") {
+        this.app.overlay = null;
+        await o.accept(o.text);
+        return void (await this.app.run("select.search_matches"));
+      }
       // Find's replace field: tab or ctrl+h into it, shift+tab back to the find field.
       if (o.view && (key === "tab" || key === "ctrl+h")) return R.openReplace(this.app, o, o.view);
       if (o.view && o.replace && key === "shift+tab") {
