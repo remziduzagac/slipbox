@@ -2430,6 +2430,7 @@ turns it off) without a key pressed — not while you're in insert mode, not aft
 write, not over a file changed on disk (the conflict prompt comes instead), not with a merge's conflict markers in it,
 not a read-only one (passed by, not refused on every pass), and not while git holds its `index.lock` (a commit in
 progress: it tries again later; in a worktree or submodule, the lock in the git directory its `.git` file names).
+Nor once slipbox has quit: an idle clock still running then saves nothing and reads nothing.
 **Hand-offs save first** (`4.10`; D145): `space n e`, `space f s` and a capture into an open scratch write unsaved
 changes before the other side reads the file; `space s c` saves every
 unsaved note before it gathers the context bundle (`9.7`; D32), which it copies: the note, what it links to and what

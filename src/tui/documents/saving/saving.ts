@@ -199,6 +199,8 @@ export class Saving {
     if (!ms || this.app.quitting || !this.app.dirtyBuffers().length) return;
     this.timer = setTimeout(() => {
       this.timer = null;
+      // Quit since: nothing saved, nor its file read (a test's App, quit as its test ends, reads none in a later one).
+      if (this.app.quitting) return;
       this.autosave();
       this.app.host.requestRender();
     }, ms);

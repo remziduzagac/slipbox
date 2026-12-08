@@ -178,6 +178,14 @@ describe("saving and conflicts (step 4)", () => {
     expect(readFileSync(file, "utf8")).toBe("abc\n");
     expect(v.buf.dirty).toBe(false);
   });
+  test("autosave stops at quit: a note left unsaved isn't written after, nor its file read", async () => {
+    const { h, file } = await setup("a\n", (c) => (c.editor.autosave_ms = 200));
+    await h.keys("shift+a", "b", "escape");
+    h.app.quit();
+    await Bun.sleep(400);
+    expect(readFileSync(file, "utf8")).toBe("a\n");
+    expect(h.app.messages.map((m) => m.text).join("\n")).not.toContain("autosaved");
+  });
   test("unsaved notes are listed for the CLI (the staleness file, 9.9) until saved or quit", async () => {
     const { readStale } = await import("../../../../src/core/workspace/git/merge/stale.ts");
     const { h } = await setup("x\n");
