@@ -19,29 +19,24 @@ describe("review cycle 1 (TUI)", () => {
     const ex = (cmd: string) => h.keys(":", ...[...cmd].map((ch) => (ch === " " ? "space" : ch)), "enter");
     return { h, v, at, ex, file, root };
   };
-  test("5G and 5gg land on the line's first non-blank, as G and gg do; past the end, the last line's", async () => {
+  test("a line by its number (vim's 5G): ctrl+f 2 l lands at its start, as ctrl+g does; past the end, on the last line", async () => {
     const { h, v } = await source("aa\n    bb\ncc\n");
-    for (const keys of [
-      ["2", "shift+g"],
-      ["2", "g", "g"],
-    ]) {
-      await h.keys("g", "g", ...keys);
-      expect(v.cur).toEqual({ row: 1, col: 4 });
-    }
-    await h.keys("9", "shift+g");
-    expect(v.cur).toEqual({ row: 2, col: 0 });
+    await h.keys("ctrl+f", "2", "l", "escape");
+    expect(v.cur).toEqual({ row: 1, col: 0 });
+    await h.keys("ctrl+f", "9", "l", "escape");
+    expect(v.cur.row).toBe(2);
   });
 });
 
 describe("review cycle 5 (TUI, behaviour no test had pinned)", () => {
-  test("counts move by that many (5j, 3w); insert's tab, shift+tab, up and down", async () => {
+  test("a count in a panel moves that many (ctrl+f 5 space j); insert's tab, shift+tab, up and down", async () => {
     const root = makeVault();
     writeFileSync(join(root, "c.md"), "a b c d e\n1\n2\n3\n4\n5\n6\n");
     const h = await harness({ root, open: "c.md" });
     const v = h.app.view!;
-    await h.keys("ctrl+k", "k", "3", "w");
+    await h.keys("ctrl+k", "k", "alt+right", "alt+right", "alt+right");
     expect(v.cur.col).toBe(6);
-    await h.keys("5", "j");
+    await h.keys("ctrl+f", "5", "space", "j", "escape");
     expect(rowText(h)).toBe("5");
     await h.keys("i", "tab");
     expect(v.buf.source.split("\n")[5]).toBe("  5");
@@ -50,37 +45,38 @@ describe("review cycle 5 (TUI, behaviour no test had pinned)", () => {
   });
 });
 
-describe("the key map as agreed (vim first, desktop editors' ctrl keys, space for the rest)", () => {
+describe("the key map as agreed (desktop editors' keys, the panels, space for the rest)", () => {
   const long = () => {
     const root = makeVault();
     writeFileSync(join(root, "long.md"), Array.from({ length: 80 }, (_, i) => `Line ${i + 1}.`).join("\n\n") + "\n");
     return root;
   };
-  test("H M L: the screen's top, middle and bottom rows; zz zt zb scroll the cursor's line there", async () => {
+  test("ctrl+f space shift+h, shift+m, shift+l: the screen's top, middle and bottom rows; space z scrolls the cursor's line to each", async () => {
     const h = await harness({ root: long(), open: "long.md", height: 30 });
     const v = h.app.view!;
-    await h.keys("ctrl+d", "ctrl+d", "ctrl+d"); // far enough down for zb to have room above
+    await h.keys("alt+pagedown", "alt+pagedown", "alt+pagedown"); // far enough down for zb to have room above
     const rows = h.app.lens.screenRows(v, h.app.currentLayout(v));
-    await h.keys("shift+h");
+    await h.keys("ctrl+f", "space", "shift+h", "escape");
     expect(v.cur.row).toBeGreaterThanOrEqual(rows[0]!);
     expect(v.cur.row).toBeLessThan(rows[0]! + 5); // scrolloff rows in
-    await h.keys("shift+l");
+    await h.keys("ctrl+f", "space", "shift+l", "escape");
     expect(v.cur.row).toBeLessThanOrEqual(rows.at(-1)!);
     expect(v.cur.row).toBeGreaterThan(rows.at(-1)! - 5);
-    await h.keys("shift+m");
+    await h.keys("ctrl+f", "space", "shift+m", "escape");
     expect(Math.abs(v.cur.row - rows[Math.floor((rows.length - 1) / 2)]!)).toBeLessThanOrEqual(1);
     const row = v.cur.row;
-    // zt and zb keep the scrolloff rows (3) to the edge, so H and L stay on the cursor's row.
+    // The top and the bottom keep the scrolloff rows (3) to the edge, so shift+h and shift+l stay on the cursor's row,
+    // and space z, pressed again, goes on: the middle, the top, the bottom.
     const at = () => h.app.lens.screenRows(v, h.app.currentLayout(v)).indexOf(row);
-    await h.keys("z", "t");
+    await h.keys("ctrl+f", "space", "z", "z");
     expect(at()).toBe(3);
     await h.keys("shift+h");
     expect(v.cur.row).toBe(row);
-    await h.keys("z", "b");
+    await h.keys("z");
     expect(at()).toBe(h.app.lens.screenRows(v, h.app.currentLayout(v)).length - 1 - 3);
-    await h.keys("shift+l");
+    await h.keys("shift+l", "escape");
     expect(v.cur.row).toBe(row);
-    await h.keys("z", "z");
+    await h.keys("ctrl+f", "space", "z", "escape");
     const shown = h.app.lens.screenRows(v, h.app.currentLayout(v));
     expect(Math.abs(shown.indexOf(row) - Math.floor((shown.length - 1) / 2))).toBeLessThanOrEqual(1);
   });

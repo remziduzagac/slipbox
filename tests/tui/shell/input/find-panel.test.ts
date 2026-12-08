@@ -159,7 +159,7 @@ describe("finding inside the selection (ctrl+f i)", () => {
     const h = await note();
     const v = h.app.view!;
     h.app.moveCursor(v, { row: 10, col: 0 });
-    await h.keys("shift+v", "j");
+    await h.keys("ctrl+l", "l", "down"); // SELECT's whole rows, carried into FIND (PNL-D5)
     await h.find("i");
     await h.keys(..."pear", "enter");
     expect(v.find!.matches.map((m) => m.row)).toEqual([10, 11]);

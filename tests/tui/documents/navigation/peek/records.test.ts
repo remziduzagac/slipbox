@@ -54,7 +54,7 @@ test("a vault nested in the peeked one, never indexed, has its links among the b
   mkdirSync(join(sub, ".slipbox"));
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     const text = await read(h);
     expect(text).toContain("**Linked from** (2):");
     expect(text).toContain("[sub/deep.md:3](<sub/deep.md#L3>) — up");
@@ -65,7 +65,7 @@ test("a vault come into the peeked one since its first peek has its links among 
   const { base, notes, app } = twoVaults();
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     expect(await read(h)).toContain("**Linked from** (1):");
     await h.keys("esc");
     const later = join(app, "later");
@@ -86,7 +86,7 @@ test("a vault nested in the peeked one, built on the thread, is stamped indexed 
   writeFileSync(join(lab, "n.md"), "# Lab\n");
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     await read(h);
     expect(readRoots().find((v) => v.path === lab)?.indexed).toBeString();
   });
@@ -96,7 +96,7 @@ test("a vault nested in the peeked one since its last peek, built on the thread,
   const { base, notes, app } = twoVaults();
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     await read(h);
     await h.keys("esc");
     const lab = join(realpathSync(app), "lab");

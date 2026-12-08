@@ -50,12 +50,12 @@ export const SAVING: Check[] = [
       writeFileSync(s.path(NOTE), `${s.read(NOTE)}\nA line git wrote.\n`);
       await leader(s, "v", "r");
       await s.message(/reindexed \d+ notes/, 5000);
-      await s.keys("shift+g");
+      await s.keys("ctrl+end");
       await sleep(1500);
       s.expect(!s.screen().some((r) => r.includes("A line git wrote.")), "not read again while git holds index.lock");
       rmSync(lock);
       await s.message(/q4\.md changed on disk — reloaded/, 5000);
-      await s.keys("shift+g");
+      await s.keys("ctrl+end");
       await s.see("A line git wrote.", 5000);
       const said = await messagesSaying(s, "q4.md changed", /q4\.md changed on disk — reloaded/);
       s.expect(said === 1, `read again once (${said} times)`);

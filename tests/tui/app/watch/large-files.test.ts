@@ -31,7 +31,7 @@ describe("big notes (15.1)", () => {
     h.app.mouse.handle({ type: "down", x: 40, y, button: 0 });
     h.app.mouse.handle({ type: "up", x: 40, y, button: 0 });
     // A key waits for the parse, then acts on the note, where it was opened.
-    const pressed = h.keys("j");
+    const pressed = h.keys("down");
     expect(buf.parsing).not.toBeNull();
     const f = await pressed;
     expect(buf.parsing).toBeNull();
@@ -44,7 +44,7 @@ describe("big notes (15.1)", () => {
     // The key moved the cursor from there: one row down from line 6001's.
     expect(v.cur.row).toBe(h.app.currentLayout(v).lines.findIndex((l) => l.src === 6001) + 1);
     // An edit's parse is small: done here, at once — no placeholder.
-    await h.keys("ctrl+k", "k", "shift+a", "!", "escape");
+    await h.keys("ctrl+k", "k", "end", "a", "!", "escape");
     await h.keys("ctrl+k", "k");
     expect(buf.parsing).toBeNull();
     expect(h.frame()).not.toContain("reading big.md");

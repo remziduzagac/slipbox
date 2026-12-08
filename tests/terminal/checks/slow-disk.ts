@@ -597,7 +597,7 @@ export const SLOW_DISK: Check[] = [
       await s.ex(`e ${s.path("~/other/long.md")}`);
       await goInto(s);
       await s.where(/^~\/other(?: │|$)/, /long\.md/, 30_000);
-      await s.keys("G");
+      await s.keys("ctrl+end");
       await s.see("Line 80.", 5000);
       await s.ex(`e ${s.path("~/notes/index.md")}`);
       await goInto(s);

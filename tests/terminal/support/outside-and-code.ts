@@ -5,7 +5,7 @@ export const KENJI = "people/kenji-mori.md";
 
 /** Put the cursor on the first match of `text` (find, then back to reading). */
 export async function onto(s: Session, text: string): Promise<void> {
-  await s.keys("/");
+  await s.keys("ctrl+f", "f");
   await s.type(text);
   await s.keys("enter", "escape");
 }
@@ -23,7 +23,7 @@ export async function typedAtEnd(s: Session, text: string): Promise<void> {
 
 /** Typing on a new line at the end of the note on screen, in the lens. */
 export async function typingAtEnd(s: Session): Promise<void> {
-  await s.keys("G", "o");
+  await s.keys("ctrl+end", "o");
   await s.status(CHIP.lens);
 }
 

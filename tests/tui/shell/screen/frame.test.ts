@@ -413,7 +413,7 @@ describe("top bar, tab strip, status line", () => {
     const menu = h.app.overlay as ListOverlay;
     expect(menu.title).toBe("History");
     expect(menu.items.map((i) => `${i.label}|${i.hint ?? ""}`)).toEqual([
-      "  Copy path|y p",
+      "  Copy path|C-l y p", // its path in SELECT, its own key gone with READ's vim keys (PNL-T6)
       "  index.md|forward",
       "● notes/beta.md|here",
       "  notes/alpha.md|back",
@@ -429,7 +429,7 @@ describe("top bar, tab strip, status line", () => {
   });
   test("the breadcrumb can be hidden (a UI setting): the header stays, find's row under it; without the header, at the window's top", async () => {
     const h = await harness({ open: "samples/handbook/operations-handbook.md", width: 120, height: 30 });
-    await h.keys("]", "]"); // onto a heading, so the breadcrumb has something
+    await h.keys("ctrl+f", "g", "h", "escape"); // onto a heading, so the breadcrumb has something
     expect(h.frame()).toContain("§");
     await h.app.run("ui.breadcrumb");
     expect(h.app.ui.breadcrumb).toBe(false);
@@ -438,7 +438,7 @@ describe("top bar, tab strip, status line", () => {
     // The header keeps its row and its buttons (HDR-D3).
     const header = h.app.geometry!.panes[0]!.y - 2;
     expect(lines[header]).toMatch(/R {2}L {2}S/);
-    await h.keys("/", "D", "2");
+    await h.keys("ctrl+f", "f", "D", "2");
     lines = h.frame().split("\n");
     // The find row under the header's rule, its own rule under it, then the text.
     expect(lines[header]).toMatch(/R {2}L {2}S/);
@@ -450,7 +450,7 @@ describe("top bar, tab strip, status line", () => {
     expect(h.app.ui.window_header).toBe(false);
     h.frame();
     const top = h.app.geometry!.panes[0]!.y;
-    await h.keys("/", "D", "2");
+    await h.keys("ctrl+f", "f", "D", "2");
     lines = h.frame().split("\n");
     expect(lines[top]).toMatch(/› D2/);
     expect(lines.join("\n")).not.toMatch(/Read {2}Lens/);
@@ -494,7 +494,7 @@ describe("top bar, tab strip, status line", () => {
     expect(f.at(-1)).toContain("READ");
     await h.keys("escape");
     // Find is the window's own: its row under the header, with the count; the status line stays.
-    await h.keys("/", "B");
+    await h.keys("ctrl+f", "f", "B");
     f = lines();
     expect(f.some((l) => /› B.*1\/1/.test(l))).toBe(true);
     expect(f.at(-1)).toContain("READ");

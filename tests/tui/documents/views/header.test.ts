@@ -305,7 +305,7 @@ describe("modes a window can't switch to are disabled (HDR-D2)", () => {
     await h.app.run("file.open big.yaml");
     const v = h.app.view!;
     expect(states(h)).toBe("Render:disabled Lens:disabled Source:selected");
-    await h.keys("g", "g", "i", "ctrl+x", "escape"); // the broken line cut
+    await h.keys("ctrl+home", "i", "ctrl+x", "escape"); // the broken line cut
     expect(states(h)).toBe("Render:enabled Lens:enabled Source:selected");
     click(h, "read");
     expect(viewMode(v)).toBe("rendered");
@@ -465,7 +465,7 @@ describe("the buttons' hover, and what covers them", () => {
     h.frame();
     const lower = h.app.geometry!.hot.filter((b) => b.id.startsWith("mode:1:"));
     expect(lower.length).toBe(3);
-    await h.keys("shift+l", "shift+a", "[", "[");
+    await h.keys("ctrl+f", "space", "shift+l", "escape", "end", "a", "[", "[");
     expect(h.app.view!.insert).toBe(true);
     h.frame();
     const pop = h.app.geometry!.completion!;
@@ -621,7 +621,7 @@ describe("room: the buttons give way before the breadcrumb's innermost heading (
     // room followed the cursor; it follows the file (HDR-D7), so one form wherever the cursor is.
     const seen = new Map<string, string>();
     for (let k = 0; k < 80; k++) {
-      await h.keys("j", "j", "j");
+      await h.keys("down", "down", "down");
       const crumbs = h.app.outlineView.breadcrumb(v);
       seen.set(crumbs.map((c) => c.text).join(" › "), form(33));
     }
@@ -636,7 +636,7 @@ describe("room: the buttons give way before the breadcrumb's innermost heading (
       height: 30,
       config: (c) => ((c.ui.right_rail = false), (c.ui.sidebar = false)),
     });
-    await h.keys("]", "]");
+    await h.keys("ctrl+f", "g", "h", "escape");
     await h.keys("ctrl+w", "v");
     const t = h.app.tab!;
     const forms = new Set<string>();
@@ -659,7 +659,7 @@ describe("room: the buttons give way before the breadcrumb's innermost heading (
 
   test("the breadcrumb keeps its innermost heading while the buttons shorten; then it folds on", async () => {
     const h = await harness({ open: NOTE, width: 160, height: 30, config: (c) => (c.ui.right_rail = false) });
-    await h.keys("]", "]", "]", "]");
+    await h.keys("ctrl+f", "g", "h", "escape", "ctrl+f", "g", "h", "escape");
     const crumbs = h.app.outlineView.breadcrumb(h.app.view!);
     expect(crumbs.length).toBeGreaterThan(1);
     await h.keys("ctrl+w", "v");
@@ -707,7 +707,7 @@ describe("the two settings (HDR-D3)", () => {
       height: 30,
       config: (c) => ((c.ui.breadcrumb = false), (c.ui.right_rail = false)),
     });
-    await h.keys("]", "]");
+    await h.keys("ctrl+f", "g", "h", "escape");
     await h.keys("ctrl+w", "v");
     const f = h.frame();
     expect(f).not.toContain("§");
@@ -729,7 +729,7 @@ describe("the two settings (HDR-D3)", () => {
         height: 30,
         config: (c) => ((c.ui.window_header = false), (c.ui.breadcrumb = breadcrumb), (c.ui.right_rail = false)),
       });
-      await h.keys("]", "]");
+      await h.keys("ctrl+f", "g", "h", "escape");
       const f = h.frame();
       expect(f).not.toContain("§");
       expect(buttons(h)).toEqual([]);

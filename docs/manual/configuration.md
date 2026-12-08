@@ -231,9 +231,10 @@ require-marker = true          # …and only where there is one
 "leader j s" = "scratch.open"
 "g m" = "shell.run make"       # a command with its argument; one that runs a program, in your file only
 "ctrl+o" = "history.back"      # back, as vim's ctrl+o goes
+j = "cursor.down"              # a vim key back: READ has none of its own
 
-[keys.visual]                  # visual mode (the moving keys extend the selection by themselves)
-"shift+y" = "visual.yank"
+[keys.select]                  # the select which-key panel's entries, by the path after ctrl+l
+"shift+y" = "copy.path"
 
 [keys.explorer]                # key = the explorer's action (see Keys, aliases and groups)
 "shift+o" = "open_split"
@@ -286,8 +287,8 @@ What each setting does in use is in its chapter:
 
 `[keys]` binds a key sequence to a command, over the defaults. `""` unbinds a default.
 
-Keys are written as the [Keys](keys.md) chapter writes them. They are key names separated by spaces, such as `g g`,
-`ctrl+w shift+h` or `leader n t`.
+Keys are written as the [Keys](keys.md) chapter writes them. They are key names separated by spaces, such as
+`ctrl+f g h`, `ctrl+w shift+h` or `leader n t`.
 
 - `G` means `shift+g`.
 - Modifiers may come in any order.
@@ -302,7 +303,9 @@ command that doesn't exist is reported too.
 
 Each of the other tables holds the keys of one place, and is tried before `[keys]` there:
 
-- `[keys.visual]` holds visual mode's.
+- `[keys.find]`, `[keys.select]` and `[keys.content]` hold the which-key panels' entries: `ctrl+f`'s, `ctrl+l`'s and
+  `ctrl+k`'s, each by its path after the chord (`"g h"`). A path bound runs that command; a new path is a new entry,
+  under a group the panel has; `""` takes an entry out, a group with what's under it.
 - `[keys.explorer]` holds the explorer's, and the Problems panel's. They are bound to its actions: `down`, `up`,
   `open_tab`, `expand`, `open`, `collapse`, `open_split`, `top`, `bottom`, `filter`, `all_files`, `toggle_hidden`,
   `new_note`, `new_folder`, `rename`, `rename_root`, `move`, `delete`, `restore`, `undo_rename`, `copy`, `cut`,
@@ -514,7 +517,7 @@ These are the roles of the screen most worth changing:
 | `sidebar_mark` | in the explorer, a row's mark that it's indexed, at its end |
 | `scrollbar`, `scrollbar_track` | the scrollbar's thumb and track |
 | `cursor`, `cursor_line` | the cursor, and its row |
-| `jump_label` | a jump label (`s`, `g w`) over the word or link it goes to |
+| `jump_label` | a jump label (`ctrl+f j`) over the word or link it goes to |
 | `which_key_key`, `which_key_group` | the which-key popup's keys and group names |
 
 Every role, by what it colours:
@@ -598,7 +601,7 @@ Each language's dictionary is the first found of these:
 Dictionaries are Hunspell's, as LibreOffice and most systems have them. One in an encoding other than UTF-8
 (`SET ISO8859-9`) is read in its own encoding.
 
-You add your own words with `z g` or `slipbox spell --add`. They are kept one a line in
+You add your own words with `ctrl+k s a` or `slipbox spell --add`. They are kept one a line in
 `~/.local/share/slipbox/spell/words.txt`, and count as right in every language. A line starting with `#` is a comment.
 
 ## Reloading

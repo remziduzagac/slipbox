@@ -173,7 +173,7 @@ export function openPalette(a: App, typed = ""): void {
     aliasOf.set(spec, list);
   }
   const commandItems: ListItem[] = commands.map((c) => {
-    const keys = [...new Set([...a.keymap.keysFor(c.id), ...a.visualKeys.keysFor(c.id)])].map(spellKey);
+    const keys = [...new Set(a.keymap.keysFor(c.id))].map(spellKey);
     const aliases = aliasOf.get(c.id) ?? [];
     // Two fixed columns, the first key and the first alias (empty when there is none); the rest
     // in the footer.
@@ -345,18 +345,17 @@ export function openPalette(a: App, typed = ""): void {
 
 /**
  * Help (`?`, `space ?`): for learning the keys. Every command with all its keys, by group, plus what
- * works inside each panel view, visual and resize mode, and the mouse. Filtering keeps the
- * groups; enter runs a command (the in-pane and mouse entries are reference only). Opened from a
- * panel view or visual mode, it starts at that section.
+ * works inside each panel view and resize mode, and the mouse. Filtering keeps the groups; enter runs a
+ * command (the in-pane and mouse entries are reference only). Opened from a panel view, or with a
+ * selection, it starts at that section.
  */
 export function openHelp(a: App): void {
   const commands: ListItem[] = inSpecOrder(a.registry.list()).map((c) => {
-    // Every keymap's keys: the normal one, visual mode's, a peek's, a review's, the merge screen's, a diff's and the
-    // problem window's; and the which-key panels' (`ctrl+f g h`, PNL-T1).
+    // Every keymap's keys: the normal one, a peek's, a review's, the merge screen's, a diff's and the problem window's;
+    // and the which-key panels' (`ctrl+f g h`, PNL-T1).
     const plain = [
       ...a.keymap.keysFor(c.id),
       ...a.input.panel.keysFor(c.id),
-      ...a.visualKeys.keysFor(c.id),
       ...a.peekKeys.keysFor(c.id),
       ...a.reviewKeys.keysFor(c.id),
       ...a.mergeKeys.keysFor(c.id),
@@ -421,7 +420,7 @@ export function openHelp(a: App): void {
     ...heading("Mouse", false),
     ...MOUSE_HELP.map(([label, keys, detail]) => ({ label, ...topKeys(keys, new Set(), detail), data: null })),
   ];
-  // Start where the keys are about what you're doing: the focused pane's view's, or visual mode's.
+  // Start where the keys are about what you're doing: the focused pane's view's, or the selection's.
   const left = {
     explorer: "Inside the explorer",
     history: "Inside the history",
@@ -435,7 +434,7 @@ export function openHelp(a: App): void {
         ? right[a.rightView]
         : a.region === "problems"
           ? "Inside Problems"
-          : a.view?.visual
+          : a.view?.sel
             ? "Selection & copy"
             : null;
   const at = section ? items.findIndex((i) => i.header && i.label === section) : -1; // the title row

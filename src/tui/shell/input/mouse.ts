@@ -107,8 +107,8 @@ export class Mouse {
     if (ev.type === "down") {
       // A click ends typing, back to READ (KEY-D19), the lens closing — but on the text of the window typed in, where it
       // moves the cursor or selects, typing on (KEY-D16), and on that window's view buttons, which keep the mode
-      // (KEY-D23). It ends a half-typed sequence (space, then the click) or a count (5, then the click: not five lines
-      // down in the window clicked) unless it's on the which-key popup's own entries; then does what it does.
+      // (KEY-D23). It ends a half-typed sequence (space, then the click) unless it's on the which-key popup's own
+      // entries; then does what it does.
       // What the click says is said once: ending typing may say a file doesn't parse, and the click's command the same.
       return this.app.sayingOnce(() => {
         const hot = hotAt()?.id ?? null;
@@ -116,7 +116,6 @@ export class Mouse {
         for (const v of this.app.allViews()) if (v.insert && v !== kept) stopInsert(this.app, v);
         if (!hot?.startsWith("wk:")) {
           if (this.app.pending.length) this.app.input.clearPending();
-          this.app.vim.count = "";
         }
         return this.down(ev, g, hot);
       });

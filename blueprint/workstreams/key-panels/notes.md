@@ -35,10 +35,10 @@ were new there). Every action with a panel entry is in a tree of design.md, unde
 The inventory's actions that exist only for vim's way of editing have their work done another way. Those READ has today
 are in design.md § READ's keys: the end of a word (`alt+right` with a Mac keyboard), the first non-blank (`home`), a
 move to a character and its repeat (jump to a label, find), inserting where you last did (stepping back to the last
-change), Visual mode (SELECT), inserting at the line's start or end (`home` or `end`, then `i`). The editing view's are
-in KEY's design (../typing-keys/design.md § Normal mode's editing keys, and where each goes), going with KEY-T7: the
-operators with a move (select, then act), substituting and replacing a character (select, then type), putting (paste),
-and repeating the last change, which has no counterpart.
+change), Visual mode (SELECT), inserting at the line's start or end (`home`, then `i`; `end`, then `a`). The editing
+view's are in KEY's design (../typing-keys/design.md § Normal mode's editing keys, and where each goes), going with
+KEY-T7: the operators with a move (select, then act), substituting and replacing a character (select, then type),
+putting (paste), and repeating the last change, which has no counterpart.
 
 ## Later
 
@@ -50,6 +50,10 @@ and repeating the last change, which has no counterpart.
 - `q` to close and `escape` to change mode, everywhere: postponed by the maintainer, for a thorough analysis first;
   READ's `q` alone is settled, going with the other vim keys (PNL-D20).
 - Copying as Markdown (`ctrl+l y m`): not in slipbox yet, and this workstream doesn't build it.
+- Open after PNL-T6, for the maintainer: whether the palette shows a command's path in a panel when it has no key of
+  its own (PNL-D28 kept it to direct keys; READ's vim keys gone, many commands have only a path now); a peek's key
+  for the next and previous link (`] l` went, and a panel closes a peek, PNL-D7); and finding inside a peek, which
+  `/` did.
 
 ## Where it meets other work
 

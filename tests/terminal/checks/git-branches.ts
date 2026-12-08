@@ -543,10 +543,10 @@ export const GIT_BRANCHES: Check[] = [
       await s.see(/not asked|asked over what/);
       s.expect(s.rowOf("Remove it, keep") < 0, "no question over the key sequence begun");
       await s.keys("escape");
-      // A command of the note's waiting for its next key (f, for its character), and resizing panes: not asked over
-      // either.
+      // A which-key panel waiting for its next key (FIND, where READ's prefixes went, PNL-T6), and resizing panes: not
+      // asked over either.
       for (const [wait, what] of [
-        [["ctrl+w", "l", "f"], "f waiting for its character"],
+        [["ctrl+w", "l", "ctrl+f"], "FIND waiting for its next key"],
         [["space", "w", "r"], "resizing panes"],
       ] as const) {
         await s.notSee(/not asked|asked over what/);

@@ -43,7 +43,7 @@ export const WATCHING: Check[] = [
       await s.status("↻ reloaded");
       s.expect(!s.text().includes("second desk by the window"), "the old text gone from the screen");
       // The reload is an undo step of its own: u brings back what was there, unsaved now (the file is theirs).
-      await s.keys("u");
+      await s.keys("ctrl+z");
       await s.see("second desk by the window");
       await s.notSee("third desk, by the door");
       await s.status("• unsaved");
@@ -226,7 +226,7 @@ export const WATCHING: Check[] = [
     options: { open: MEETING },
     run: async (s) => {
       // The lens on a block: an append at the end of the note leaves its lines and size as they were.
-      await s.keys("]", "]", "j", "j");
+      await s.keys("ctrl+f", "g", "h", "escape", "down", "down");
       await leader(s, "n", "l");
       await s.status(CHIP.lens);
       const lens = () => /editing · lines? (\d+(?:–\d+)?)/.exec(s.text())?.[1] ?? "";

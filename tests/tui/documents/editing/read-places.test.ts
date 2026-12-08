@@ -201,7 +201,7 @@ describe("the read view's cursor on a character (KEY-D14)", () => {
     await h.keys("ctrl+k", "k");
     expect(v.source).toBe(true);
     expect(offsetOf(h.app, v)).toBe(NOTE.indexOf("link text"));
-    await h.keys("l", "l", "ctrl+k", "k");
+    await h.keys("right", "right", "ctrl+k", "k");
     expect(v.source).toBe(false);
     expect(cursorOffset(h)).toBe(NOTE.indexOf("nk text"));
   });

@@ -76,7 +76,7 @@ describe("linters without a server (19.19)", () => {
       ).toBe(1);
       // Typed: the input's linter again after the pause; the file's waits for the save. A line Dockerfile's grammar
       // reads (16.21): no syntax error of its own among the findings.
-      await h.keys("shift+g", "o", "R", "U", "N", "space", "B", "A", "D", "escape");
+      await h.keys("ctrl+end", "o", "R", "U", "N", "space", "B", "A", "D", "escape");
       expect(await until(() => (h.frame(), shown().length === 2))).toBe(true);
       expect(shown().sort()).toEqual(["2 error fake: found BAD", "3 error fake: found BAD"]);
       await h.keys("ctrl+s");
@@ -115,7 +115,7 @@ describe("linters without a server (19.19)", () => {
       const shown = () =>
         h.app.problems.ofView(h.app.view!).map((p) => `${p.start.line} ${p.severity} ${p.source}: ${p.message}`);
       expect(await until(() => (h.frame(), threw && shown().includes("2 error fake: found BAD")))).toBe(true);
-      await h.keys("shift+g", "o", "R", "U", "N", "space", "B", "A", "D", "escape");
+      await h.keys("ctrl+end", "o", "R", "U", "N", "space", "B", "A", "D", "escape");
       expect(await until(() => (h.frame(), shown().includes("3 error fake: found BAD")))).toBe(true);
     } finally {
       spy.mockRestore();

@@ -1,16 +1,4 @@
-// Visual, pane and modal bindings and their allowed actions.
-/** Visual mode, READ's in either view (KEY-D22): these win over the normal keymap; movements extend the selection by
- *  themselves. Nothing here edits: READ types nothing (KEY-D17). */
-export const DEFAULT_VISUAL_KEYS: Record<string, string> = {
-  o: "visual.swap",
-  "!": "shell.filter",
-  y: "visual.yank",
-  escape: "visual.exit",
-  v: "visual.char",
-  "shift+v": "visual.line",
-  "alt+o": "visual.grow",
-  "alt+i": "visual.shrink",
-};
+// Pane and modal bindings and their allowed actions.
 
 /** Keys inside the explorer: key → explorer action. */
 export const DEFAULT_EXPLORER_KEYS: Record<string, string> = {

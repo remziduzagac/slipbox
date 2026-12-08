@@ -117,7 +117,7 @@ export function tablesAligned(s: Session, where: string): number {
  */
 export async function followLink(s: Session, text: string): Promise<void> {
   const before = s.statusLine().match(/L\d+:\d+/)?.[0];
-  await s.keys("/");
+  await s.keys("ctrl+f", "f");
   await s.type(text);
   await s.keys("enter");
   await s.until(

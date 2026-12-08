@@ -79,7 +79,7 @@ describe("opening, staying, leaving (PNL-D3, PNL-D18)", () => {
   test("an entry that leaves closes it, and the mode stays as it left it; a key outside it is said and does nothing", async () => {
     const h = await note();
     const v = h.app.view!;
-    await h.keys("j", "j", "f9", "x");
+    await h.keys("down", "down", "f9", "x");
     expect([panel(h).def?.id, said(h), v.buf.source]).toEqual(["test", "test panel open: escape leaves", NOTE]);
     await h.keys("c");
     expect([panel(h).def, h.copied.at(-1), v.insert ?? false]).toEqual([null, "one\n", false]);
@@ -88,7 +88,7 @@ describe("opening, staying, leaving (PNL-D3, PNL-D18)", () => {
   test("an entry's direct key works inside the panel (ctrl+c, also c's); undo and redo work in every panel", async () => {
     const h = await note();
     const v = h.app.view!;
-    await h.keys("j", "j", "f9", "ctrl+c");
+    await h.keys("down", "down", "f9", "ctrl+c");
     expect([panel(h).def, h.copied.at(-1)]).toEqual([null, "one\n"]);
     await h.keys("i", "X", "escape", "f9", "ctrl+z");
     expect([panel(h).def?.id, v.buf.source]).toEqual(["test", NOTE]);
@@ -101,7 +101,7 @@ describe("opening, staying, leaving (PNL-D3, PNL-D18)", () => {
   test("a click on an entry of its list is that key: opened from EDIT, typing and its selection are kept", async () => {
     const h = await note();
     const v = h.app.view!;
-    await h.keys("j", "j", "i", "shift+right", "f9");
+    await h.keys("down", "down", "i", "shift+right", "f9");
     h.frame();
     const c = h.app.geometry!.hot.find((r) => r.id === "wk:c")!;
     h.app.mouse.handle({ type: "down", x: c.x + 1, y: c.y, button: 0 });
@@ -257,7 +257,7 @@ describe("switching and pasting (PNL-D5, PNL-D18)", () => {
   test("another panel's chord switches to it, keeping the selection", async () => {
     const h = await note();
     const v = h.app.view!;
-    await h.keys("j", "j", "v", "e", "f9");
+    await h.keys("down", "down", "shift+right", "shift+right", "f9");
     const sel = v.sel;
     expect(sel).toBeTruthy();
     await h.keys("ctrl+l");
@@ -269,7 +269,7 @@ describe("switching and pasting (PNL-D5, PNL-D18)", () => {
   test("a paste in SELECT pastes over the selection as v does, then leaves; in FIND it's ignored with the line", async () => {
     const h = await note();
     const v = h.app.view!;
-    await h.keys("j", "j", "v", "e", "f9", "ctrl+f");
+    await h.keys("down", "down", "shift+right", "shift+right", "f9", "ctrl+f");
     await h.app.input.paste("zzz");
     expect([panel(h).def?.id, said(h), v.buf.source]).toEqual(["find", "find panel open: escape leaves", NOTE]);
     await h.keys("ctrl+l");

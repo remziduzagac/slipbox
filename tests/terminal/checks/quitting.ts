@@ -10,7 +10,7 @@ export const QUITTING: Check[] = [
     options: { open: MEETING },
     run: async (s) => {
       await toSource(s);
-      await s.keys("shift+g", "o");
+      await s.keys("ctrl+end", "o");
       await s.type("kept by :x");
       await s.keys("escape");
       await s.keys("ctrl+q");
@@ -26,7 +26,7 @@ export const QUITTING: Check[] = [
       // :q! quits with the change left unwritten.
       await s.restart();
       await toSource(s);
-      await s.keys("shift+g", "o");
+      await s.keys("ctrl+end", "o");
       await s.type("dropped by :q!");
       await s.keys("escape");
       await s.ex("q!");

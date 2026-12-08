@@ -55,13 +55,13 @@ export const DOCUMENT_STRUCTURE: Check[] = [
       await s.see(/1 +ADR 1: Offline-first sync with an op log +accepted · docs\/adr\/0001-offline-first-sync\.md/);
       await s.see(/4 +ADR 4: A retry budget for the sync queue +proposed · docs\/adr\/0004-retry-budget\.md/);
       await s.keys("escape");
-      await s.keys("]", "t");
+      await s.keys("ctrl+f", "g", "t", "escape");
       await opened(s, "docs/adr/0003-sharing-links.md");
-      await s.keys("]", "t");
+      await s.keys("ctrl+f", "g", "t", "escape");
       await opened(s, "docs/adr/0004-retry-budget.md");
-      await s.keys("[", "t");
-      await s.keys("[", "t");
-      await s.keys("[", "t");
+      await s.keys("ctrl+f", "g", "shift+t", "escape");
+      await s.keys("ctrl+f", "g", "shift+t", "escape");
+      await s.keys("ctrl+f", "g", "shift+t", "escape");
       await opened(s, "docs/adr/0001-offline-first-sync.md");
     },
   },

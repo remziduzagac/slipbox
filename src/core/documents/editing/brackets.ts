@@ -1,4 +1,4 @@
-// Brackets (plan 25.3): the one matching a bracket — `%` goes there, and the view marks both — counted through the
+// Brackets (plan 25.3): the one matching a bracket — `ctrl+\` goes there, and the view marks both — counted through the
 // pairs nested between, of its kind only; and, typed with `[editor] auto_pairs` on, a pair closed as it opens: the
 // closing bracket or quote put after the cursor, stepped over when typed, both taken out by a backspace between them.
 
@@ -28,12 +28,11 @@ export function matchBracket(text: string, at: number): number {
   return -1;
 }
 
-/** Where `%` starts, as vim's does: the bracket at `at`, else the first after it on its line; -1 where there's none. */
-export function bracketFrom(text: string, at: number): number {
-  const nl = text.indexOf("\n", at);
-  const stop = nl < 0 ? text.length : nl;
-  for (let i = at; i < stop; i++) if (OPEN[text[i]!] || CLOSE[text[i]!]) return i;
-  return -1;
+/** Where `ctrl+\` goes, by typing's rule in every view (PNL-D20): the bracket matching the one at `at` (after a
+ *  cursor between characters, under one on a character), else the one just before it; -1 where neither matches. */
+export function bracketNear(text: string, at: number): number {
+  const to = matchBracket(text, at);
+  return to < 0 && at > 0 ? matchBracket(text, at - 1) : to;
 }
 
 /**

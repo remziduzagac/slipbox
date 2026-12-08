@@ -450,6 +450,9 @@ more than one cursor, the third segment says `3 cursors` outside SELECT too (PNL
   cursor, else just before, as VS Code's (PNL-D20). `%` goes, and its rule with it.
 - READ's other moves are typing's that don't edit: the arrows, `home` / `end`, the page keys, `alt` and `ctrl` with
   them, as KEY gives them (KEY-D6), and reading's (`ctrl+f space`).
+- A selection left in READ (SELECT's `esc`, a drag, `ctrl+k k`, `shift` with a move) is typing's: a move with `shift`
+  grows it, one without lets it go; the chip says READ. The selection keeps its kind, by character or by whole rows
+  (`ctrl+l l`, a text object of whole lines); a move extends it only when asked (PNL-D34).
 
 ## MODIFIED design/tui.md § Editing (plans `4.3`, `4.4`, `4.5`)
 
@@ -462,8 +465,8 @@ reflow, unwrap, toggle case, the surrounding marks, moving the line) are SELECT'
 
 (PNL-T5.) `ctrl+k` opens CONTENT, from every view and mode; `ctrl+k k`, or `ctrl+k` twice, switches the view as
 `ctrl+k` does after KEY-T7, keeping the mode, the cursor and the selection. `i`, `a`, `o` and `shift+o` are READ's only
-plain letters (PNL-D12); `shift+i`, `shift+a` and `g i` go: `home` or `end`, then `i`; stepping back to the last
-change (`ctrl+f v c`) does `g i`'s job.
+plain letters (PNL-D12); `shift+i`, `shift+a` and `g i` go: `home`, then `i`; `end`, then `a` (READ's cursor is on a
+character, the last one after `end`); stepping back to the last change (`ctrl+f v c`), then `a`, does `g i`'s job.
 
 ## MODIFIED design/tui.md § History (plan `3.6`), § Files in the explorer (plans `18.1`–`18.10`)
 
@@ -530,10 +533,13 @@ for their panels (§ The app's keys); `?`. Where each vim key's work goes:
 | `u` / `shift+u` | `ctrl+z` / `ctrl+y` |
 | `q` | `ctrl+w q` (PNL-D20) |
 | a count | digits in a panel (PNL-D5) |
-| `shift+i`, `shift+a`, `g i` | `home` or `end`, then `i`; `ctrl+f v c` |
+| `shift+i`, `shift+a`, `g i` | `home`, then `i`; `end`, then `a`; `ctrl+f v c`, then `a` |
 
 `u`, `shift+u`, `g t` and `g shift+t` go because a direct key does each one's work (PNL-D12); `ctrl+d` and `ctrl+u`
-because KEY kept them in the read view for its phase alone (KEY-D6). `q` goes as they do (PNL-D20). `:` stays until
+because KEY kept them in the read view for its phase alone (KEY-D6). `q` goes as they do (PNL-D20), in a floating
+window too: it closes on `esc`, and the scratch, which `esc` never closes, on `ctrl+w q` (PNL-D34). The commands only
+those keys ran go with them, and a binding naming one says what does its work now; a user's own binding of a removed
+key is theirs, and read (PNL-D34). `:` stays until
 running a command has a place of its own, as `?` stays; `tab` doesn't step through links again, `ctrl+f g k` does
 (PNL-D20).
 

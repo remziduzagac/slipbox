@@ -90,7 +90,7 @@ describe("reflow in the editor (EG-D12)", () => {
     await h.keys("ctrl+z", "ctrl+z");
     expect(text(h)).toBe(WRAPPED);
   });
-  test("a visual selection's lines in SOURCE · READ, unwrapped and wrapped from the palette; nothing to do is said", async () => {
+  test("a selection's lines in SOURCE · READ, unwrapped and wrapped from the palette; nothing to do is said", async () => {
     const h = await open({ "pack.md": NOTE }, "pack.md", 3, width40);
     await h.app.run("edit.reflow");
     expect(text(h).split("\n").slice(2, 5)).toEqual(WRAPPED.split("\n").slice(2, 5));
@@ -100,16 +100,16 @@ describe("reflow in the editor (EG-D12)", () => {
     // A selection of the lines, in READ: joined; then wrapped again.
     await h.keys("escape");
     await h.app.run("cursor.goto_line 3");
-    await h.keys("shift+v", "4", "j");
+    await h.keys("ctrl+l", "l", "4", "down", "escape");
     await h.app.run("edit.unwrap");
-    expect(h.app.view!.visual).toBeFalsy();
+    expect(h.app.view!.sel).toBeNull();
     expect(text(h)).toBe(
       NOTE.replace(WRAPPED.split("\n").slice(9).join("\n"), WRAPPED.split("\n").slice(9).join("\n")),
     );
     expect(said(h)).toBe("unwrapped 2 paragraphs, each to one line");
     await h.keys("escape");
     await h.app.run("cursor.goto_line 3");
-    await h.keys("shift+v", "shift+g");
+    await h.keys("ctrl+l", "l", "ctrl+end", "escape");
     await h.app.run("edit.reflow");
     expect(text(h)).toBe(WRAPPED);
     // Again: already so, said; a heading has no paragraph.
@@ -137,12 +137,12 @@ describe("reflow in the editor (EG-D12)", () => {
     await h.app.run("edit.unwrap 1,20");
     expect(text(h)).toBe(NOTE);
     // From a selection, the palette types '<,'> before the command, and its lines are the range.
-    await h.keys("escape"); // to READ, where visual mode is
+    await h.keys("escape"); // to READ, where SELECT is
     await h.app.run("cursor.goto_line 5");
-    await h.keys("shift+v", "2", "j", ":");
+    await h.keys("ctrl+l", "l", "2", "down", "escape", ":");
     for (const ch of "reflow 30") await h.keys(ch === " " ? "space" : ch);
     await h.keys("enter");
-    expect(h.app.view!.visual).toBeFalsy();
+    expect(h.app.view!.sel).toBeNull();
     expect(text(h)).toBe(
       NOTE.replace(
         "> Aiko said the queue stalled because the retry timer was never reset\n\nThe route engine keeps a cache of [tiles near each rider](tiles.md), refreshed as they ride.",

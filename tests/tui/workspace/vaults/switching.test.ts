@@ -40,7 +40,7 @@ describe("vaults in the TUI (17.x)", () => {
   test("a switch asks while a note is unsaved; each vault keeps its own tabs (17.10)", async () => {
     const { notes, app } = await twoVaults();
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("ctrl+k", "k", "shift+a", "!", "escape");
+    await h.keys("ctrl+k", "k", "end", "a", "!", "escape");
     expect(h.app.view!.buf.dirty).toBe(true);
     await h.app.run("history.back"); // nothing: no earlier place, no vault before
     h.app.vaults.switchVault(locateVault({ root: app }), join(app, "design.md"));

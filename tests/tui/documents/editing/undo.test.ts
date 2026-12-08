@@ -18,7 +18,7 @@ describe("review cycle 2 (TUI editing)", () => {
   };
   test("a reload during typing keeps the rest of the session one undo step", async () => {
     const { h, v, root } = await src("start\n");
-    await h.keys("shift+a"); // typing, nothing typed yet: the note is still clean
+    await h.keys("end", "a"); // typing, nothing typed yet: the note is still clean
     writeFileSync(join(root, "e.md"), "agent\n");
     const future = Date.now() / 1000 + 5;
     (await import("node:fs")).utimesSync(join(root, "e.md"), future, future);
@@ -26,7 +26,7 @@ describe("review cycle 2 (TUI editing)", () => {
     expect(v.buf.source).toBe("agent\n");
     await h.keys("x", "y", "z", "escape");
     expect(v.buf.source).toContain("xyz");
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect(v.buf.source).toBe("agent\n"); // one u: the whole session, not just the z
   });
   test("a palette command run while typing is an undo step of its own, apart from the typing around it (KEY-D26)", async () => {
@@ -34,7 +34,7 @@ describe("review cycle 2 (TUI editing)", () => {
     const { copyText } = await import("../../../../src/core/foundation/platform/clipboard.ts");
     const { stateDir } = await import("../../../../src/core/foundation/platform/paths.ts");
     copyText("Q", { osc52: () => false, fallbackDir: stateDir(h.app.loc) });
-    await h.keys("shift+a", "x", "y");
+    await h.keys("end", "a", "x", "y");
     await h.app.run("edit.paste"); // as the palette runs it, typing on
     expect(v.insert).toBe(true);
     await h.keys("z");
@@ -54,12 +54,12 @@ describe("review cycle 2 (TUI editing)", () => {
     await h.keys("ctrl+z");
     expect(v.buf.source).toBe("xone\ntwo\n");
     // escape lets the selection go, typing on: what's typed after it is a step of its own.
-    await h.keys("escape", "escape", "g", "g", "shift+a", "a", "ctrl+l", "l", "escape", "escape", "b");
+    await h.keys("escape", "escape", "ctrl+home", "end", "a", "a", "ctrl+l", "l", "escape", "escape", "b");
     expect(v.insert).toBe(true);
     await h.keys("ctrl+z");
     expect(v.buf.source).toBe("xonea\ntwo\n");
     // escape clears find's highlights, typing on: likewise.
-    await h.keys("escape", "/", ..."two".split(""), "enter", "shift+a", "c");
+    await h.keys("escape", "ctrl+f", "f", ..."two".split(""), "enter", "end", "a", "c");
     expect(v.find).not.toBeNull();
     await h.keys("escape", "d");
     expect([v.insert, v.find]).toEqual([true, null]);
@@ -73,7 +73,7 @@ describe("review cycle 2 (TUI editing)", () => {
     await h.keys("ctrl+z");
     expect(v.buf.source).toBe("xonea\ntwoc t\n");
     // An escape moves nothing: ctrl+u still takes back all that was typed on the line since typing began there.
-    await h.keys("escape", "escape", "shift+a", "space", "t", "ctrl+n");
+    await h.keys("escape", "escape", "end", "a", "space", "t", "ctrl+n");
     expect(h.app.completion).not.toBeNull();
     await h.keys("escape", "y");
     expect(v.buf.source).toBe("xonea\ntwoc t ty\n");
@@ -98,7 +98,7 @@ describe("the key map as agreed (vim first, desktop editors' ctrl keys, space fo
     expect(line()).toBe(41);
     await h.keys("ctrl+k", "k");
     expect(v.source).toBe(true);
-    await h.keys("A", "!", "escape", "ctrl+z");
+    await h.keys("end", "a", "!", "escape", "ctrl+z");
     expect(v.buf.source).not.toContain("!");
     await h.keys("ctrl+y");
     expect(v.buf.source).toContain("Line 21.!");

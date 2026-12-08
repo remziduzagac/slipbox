@@ -42,20 +42,20 @@ describe("saving and conflicts (step 4)", () => {
     h.app.watch.reloadBuffer(v.buf);
     expect(v.buf.source).toBe("the agent's version\n");
     expect(v.buf.dirty).toBe(false);
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect(v.buf.source).toBe("mine\n");
     expect(v.buf.dirty).toBe(true); // it differs from the file now
   });
   test("the conflict prompt: (l) loads theirs, yours one u away; (k) keeps yours, saving then asks", async () => {
     const { h, file, v } = await setup("line\n");
-    await h.keys("shift+a", "!", "escape");
+    await h.keys("end", "a", "!", "escape");
     await touch(file, "theirs\n");
     h.app.watch.reloadBuffer(v.buf);
     const o = h.app.overlay as ListOverlay;
     expect(o.title).toContain("changed on disk");
     await h.keys("l");
     expect(v.buf.source).toBe("theirs\n");
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect(v.buf.source).toBe("line!\n");
     // Changed again: keep yours this time.
     await touch(file, "theirs again\n");
@@ -73,7 +73,7 @@ describe("saving and conflicts (step 4)", () => {
   });
   test("ctrl+f p shift+r with unsaved changes, the file as it was: asks to discard them — y reloads, n and esc keep yours, autosave as it was (DF-D6)", async () => {
     const { h, file, v } = await setup("line\n");
-    await h.keys("shift+a", "!", "escape");
+    await h.keys("end", "a", "!", "escape");
     await h.find("p", "shift+r");
     expect(h.app.overlay).toMatchObject({
       kind: "prompt",
@@ -91,7 +91,7 @@ describe("saving and conflicts (step 4)", () => {
     await h.keys("y");
     expect(v.buf.source).toBe("line\n");
     expect(v.buf.dirty).toBe(false);
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect(v.buf.source).toBe("line!\n");
     // The file changed too: the conflict prompt, as before.
     await touch(file, "theirs\n");
@@ -100,7 +100,7 @@ describe("saving and conflicts (step 4)", () => {
   });
   test("(d) shows yours → theirs; (m) merges against the version you started from", async () => {
     const { h, file, v } = await setup("one\ntwo\nthree\n");
-    await h.keys("ctrl+k", "k", "g", "g", "shift+a", "!", "escape"); // yours: one!
+    await h.keys("ctrl+k", "k", "ctrl+home", "end", "a", "!", "escape"); // yours: one!
     await touch(file, "one\ntwo\nTHREE\n"); // theirs: THREE
     h.app.watch.reloadBuffer(v.buf);
     await h.keys("d");
@@ -118,7 +118,7 @@ describe("saving and conflicts (step 4)", () => {
     expect(v.buf.dirty).toBe(true);
     await h.keys(":", "w", "enter"); // the file is theirs now: a plain save
     expect(readFileSync(file, "utf8")).toBe("one!\ntwo\nTHREE\n");
-    await h.keys("g", "g", "shift+a", "?", "escape");
+    await h.keys("ctrl+home", "end", "a", "?", "escape");
     await touch(file, "one?!\ntwo\nTHREE\n".replace("?!", "#"));
     h.app.watch.reloadBuffer(v.buf);
     // Both changing the same line: the merge screen settles it (GIT-D5); e puts it in the note, still marked.
@@ -130,7 +130,7 @@ describe("saving and conflicts (step 4)", () => {
   });
   test("autosave: after the idle delay; not mid-insert, not after keep, not during a git commit", async () => {
     const { h, file, v, root } = await setup("a\n", (c) => (c.editor.autosave_ms = 20), autosaveVault());
-    await h.keys("shift+a", "b");
+    await h.keys("end", "a", "b");
     await Bun.sleep(60);
     expect(readFileSync(file, "utf8")).toBe("a\n"); // still typing
     await h.keys("escape");
@@ -140,14 +140,14 @@ describe("saving and conflicts (step 4)", () => {
     // git holding its lock: later.
     mkdirSync(join(root, ".git"), { recursive: true });
     writeFileSync(join(root, ".git", "index.lock"), "");
-    await h.keys("shift+a", "c", "escape");
+    await h.keys("end", "a", "c", "escape");
     await Bun.sleep(60);
     expect(readFileSync(file, "utf8")).toBe("ab\n");
     rmSync(join(root, ".git", "index.lock"));
     await Bun.sleep(60);
     expect(readFileSync(file, "utf8")).toBe("abc\n");
     // After keep: never on its own.
-    await h.keys("shift+a", "d", "escape");
+    await h.keys("end", "a", "d", "escape");
     await touch(file, "other\n");
     h.app.watch.reloadBuffer(v.buf);
     await h.keys("k");
@@ -165,14 +165,14 @@ describe("saving and conflicts (step 4)", () => {
     expect(checkoutOf(dirname(root))?.root).toBe(ancestor);
     const { h, file, v } = await setup("a\n", (c) => (c.editor.autosave_ms = 20), root);
     expect(h.app.git.checkout?.root).toBe(root);
-    await h.keys("shift+a", "b", "escape");
+    await h.keys("end", "a", "b", "escape");
     await Bun.sleep(60);
     expect(readFileSync(file, "utf8")).toBe("ab\n");
     expect(v.buf.dirty).toBe(false);
     writeFileSync(join(root, ".git", "index.lock"), "");
     expect(h.app.git.indexLocked()).toBe(true);
     expect(existsSync(join(ancestor, ".git", "index.lock"))).toBe(false);
-    await h.keys("shift+a", "c", "escape");
+    await h.keys("end", "a", "c", "escape");
     await Bun.sleep(60);
     expect(readFileSync(file, "utf8")).toBe("ab\n");
     expect(v.buf.dirty).toBe(true);
@@ -185,11 +185,11 @@ describe("saving and conflicts (step 4)", () => {
     const { readStale } = await import("../../../../src/core/workspace/git/merge/stale.ts");
     const { h } = await setup("x\n");
     expect(readStale(h.app.loc)).toEqual([]);
-    await h.keys("shift+a", "y", "escape");
+    await h.keys("end", "a", "y", "escape");
     expect(readStale(h.app.loc).map((e) => e.path)).toEqual(["c.md"]);
     await h.keys("ctrl+s");
     expect(readStale(h.app.loc)).toEqual([]);
-    await h.keys("shift+a", "z", "escape");
+    await h.keys("end", "a", "z", "escape");
     expect(readStale(h.app.loc).map((e) => e.path)).toEqual(["c.md"]);
     await h.keys(":", "q", "!", "enter");
     expect(readStale(h.app.loc)).toEqual([]);
@@ -199,7 +199,7 @@ describe("saving and conflicts (step 4)", () => {
     const host = (h.app as unknown as { host: Host }).host;
     let seen = "";
     host.runForeground = async () => ((seen = readFileSync(file, "utf8")), 0);
-    await h.keys("shift+a", "y", "escape");
+    await h.keys("end", "a", "y", "escape");
     await h.find("p", "shift+e");
     expect(seen).toBe("xy\n");
   });
@@ -224,7 +224,7 @@ describe("review cycle 1 (TUI)", () => {
   };
   test("autosave never writes a merge's conflict markers; :w does", async () => {
     const { h, v, file } = await source("one\n", (c) => (c.editor.autosave_ms = 20));
-    await h.keys("shift+a", "!", "escape");
+    await h.keys("end", "a", "!", "escape");
     await touch(file, "one?\n");
     h.app.watch.reloadBuffer(v.buf);
     // Marked from the merge screen's e (GIT-D5), as (m) once marked it; typing at the conflict (KEY-D28).
@@ -249,7 +249,7 @@ describe("review cycle 4 (TUI)", () => {
     writeFileSync(file, "mine\n");
     const h = await harness({ root, open: "d.md" });
     const v = h.app.view!;
-    await h.keys("ctrl+k", "k", "shift+a", "!", "escape");
+    await h.keys("ctrl+k", "k", "end", "a", "!", "escape");
     rmSync(file);
     h.app.watch.reloadBuffer(v.buf, true);
     expect(v.buf.deleted).toBe(true);
@@ -265,7 +265,7 @@ describe("review cycle 4 (TUI)", () => {
     writeFileSync(file, "one\n");
     const h = await harness({ root, open: "c.md", width: 100, height: 30 });
     const v = h.app.view!;
-    await h.keys("ctrl+k", "k", "shift+a", "!", "escape");
+    await h.keys("ctrl+k", "k", "end", "a", "!", "escape");
     await touch(file, "theirs\n");
     h.app.watch.reloadBuffer(v.buf);
     h.frame();
@@ -291,7 +291,7 @@ describe("lists and commands no test had run (the TUI model)", () => {
     await h.find("p", "c");
     expect(last(h)).toBe("c.md has no conflict with the file on disk");
     expect(h.app.overlay).toBeNull();
-    await h.keys("shift+a", "!", "escape");
+    await h.keys("end", "a", "!", "escape");
     writeFileSync(file, "theirs\n");
     const future = Date.now() / 1000 + 5;
     utimesSync(file, future, future);

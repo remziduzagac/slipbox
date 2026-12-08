@@ -12,11 +12,15 @@ export const LINKS: Check[] = [
       commands: ["link.next", "link.prev", "link.follow", "history.back", "history.forward", "history.list"],
     },
     run: async (s) => {
-      // ] l and [ l: from link to link (tab no longer: typing's indent, KEY-D6); enter follows the one under the cursor.
+      // ctrl+f g k and g shift+k: from link to link (tab no longer: typing's indent, KEY-D6); enter follows the one under the cursor.
       await s.keys("tab");
       await s.message(/tab is not bound/);
-      await s.keys("]", "l", "]", "l", "[", "l");
-      await s.until(() => linkHere(s) === "about-this-vault.md", 3000, "] l, ] l, [ l: back on the first link");
+      await s.keys("ctrl+f", "g", "k", "escape", "ctrl+f", "g", "k", "escape", "ctrl+f", "g", "shift+k", "escape");
+      await s.until(
+        () => linkHere(s) === "about-this-vault.md",
+        3000,
+        "ctrl+f g k twice, g shift+k: back on the first link",
+      );
       await s.keys("enter");
       await opened(s, "about-this-vault.md");
       await find(s, "b"); // back
@@ -30,7 +34,7 @@ export const LINKS: Check[] = [
       await s.keys("escape");
       // alt+right and alt+left (a Mac's option+arrows), and alt+f and alt+b (what its terminals send for them): a
       // word forward and back, on the same note — history is ctrl+f b, ctrl+f shift+b and ctrl+f v v.
-      await s.keys("g", "g");
+      await s.keys("ctrl+home");
       const at = pos(s);
       await moveTo(s, ["alt+right"], (l, c) => l === at.line && c > at.col, "alt+right: a word on");
       const word = pos(s).col;
@@ -39,7 +43,7 @@ export const LINKS: Check[] = [
       await moveTo(s, ["alt+left"], (l, c) => l === at.line && c === at.col, "alt+left: back to the start");
       await opened(s, "home.md");
       // ctrl+f g k and ctrl+f g shift+k: the next link and back; ctrl+f k f follows it.
-      await s.keys("]", "l");
+      await s.keys("ctrl+f", "g", "k", "escape");
       await s.until(() => linkHere(s) !== "", 3000, "the cursor on a link");
       const first = linkHere(s);
       await find(s, "g", "k");
@@ -72,7 +76,7 @@ export const LINKS: Check[] = [
     name: "links: followed into a split, and into a tab of its own (ctrl+f k t) — a data file beside a note, by its extension",
     covers: { cases: ["links", "multiple-roots"], commands: ["link.follow_split", "link.follow_tab"] },
     run: async (s) => {
-      await s.keys("]", "l");
+      await s.keys("ctrl+f", "g", "k", "escape");
       await find(s, "k", "s");
       await s.until(() => s.text().split("§ ").length - 1 === 2, 3000, "the link open in a split");
       // The split has focus: only it is left.
@@ -204,7 +208,7 @@ export const LINKS: Check[] = [
         ["A wikilink: kestrel-v2-3", null],
         ["id: the decision", /L(?!1:)\d+:/],
       ] as const) {
-        await s.keys("g", "g");
+        await s.keys("ctrl+home");
         await follow(s, text);
         await opened(s, "projects/kestrel-v2-3.md");
         if (more) await s.status(more);
@@ -254,9 +258,9 @@ export const LINKS: Check[] = [
       // A value that only looks like a path, reaching nothing, is no link at all.
       await find(s, "b");
       await opened(s, "config/base.yaml");
-      await s.keys("g", "g");
+      await s.keys("ctrl+home");
       for (let i = 0; i < 12; i++) {
-        await s.keys("]", "l");
+        await s.keys("ctrl+f", "g", "k", "escape");
         s.expect(!linkHere(s).includes("missing.yaml"), "./missing.yaml isn't a link");
       }
       // From a note, into a code file's line and a data file's table: each at its place.
@@ -370,7 +374,7 @@ export const LINKS: Check[] = [
     options: { home: true, startAt: "home/hobbies/cooking/Home.md" },
     run: async (s) => {
       // The picker, reading: after the word under the cursor, a wikilink by name — Obsidian's way.
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type("shelves in");
       await s.keys("enter", "escape");
       await find(s, "k", "i");
@@ -385,7 +389,7 @@ export const LINKS: Check[] = [
       await s.message("linked Recipes/Weeknight/Shakshuka.md");
       // [[ completed in source mode: the other Notes, by its path — the name is this folder's own.
       await s.keys("ctrl+k", "k");
-      await s.keys("shift+g", "o");
+      await s.keys("ctrl+end", "o");
       for (const k of ["[", "[", ..."Recipes/No"]) await s.keys(k);
       await s.see(/Recipes\/Notes +Recipes\/Notes\.md/);
       await s.keys("tab", "]", "]", "escape", "ctrl+s");
@@ -413,7 +417,7 @@ export const LINKS: Check[] = [
     run: async (s) => {
       const inbox = /inbox\.md +~\/notes\/inbox\.md/;
       await s.keys("ctrl+k", "k");
-      await s.keys("shift+g", "o");
+      await s.keys("ctrl+end", "o");
       // A markdown link's target: the list as it's typed.
       for (const k of "[x](inb") await s.keys(k);
       await s.see(inbox);
@@ -482,7 +486,7 @@ export const LINKS: Check[] = [
       const inbox = /inbox\.md +~\/notes\/inbox\.md/;
       const interviews = /research\/user-interviews-2026-08\.md +~\/notes\/research/;
       await s.keys("ctrl+k", "k");
-      await s.keys("shift+g", "o");
+      await s.keys("ctrl+end", "o");
       // `in`, a long list; `inbox`, inbox alone; back to `in`, the long list again.
       for (const k of "[x](in") await s.keys(k);
       await s.see(inbox);
@@ -520,7 +524,7 @@ export const LINKS: Check[] = [
         s.expect(r.code === 0, `${vault} indexed: ${r.out}`);
       };
       await s.keys("ctrl+k", "k");
-      await s.keys("shift+g", "o");
+      await s.keys("ctrl+end", "o");
       // Another line's target, the cursor gone there from a list kept: its own list, made then.
       for (const k of "[b](shaksh") await s.keys(k);
       await s.keys("escape", "escape", "o");
@@ -569,7 +573,7 @@ export const LINKS: Check[] = [
     },
     run: async (s) => {
       await s.keys("ctrl+k", "k");
-      await s.keys("shift+g", "o");
+      await s.keys("ctrl+end", "o");
       for (const k of "[x](photography/index") await s.keys(k);
       await s.see("~/hobbies/photography/index.md");
       await s.keys("tab", ")", "space");

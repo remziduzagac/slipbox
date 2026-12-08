@@ -19,7 +19,7 @@ describe("a diagram the library never finishes (#164)", () => {
     expect(mermaidPending()).toBe(true);
     expect(h.frame()).toContain("Workspace owner");
     const row = h.app.view!.cur.row;
-    await h.keys("j");
+    await h.keys("down");
     expect(h.app.view!.cur.row).toBe(row + 1);
     expect(mermaidPending()).toBe(true); // still being drawn, elsewhere
     const started = performance.now();

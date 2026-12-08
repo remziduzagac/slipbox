@@ -50,11 +50,13 @@ describe("review round 3", () => {
 
 describe("keymap and registry (0.8, 3.12)", () => {
   test("every ctrl chord outside cursor movement has another way: a key that isn't one, or a which-key panel's entry", () => {
-    // Movement has its own alternatives (pagedown, home, arrows); ctrl+c's is y y, ctrl+x's d and x, ctrl+v's p,
-    // ctrl+l's shift+v. A panel's entry under another chord counts (PNL-D29): `ctrl+p`'s is `ctrl+f o`. A panel's own
-    // chord is a key no terminal or multiplexer keeps (PNL-D17).
+    // Movement has its own alternatives (pagedown, home, arrows); ctrl+c, ctrl+x and ctrl+v are SELECT's c, x and v
+    // too. Undo and redo are ctrl+z and ctrl+y alone, and the palette's: their vim keys went (PNL-D12). A panel's entry
+    // under another chord counts (PNL-D29): `ctrl+p`'s is `ctrl+f o`. A panel's own chord is a key no terminal or
+    // multiplexer keeps (PNL-D17).
     const exempt = (v: string) =>
-      v.startsWith("cursor.") || ["copy.selection", "edit.cut", "edit.paste", "visual.select_line"].includes(v);
+      v.startsWith("cursor.") ||
+      ["copy.selection", "edit.cut", "edit.paste", "visual.select_line", "edit.undo", "edit.redo"].includes(v);
     const missing: string[] = [];
     for (const [k, v] of Object.entries(DEFAULT_KEYS)) {
       const key = canonSeq(k);
@@ -103,14 +105,10 @@ describe("keymap and registry (0.8, 3.12)", () => {
 });
 
 describe("which-key", () => {
-  test("the explanations of g, z, [ and ] name every key under them", () => {
-    for (const prefix of ["g", "z", "[", "]"]) {
-      const { desc } = parseGroup(DEFAULT_GROUPS[prefix]!);
-      const named = [...desc.matchAll(/\(([^)]*)\)/g)].flatMap((m) => m[1]!.split(" "));
-      const under = Object.keys(DEFAULT_KEYS)
-        .filter((k) => k.startsWith(`${prefix} `))
-        .map((k) => keyChar(k.slice(prefix.length + 1)) ?? k);
-      for (const k of under) expect([prefix, k, named.includes(k)]).toEqual([prefix, k, true]);
+  test("READ's one-key prefixes went with its vim keys: nothing under g, z, [, ] or y, and no explanation (PNL-T6)", () => {
+    for (const prefix of ["g", "z", "[", "]", "y"]) {
+      const under = Object.keys(DEFAULT_KEYS).filter((k) => k === prefix || k.startsWith(`${prefix} `));
+      expect([prefix, under, DEFAULT_GROUPS[prefix]]).toEqual([prefix, [], undefined]);
     }
   });
 });

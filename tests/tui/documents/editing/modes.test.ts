@@ -83,7 +83,7 @@ describe("switching the view keeps the mode (KEY-D21)", () => {
     expect(mode(v)).toEqual(["rendered", false]);
     // Typing in the lens, mid-word: SOURCE · EDIT at that place, typing on; back, the lens on the cursor's block.
     onRow(h, v, "Some text");
-    await h.keys("w", "i", "Q");
+    await h.keys("alt+right", "i", "Q");
     const at = offsetOf(h.app, v);
     expect([...mode(v), v.buf.source.slice(at - 1, at + 4)]).toEqual(["live", true, "Qtext"]);
     await h.keys("ctrl+k", "k");
@@ -103,7 +103,7 @@ describe("switching the view keeps the mode (KEY-D21)", () => {
     const h = await files((c) => (c.editor.edit_in = "source"));
     const v = h.app.view!;
     onRow(h, v, "Some text");
-    await h.keys("shift+a", "!");
+    await h.keys("end", "a", "!");
     expect([...mode(v), v.buf.source]).toEqual(["source", true, "# N\n\nSome text here.!\n\nSee [[o]] next.\n"]);
     await h.keys("escape");
     expect(mode(v)).toEqual(["source", false]);

@@ -104,7 +104,6 @@ export class KeyPanel {
   open(def: PanelDef): void {
     const was = this.def;
     Object.assign(this, { def, level: [], count: "", shown: true, under: null });
-    this.app.vim.count = "";
     this.window();
     if (!was) this.from = this.app.view?.insert ? "edit" : "read";
     if (was === FIND_PANEL && def === SELECT_PANEL) this.takeMatch();
@@ -341,7 +340,11 @@ export class KeyPanel {
     if (!this.def) return;
     if (app.overlay) {
       const group = rowAt(this.rows(this.def), this.level.join(" "));
-      if (app.overlay.kind === "list" && group?.stays) this.under = { overlay: app.overlay, level: [...this.level] };
+      // A prompt you type into (the `:` line `t !` opens, a path asked for: its items come from what's typed) leaves the
+      // panel, as a box does (design.md § Which-key panels); a list to pick from returns to a subgroup that stays.
+      const prompt = app.overlay.kind === "list" && !!app.overlay.source;
+      if (app.overlay.kind === "list" && group?.stays && !prompt)
+        this.under = { overlay: app.overlay, level: [...this.level] };
       else this.leave(false);
       return;
     }

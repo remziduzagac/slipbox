@@ -80,17 +80,17 @@ describe("language servers in the TUI (19.1, 19.8)", () => {
     h.frame();
     expect(await until(() => (h.frame(), h.app.languages.servers!.list()[0]?.state === "running"))).toBe(true);
     await h.app.run("cursor.goto_line 2");
-    await h.keys("shift+k");
+    await h.keys("ctrl+k", "h");
     expect(await until(() => h.app.floating?.kind === "hover")).toBe(true);
     expect(h.app.floating!.view.buf.source).toBe("line 1: use it\n");
     expect(h.frame()).toContain("line 1: use it");
     h.app.floating!.view.buf.edit(0, 0, "typed "); // typed into: still nothing to write back, it closes
     await h.keys("escape");
     expect(h.app.floating).toBeNull();
-    await h.keys("g", "d");
+    await h.keys("f12");
     expect(await until(() => h.app.cursorLine(h.app.view!) === 1)).toBe(true);
     expect(h.app.view!.cur.col).toBe(2); // at DEF, past the indent
-    await h.keys("g", "r");
+    await h.keys("shift+f12");
     expect(await until(() => h.app.overlay?.kind === "list")).toBe(true);
     expect((h.app.overlay as ListOverlay).items.map((i) => i.label)).toEqual(["a.fk:3", "a.fk:4"]);
     await h.keys("down", "enter");
@@ -98,7 +98,7 @@ describe("language servers in the TUI (19.1, 19.8)", () => {
     await h.app.languages.servers!.stopAll();
   });
 
-  test("g y: the type's definition; g I: the implementations, to pick from; none: said (19.13)", async () => {
+  test("ctrl+f g y: the type's definition; ctrl+f g i: the implementations, to pick from; none: said (19.13)", async () => {
     const root = makeVault();
     writeFileSync(join(root, "a.fk"), "use it\n  TYPE Shape\nIMPL circle\nIMPL square\n");
     writeFileSync(join(root, "b.fk"), "nothing here\n");
@@ -106,18 +106,20 @@ describe("language servers in the TUI (19.1, 19.8)", () => {
     h.app.languages.startServers();
     h.frame();
     expect(await until(() => (h.frame(), h.app.languages.servers!.list()[0]?.state === "running"))).toBe(true);
-    await h.keys("g", "y");
+    await h.keys("ctrl+f", "g", "y", "escape");
     expect(await until(() => h.app.cursorLine(h.app.view!) === 2)).toBe(true);
     expect(h.app.view!.cur.col).toBe(2); // at TYPE, past the indent
-    await h.keys("g", "shift+i");
+    await h.keys("ctrl+f", "g", "i"); // no escape yet: the list it opens would take it
     expect(await until(() => h.app.overlay?.kind === "list")).toBe(true);
     expect((h.app.overlay as ListOverlay).title).toBe("2 implementations");
     expect((h.app.overlay as ListOverlay).items.map((i) => i.label)).toEqual(["a.fk:3", "a.fk:4"]);
     await h.keys("down", "enter");
     expect(h.app.cursorLine(h.app.view!)).toBe(4);
+    expect(h.app.input.panel.def?.name).toBe("FIND"); // back after its list (PNL-D6)
+    await h.keys("escape");
     await h.app.run("file.open b.fk");
     expect(await until(() => (h.frame(), h.app.languages.servers!.isOpen(join(root, "b.fk"))))).toBe(true);
-    await h.keys("g", "shift+i");
+    await h.keys("ctrl+f", "g", "i", "escape");
     expect(await until(() => h.app.messages.at(-1)?.text === "no implementation found here")).toBe(true);
     await h.app.languages.servers!.stopAll();
   });
@@ -143,14 +145,14 @@ describe("language servers in the TUI (19.1, 19.8)", () => {
     const row = h.app.currentLayout(view).links.findIndex((l) => l.target === "notes/alpha.md#section-one");
     const link = h.app.currentLayout(view).links[row]!;
     h.app.moveCursor(view, { row: link.line, col: link.col });
-    await h.keys("shift+k");
+    await h.keys("ctrl+k", "h");
     expect(h.app.floating?.kind).toBe("hover");
     expect(h.app.floating!.title).toBe("notes/alpha.md › Section One");
     expect(h.app.floating!.view.buf.source).toStartWith("## Section One\n\nBack to [index](../index.md)");
     await h.keys("escape");
-    await h.keys("g", "d");
+    await h.keys("f12");
     expect(h.app.view!.buf.rel).toBe("notes/alpha.md");
-    await h.keys("g", "r");
+    await h.keys("shift+f12");
     expect((h.app.overlay as ListOverlay).title).toMatch(/^Linking to alpha\.md \(\d+\)$/);
   });
 
@@ -166,7 +168,7 @@ describe("language servers in the TUI (19.1, 19.8)", () => {
     const hoverOn = async (target: string) => {
       const link = h.app.currentLayout(view).links.find((l) => l.target === target)!;
       h.app.moveCursor(view, { row: link.line, col: link.col });
-      await h.keys("shift+k");
+      await h.keys("ctrl+k", "h");
       expect(h.app.floating?.kind).toBe("hover");
       const got = { title: h.app.floating!.title, source: h.app.floating!.view.buf.source };
       await h.keys("escape");
@@ -190,7 +192,7 @@ describe("language servers in the TUI (19.1, 19.8)", () => {
     const hoverOn = async (nth: number) => {
       const link = h.app.currentLayout(view).links[nth]!;
       h.app.moveCursor(view, { row: link.line, col: link.col });
-      await h.keys("shift+k");
+      await h.keys("ctrl+k", "h");
       expect(h.app.floating?.kind).toBe("hover");
       const got = { title: h.app.floating!.title, frame: h.frame() };
       expect(h.app.floating!.view.buf.source).toEndWith("\n\n# Claims\n\nThe first claim holds. ^claim-one\n");

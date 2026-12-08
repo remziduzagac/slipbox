@@ -41,7 +41,7 @@ async function typing(mode: Mode, text = NOTE, name = "t.md", height = 30, other
     },
   });
   const v = h.app.view!;
-  await h.keys("g", "g", "i"); // one press into EDIT, the lens or SOURCE view's (KEY-D19)
+  await h.keys("ctrl+home", "i"); // one press into EDIT, the lens or SOURCE view's (KEY-D19)
   expect(v.insert).toBe(true);
   expect(mode === "lens" ? v.live : v.source).toBe(true);
   const at = () => offsetOf(h.app, v);
@@ -402,7 +402,7 @@ describe("keys typing doesn't own go on to the keymaps (KEY-D7)", () => {
     const h = await harness({ root, open: "t.md", width: 120, height: 30 });
     await h.keys("ctrl+w", "v"); // two windows side by side, the new one focused
     const right = h.app.view!;
-    await h.keys("g", "g", "i");
+    await h.keys("ctrl+home", "i");
     expect(right.insert).toBe(true);
     await h.keys("ctrl+w");
     expect(h.app.pending).toEqual(["ctrl+w"]); // a sequence begun while typing: its next key is the sequence's
@@ -480,7 +480,7 @@ describe("keys typing doesn't own go on to the keymaps (KEY-D7)", () => {
     const root = makeVault();
     writeFileSync(join(root, "t.md"), NOTE);
     const h = await harness({ root, open: "t.md", width: 120, height: 30 });
-    await h.keys("ctrl+w", "v", "g", "g", "i", "ctrl+w", ">");
+    await h.keys("ctrl+w", "v", "ctrl+home", "i", "ctrl+w", ">");
     expect(h.app.panels.resizeMode).toBe(false);
     await h.keys(">");
     expect(h.app.view!.buf.source).toBe(`>${NOTE}`);
@@ -515,7 +515,7 @@ describe("keys typing doesn't own go on to the keymaps (KEY-D7)", () => {
     const h = await harness({ root, open: "t.md", width: 120, height: 30 });
     await h.keys("ctrl+w", "v");
     const right = h.app.view!;
-    await h.keys("g", "g", "i", "x", "ctrl+w", "q");
+    await h.keys("ctrl+home", "i", "x", "ctrl+w", "q");
     expect(h.app.allViews()).not.toContain(right);
     expect(right.insert).toBe(false);
   });
@@ -525,7 +525,7 @@ describe("keys typing doesn't own go on to the keymaps (KEY-D7)", () => {
     writeFileSync(join(root, "t.md"), NOTE);
     const h = await harness({ root, open: "t.md", width: 120, height: 30 });
     const left = h.app.view!;
-    await h.keys("g", "g", "i", "x", "f1");
+    await h.keys("ctrl+home", "i", "x", "f1");
     for (const k of "split side") await h.keys(k === " " ? "space" : k);
     await h.keys("enter");
     expect(h.app.view).not.toBe(left);
@@ -545,7 +545,7 @@ describe("keys typing doesn't own go on to the keymaps (KEY-D7)", () => {
       ),
     });
     const left = h.app.view!;
-    await h.keys("g", "g", "i", "ctrl+t");
+    await h.keys("ctrl+home", "i", "ctrl+t");
     expect(h.app.pending).toEqual(["ctrl+t"]);
     await Bun.sleep(120);
     expect(h.app.view).not.toBe(left);

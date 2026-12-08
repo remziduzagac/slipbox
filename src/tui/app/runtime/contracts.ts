@@ -109,6 +109,8 @@ export interface View {
   /** Column to return to when moving through shorter rows. */
   goal: number;
   sel: Selection | null;
+  /** The selection's kind, by row or by character, as SELECT and the text objects made it; moves don't extend it by
+   *  themselves (READ's Visual mode went, PNL-T6), and it goes with the selection. */
   visual: "char" | "line" | null;
   /** The text version the cursor's anchor was last re-derived at (layoutFor). */
   anchorVersion?: number;

@@ -29,7 +29,7 @@ describe("the background auto-index in the TUI (20.9)", () => {
     utimesSync(activityFile(), new Date(now - 2 * quiet), new Date(now - 2 * quiet));
     h.app.lastInputAt = now - 2 * quiet;
     expect(h.app.watch.autoIndexDue(now)).toBe(true);
-    await h.keys("j"); // a key now
+    await h.keys("down"); // a key now
     expect(h.app.watch.autoIndexDue(Date.now())).toBe(false);
     h.app.lastInputAt = now - 2 * quiet;
     utimesSync(activityFile(), new Date(now), new Date(now)); // an agent just ran a command
@@ -208,7 +208,7 @@ describe("the background auto-index in the TUI (20.9)", () => {
     process.env.XDG_STATE_HOME = join(home, ".local", "state");
     try {
       const h = await harness({ root: notes, open: "index.md" });
-      await h.keys("]", "l", "enter");
+      await h.keys("ctrl+f", "g", "k", "escape", "enter");
       expect(h.app.loc.root).toBe(notes);
       expect(h.app.floating?.kind).toBe("peek");
       expect(h.app.view!.buf.abs).toBe(join(home, "todo.md"));
@@ -225,7 +225,7 @@ describe("the background auto-index in the TUI (20.9)", () => {
       expect(h.app.view!.buf.rel).toBe("todo.md");
       expect(h.app.view!.buf.readOnly).toBeNull();
       // In home, a link to home's own note opens there: no peek.
-      await h.keys("]", "l", "enter");
+      await h.keys("ctrl+f", "g", "k", "escape", "enter");
       expect(h.app.floating).toBeNull();
       expect(h.app.view!.buf.rel).toBe("more.md");
       await h.app.run("history.back");
@@ -1079,7 +1079,7 @@ describe("the background auto-index in the TUI (20.9)", () => {
     writeFileSync(join(root, ".stash", "h.md"), "# Hidden\n");
     const h = await harness({ root, open: "index.md" });
     await h.app.run("file.open .stash/h.md");
-    await h.keys("shift+g", "o");
+    await h.keys("ctrl+end", "o");
     await h.keys(..."typed".split(""));
     await h.keys("escape");
     expect(h.app.view!.buf.dirty).toBe(true);

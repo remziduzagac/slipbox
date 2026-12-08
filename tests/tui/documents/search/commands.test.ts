@@ -8,7 +8,7 @@ makeSandbox();
 describe("review round 2", () => {
   test("an empty search clears the find; alias candidates: move to one to apply it, else the picker", async () => {
     const h = await harness({ width: 120, height: 30 });
-    await h.keys("/", "enter");
+    await h.keys("ctrl+f", "f", "enter");
     expect(h.app.view!.find).toBeNull();
     await h.keys(":", "t", "h", "e", "m", "e", "space", "down");
     const o = h.app.overlay as ListOverlay;

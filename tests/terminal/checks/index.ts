@@ -115,7 +115,7 @@ export const CHECK_FILES: Record<string, Check[]> = {
   "typing-keys": TYPING_KEYS,
   // The read view's cursor on a character (KEY-D14): `i` and `a` there; the editing area's, in a file of its own.
   "read-cursor": READ_CURSOR,
-  // The read view's counts, brackets, growing and text objects (KEY-D5): the editing area's, in a file of its own.
+  // The read view's counts, brackets, selection, growing and text objects (KEY-D5): the editing area's, its own file.
   "reading-keys": READING_KEYS,
   "new-file": NEW_FILE,
   // The screen and navigation: panes, tabs, windows, the palette, which-key, find, replace, search, tags, the

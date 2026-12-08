@@ -29,7 +29,7 @@ describe("word completion without a server (25.5)", () => {
       ["w2.md"],
     );
     await h.app.run("cursor.goto_line 2");
-    await h.keys("shift+a", "space", "a", "l", "ctrl+n");
+    await h.keys("end", "a", "space", "a", "l", "ctrl+n");
     expect(h.app.completion?.words).toBe(true);
     // Typed in lower case, any case; each word once, the nearest kept; the word being typed not among them.
     expect(shown(h)).toEqual(["Alpine", "almond", "alpha", "alphabet", "alder (w2.md)"]);
@@ -79,7 +79,7 @@ describe("word completion without a server (25.5)", () => {
   test("in the middle of a word, that word isn't one to offer: it's the one being completed", async () => {
     const h = await typing({ "w1.md": "alphas\nzeta alpha\n" }, "w1.md");
     await h.app.run("cursor.goto_line 2");
-    await h.keys("0", "w", "l", "l", "l", "i", "ctrl+n");
+    await h.keys("ctrl+left", "alt+right", "right", "right", "right", "i", "ctrl+n");
     expect(shown(h)).toEqual(["alphas"]);
   });
 

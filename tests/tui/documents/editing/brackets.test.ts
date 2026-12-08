@@ -17,39 +17,36 @@ describe("brackets in the editor (25.3)", () => {
     return h;
   };
 
-  test("% to the matching bracket and back; from before one on the line, to that one's match; v % selects both", async () => {
-    const h = await open({ "a.ts": "if (a(b)) {\n  c();\n}\n" }, "a.ts", 1);
-    const char = () => {
-      const v = h.app.view!;
-      const row = h.app.currentLayout(v).lines[v.cur.row]!;
-      return row.spans.map((s) => s.text).join("")[v.cur.col];
-    };
-    // From the line's start: its first bracket is (, matched by the ) before {.
-    await h.keys("%");
-    expect([h.app.view!.cur.col, char()]).toEqual([8, ")"]);
-    await h.keys("%");
-    expect([h.app.view!.cur.col, char()]).toEqual([3, "("]);
-    // { on line 1 to } on line 3.
-    await h.keys("$", "%");
-    expect([h.app.view!.cur.row, char()]).toEqual([2, "}"]);
-    await h.app.run("cursor.goto_line 1");
-    await h.keys("f", "(", "v", "%");
-    expect(h.app.views.selectionText(h.app.view!)).toBe("(a(b))");
-  });
-
-  test("a count before %: one jump to the match, in READ and in visual mode", async () => {
+  test("ctrl+\\ by typing's rule in READ: from the bracket under the cursor to its match and back; just after one, to its match; elsewhere, nothing (PNL-D20)", async () => {
     const h = await open({ "a.ts": "if (a(b)) {\n  c();\n}\n" }, "a.ts", 1);
     const v = h.app.view!;
-    // Two jumps would come back to the opening bracket at column 3.
-    await h.keys("2", "%");
-    expect([v.cur.col, h.app.vim.count]).toEqual([8, ""]);
-    await h.keys("0", "v", "2", "%");
-    expect([v.cur.col, h.app.views.selectionText(v), h.app.vim.count]).toEqual([8, "if (a(b))", ""]);
+    const char = () =>
+      h.app
+        .currentLayout(v)
+        .lines[v.cur.row]!.spans.map((s) => s.text)
+        .join("")[v.cur.col];
+    // On no bracket, and none just before it: nothing, said. The line's next bracket isn't looked for (`%`'s rule went).
+    await h.keys("ctrl+\\");
+    expect([v.cur.row, v.cur.col]).toEqual([0, 0]);
+    expect(h.app.transient?.text).toContain("no bracket at the cursor to match");
+    // On ( at column 3: to its ), and back.
+    await h.keys("right", "right", "right", "ctrl+\\");
+    expect([v.cur.col, char()]).toEqual([8, ")"]);
+    await h.keys("ctrl+shift+\\");
+    expect([v.cur.col, char()]).toEqual([3, "("]);
+    // Just after the ) at column 8 (on the space): that one's match.
+    for (let k = 0; k < 6; k++) await h.keys("right");
+    expect([v.cur.col, char()]).toEqual([9, " "]);
+    await h.keys("ctrl+\\");
+    expect([v.cur.col, char()]).toEqual([3, "("]);
+    // { on line 1 to } on line 3.
+    await h.keys("end", "ctrl+\\");
+    expect([v.cur.row, char()]).toEqual([2, "}"]);
   });
 
   test("the bracket at the cursor and its match marked, typing too the one before it; none elsewhere, none in the render", async () => {
     const h = await open({ "a.ts": "f(x, [y]);\n" }, "a.ts", 1);
-    await h.keys("f", "[");
+    for (let k = 0; k < 5; k++) await h.keys("right");
     expect([...h.app.views.bracketMarks(h.app.view!)!.entries()]).toEqual([
       [
         1,
@@ -64,10 +61,11 @@ describe("brackets in the editor (25.3)", () => {
     const y = c.rows.findIndex((r) => r.join("").includes("f(x, [y]);"));
     const x = c.rows[y]!.join("").indexOf("]");
     expect(c.styles[y]![x]!.bg).toBe(h.app.theme.roles.bracket_match.bg!);
-    await h.keys("0");
+    await h.keys("home");
     expect(h.app.views.bracketMarks(h.app.view!)).toBeNull();
     // Typing just after one: it and its match.
-    await h.keys("f", ")", "a");
+    for (let k = 0; k < 8; k++) await h.keys("right");
+    await h.keys("a");
     expect([...h.app.views.bracketMarks(h.app.view!)!.entries()]).toEqual([
       [
         1,

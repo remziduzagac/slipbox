@@ -45,11 +45,13 @@ export const CHECKS: Scenario[] = [
       await s.see(/Open (note|\()/);
       await s.type("telescope");
       await s.see("telescope-comparison");
-      // Escape, then keys at once: escape and j, never alt+j (two j: the first lands on the blank row under the
-      // heading, still its line).
-      await s.keys("escape", "j", "j");
+      // Escape, then a key at once: escape and i, typing, never alt+i (which shrinks a selection).
+      await s.keys("escape", "i");
       await s.notSee(/Open (note|\()/);
-      await s.until(() => pos(s).line > 1, 3000, "j to move down after the escape");
+      await s.status("EDIT");
+      // Back to READ; two downs, the first landing on the blank row under the heading, still its line.
+      await s.keys("escape", "down", "down");
+      await s.until(() => pos(s).line > 1, 3000, "down to move down after the escape");
       // alt and an arrow: a word along (alt+right), as a Mac's option key sends it.
       const col = pos(s).col;
       await s.keys("alt+right");

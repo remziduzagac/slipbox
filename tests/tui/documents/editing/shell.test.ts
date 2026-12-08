@@ -99,13 +99,13 @@ describe("commands run by your shell (25.7)", () => {
     expect(h.app.view!.buf.source).toBe("a\nb");
   });
 
-  test(":%!, :.!, :N,M!, and ! on a selection: the lines through the command, one undo step; a failing one leaves them", async () => {
+  test(":%!, :.!, :N,M!, and ctrl+l t ! on a selection: the lines through the command, one undo step; a failing one leaves them", async () => {
     const root = vault({ "c2.md": "pear\napple\nfig\n" });
     const h = await harness({ root, open: "c2.md", width: 120, height: 30 });
     await ex(h, "%!sort");
     expect(h.app.view!.buf.source).toBe("apple\nfig\npear\n");
     expect(h.app.messages.at(-1)?.text).toBe("3 lines through sort");
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect(h.app.view!.buf.source).toBe("pear\napple\nfig\n");
     // In SOURCE view, where `.` is the cursor's line (in the render, the lines its row draws: here the paragraph's).
     await h.keys("ctrl+k", "k");
@@ -119,12 +119,12 @@ describe("commands run by your shell (25.7)", () => {
     await ex(h, "3!head -c 2200000 /dev/zero | tr '\\0' x | fold -w 100");
     expect(h.app.messages.at(-1)?.text).toBe("1 line through head -c 2200000 /dev/zero | tr '\\0' x | fold -w 100");
     expect(h.app.view!.buf.source.length).toBe("raep\nELPPA\n".length + 2_200_000 + 22_000);
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect(h.app.view!.buf.source).toBe("raep\nELPPA\nfig\n");
     // What it writes to its errors stays out of the lines it gives back (a window's merges them, D264).
     await ex(h, "3!echo warning >&2; tr a-z A-Z");
     expect(h.app.view!.buf.source).toBe("raep\nELPPA\nFIG\n");
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect(h.app.view!.buf.source).toBe("raep\nELPPA\nfig\n");
     // A failing filter: the lines as they were, its output shown.
     await ex(h, "%!echo bad >&2; exit 2");
@@ -132,15 +132,19 @@ describe("commands run by your shell (25.7)", () => {
     expect(list(h).items.map((i) => i.label)).toEqual(["bad"]);
     await h.keys("escape");
     expect(h.app.messages.at(-1)?.text).toBe("echo bad >&2; exit 2: exit 2 — the 3 lines left as they were");
-    // ! on a selection: the `:` line with '<,'>! typed.
+    // SELECT's t ! on a selection: the `:` line with '<,'>! typed.
     await h.app.run("cursor.goto_line 2");
-    await h.keys("shift+v", "j", "!");
+    await h.keys("ctrl+l", "l", "down", "t", "!");
     expect((h.app.overlay as ListOverlay).input).toBe("'<,'>!");
     await h.keys(..."sort".split(""), "enter");
     expect(await until(() => h.app.shellJob === null)).toBe(true);
     expect(h.app.view!.buf.source).toBe("raep\nELPPA\nfig\n"); // sorted as they were: E before f
     expect(h.app.messages.at(-1)?.text).toBe("2 lines through sort");
     expect([h.app.view!.sel, h.app.view!.visual]).toEqual([null, null]);
+    // The `:` line is a prompt typed into: it left SELECT, which doesn't come back to `t` after it. Its edit carried the
+    // selection into EDIT (PNL-D21), typing on: escape, back to READ.
+    expect([h.app.input.panel.def, h.app.view!.insert]).toEqual([null, true]);
+    await h.keys("escape");
     // A line past the end: said.
     await ex(h, "9!sort");
     expect(h.app.messages.at(-1)?.text).toBe("line 9 isn't in the note (it has 3)");
@@ -160,7 +164,7 @@ describe("commands run by your shell (25.7)", () => {
     await ex(h, "3,5!sort");
     expect([...mode(), v.buf.source]).toEqual(["rendered", false, "# Fruit\n\n- apple\n- fig\n- pear\n"]);
     expect(items()).toBe("• apple • fig • pear"); // rendered
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect([...mode(), v.buf.source]).toEqual(["rendered", false, "# Fruit\n\n- pear\n- apple\n- fig\n"]);
     // In the lens (RENDER · EDIT) it's typing's: run from the palette, typing goes on after it.
     await h.app.run("cursor.goto_line 3");

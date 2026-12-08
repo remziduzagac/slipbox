@@ -44,9 +44,11 @@ export const SELECT_CHECKS: Check[] = [
       await s.keys("right", "right", "right", "right", "right");
       await s.keys("c");
       await s.until(() => s.clipboard() === "Pasted", 3000, "ctrl+l, five rights, c: the word copied");
-      await s.status(/^ SOURCE [│|] VISUAL /); // the selection kept, a visual one in READ
+      // The selection kept, typing's in READ (PNL-D34): its words said; escape lets it go.
+      await s.status(/^ SOURCE [│|] READ .* \d+ words? selected /);
       await s.keys("escape");
       await s.status(CHIP.sourceRead);
+      await s.until(() => !/ selected /.test(s.statusLine()), 3000, "the selection gone");
       // The paragraph, inside: reflowed to the repository's width, into EDIT with it; t still open; escape, READ.
       await findText(s, "What went well");
       await s.keys("ctrl+l", "i", "p", "t", "w");

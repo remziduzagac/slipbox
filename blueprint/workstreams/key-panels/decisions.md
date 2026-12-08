@@ -492,3 +492,42 @@ window's cursor; `m j` skipping in the way the last cursor was added.
 
 **Not chosen:** the last cursor added acting (the maintainer chose the first); a rename saving every file it reaches;
 applying a language server's edit to the files that can be changed and skipping the others.
+
+## PNL-D34: PNL-T6's smaller choices (2026-12-08)
+
+**Decision:**
+
+- A selection left in READ, after SELECT's `esc`, a drag, `ctrl+k k` or `shift` with a move, is typing's: a move with
+  `shift` grows it, a move without lets it go. The chip says READ; VISUAL and V-LINE are gone. `view.visual` stays
+  only as the selection's kind (by character or by whole rows), and a move extends a selection only when asked.
+- The commands that went with their keys: `visual.char`, `visual.line`, `visual.exit`, `visual.yank`,
+  `cursor.find_char`, `cursor.find_repeat`, `copy.smart`, `edit.insert_line_start`, `edit.append_line_end` and
+  `edit.insert_last`. A binding or an alias naming one is reported with what does its work now, not as an unknown
+  command.
+- A user's own `[keys]` binding of a removed key is read as before (`j = "cursor.down"` moves down), as
+  configuration.md's `ctrl+o` and PNL-T2's keys are. `[keys.visual]` is reported as no longer read, naming SELECT and
+  `[keys.select]`.
+- Typing's `alt+right` already stops at a word's end with either keyboard, so only READ's changes: with a Mac keyboard,
+  `alt+right`, `alt+f` and `shift+alt+right` go to the word's end (PNL-D15).
+- A which-key panel's count is the panel's alone: READ's count, `f` and `t`'s last character, and the Visual text
+  objects' count go.
+- The floating windows' `q` was READ's `window.close`, so it goes with it: they close on `esc`, and the scratch, which
+  `esc` never closes, on `ctrl+w q`. Their hints say so.
+- The theme role `mode_visual` stays, though nothing draws in it now: removing it would make a user's `[colors]` entry
+  for it warn.
+- A command's description that names the vim key it stands for (`(vim's %)`) keeps the name, as a reference.
+- A which-key panel open, waiting for its next key, has your keys as READ's `f` waiting for its character had them: a
+  question that git or a helper answers later isn't opened over it (`Overlays.keysGo`), now that READ's prefixes are the
+  panels' subgroups.
+- `shift+a` and `g i` become `end`, then `a`, and `ctrl+f v c`, then `a`, not `i` as design.md first had it: READ's
+  cursor is on a character, the last one after `end` and the last one typed after `ctrl+f v c`, and `i` types before
+  it. `shift+i` stays `home`, then `i`.
+- `ctrl+c` on a selection in SOURCE view keeps its text for a paste where the system clipboard can't be read, as Visual
+  mode's `y` did; whole rows (`ctrl+l l`) paste as lines.
+- A prompt opened from a subgroup that stays (`ctrl+l t !`'s `:` line) leaves the panel, as a box does; only a list to
+  pick from returns to the subgroup.
+
+**Why:** Each was the recommended answer while the task was built.
+
+**Not chosen:** a selection in READ that every move extends, as Visual mode's did (a move without `shift` would act
+unlike typing's); reporting a user's binding of a removed key (it's their key now); removing `mode_visual`.

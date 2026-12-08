@@ -40,7 +40,7 @@ edge ([Git](../manual/git.md)).
 
 | Press | To |
 | --- | --- |
-| `] c` and `[ c` | Go to the next and previous change |
+| `ctrl+f g g` and `ctrl+f g shift+g` | Go to the next and previous change |
 | a click on a change's sign | See the change, with Revert (its lines put back, unsaved) and Stage |
 
 
@@ -126,7 +126,7 @@ The review goes through the uncommitted changes one at a time. They're in the ag
    | Key | What it does |
    | --- | --- |
    | `y` | Keeps the change: stages it |
-   | `x` | Reverts it: its lines go back to what's staged, saved at once. `u` in the file brings them back |
+   | `x` | Reverts it: its lines go back to what's staged, saved at once. `ctrl+z` in the file brings them back |
    | `c` | Asks for a note, and adds the change to the scratch for the agent, with the file, its lines and the diff |
    | `n` / `p` | Goes to the next / previous change, deciding nothing |
    | `enter` | Ends the review, and opens the file at the change |

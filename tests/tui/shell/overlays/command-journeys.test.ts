@@ -25,10 +25,10 @@ describe("overlays and the : prompt", () => {
     expect(v.find!.matches.length).toBeGreaterThan(3);
     const m0 = v.find!.matches[v.find!.current]!;
     expect([v.cur.row, v.cur.col]).toEqual([m0.row, m0.col]);
-    await h.keys("n");
+    await h.keys("f3");
     const m1 = v.find!.matches[v.find!.current]!;
     expect([v.cur.row, v.cur.col]).toEqual([m1.row, m1.col]);
-    await h.keys("shift+n");
+    await h.keys("shift+f3");
     expect(v.find!.matches[v.find!.current]).toEqual(m0);
     await h.keys("escape");
     expect(v.find).toBeNull();
@@ -73,13 +73,13 @@ describe("overlays and the : prompt", () => {
     const h = await harness({ root, open: "f.md" });
     const v = h.app.view!;
     const line = () => h.app.currentLayout(v).lines[v.cur.row]!.src;
-    await h.keys("/", "c", "a", "t", "enter");
+    await h.keys("ctrl+f", "f", "c", "a", "t", "enter");
     expect(line()).toBe(1);
-    await h.keys("n");
+    await h.keys("f3");
     expect(line()).toBe(3);
-    await h.keys("shift+n");
+    await h.keys("shift+f3");
     expect(line()).toBe(1);
-    await h.keys("shift+g", "shift+n"); // from the bottom: backward is the one above
+    await h.keys("ctrl+end", "shift+f3"); // from the bottom: backward is the one above
     expect(line()).toBe(3);
   });
   test("help: grouped, every binding its own keycap, the description in the footer, groups kept while filtering", async () => {
@@ -97,15 +97,8 @@ describe("overlays and the : prompt", () => {
     expect(f).toContain(`│ ${"─".repeat(20)}`);
     // At most three bindings; the rest in the footer description.
     const endRow = o.items.find((i) => i.data === "cursor.line_end")!;
-    expect(endRow.keys).toEqual(["$", "end", "cmd+right"]);
-    expect(endRow.more).toEqual([
-      "ctrl+e",
-      "ctrl+right",
-      "shift+end",
-      "shift+cmd+right",
-      "ctrl+shift+e",
-      "ctrl+shift+right",
-    ]);
+    expect(endRow.keys).toEqual(["end", "cmd+right", "ctrl+e"]);
+    expect(endRow.more).toEqual(["ctrl+right", "shift+end", "shift+cmd+right", "ctrl+shift+e", "ctrl+shift+right"]);
     // Keys in a section line up in columns.
     const lines = f.split("\n");
     const colOf = (label: string, key: string) => {
@@ -113,17 +106,18 @@ describe("overlays and the : prompt", () => {
       return l.indexOf(` ${key} `, l.indexOf(label) + label.length);
     };
     expect(colOf("Cursor left", "left")).toBe(colOf("Top of note", "ctrl+home"));
-    expect(colOf("Cursor left", "h")).toBe(colOf("Top of note", "g g"));
+    expect(colOf("Cursor left", "shift+left")).toBe(colOf("Top of note", "cmd+up"));
     // Spelled-out keys, each binding a separate keycap (a sequence stays in one).
-    const row = f.split("\n").find((l) => l.includes("Top of note"))!;
-    expect(row).toMatch(/g g +ctrl\+home +cmd\+up/);
+    const row = f.split("\n").find((l) => l.includes("Cursor down"))!;
+    expect(row).toMatch(/down +ctrl\+f space j +shift\+down/);
     const c = h.canvas();
-    const y = c.rows.findIndex((r) => r.join("").includes("Top of note"));
+    const y = c.rows.findIndex((r) => r.join("").includes("Cursor down"));
     const line = c.rows[y]!.join("");
     const at = (s: string) => c.styles[y]![line.indexOf(s)]!.bg;
-    expect(at("g g")).toBe(h.app.theme.roles.keycap.bg!);
-    expect(c.styles[y]![line.indexOf("g g") + 1]!.bg).toBe(h.app.theme.roles.keycap.bg!); // the space inside the cap
-    expect(c.styles[y]![line.indexOf("ctrl+home") - 2]!.bg).not.toBe(h.app.theme.roles.keycap.bg!); // between caps
+    expect(at("ctrl+f space j")).toBe(h.app.theme.roles.keycap.bg!);
+    const inside = line.indexOf("ctrl+f space j") + "ctrl+f".length;
+    expect(c.styles[y]![inside]!.bg).toBe(h.app.theme.roles.keycap.bg!); // the space inside the cap
+    expect(c.styles[y]![line.indexOf("shift+down") - 2]!.bg).not.toBe(h.app.theme.roles.keycap.bg!); // between caps
     // The footer: the selected entry's name, its explanation, its other keys.
     const foot = f.split("\n");
     const rule = foot.findIndex((l, i) => i > 3 && l.includes("├"));
@@ -140,7 +134,7 @@ describe("overlays and the : prompt", () => {
     for (const ch of "fold") await h.keys(ch);
     expect(o.filtered.some((e) => e.item.header && e.item.label === "Inside the outline")).toBe(true);
   });
-  test("help opens at the section for where you are: explorer, outline, visual mode", async () => {
+  test("help opens at the section for where you are: explorer, outline, a selection", async () => {
     const h = await harness({ open: "samples/handbook/operations-handbook.md", width: 140, height: 40 });
     const start = async (...keys: string[]) => {
       await h.keys(...keys, "space", "?");
@@ -155,7 +149,7 @@ describe("overlays and the : prompt", () => {
     await h.keys("escape"); // back to the note
     expect(await start("space", "o")).toEqual({ heading: "Inside the outline", selectedIsEntry: true });
     await h.keys("escape");
-    expect(await start("v")).toEqual({ heading: "Selection & copy", selectedIsEntry: true });
+    expect(await start("shift+right")).toEqual({ heading: "Selection & copy", selectedIsEntry: true });
     await h.keys("escape");
     expect(await start()).toEqual({ heading: "Cursor", selectedIsEntry: true }); // from the note: the top
     await h.app.run("file.open notes/alpha.md"); // some history
@@ -217,7 +211,7 @@ describe("overlays and the : prompt", () => {
     expect(o.filtered[0]!.item.label).toBe("Recent");
     expect(o.filtered[2]!.item.data).toBe("ui.zen"); // after the heading's rule
     const top = o.filtered.find((e) => e.item.data === "cursor.top")!.item;
-    expect(top.keys).toEqual(["g g", ""]); // one key and one alias column (empty here)
+    expect(top.keys).toEqual(["ctrl+home", ""]); // one key and one alias column (empty here)
     // Both columns line up across the whole palette, sections included.
     await h.keys("escape", ":", "up"); // wraps to the last entry: the end of the list in view
     const g = h.frame().split("\n");

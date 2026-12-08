@@ -122,7 +122,6 @@ export class App {
   readonly host: Host;
   readonly registry = new CommandRegistry<App>();
   keymap!: Keymap;
-  visualKeys!: Keymap;
   explorerKeys!: Keymap;
   /** The git panel's own keys (GIT-D12), `[keys.git]`. */
   gitKeys!: Keymap;

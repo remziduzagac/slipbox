@@ -36,11 +36,12 @@ export const SHOTS: Shot[] = [
     options: HOME("notes/index.md"),
     take: async (s) => {
       await s.status("index.md");
-      await s.keys("]", "l");
+      await find(s, "g", "k");
       await find(s, "k", "t");
       await s.until(() => (s.screen()[2] ?? "").includes("2 "), 3000, "a second tab");
       await leader(s, "o");
-      await s.keys("escape", "]", "]");
+      await s.keys("escape");
+      await find(s, "g", "h");
     },
   },
   {

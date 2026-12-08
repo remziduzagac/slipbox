@@ -45,10 +45,10 @@ export const CODE_CELLS: Check[] = [
       await s.see("export function badge(name: string): string {");
       await line(s, badge);
       // Folded to its header, and open again by the same key.
-      await s.keys("z", "a");
+      await s.keys("ctrl+k", "f");
       await s.notSee("export function badge(name: string): string {");
       await s.see("function: badge");
-      await s.keys("z", "a");
+      await s.keys("ctrl+k", "f");
       await s.see("export function badge(name: string): string {");
       // Its lines, as the file has them.
       await line(s, badge);
@@ -64,7 +64,7 @@ export const CODE_CELLS: Check[] = [
       await s.message(`badge — lines ${badge}–${end} added to the scratch`);
       // Shown at once, floating (#43), typing a note (D229); esc then q, back at the cell.
       await s.see(SCRATCH_FLOATING);
-      await s.keys("escape", "q");
+      await s.keys("escape", "ctrl+w", "q");
       await s.notSee(SCRATCH_FLOATING);
       // Its problem (a syntax error slipbox found itself): the Problems panel on it.
       await s.keys("ctrl+k", "c", "p");

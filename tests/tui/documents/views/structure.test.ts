@@ -49,9 +49,9 @@ describe("source files through tree-sitter (16.6–16.9)", () => {
     expect(marked(h.canvas())).toBe(true);
     expect(statusRow(h.frame())).toMatch(/✖ \d+ /); // how many: what it says is the Problems panel's
     // Typing: no marks (a half-typed line is broken anyway); the fix clears them once it settles.
-    await h.keys("A");
+    await h.keys("end", "a");
     expect(marked(h.canvas())).toBe(false);
-    await h.keys("escape", "g", "g", "0", "f", "(", "a", "x", ")", "escape");
+    await h.keys("escape", "ctrl+home", "ctrl+left", ...Array(5).fill("right"), "a", "x", ")", "escape"); // after `(`
     await settle(h);
     expect(h.app.view!.buf.source.startsWith("def f(x):")).toBe(true);
     expect(h.app.view!.buf.syntax!.errors).toEqual([]);

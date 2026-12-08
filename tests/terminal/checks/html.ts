@@ -42,7 +42,7 @@ export const HTML: Check[] = [
       s.expect(s.styleOf("Bold words")?.bold === true, "HTML strong is bold");
       await s.notSee("<picture>");
       await s.notSee("this content is omitted");
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type("More about HTML");
       await s.keys("enter", "escape");
       await s.see("More about HTML");
