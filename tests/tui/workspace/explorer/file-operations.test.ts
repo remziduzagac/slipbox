@@ -529,9 +529,9 @@ describe("the explorer's file operations and buttons (18.x)", () => {
       "shift+v": "Vaults: go into one",
       f: "+folders",
     });
-    // space n holds what only a note has: none of a file's commands there.
+    // space n holds what only a note has (the lens, the footnotes; the rest is ctrl+k's): none of a file's commands.
     const note = Object.values(await group("n"));
-    expect(note).toContain("Toggle task");
+    expect(note).toContain("Lens / rendered");
     expect(note.filter((label) => Object.values(file).includes(label))).toEqual([]);
     expect(await panel("p", "f")).toMatchObject({
       n: "New folder",
