@@ -3,7 +3,7 @@
 // whole at each. Its edits undo as one step.
 
 import type { App, View } from "../../app/runtime/app.ts";
-import { atEach, cursorCount, cursorsOf, ends, several } from "./cursors.ts";
+import { atEach, type Cursor, cursorCount, cursorsOf, ends, oneEachLine, several } from "./cursors.ts";
 import * as E from "./editing.ts";
 import { cutLine, pasteLine } from "./source/line-actions.ts";
 
@@ -16,18 +16,26 @@ export function typeKey(app: App, view: View, key: string): Promise<void> {
   return atEach(app, view, () => E.insertKey(app, view, key), E.typingMoves(key) ? "none" : "hold");
 }
 
-/** Each cursor's text on its own line, by their order in the text: its selection, or with none its line (a line copied
- *  whole when none selects). `cut`: then taken out at each. */
+/** Each cursor's text on its own line, by their order in the text: its selection, or with none its line, a line once
+ *  however many cursors are on it; when each is a line or rows whole, the copy is lines, as one line's is. `cut`: then
+ *  taken out at each. */
 export async function copyAtEach(app: App, view: View, cut: boolean): Promise<void> {
   const src = view.buf.source;
-  const list = cursorsOf(app, view).sort((a, b) => ends(a)[0] - ends(b)[0]);
-  const plain = list.every((c) => c.anchor === null || c.anchor === c.at);
-  const texts = list.map((c) => {
-    const [from, to] = ends(c);
-    return from < to ? src.slice(from, to) : E.lineText(view, E.lineOf(view, from));
-  });
   const eol = view.buf.eol;
-  const text = plain ? texts.map((t) => t + eol).join("") : texts.join(eol);
+  const list = cursorsOf(app, view).sort((a, b) => ends(a)[0] - ends(b)[0]);
+  const plain = (c: Cursor) => c.anchor === null || c.anchor === c.at;
+  const rows = list.every((c) => plain(c) || c.line);
+  const taken = new Set<number>();
+  const texts = list.flatMap((c) => {
+    const [from, to] = ends(c);
+    if (!plain(c)) return [c.line && src.endsWith(eol, to) ? src.slice(from, to - eol.length) : src.slice(from, to)];
+    const line = E.lineOf(view, from);
+    if (taken.has(line)) return [];
+    taken.add(line);
+    return [E.lineText(view, line)];
+  });
+  const text = rows ? texts.map((t) => t + eol).join("") : texts.join(eol);
+  if (cut) oneEachLine(app, view);
   if (cut)
     await atEach(
       app,
@@ -39,7 +47,7 @@ export async function copyAtEach(app: App, view: View, cut: boolean): Promise<vo
       },
       "step",
     );
-  app.vim.register = { text, linewise: plain };
+  app.vim.register = { text, linewise: rows };
   await app.copy(text, true, `${list.length} cursors' text`);
 }
 

@@ -5,7 +5,8 @@
 import { describe, expect, test } from "bun:test";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { cursorCount } from "../../../../src/tui/documents/editing/cursors.ts";
+import { addCursors, cursorCount, cursorsOf } from "../../../../src/tui/documents/editing/cursors.ts";
+import { placeAt } from "../../../../src/tui/documents/editing/editing.ts";
 import { type Harness, harness, makeSandbox, makeVault, statusRow } from "../../../tui-harness.ts";
 
 makeSandbox();
@@ -280,5 +281,83 @@ describe("drawn", () => {
     expect(c.styles[y]![x]!.bg).toBe(sel);
     expect(c.styles[y]![x + 4]!.bg).toBe(sel);
     expect(c.styles[y]![x + 5]!.bg).not.toBe(sel);
+  });
+});
+
+describe("fixed after review", () => {
+  test("a cut at two cursors on one line cuts it once, the next line kept, copied once", async () => {
+    const h = await note(true, "draft draft\nkeep\n");
+    at(h, "draft");
+    await h.keys("ctrl+l", "m", "n", "n", "escape", "right", "ctrl+x");
+    expect([text(h), h.copied.at(-1)]).toEqual(["keep\n", "draft draft\n"]);
+  });
+
+  test("rows selected at each in READ are their lines whole: copied as three lines", async () => {
+    const h = await note(false, "one\ntwo\nthree\n");
+    at(h, "one");
+    await h.keys("ctrl+l", "m", "down", "down", "backspace", "l", "c");
+    expect(h.copied.at(-1)).toBe("one\ntwo\nthree\n");
+  });
+
+  test("ctrl+backspace at each stops where each one's typing started", async () => {
+    const h = await note(true, "abcdefgh\nabcdefgh\nabcdefgh\n");
+    at(h, "defgh");
+    await h.keys("ctrl+l", "m", "down", "down", "escape", "X");
+    expect(text(h)).toBe("abcXdefgh\nabcXdefgh\nabcXdefgh\n");
+    await h.keys("ctrl+backspace");
+    expect(text(h)).toBe("abcdefgh\nabcdefgh\nabcdefgh\n");
+  });
+
+  test("ctrl+n opens no completion with several cursors", async () => {
+    const h = await note(true, "alpha\nbeta\ngamma\n");
+    at(h, "alpha");
+    await h.keys("ctrl+l", "m", "down", "down", "escape", "ctrl+n");
+    expect([h.app.completion, count(h)]).toEqual([null, 3]);
+  });
+
+  test("a move to one place leaves one even when the cursor shown is there already", async () => {
+    const h = await note(false, "one\ntwo\nthree\n");
+    at(h, "three");
+    await h.keys("ctrl+l", "m", "up", "up", "escape");
+    expect(count(h)).toBe(3);
+    await h.keys("g", "g");
+    expect(count(h)).toBe(1);
+  });
+
+  test("m down lands at the column the cursor shows at, as drawn", async () => {
+    const h = await note(true, "界a\nabcd\n");
+    placeAt(h.app, h.app.view!, 1, true); // before a, two columns in
+    await h.keys("ctrl+l", "m", "down", "escape", "X");
+    expect(text(h)).toBe("界Xa\nabXcd\n");
+    // In READ, a selection's cursor is on its last character: "one" shows at its e, column 2.
+    const g = await note(false, "one in one rest\nabcdefghijk\n");
+    at(g, "one");
+    await g.keys("ctrl+l", "m", "n", "down");
+    expect(cursorsOf(g.app, g.app.view!).map((c) => c.at)).toContain("one in one rest\nab".length);
+  });
+
+  test("a cursor an edit at another takes the place of acts there once: alt+delete over the next", async () => {
+    const h = await note(true, "xab cd ef\n");
+    placeAt(h.app, h.app.view!, 1, true);
+    addCursors(h.app, h.app.view!, [{ at: 2, anchor: null }]);
+    expect(count(h)).toBe(2);
+    await h.keys("alt+delete");
+    expect(text(h)).toBe("x cd ef\n");
+  });
+
+  test("another window's edit leaves one at once, the chip saying so before any key", async () => {
+    const h = await threeDrafts();
+    h.app.view!.buf.edit(0, 0, "Z");
+    expect(count(h)).toBe(1);
+    expect(chip(h)).not.toContain("cursors");
+  });
+
+  test("a word of letters past the basic plane is taken and found", async () => {
+    const h = await note(true, "𐐀𐐁 x 𐐀𐐁\n");
+    at(h, "𐐀𐐁");
+    await h.keys("ctrl+l", "m", "n");
+    expect(h.app.views.selectionText(h.app.view!)).toBe("𐐀𐐁");
+    await h.keys("n", "escape", "Q");
+    expect(text(h)).toBe("Q x Q\n");
   });
 });

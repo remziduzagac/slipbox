@@ -448,14 +448,16 @@ did.
 - `m n` and `m shift+n` find the selection's text as it is, letters' case and inside longer words too; `m *` from a
   word it selects first finds that word whole. `m j` drops the match added last and adds the next one after it, the
   way `m n` goes; with one cursor, it moves the selection on to the next match.
-- `m up` and `m down` add from the top or bottom cursor, a line up or down, at the same place in the line where the
-  line reaches, a plain cursor.
+- `m up` and `m down` add from the top or bottom cursor, a line up or down, at the column it shows at, as drawn, where
+  the line reaches, a plain cursor.
 - `m f` takes the window's search as it finds: inside a selection (`ctrl+f i`), whole words, a regex. The match you're
   on is the first cursor; empty matches (a regex's `^`) get none.
 - With several cursors, the completion popup, the signature and a snippet's stops are closed and don't open: each
   completes at one place.
-- A cursor with nothing selected copies or cuts its line, as one does; when none selects, the copy is lines, a paste
-  of it going above each cursor's line, as a copied line does.
+- A cursor with nothing selected copies or cuts its line, as one does, a line once however many cursors are on it;
+  rows selected whole copy as their lines. When each is a line or rows, the copy is lines, a paste of it going above
+  each cursor's line, as a copied line does.
+- A cursor that an edit at another one reaches (a word deleted up to it) is one with that one, and doesn't act again.
 - A count before `m n`, `m shift+n`, `m u`, `m up` or `m down` repeats it.
 - The other cursors are drawn as the selection is, or, plain, as a cursor's cell.
 

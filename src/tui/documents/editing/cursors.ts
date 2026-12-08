@@ -19,6 +19,8 @@ export interface Cursor {
   line: boolean;
   /** When it was added: the first, where you started, is 0. */
   seq: number;
+  /** While typing, where its typing started: `ctrl+u` and `ctrl+backspace` stop there, as at one cursor. */
+  from?: number;
 }
 
 interface CursorSet {
@@ -62,22 +64,26 @@ export const ends = (c: { at: number; anchor: number | null }): [number, number]
   c.anchor === null ? [c.at, c.at] : [Math.min(c.at, c.anchor), Math.max(c.at, c.anchor)];
 
 /** The window's cursor as a Cursor's place: while typing, as typing has it; in READ, the character it's on, a visual
- *  selection's characters as the text from the first to after the last. */
+ *  selection's characters as the text from the first to after the last, a selection by rows as their lines whole, the
+ *  last one's break with them. */
 function fromView(app: App, view: View): Omit<Cursor, "seq"> {
   const at = E.offsetOf(app, view);
   const sel = view.sel;
-  if (!sel) return { at, anchor: null, line: false };
+  const from = view.insert ? view.insertFrom : undefined;
+  if (!sel) return { at, anchor: null, line: false, from };
   const anchor = E.offsetAtPos(app, view, sel.anchor);
-  if (view.insert) return { at, anchor: anchor === at ? null : anchor, line: sel.line };
+  if (view.insert) return { at, anchor: anchor === at ? null : anchor, line: sel.line, from };
   const src = view.buf.source;
-  return at >= anchor
-    ? { anchor, at: E.nextBoundary(src, at), line: sel.line }
-    : { anchor: E.nextBoundary(src, anchor), at, line: sel.line };
+  const [first, last] = [Math.min(at, anchor), Math.max(at, anchor)];
+  const end = sel.line ? E.lineEnd(view, last) : last;
+  const [a, b] = [sel.line ? E.lineStart(view, first) : first, end < src.length ? E.nextBoundary(src, end) : end];
+  return at >= anchor ? { anchor: a, at: b, line: sel.line } : { anchor: b, at: a, line: sel.line };
 }
 
 /** The window put at a cursor: typing's selection while typing; in READ, a visual one on its characters. */
 function toView(app: App, view: View, c: Cursor): void {
   if (view.insert) {
+    view.insertFrom = c.from;
     if (c.anchor === null || c.anchor === c.at) {
       view.sel = null;
       E.placeAt(app, view, c.at, true);
@@ -110,10 +116,13 @@ function setOf(app: App, view: View): CursorSet {
   const left = { at: first.at, anchor: first.anchor, insert: !!view.insert, version: view.buf.version };
   const set: CursorSet = { buf: view.buf, list: [first], active: first, seq: 0, listener: () => {}, left };
   set.listener = (at, length, text) => {
+    // An edit not made at them (another window's, a command not built for several, an undo): one is left, at once.
+    if (!inEach) return end(view, set);
     const d = text.length - length;
     for (const c of set.list) {
       c.at = through(c.at, at, d);
       if (c.anchor !== null) c.anchor = through(c.anchor, at, d);
+      if (c.from !== undefined) c.from = through(c.from, at, d);
     }
   };
   view.buf.editListeners.add(set.listener);
@@ -138,15 +147,20 @@ function end(view: View, set: CursorSet): void {
   sets.delete(view);
 }
 
+/** Whether two cursors meet: at one place, or one's selection over the other. */
+function meets(a: Cursor, b: Cursor): boolean {
+  const [a0, a1] = ends(a);
+  const [b0, b1] = ends(b);
+  return a0 === b0 || (a0 < b1 && b0 < a1);
+}
+
 /** Cursors that meet become one, the one added first staying. */
 function merge(set: CursorSet): void {
   const byPlace = [...set.list].sort((a, b) => ends(a)[0] - ends(b)[0] || a.seq - b.seq);
   const kept: Cursor[] = [];
   for (const c of byPlace) {
     const prev = kept[kept.length - 1];
-    const [from] = ends(c);
-    const [pFrom, pTo] = prev ? ends(prev) : [0, 0];
-    if (!prev || (from > pFrom && from >= pTo)) {
+    if (!prev || !meets(prev, c)) {
       kept.push(c);
       continue;
     }
@@ -173,7 +187,7 @@ export function addCursors(app: App, view: View, places: { at: number; anchor: n
   const set = setOf(app, view);
   Object.assign(set.active, fromView(app, view));
   for (const p of places) {
-    const c = { ...p, line: false, seq: ++set.seq };
+    const c = { ...p, line: false, seq: ++set.seq, from: view.insert ? p.at : undefined };
     set.list.push(c);
     set.active = c;
   }
@@ -214,6 +228,7 @@ export async function atEach(
   inEach = true;
   try {
     const order = [...set.list].sort((a, b) => ends(a)[0] - ends(b)[0]);
+    const done: Cursor[] = [];
     for (const [i, c] of order.entries()) {
       if (!set.list.includes(c)) continue;
       toView(app, view, c);
@@ -221,6 +236,13 @@ export async function atEach(
       // Another file, or the window gone or out of SOURCE view: the rest stay where they are.
       if (app.view !== view || view.buf !== buf || !view.source) return end(view, set);
       Object.assign(c, fromView(app, view));
+      done.push(c);
+      // One not yet run that a done one now meets (a cut taking the line it was on too) is that one: run again, it
+      // would act twice there.
+      for (const o of [...set.list]) {
+        const met = done.includes(o) ? undefined : done.find((d) => meets(d, o));
+        if (met) absorb(set, met, o);
+      }
     }
   } finally {
     inEach = false;
@@ -230,12 +252,38 @@ export async function atEach(
   if (sets.get(view) === set) settle(app, view, set);
 }
 
+/** `gone` met `stay` and is one with it: the first, where you started, if either was; the one shown, if either was. */
+function absorb(set: CursorSet, stay: Cursor, gone: Cursor): void {
+  stay.seq = Math.min(stay.seq, gone.seq);
+  if (set.active === gone) set.active = stay;
+  set.list = set.list.filter((c) => c !== gone).sort((a, b) => a.seq - b.seq);
+}
+
+/** Plain cursors on one line as one, the one added first staying: a cut of the line takes it once. */
+export function oneEachLine(app: App, view: View): void {
+  const set = sets.get(view);
+  if (!set) return;
+  Object.assign(set.active, fromView(app, view));
+  const byLine = new Map<number, Cursor>();
+  for (const c of [...set.list]) {
+    if (c.anchor !== null && c.anchor !== c.at) continue;
+    const line = E.lineOf(view, c.at);
+    const had = byLine.get(line);
+    if (had) absorb(set, had, c);
+    else byLine.set(line, c);
+  }
+  settle(app, view, set);
+}
+
 /** The commands that act at each cursor: every move but those to one place (the note's top and bottom, a line, the
  *  screen's rows, a jump label); growing, shrinking, the row, the ends swapped, the text objects; and SELECT's `t`
  *  entries, which change the text (edits, one undo step). */
 const EACH =
   /^(cursor\.(?!jump|top|bottom|goto_line|screen_)|visual\.(grow|shrink|select_line|swap)\b|select\.(inside|around)\b)/;
 const EDITS = /^edit\.(join|toggle_case|reflow|unwrap|move_line_up|move_line_down|surround_change|surround_delete)\b/;
+/** Those that go to one place, which leave one cursor whether it moved or not: the note's top and bottom, a line, the
+ *  screen's rows, a jump label, select all, a search's next match. */
+const ONE = /^(cursor\.(jump|top|bottom|goto_line|screen_)|edit\.select_all\b|find\.(next|prev|word_next|word_prev)\b)/;
 /** Those that ask for a key first (`f`, the surrounding marks): run once, the key then used at each (`markAtEach`). */
 const ASKS = /^(cursor\.find_char|edit\.surround_(change|delete))\b/;
 
@@ -246,6 +294,7 @@ export async function runCommand(app: App, spec: string): Promise<boolean> {
   const run = () => app.registry.run(app, spec);
   const view = app.region === "content" ? app.view : null;
   const edits = EDITS.test(spec);
+  if (view && !inEach && ONE.test(spec)) leaveOne(app, view);
   if (!view || inEach || !several(view) || !(EACH.test(spec) || edits)) return run();
   if (ASKS.test(spec)) {
     const found = await run();
@@ -270,6 +319,8 @@ export function settleCursors(app: App): void {
       continue;
     }
     const now = fromView(app, view);
+    // Into EDIT: each typing from where it is, as the window's cursor does.
+    if (view.insert && !set.left.insert) for (const c of set.list) if (c !== set.active) c.from = c.at;
     if (!!view.insert !== set.left.insert)
       set.left = { ...set.left, at: now.at, anchor: now.anchor, insert: !set.left.insert };
     else if (now.at !== set.left.at || now.anchor !== set.left.anchor) end(view, set);

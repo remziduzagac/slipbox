@@ -270,7 +270,8 @@ select or change text act at each. In the rendered view, `ctrl+l m` switches to 
 | a cursor on every match of the last search, then leave, typing there | `ctrl+l m f` |
 
 `ctrl+l m` stays open as you add cursors: `ctrl+l m n n n` puts one on each of three matches. `esc` leaves it, the
-matches selected, so what you type next replaces each: `ctrl+l m n n n`, `esc`, then typing changes three matches.
+matches selected. Opened while you type, what you type next replaces each: in EDIT, `ctrl+l m n n n`, `esc`, then
+typing changes three matches. From READ, `esc` goes back to READ, and the next keys are READ's.
 
 - **In the find box**, `ctrl+l` puts a cursor on every match and closes the box, so typing replaces them all.
 - **Copy** puts each cursor's text on its own line. **Paste** puts one line at each cursor when the clipboard has as

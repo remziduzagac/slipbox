@@ -381,7 +381,10 @@ export class Input {
         // The completion popup's keys first (19.16): moving in it, accepting, closing (escape: the popup alone).
         if (completionKey(this.app, iv, key)) return closed();
         // None showing: the list that opens by itself, or the open files' words (25.5, KEY-D6).
-        if (key === "ctrl+n" || key === "alt+/") return openSuggestions(this.app, iv);
+        if (key === "ctrl+n" || key === "alt+/")
+          return several(iv) // it would complete at one (PNL-D32)
+            ? this.app.message("info", "no completion with several cursors: escape leaves one")
+            : openSuggestions(this.app, iv);
         // A snippet's stops (25.8): tab and shift+tab between them, escape ending them; the first key at one replacing
         // its placeholder.
         if (snippetKey(this.app, iv, key)) return closed();
