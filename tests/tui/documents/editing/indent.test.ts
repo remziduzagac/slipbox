@@ -84,29 +84,29 @@ describe("indentation in the editor (25.1)", () => {
       4,
     );
     // Saved while typing: the typing so far one step, the save's own another.
-    await h.keys("shift+a", "!", "ctrl+s", "escape");
+    await h.keys("end", "a", "!", "ctrl+s", "escape");
     expect(readFileSync(join(h.root, "trim.md"), "utf8")).toBe("# T\n\nkeep\nend!\n");
     expect(text(h)).toBe("# T\n\nkeep\nend!\n");
     expect(h.app.view!.buf.dirty).toBe(false);
     // The trim is its own undo step: u brings the spaces back (unsaved), then the edit goes.
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect(text(h)).toBe("# T\n\nkeep  \nend!");
     // Nothing asked of a .txt: saved as it is.
     h.app.open("plain.txt");
-    await h.keys("shift+g", "shift+a", "!", "escape", "ctrl+s");
+    await h.keys("ctrl+end", "end", "a", "!", "escape", "ctrl+s");
     expect(readFileSync(join(h.root, "plain.txt"), "utf8")).toBe("a  \nb!");
   });
 
   test("enter in code: after an opening bracket a level in, its closing one to a line of its own; after Python's : too; not in a note", async () => {
     const h = await open({ "a.ts": "function f() {}\n", "b.py": "def g():\n", "n.md": "Items (\n" }, "a.ts", 1);
     // The cursor between { and }.
-    await h.keys("shift+a", "left", "enter", "x", "escape");
+    await h.keys("end", "a", "left", "enter", "x", "escape");
     expect(text(h)).toBe("function f() {\n  x\n}\n");
     h.app.open("b.py");
-    await h.keys("shift+a", "enter", "p", "escape");
+    await h.keys("end", "a", "enter", "p", "escape");
     expect(text(h)).toBe("def g():\n    p\n");
     h.app.open("n.md");
-    await h.keys("ctrl+k", "k", "shift+a", "enter", "escape");
+    await h.keys("ctrl+k", "k", "end", "a", "enter", "escape");
     expect(text(h)).toBe("Items (\n\n");
   });
 });

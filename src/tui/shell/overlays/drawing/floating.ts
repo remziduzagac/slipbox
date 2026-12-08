@@ -67,15 +67,15 @@ export function drawFloating(app: App, c: Canvas, mainY: number, mainH: number, 
   const tab = f.kind === "diff" && f.diff.blocks ? `tab: its ${f.diff.blocks.on ? "lines" : "blocks"} · ` : "";
   const hint =
     f.kind === "hover"
-      ? " esc · q closes "
+      ? " esc closes "
       : f.kind === "diff"
-        ? ` ${tab}${f.diff.go ? "enter goes to the line · " : ""}esc · q ${f.diff.back ? "goes back" : "closes"} `
+        ? ` ${tab}${f.diff.go ? "enter goes to the line · " : ""}esc ${f.diff.back ? "goes back" : "closes"} `
         : f.kind === "commit"
-          ? ` ctrl+s ${f.amend ? "amends" : "commits"} · esc · q leaves it `
+          ? ` ctrl+s ${f.amend ? "amends" : "commits"} · esc leaves it `
           : f.kind === "report"
-            ? " ctrl+s sends it or adds the screen · esc · q leaves it "
+            ? " ctrl+s sends it or adds the screen · esc leaves it "
             : f.kind === "scratch"
-              ? " q closes, saved "
+              ? " ctrl+w q closes, saved "
               : f.kind === "peek"
                 ? ` o go there · t keep as a tab · z ${f.peek.full ? "smaller" : "fill"}${f.peek.back.length ? " · b back" : ""} · esc closes `
                 : f.kind === "review"
@@ -83,8 +83,8 @@ export function drawFloating(app: App, c: Canvas, mainY: number, mainH: number, 
                   : f.kind === "merge"
                     ? ` esc ${f.merge.prompt ? "goes back to the question" : "closes, what's settled kept"} `
                     : f.kind === "problem"
-                      ? " y copies · s adds to the scratch · esc · q closes "
-                      : ` esc · q closes, writing back · ctrl+s writes `;
+                      ? " y copies · s adds to the scratch · esc closes "
+                      : ` esc closes, writing back · ctrl+s writes `;
   const bottom = `${b.bl}${b.h.repeat(Math.max(0, w - 2 - stringWidth(hint)))}`;
   drawText(c, x, y + h - 1, bottom, border);
   drawText(c, x + stringWidth(bottom), y + h - 1, truncate(hint, w - stringWidth(bottom) - 1) + b.br, dim);

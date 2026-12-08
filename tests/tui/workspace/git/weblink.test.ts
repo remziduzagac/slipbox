@@ -62,12 +62,12 @@ describe("ctrl+l y w, a line's web link copied", () => {
     // Unsaved, a line at the top: the committed lines are a line further down now.
     p.view.buf.edit(0, 0, "// new\n");
     toLine(p.app, p.view, 2);
-    expect(await after(p, "V", "j", "j", "ctrl+l", "y", "w")).toBe("copied the web link to lines 1–3 of run.ts");
+    expect(await after(p, "ctrl+l", "l", "down", "down", "y", "w")).toBe("copied the web link to lines 1–3 of run.ts");
     expect(p.copied.at(-1)).toBe(`https://github.com/ada/scripts/blob/${head}/run.ts#L1-L3`);
     expect(p.view.sel).toBeNull();
     // From the new line on: the committed lines alone.
     toLine(p.app, p.view, 1);
-    expect(await after(p, "V", "j", "ctrl+l", "y", "w")).toBe("copied the web link to line 1 of run.ts");
+    expect(await after(p, "ctrl+l", "l", "down", "y", "w")).toBe("copied the web link to line 1 of run.ts");
     expect(p.copied.at(-1)).toBe(`https://github.com/ada/scripts/blob/${head}/run.ts#L1`);
     toLine(p.app, p.view, 1);
     const n = p.copied.length;
@@ -108,10 +108,10 @@ describe("ctrl+l y w, a line's web link copied", () => {
       expect(rows[lastRow]!.spans.some((s) => s.src === 8)).toBe(true);
       p.app.moveCursor(p.view, { row, col: 0 });
       for (const keys of [
-        ["v", ...Array<string>(lastRow - row).fill("j"), "$"],
-        ["$", "v", ...Array<string>(lastRow - row).fill("k"), "0"],
+        ["ctrl+l", ...Array<string>(lastRow - row).fill("down"), "end"],
+        ["end", "ctrl+l", ...Array<string>(lastRow - row).fill("up"), "home"],
       ]) {
-        expect(await after(p, ...keys, "ctrl+l", "y", "w")).toBe("copied the web link to lines 3–8 of a.md");
+        expect(await after(p, ...keys, "y", "w")).toBe("copied the web link to lines 3–8 of a.md");
         expect(p.copied.at(-1)).toBe(`https://github.com/ada/rendered-notes/blob/${head}/a.md?plain=1#L3-L8`);
         expect(p.view.sel).toBeNull();
       }

@@ -25,7 +25,7 @@ export const FINDING: Check[] = [
       await s.until(() => pos(s).line !== at.line || pos(s).col !== at.col, 3000, "ctrl+f 2 n, on");
       await s.keys("escape");
       await s.status(CHIP.read);
-      await moveTo(s, ["shift+n", "shift+n"], (l, c) => l === at.line && c === at.col, "two back: the count was two");
+      await moveTo(s, ["shift+f3", "shift+f3"], (l, c) => l === at.line && c === at.col, "two back: the count was two");
       // A count before l: the line of that number; the panel stays.
       await s.keys("ctrl+f", "1", "2", "0", "l");
       await s.until(() => pos(s).line === 120, 3000, "ctrl+f 120 l: line 120");
@@ -57,7 +57,7 @@ export const FINDING: Check[] = [
       const inside = count(lines.slice(117, 126).join("\n"));
       s.expect(inside > 0 && inside < count(lines.join("\n")), "the lines hold some of the note's hardware, not all");
       await s.ex("118");
-      await moveTo(s, ["shift+v", ..."jjjjjjjj"], (l) => l === 126, "V to line 126");
+      await moveTo(s, ["ctrl+l", "l", ...Array(8).fill("down")], (l) => l === 126, "ctrl+l l to line 126");
       await find(s, "i");
       await s.type("hardware");
       await s.keys("enter");
@@ -82,23 +82,33 @@ export const FINDING: Check[] = [
     },
     options: { open: HANDBOOK },
     run: async (s) => {
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type("Aster");
       await s.see(/› Aster/);
       await s.see(/\d+\/\d+/);
       await s.keys("enter");
       const l1 = pos(s).line;
-      await moveTo(s, ["n"], (l) => l !== l1, "n to the next match");
-      await moveTo(s, ["shift+n"], (l) => l === l1, "N back");
-      // On an "Aster" (the match): * to the word's next whole-word occurrence, # back to this one.
+      await moveTo(s, ["f3"], (l) => l !== l1, "f3 to the next match");
+      await moveTo(s, ["shift+f3"], (l) => l === l1, "shift+f3 back");
+      // On an "Aster" (the match): ctrl+f w to the word's next whole-word occurrence, shift+w back to this one.
       const start = pos(s);
-      await moveTo(s, ["*"], (l, c) => l !== start.line || c !== start.col, "* to the word's next occurrence");
+      await moveTo(
+        s,
+        ["ctrl+f", "w", "escape"],
+        (l, c) => l !== start.line || c !== start.col,
+        "ctrl+f w to the word's next occurrence",
+      );
       await s.see(/[│┃] › \S/); // the word is the query now
-      await moveTo(s, ["#"], (l, c) => l === start.line && c === start.col, "# back to it");
+      await moveTo(
+        s,
+        ["ctrl+f", "shift+w", "escape"],
+        (l, c) => l === start.line && c === start.col,
+        "ctrl+f shift+w back to it",
+      );
       await s.ex("noh");
       await s.notSee(/[│┃] › /);
       // esc in the note does the same.
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type("Brill");
       await s.keys("enter");
       await s.see(/[│┃] › Brill/);
@@ -112,7 +122,7 @@ export const FINDING: Check[] = [
     covers: { cases: ["find", "keys"], commands: ["find.open"] },
     options: { open: HANDBOOK },
     run: async (s) => {
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type("Ast.r");
       await s.until(() => findRow(s).includes("no matches"), 3000, "Ast.r, as text, matching nothing");
       await s.keys("alt+r");

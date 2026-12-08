@@ -104,7 +104,7 @@ describe("files beyond notes (16.3–16.5)", () => {
       "space",
       "n",
       "v",
-      "G",
+      "ctrl+end",
       "o",
       "w",
       "r",

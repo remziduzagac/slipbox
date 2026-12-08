@@ -51,7 +51,8 @@ async function rendered() {
   p.app.host.osc52 = (text) => (copied.push(text), true);
   const copy = async (...keys: string[]) => {
     const before = copied.length;
-    await p.keys(...keys, "ctrl+l", "y", "w");
+    // From SELECT when the keys made the selection there; else it opens for its `y w`.
+    await p.keys(...keys, ...(keys.includes("ctrl+l") ? [] : ["ctrl+l"]), "y", "w");
     expect(await until(() => copied.length > before, 3000)).toBe(true);
     return copied.at(-1);
   };
@@ -76,11 +77,11 @@ describe("web links from rendered paragraphs (EG-D18)", () => {
     const p = await rendered();
     try {
       p.app.moveCursor(p.view, { row: p.first.row, col: 0 });
-      const down = Array<string>(p.last.row - p.first.row).fill("j");
-      const up = Array<string>(p.last.row - p.first.row).fill("k");
-      expect(await p.copy("v", ...down, "$")).toBe(p.url("L3-L8"));
+      const down = Array<string>(p.last.row - p.first.row).fill("down");
+      const up = Array<string>(p.last.row - p.first.row).fill("up");
+      expect(await p.copy("ctrl+l", ...down, "end")).toBe(p.url("L3-L8"));
       expect(p.view.sel).toBeNull();
-      expect(await p.copy("$", "v", ...up, "0")).toBe(p.url("L3-L8"));
+      expect(await p.copy("end", "ctrl+l", ...up, "home")).toBe(p.url("L3-L8"));
       expect(p.view.sel).toBeNull();
     } finally {
       p.app.quit();

@@ -23,15 +23,14 @@ describe("review (tui): vim and editing edges", () => {
     };
     return { h, v, keys, text: () => v.buf.source };
   };
-  test("shift+space (the kitty protocol's shifted space) types a space: in insert, a prompt, a list's filter, as f's character", async () => {
+  test("shift+space (the kitty protocol's shifted space) types a space: in insert, a prompt, a list's filter", async () => {
     const { keys, text, h, v } = await setup("x y\n");
-    await keys("f", "shift+space");
-    expect(v.cur.col).toBe(1);
-    await keys("0", "i", "shift+h", "shift+space", "shift+w", "escape");
+    expect(v.cur.col).toBe(0);
+    await keys("i", "shift+h", "shift+space", "shift+w", "escape");
     expect(text()).toBe("H Wx y\n");
-    await keys("/", "a", "shift+space", "b");
+    await keys("ctrl+f", "f", "a", "shift+space", "b");
     expect(h.app.overlay?.kind === "prompt" && h.app.overlay.text).toBe("a b");
-    await keys("escape", ":", "a", "shift+space", "b");
+    await keys("escape", "escape", ":", "a", "shift+space", "b");
     expect(h.app.overlay?.kind === "list" && h.app.overlay.input).toBe("a b");
     await keys("escape");
   });

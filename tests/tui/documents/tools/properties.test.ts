@@ -27,10 +27,10 @@ describe("the properties editor: a note's frontmatter in a floating window (3.20
     expect(h.app.view).toBe(f.view); // the keys act on it
     const frame = h.frame();
     expect(frame).toContain("Properties — p.md (YAML)");
-    expect(frame).toContain("esc · q closes, writing back");
+    expect(frame).toContain("esc closes, writing back");
     // It opens typing, SOURCE · EDIT at its top (KEY-D25); escape, READ; a second escape closes it.
     expect([f.view.source, f.view.insert]).toEqual([true, true]);
-    await h.keys("escape", "shift+g", "o");
+    await h.keys("escape", "ctrl+end", "o");
     await type(h, "status: new");
     await h.keys("escape", "escape");
     expect(h.app.floating).toBeNull();
@@ -44,7 +44,7 @@ describe("the properties editor: a note's frontmatter in a floating window (3.20
     const { h, read } = await setup("---\r\ntitle: T\r\n---\r\n# T\r\n\r\nBody.\r\n");
     await h.app.run("note.properties");
     expect(h.app.floating!.view.buf.source).toBe("title: T\n");
-    await h.keys("escape", "shift+g", "o");
+    await h.keys("escape", "ctrl+end", "o");
     await type(h, "status: new");
     await h.keys("escape", "escape");
     expect(h.app.floating).toBeNull();
@@ -69,7 +69,7 @@ describe("the properties editor: a note's frontmatter in a floating window (3.20
     await h.keys("escape", "ctrl+s");
     expect(read()).toBe("---\ntitle: Fresh\n---\n# Plain\n\nBody.\n");
     expect(h.app.floating).not.toBeNull(); // still open
-    await h.keys("g", "g", "i", "ctrl+x", "escape");
+    await h.keys("ctrl+home", "i", "ctrl+x", "escape");
     await h.keys(":", "q", "enter");
     expect(h.app.floating).toBeNull();
     expect(read()).toBe("# Plain\n\nBody.\n");
@@ -79,7 +79,7 @@ describe("the properties editor: a note's frontmatter in a floating window (3.20
     const { h, read } = await setup('+++\ntitle = "T"\n+++\n# T\n');
     await h.app.run("note.properties");
     expect(h.frame()).toContain("(TOML)");
-    await h.keys("escape", "shift+g", "o");
+    await h.keys("escape", "ctrl+end", "o");
     await type(h, "broken = ");
     await h.keys("escape", "escape");
     expect(ask(h)).toMatchObject({ confirm: true, label: expect.stringMatching(/^The properties don't parse/) });
@@ -158,7 +158,7 @@ describe("the properties editor: a note's frontmatter in a floating window (3.20
     // The explorer: likewise.
     h.app.panels.showSidebar(true);
     await h.app.run("note.properties");
-    await h.keys("escape", "shift+g", "o");
+    await h.keys("escape", "ctrl+end", "o");
     await type(h, "z: 3");
     await h.keys("escape");
     h.frame();
@@ -187,7 +187,7 @@ describe("review (tui): the app's floating windows, new paths, roots and repeats
   test("properties: a yes from ctrl+s (text that doesn't parse, or changed meanwhile) writes them and keeps the editor open", async () => {
     const { h, read } = await fnSetup('+++\ntitle = "T"\n+++\n# T\n');
     await h.app.run("note.properties");
-    await h.keys("escape", "shift+g", "o");
+    await h.keys("escape", "ctrl+end", "o");
     await type(h, "broken = ");
     await h.keys("escape", "ctrl+s");
     expect((h.app.overlay as import("../../../../src/tui/app/runtime/app.ts").PromptOverlay).label).toMatch(

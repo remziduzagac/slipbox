@@ -56,20 +56,20 @@ describe("problems where they are (EG-D5)", () => {
     serve(h, FOUR);
     // The broken picture, the note's own problem (a warning), is shown too: four in all.
     expect(h.app.problems.ofView(h.app.view!).length).toBe(4);
-    await h.keys("]", "d");
+    await h.keys("f8");
     expect(at(h)).toEqual([3, 21]);
-    await h.keys("]", "d");
+    await h.keys("f8");
     expect(at(h)).toEqual([5, 1]);
     // Past its line's end: on the line's last character — and the next one after it, never this one again.
-    await h.keys("]", "d");
+    await h.keys("f8");
     expect(at(h)).toEqual([7, 42]);
-    await h.keys("]", "d");
+    await h.keys("f8");
     expect(at(h)).toEqual([9, 29]);
-    await h.keys("]", "d");
+    await h.keys("f8");
     expect(at(h)).toEqual([3, 21]); // around the end
-    await h.keys("[", "d");
+    await h.keys("shift+f8");
     expect(at(h)).toEqual([9, 29]); // around the start
-    await h.keys("[", "d");
+    await h.keys("shift+f8");
     expect(at(h)).toEqual([7, 42]);
     // Below `[diagnostics] severity` (warning), information isn't one: none to go to.
     serve(h, [problem(3, 1, 4, "info", "only information")]);
@@ -81,7 +81,7 @@ describe("problems where they are (EG-D5)", () => {
     mkdirSync(join(root, ".slipbox"));
     writeFileSync(join(root, "clean.md"), "# Clean\n\nNothing wrong.\n");
     const h = await harness({ root, open: "clean.md" });
-    await h.keys("]", "d");
+    await h.keys("f8");
     expect(h.app.messages.at(-1)?.text).toBe("no problems in this file");
     await h.keys("ctrl+k", "e", "d", "escape");
     expect(h.app.messages.at(-1)?.text).toBe("no problem at the cursor — ctrl+k e e goes to the next");
@@ -93,12 +93,12 @@ describe("problems where they are (EG-D5)", () => {
     await h.app.run("view.source");
     serve(h, [...FOUR, problem(5, 3, 6, "warning", "a lesser one inside it")]);
     expect(statusRow(h.frame())).not.toMatch(/problem in the middle|Cannot find/); // line 1: on none
-    await h.keys("]", "d");
+    await h.keys("f8");
     expect(statusRow(h.frame())).toContain("⚠ a problem in the middle  ");
-    await h.keys("]", "d");
+    await h.keys("f8");
     // Both at the cursor's column 3? Not yet: on column 1, only the error. Its lines on one line.
     expect(statusRow(h.frame())).toContain("✖ Cannot find name 'Another'. Did you mean 'another'?  ");
-    await h.keys("l", "l");
+    await h.keys("right", "right");
     const row = statusRow(h.frame());
     expect(row).toContain("✖ Cannot find name 'Another'. Did you mean 'another'? +1  ");
     // In the error's colour, sign and all; the rest dim, as it was.
@@ -110,7 +110,7 @@ describe("problems where they are (EG-D5)", () => {
     // The counts, as before.
     expect(row).toMatch(/✖ 1 {2}⚠ 4/);
     // Off it: gone.
-    await h.keys("j");
+    await h.keys("down");
     expect(statusRow(h.frame())).not.toContain("Cannot find");
   });
 
@@ -121,7 +121,7 @@ describe("problems where they are (EG-D5)", () => {
       serve(h, FOUR);
       await h.app.run("tab.new");
       await h.app.run("tab.prev");
-      await h.keys("]", "d", "]", "d");
+      await h.keys("f8", "f8");
       return statusRow(h.frame());
     };
     const MESSAGE = "✖ Cannot find name 'Another'. Did you mean 'another'?  ";
@@ -145,20 +145,20 @@ describe("problems where they are (EG-D5)", () => {
     const v = h.app.view!;
     expect(v.source || v.live).toBeFalsy();
     serve(h, FOUR);
-    await h.keys("[", "d"); // from the top, back around: the last, the picture's link
+    await h.keys("shift+f8"); // from the top, back around: the last, the picture's link
     const link = h.app.currentLayout(v).links[h.app.linking.linkUnderCursor(v)];
     expect(link).toMatchObject({ target: "nope.png", status: "unresolved" });
     const row = statusRow(h.frame());
     expect(row).toMatch(/⚠ broken link: nope\.png {2}→ nope\.png \(unresolved\)/);
     // Off the link on its line, a link's problem isn't the cursor's.
-    await h.keys("0");
+    await h.keys("ctrl+left");
     expect(statusRow(h.frame())).not.toContain("broken link");
     // Another line's: on the text its line became.
-    await h.keys("[", "d");
+    await h.keys("shift+f8");
     expect(statusRow(h.frame())).toContain("⚠ a problem past the end");
-    await h.keys("[", "d", "[", "d");
+    await h.keys("shift+f8", "shift+f8");
     expect(statusRow(h.frame())).toContain("⚠ a problem in the middle");
-    await h.keys("]", "d");
+    await h.keys("f8");
     expect(statusRow(h.frame())).toContain("✖ Cannot find name");
   });
 
@@ -174,13 +174,13 @@ describe("problems where they are (EG-D5)", () => {
       expect(statusRow(h.frame())).toContain("⚠ broken link: missing.png  ");
       expect(statusRow(h.frame())).not.toContain("broken link: missing.png +1");
     };
-    await h.keys("]", "d");
+    await h.keys("f8");
     landed(0);
-    await h.keys("]", "d");
+    await h.keys("f8");
     landed(1);
-    await h.keys("]", "d");
+    await h.keys("f8");
     landed(0);
-    await h.keys("[", "d");
+    await h.keys("shift+f8");
     landed(1);
     h.app.moveCursor(v, { row: links[0]!.line, col: links[1]!.col - 2 });
     expect(h.app.linking.linkUnderCursor(v)).toBe(-1);
@@ -198,7 +198,7 @@ describe("problems where they are (EG-D5)", () => {
     expect(before.lines.find((l) => l.details)?.details?.open).toBe(false);
     expect(h.frame()).not.toContain("Diagnostic body.");
     expect(h.frame()).toContain("Visible fallback.");
-    await h.keys("]", "d");
+    await h.keys("f8");
     const after = h.app.currentLayout(v);
     expect(after.lines.find((l) => l.details)?.details?.open).toBe(true);
     expect(h.frame()).toContain("Diagnostic body.");
@@ -212,14 +212,14 @@ describe("problems where they are (EG-D5)", () => {
     const h = await setup();
     await h.app.run("view.source");
     serve(h, [...FOUR, problem(5, 1, 3, "warning", "a *second* one_here")]);
-    await h.keys("]", "d", "]", "d", "ctrl+k", "e", "d", "escape");
+    await h.keys("f8", "f8", "ctrl+k", "e", "d", "escape");
     expect(h.app.floating).toMatchObject({ kind: "problem", path: "probe.md", title: "2 problems at probe.md:5" });
     const shown = h.frame();
     expect(shown).toContain("✖ error · fake E1 · probe.md:5:1");
     expect(shown).toContain("Cannot find name 'Another'.");
     expect(shown).toContain("Did you mean 'another'?"); // its own lines kept
     expect(shown).toContain("a *second* one_here"); // as written, never formatted
-    expect(shown).toContain("y copies · s adds to the scratch · esc · q closes");
+    expect(shown).toContain("y copies · s adds to the scratch · esc closes");
     await h.keys("y");
     await new Promise((r) => setTimeout(r, 50));
     expect(h.copied.at(-1)).toBe(
@@ -244,13 +244,13 @@ describe("problems where they are (EG-D5)", () => {
     expect(h.copied.at(-1)).toStartWith("probe.md:5:1 error: Cannot find name");
   });
 
-  test("q closes the window too, and its keys are its own: y and s nowhere else", async () => {
+  test("ctrl+w q closes the window too, and its keys are its own: y and s nowhere else", async () => {
     const h = await setup();
     await h.app.run("view.source");
     serve(h, FOUR);
-    await h.keys("]", "d", "ctrl+k", "e", "d", "escape");
+    await h.keys("f8", "ctrl+k", "e", "d", "escape");
     expect(h.app.floating?.kind).toBe("problem");
-    await h.keys("q");
+    await h.keys("ctrl+w", "q");
     expect(h.app.floating).toBeNull();
     expect(h.app.keymap.lookup("s")).not.toBe("problem.scratch");
     expect(h.app.keymap.lookup("y")).toBeUndefined();

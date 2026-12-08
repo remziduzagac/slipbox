@@ -62,15 +62,15 @@ describe("changes against what's staged, in the gutter (26.1)", () => {
     expect(signAt(h, "four")).toEqual({ ch: "▁", fg: roles.git_sign_delete.fg! });
     expect(signAt(h, "three").ch).toBe(" ");
     const line = () => lineOf(h.app.view!, offsetOf(h.app, h.app.view!));
-    await h.keys("g", "g", "]", "c");
+    await h.keys("ctrl+home", "ctrl+f", "g", "g", "escape");
     expect(line()).toBe(2);
-    await h.keys("]", "c");
+    await h.keys("ctrl+f", "g", "g", "escape");
     expect(line()).toBe(4);
-    await h.keys("]", "c");
+    await h.keys("ctrl+f", "g", "g", "escape");
     expect(line()).toBe(5);
-    await h.keys("]", "c");
+    await h.keys("ctrl+f", "g", "g", "escape");
     expect(line()).toBe(2); // around the end
-    await h.keys("[", "c");
+    await h.keys("ctrl+f", "g", "shift+g", "escape");
     expect(line()).toBe(5);
     // The deletion's diff, in the floating window.
     await h.app.run("git.change_preview");
@@ -82,10 +82,10 @@ describe("changes against what's staged, in the gutter (26.1)", () => {
     await undoAsked(h);
     expect(buf.source).toBe("one\nTWO\nthree\nnew\nfour\nfive\n");
     expect(h.app.messages.at(-1)?.text).toBe("the change at line 5 undone, as staged (unsaved)");
-    await h.keys("g", "g", "]", "c");
+    await h.keys("ctrl+home", "ctrl+f", "g", "g", "escape");
     await undoAsked(h);
     expect(buf.source).toBe("one\ntwo\nthree\nnew\nfour\nfive\n");
-    await h.keys("]", "c");
+    await h.keys("ctrl+f", "g", "g", "escape");
     await undoAsked(h);
     expect(buf.source).toBe("one\ntwo\nthree\nfour\nfive\n");
     expect(await changes(h)).toEqual([]);
@@ -110,7 +110,7 @@ describe("changes against what's staged, in the gutter (26.1)", () => {
       if (!h.app.view!.source) await h.keys("ctrl+k", "k");
       if (edit !== undefined) h.app.view!.buf.edit(0, h.app.view!.buf.source.length, edit);
       expect((await changes(h)).length).toBe(1);
-      await h.keys("g", "g", "]", "c");
+      await h.keys("ctrl+home", "ctrl+f", "g", "g", "escape");
       await undoAsked(h);
       return h.app.view!.buf.source;
     };

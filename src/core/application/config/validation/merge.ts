@@ -11,7 +11,7 @@ import { LANGUAGE_FIELDS, LINTER_FIELDS, SERVER_FIELDS, TYPE_FIELDS, checkFields
 const RETIRED: Record<string, string> = {
   "ui.top_bar": "the top bar is always shown",
   "ui.relative_numbers":
-    "the lens's counters and SOURCE view's relative line numbers went with Normal mode; a count still goes before a move in READ",
+    "the lens's counters and SOURCE view's relative line numbers went with Normal mode; a count goes in a panel, before its key",
   rename: "renames no longer write a note's old name into it; links reach notes by their paths",
 };
 
@@ -19,6 +19,11 @@ const RETIRED: Record<string, string> = {
 const SOURCE_KEYS_GONE =
   "SOURCE view reads in READ, with the keys of [keys], and types in EDIT; Normal mode's editing keys went with it " +
   "(select with shift and a move, then delete, ctrl+x or type over it)";
+
+/** Where `[keys.visual]`'s keys went, when READ lost vim's Visual mode (PNL-T6). */
+const VISUAL_KEYS_GONE =
+  "Visual mode went with READ's vim keys: ctrl+l opens SELECT, whose keys are [keys.select], and shift with a move " +
+  "selects";
 
 /** Values your config may still say vault for, each read as the word that took its place (DF-D22). */
 const OLD_VALUES: Record<string, Record<string, string>> = {
@@ -29,10 +34,10 @@ const OLD_VALUES: Record<string, Record<string, string>> = {
 
 /** The tables whose values name commands: a command renamed is read by its id now there (D274). The which-key panels'
  *  among them (PNL-D23). */
-const COMMAND_TABLES = new Set(["keys", "keys.visual", "keys.find", "keys.select", "keys.content", "aliases"]);
+const COMMAND_TABLES = new Set(["keys", "keys.find", "keys.select", "keys.content", "aliases"]);
 
 /** `[keys]`'s sub-tables: a mode's, a pane's or a which-key panel's own keys. */
-const KEY_TABLES = ["visual", "explorer", "git", "outline", "footnotes", "info", "resize", "find", "select", "content"];
+const KEY_TABLES = ["explorer", "git", "outline", "footnotes", "info", "resize", "find", "select", "content"];
 
 /** The word that took an old one's place where `path` takes it, else the value as given. */
 function renewed(path: string, value: string): string {
@@ -226,13 +231,18 @@ export function merge<T>(base: T, over: Record<string, unknown>, file: string, p
       warnings.push(`config: ${file}: [keys.source] is no longer read — ${SOURCE_KEYS_GONE}`);
       continue;
     }
+    // READ's Visual mode went (PNL-T6): its table too.
+    if (prefix === "keys" && key === "visual") {
+      warnings.push(`config: ${file}: [keys.visual] is no longer read — ${VISUAL_KEYS_GONE}`);
+      continue;
+    }
     // String maps: key bindings (with context sub-tables), aliases, group names, dictionaries by language.
     if (
       prefix === "keys" ||
       prefix === "aliases" ||
       prefix === "groups" ||
       prefix === "spell.dictionaries" ||
-      /^keys\.(visual|explorer|git|outline|footnotes|info|resize|find|select|content)$/.test(prefix)
+      /^keys\.(explorer|git|outline|footnotes|info|resize|find|select|content)$/.test(prefix)
     ) {
       const table = prefix === "keys" && KEY_TABLES.includes(key);
       if (table && !isPlainObject(value))

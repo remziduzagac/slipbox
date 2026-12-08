@@ -193,7 +193,7 @@ describe("going into another vault asks first (D270)", () => {
   test("o in a peek asks too, with no other peek; Stay goes back to the peek, Go goes, at the note", async () => {
     const { notes, app } = place();
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("]", "l", "enter"); // the link to app's note: a peek
+    await h.keys("ctrl+f", "g", "k", "escape", "enter"); // the link to app's note: a peek
     expect(h.app.floating?.kind).toBe("peek");
     await h.keys("o");
     expect(question(h)?.items).toEqual(["Go", "Stay"]);

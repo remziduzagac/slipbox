@@ -10,7 +10,7 @@ Following links and backlinks, the other way to get around, is in [Links and bac
 | a note or file by its name | `ctrl+p`, `ctrl+f o` |
 | a file by its path, anywhere | `ctrl+f p e`, or a path in `ctrl+p` |
 | notes by the words in them, ranked | `ctrl+f s` |
-| text in this note | `ctrl+f f`, `/` |
+| text in this note | `ctrl+f f` |
 | text in every note, line by line | `ctrl+shift+f`, `ctrl+f shift+f` |
 | a heading in this note | `space o` (the outline), `ctrl+f h` |
 | a footnote | `space n f` |
@@ -182,7 +182,7 @@ says "scanned". `/`, opened as a folder, is always read that way.
 
 ## Find in a note
 
-1. Press `ctrl+f f` or `/`. The find row opens at the top of the window.
+1. Press `ctrl+f f`. The find row opens at the top of the window.
 2. Type what to find. As you type, the cursor moves to the first match after it, and every match is highlighted. The
    count shows at the row's right (`2/7`).
 3. Press `enter` to keep the search. To drop it instead, press `esc` while typing. The cursor goes back to where it was.
@@ -191,15 +191,16 @@ Then:
 
 | Press | To |
 | --- | --- |
-| `n` | Go to the next match |
-| `shift+n` | Go to the previous match |
+| `f3`, `ctrl+f n` | Go to the next match |
+| `shift+f3`, `ctrl+f shift+n` | Go to the previous match |
 | `alt+r` | Make the query a regular expression (JavaScript's). It's the `.*` button in the row. |
 | `alt+w` | Match whole words only. It's the `ab` button in the row. |
-| `*` | Find the whole word under the cursor, forward |
-| `#` | Find the whole word under the cursor, backward |
+| `ctrl+f w` | Find the whole word under the cursor, forward |
+| `ctrl+f shift+w` | Find the whole word under the cursor, backward |
 | `esc` | End the search and clear the highlights. `:noh` does the same. |
 
-`n` and `shift+n` go from wherever the cursor has moved since. Both wrap around the note, and say so.
+The next and previous match go from wherever the cursor has moved since. Both wrap around the note, and say so.
+`ctrl+f` stays open after a key, so `ctrl+f n n n` goes three matches on.
 
 The window keeps `alt+r` and `alt+w` for its next search.
 
@@ -209,17 +210,9 @@ itself.
 In a rendered note, the search matches the text as you see it, so `**bold**` is found by `bold`. In SOURCE view, it
 matches the Markdown.
 
-There is no backward-search key, as `?` is help. Search with `/`, then press `shift+n`.
+There is no backward-search key, as `?` is help. Find with `ctrl+f f`, then press `shift+f3`.
 
-On the current row, you can jump to a character you type:
-
-| Press | To |
-| --- | --- |
-| `f` | Jump onto the next character you type |
-| `t` | Jump to just before the next character you type |
-| `shift+f`, `shift+t` | The same, to the previous one |
-| `;` | Repeat the jump |
-| `,` | Repeat the jump the other way |
+To jump to a place you can see, press `ctrl+f j` and the label on it ([Reading](reading.md#moving-through-a-note)).
 
 To go to a line by its number, press `ctrl+g` (or `ctrl+f l`), or type `:42`.
 
@@ -234,7 +227,7 @@ Replacing works on the Markdown. So a rendered window switches to editing first,
 | Press | To |
 | --- | --- |
 | `enter` in the replace row | Replace the match at the cursor, and move to the next |
-| `alt+a` (or `alt+enter`) | Replace every match, as one step that `u` undoes |
+| `alt+a` (or `alt+enter`) | Replace every match, as one step that `ctrl+z` undoes |
 | `ctrl+n`, `ctrl+p` | Move between matches without replacing |
 | `tab`, `shift+tab` | Move between the two rows |
 | `alt+h` (the `⇄` button) | Open or close the replace row |
@@ -282,7 +275,7 @@ In the replacement:
 A substitute is one undo step. It works on the Markdown, as replacing does.
 
 The note stays in the view and the mode you ran it from, as with a filter. On a rendered note you see the result
-rendered, and `u` undoes it. With `c`, a rendered note switches to where `editor.edit_in` says, the lens unless you
+rendered, and `ctrl+z` undoes it. With `c`, a rendered note switches to where `editor.edit_in` says, the lens unless you
 changed it, so you see each match it asks about. You're typing there after it.
 
 From the command line, `slipbox replace <note> <old> <new>` replaces in one note. Add `--dry-run` to see each change
@@ -302,7 +295,7 @@ nothing, and `slipbox find` warns that it shows the first matches.
 A regular expression has 1.5 seconds once its turn comes, and a second more for each million characters it searches;
 waiting behind another search doesn't count. Past that it stops, `search failed`, and a replace changes nothing.
 Confirming `a` works out the remaining replacements before it makes any of them; those already made with `y` stay, and
-`u` undoes them all together.
+`ctrl+z` undoes them all together.
 
 ## Find in every note
 
@@ -405,7 +398,8 @@ Without opening a pane:
 
 - `ctrl+f h` lists the note's headings, to pick one.
 - `ctrl+f g p` lists the headings the cursor is under, as the breadcrumb at the top of the window shows them.
-- `[ [` and `] ]` move to the previous and next heading. [Reading](reading.md) has the keys that move through a note.
+- `ctrl+f g shift+h` and `ctrl+f g h` move to the previous and next heading. [Reading](reading.md) has the keys that
+  move through a note.
 
 From the command line, `slipbox outline <note>` lists a note's headings with their lines.
 
@@ -529,8 +523,8 @@ Pick a type, or type `:type adr`, to list its notes in order. Each note shows:
 - its status
 - what supersedes it
 
-`] t` and `[ t` open the next and previous note of the type of the one you are reading. They say where it is, such as
-`adr 2 of 5`, and its status.
+`ctrl+f g t` and `ctrl+f g shift+t` open the next and previous note of the type of the one you are reading. They say
+where it is, such as `adr 2 of 5`, and its status.
 
 A note's status is its front matter's `status`. Without one, it's a `Status:` line, else the first line of a
 `## Status` section.

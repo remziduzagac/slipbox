@@ -117,7 +117,7 @@ export class Scratch {
       // The lens opened on the entry, or the source (`edit_in`); floating, it was typed into as it opened (KEY-D25).
       if (v.insert) placeAt(this.app, v, at, true);
       else startInsert(this.app, v, () => at);
-      this.app.message("info", `added to the scratch${this.notIndexed()}; add a note, esc then q closes it`);
+      this.app.message("info", `added to the scratch${this.notIndexed()}; add a note, esc then ctrl+w q closes it`);
     });
   }
 

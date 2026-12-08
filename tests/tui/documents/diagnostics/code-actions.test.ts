@@ -119,7 +119,7 @@ describe("what a code file's server changes (19.15)", () => {
     await ready(h);
     await h.keys("ctrl+k", "shift+f");
     expect(await until(() => h.app.view!.buf.source === "a b c\nd e\n")).toBe(true);
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect(h.app.view!.buf.source).toBe("a  b   c\nd    e\n");
     await h.app.languages.servers!.stopAll();
   });

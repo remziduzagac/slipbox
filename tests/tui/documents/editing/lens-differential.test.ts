@@ -79,7 +79,7 @@ describe("review cycle 2 (TUI)", () => {
   test("the lens: delete across its bottom edge, then typing lands at the cursor", async () => {
     const { h, v, goto } = await open("live");
     goto("Para 8");
-    await h.keys("shift+a", "delete", "delete", "delete", "Q", "escape");
+    await h.keys("end", "a", "delete", "delete", "delete", "Q", "escape");
     expect(v.buf.source).toContain("Para 8 text here.Qara 9 text here.");
   });
   test("the lens: a find to a match inside a multi-line block outside it, typing there", async () => {

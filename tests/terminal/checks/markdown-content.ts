@@ -45,23 +45,23 @@ export const MARKDOWN_CONTENT: Check[] = [
       const END = "park_on_conflict";
       await s.status("sync-rewrite.md");
       // Found past the block's right edge: the block scrolls to it, the window doesn't.
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type(END);
       await s.keys("enter", "escape");
       await s.see(END);
       await s.notSee(START);
       await s.see("Where Bramble lives"); // the paragraph above it, where it was
       // 0: the line's start, the block back; each line of it on one row, › where more is to the right.
-      await s.keys("0");
+      await s.keys("ctrl+left");
       await s.see(START);
       await s.notSee(END);
       const row = s.rowOf(START);
       s.expect(/›/.test(s.screen()[row]!), `a › at the block's edge\n${s.screen()[row]}`);
       s.expect(s.rowOf("├── src/sync/retry.ts") === row - 2, "the tree's lines a row each, none wrapped");
       // $: its end.
-      await s.keys("$");
+      await s.keys("end");
       await s.see(END);
-      await s.keys("0");
+      await s.keys("ctrl+left");
       await s.see(START);
       // The wheel over it, sideways (SGR's 67, right) and shift with it (68, shift and up): the block moves.
       const x = Bun.stringWidth(s.screen()[row]!.slice(0, s.screen()[row]!.indexOf("config"))) + 1;

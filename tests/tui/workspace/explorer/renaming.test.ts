@@ -153,7 +153,7 @@ describe("vaults in the TUI (17.x)", () => {
   test("a rename is refused while a file it rewrites is unsaved; :rename takes the path; the explorer's r asks", async () => {
     const root = makeVault();
     const h = await harness({ root, open: "index.md" });
-    await h.keys("ctrl+k", "k", "shift+a", "!", "escape");
+    await h.keys("ctrl+k", "k", "end", "a", "!", "escape");
     await h.app.run("tab.new");
     await h.app.run("file.open notes/alpha.md");
     await h.app.run("file.rename notes/first");

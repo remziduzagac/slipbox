@@ -5,7 +5,7 @@ makeSandbox();
 
 test("source editor: the gutter its lines' own numbers (KEY-D15); a bar cursor typing, a block in READ", async () => {
   const h = await harness({ config: (c) => (c.ui.line_numbers = true) });
-  await h.keys("ctrl+k", "k", "j", "j");
+  await h.keys("ctrl+k", "k", "down", "down");
   const v = h.app.view!;
   let c = h.canvas();
   const pane = h.app.geometry!.panes[0]!;
@@ -24,10 +24,12 @@ test("source editor: the gutter its lines' own numbers (KEY-D15); a bar cursor t
   await h.keys("escape");
   expect(h.app.view!.insert).toBe(false);
   expect(h.canvas().nativeCursor).toBeNull();
-  await h.keys("v");
-  expect(h.app.view!.visual).toBe("char");
+  // A selection in READ keeps the block: no native cursor (PNL-D34).
+  await h.keys("shift+right");
+  expect(h.app.view!.sel).not.toBeNull();
+  expect(h.canvas().nativeCursor).toBeNull();
   await h.keys("escape");
-  expect(h.app.view!.visual).toBeNull();
+  expect(h.app.view!.sel).toBeNull();
 });
 
 test("the view and the mode stay visible together through escape and selection (KEY-D20)", async () => {
@@ -40,10 +42,12 @@ test("the view and the mode stay visible together through escape and selection (
     expect(chip()).toContain(` SOURCE ${divider} EDIT `);
     await h.keys("escape");
     expect(chip()).toContain(` SOURCE ${divider} READ `);
-    await h.keys("v");
-    expect(chip()).toContain(`SOURCE ${divider} VISUAL`);
-    await h.keys("shift+v");
-    expect(chip()).toContain(`SOURCE ${divider} V-LINE`);
+    await h.keys("ctrl+l", "l");
+    expect(chip()).toContain(` SOURCE ${divider} SELECT `);
+    // A selection left in READ is no mode of its own (PNL-D34).
+    await h.keys("escape");
+    expect(h.app.view!.sel).not.toBeNull();
+    expect(chip()).toContain(` SOURCE ${divider} READ `);
     // The lens is RENDER in EDIT (KEY-D17).
     await h.keys("escape", "ctrl+k", "k", "space", "n", "l");
     expect(chip()).toContain(` RENDER ${divider} EDIT `);

@@ -30,9 +30,9 @@ export const PEEK: Check[] = [
       await s.where(/^notes(?: │|$)/, /kestrel: docs\/architecture\.md/);
       // Its backlinks: kestrel has no index here yet, so the peek builds it on a thread of its own, and lists them
       // when it's done (D259), notes' among them: at its end, then at the list's once it's there.
-      await s.keys("shift+g");
+      await s.keys("ctrl+end");
       await s.see(/Linked from \(\d+\):/, 10000);
-      await s.keys("shift+g");
+      await s.keys("ctrl+end");
       await s.see(/~\/notes\/index\.md:41 — architecture/);
       // esc: closed, exactly where you were.
       await s.keys("escape");
@@ -57,7 +57,7 @@ export const PEEK: Check[] = [
       await s.keys("i");
       await s.message("read-only here: kestrel's");
       // o: from the note's tab, peeked at again, gone into — kestrel's own tabs; ctrl+f b, back in notes.
-      await s.keys("g", "t");
+      await s.keys("ctrl+tab");
       await opened(s, "index.md");
       await s.keys("enter");
       await s.see(title, 5000);
@@ -74,9 +74,9 @@ export const PEEK: Check[] = [
       await follow(s, ARCHITECTURE);
       await s.see(title, 5000);
       // Worked out on their thread, they come under the note (#10): at its end, then at the list's once it's there.
-      await s.keys("shift+g");
+      await s.keys("ctrl+end");
       await s.see(/Linked from \(\d+\):/, 10000);
-      await s.keys("shift+g");
+      await s.keys("ctrl+end");
       await s.see(/~\/notes\/index\.md:41 — architecture/);
     },
   },

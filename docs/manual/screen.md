@@ -106,7 +106,7 @@ counts the rest. Click it for the list of tabs.
 | --- | --- |
 | open this note in a new tab | `ctrl+t c`, `space t c`, or `:tabnew` |
 | follow the link under the cursor into a new tab | `ctrl+f k t` |
-| go to the next or previous tab | `g t` / `g shift+t`, `ctrl+tab` / `ctrl+shift+tab`, `space t n` / `space t p` |
+| go to the next or previous tab | `ctrl+tab` / `ctrl+shift+tab`, `space t n` / `space t p` |
 | go to tab 1 to 9 | `alt+1` … `alt+9`, `space t 1` … `space t 9` |
 | pick a tab from a list | `ctrl+t t`, `space t t` |
 | move the tab left or right | `space t shift+h` / `space t shift+l`, `ctrl+shift+pageup` / `ctrl+shift+pagedown` |
@@ -147,7 +147,7 @@ So the two can show different notes, or two places in the same one.
 | go to the window, or pane, to the left, below, above or right | `ctrl+w h` / `j` / `k` / `l`, or the arrows |
 | move this window to the left, bottom, top or right | `ctrl+w shift+h` / `j` / `k` / `l` |
 | swap the two windows | `ctrl+w x` |
-| close this window | `q`, `ctrl+w q` |
+| close this window | `ctrl+w q` |
 | keep only this window | `ctrl+w o` |
 | move this window out into a tab of its own | `ctrl+t c` |
 | follow the link under the cursor into the other window | `ctrl+w f`, `ctrl+f k s` |
@@ -164,8 +164,8 @@ stacked split too short for two windows shows only the active one.
 
 In a split, each window names its file at the start of its header. The name is bright in the active window.
 
-`q` closes the window. On a tab's last window, it closes the tab. On the very last tab, it does nothing but remind you
-that `ctrl+q` quits.
+`ctrl+w q` closes the window. On a tab's last window, it closes the tab. On the very last tab, it does nothing but
+remind you that `ctrl+q` quits.
 
 To quit, press `ctrl+q` or `space q q`, or type `:qa`. `:q` closes the window, and quits on the very last one, as in
 vim.
@@ -403,12 +403,14 @@ In a data file, the breadcrumb shows its sections and keys. In a code file, it s
 
 The status line describes the file in the focused window. From the left:
 
-- **The view and mode**, in two coloured segments: `RENDER │ READ`, `RENDER │ EDIT` (the lens) or `SOURCE │ VISUAL`.
-  The first is the view, `RENDER` or `SOURCE`. The second is the mode: `READ`, `EDIT`, or `VISUAL` and `V-LINE` while
-  you select in READ. In ASCII the divider is `|`. A third segment appears only when it has something to say: a
-  count or the keys waiting for the next (`3`, `g`), `RESIZE`, `JUMP` (while jump labels show), or the focused panel
-  (`FILES`, `GIT`, `INFO`, `OUTLINE`, `FOOTNOTES`, `PROBLEMS`).
-  Short of room, the view becomes `R` or `S`, then the mode `R`, `E`, `V` or `V-L`, before the file name shortens.
+- **The view and mode**, in two coloured segments: `RENDER │ READ`, `RENDER │ EDIT` (the lens) or `SOURCE │ FIND`.
+  The first is the view, `RENDER` or `SOURCE`. The second is the mode: `READ` or `EDIT`, or the which-key panel open,
+  `FIND`, `SELECT` or `CONTENT`. A selection is no mode of its own. In ASCII the divider is `|`. A third segment appears
+  only when it has something to say: the keys waiting for the next (`space w`), a which-key panel's count as you type
+  it (`3`), several cursors (`3 cursors`), `RESIZE`, `JUMP` (while jump labels show), or the focused panel (`FILES`,
+  `GIT`, `INFO`, `OUTLINE`, `FOOTNOTES`, `PROBLEMS`).
+  Short of room, the view becomes `R` or `S`, then the mode `R`, `E` or the panel's first letter, before the file name
+  shortens.
   Without a window, the chip says `READ`.
 - **The file's path**, between `‹` and `›`. These two go back and forward in the window's history, as a browser's
   arrows do. Each is bright when there's somewhere to go. Hovering over one says where. Clicking the path lists the
@@ -569,7 +571,7 @@ The same pause is how long a key waits before it runs, when it is both a command
 
 Some things show in a floating window over the note, framed, near the top of the content:
 
-- what's under the cursor (`ctrl+k h`, `shift+k`): a link's destination in a note, or a language server's description in
+- what's under the cursor (`ctrl+k h`): a link's destination in a note, or a language server's description in
   code
 - the problems at the cursor, in full (`ctrl+k e d`), where `y` copies them and `s` adds them to the scratch
 - who last changed the cursor's line (Who changed this line, in the git panel's This file or the palette)
@@ -577,8 +579,8 @@ Some things show in a floating window over the note, framed, near the top of the
 - a file as it was in an older commit (This file's history), or as it is on another branch when a link leads there
 - the properties editor (`ctrl+k p`) and a commit's message, which you type into
 
-There is one at a time. In one you only read, you can move, select and copy as in a note. `esc` or `q` closes it, and
-so does a click outside it.
+There is one at a time. In one you only read, you can move, select and copy as in a note. `esc` closes it, and so
+does a click outside it.
 
 ## The mouse
 

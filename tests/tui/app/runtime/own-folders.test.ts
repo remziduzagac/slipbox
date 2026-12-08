@@ -259,7 +259,7 @@ describe("slipbox's own folders read off the screen's thread (SD-T9)", () => {
     // Worked out before it's held: `rootAt` reads through the seam too.
     const held = cacheDir(rootAt(far));
     const hold = holding((p) => p.startsWith(held));
-    await h.keys("shift+g", "o");
+    await h.keys("ctrl+end", "o");
     for (const k of "[x](") await h.keys(k);
     expect(h.app.completion?.links).toBe("markdown");
     expect(offered().length).toBeGreaterThan(0);
@@ -309,7 +309,7 @@ describe("slipbox's own folders read off the screen's thread (SD-T9)", () => {
       if (abs === farNote) built++;
       return shownPath(abs);
     };
-    await h.keys("shift+g", "o");
+    await h.keys("ctrl+end", "o");
     for (const k of "[x](") await h.keys(k);
     await untilHeld(hold, "the other vaults' notes");
     expect(asked).toEqual([true]);

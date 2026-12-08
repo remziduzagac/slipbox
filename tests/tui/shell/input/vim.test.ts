@@ -6,29 +6,13 @@ import { makeSandbox, makeVault, harness, rowStarting } from "../../../tui-harne
 // The model harness applies the file-local timeout and sandbox policy.
 makeSandbox();
 
-describe("READ in SOURCE view: vim's moves, find and replace (KEY-D17)", () => {
-  const setup = async (text: string) => {
-    const root = makeVault();
-    writeFileSync(join(root, "v.md"), text);
-    const h = await harness({ root, open: "v.md", width: 100, height: 30 });
-    await h.keys("ctrl+k", "k");
-    const v = h.app.view!;
-    const keys = async (...ks: string[]) => {
-      for (const k of ks) {
-        if (k.length > 1 && !k.includes("+") && !["escape", "enter", "backspace", "space"].includes(k)) {
-          for (const ch of k) await h.keys(ch === " " ? "space" : /[A-Z]/.test(ch) ? `shift+${ch.toLowerCase()}` : ch);
-        } else await h.keys(k);
-      }
-    };
-    const at = (row: number, col: number) => h.app.moveCursor(v, { row, col });
-    return { h, v, keys, at, text: () => v.buf.source };
-  };
+describe("READ in SOURCE view: find and replace (KEY-D17)", () => {
   test("find's toggles: plain text by default, alt+r regex, alt+w whole words; clickable, shown", async () => {
     const root = makeVault();
     writeFileSync(join(root, "f.md"), "a.b axb a.b foo_a.b\n");
     const h = await harness({ root, open: "f.md", width: 100, height: 30 });
     const v = h.app.view!;
-    await h.keys("/", "a", ".", "b");
+    await h.keys("ctrl+f", "f", "a", ".", "b");
     expect(v.find!.matches.length).toBe(3); // a literal dot: not axb
     await h.keys("alt+r");
     expect(v.findOpts!.regex).toBe(true);
@@ -47,7 +31,7 @@ describe("READ in SOURCE view: vim's moves, find and replace (KEY-D17)", () => {
     expect(v.find!.matches.length).toBe(2); // plain, whole words: the two standalone a.b
     await h.keys("enter");
     // A broken regex says so, in the row.
-    await h.keys("/", "alt+r", "(");
+    await h.keys("ctrl+f", "f", "alt+r", "(");
     expect(h.frame()).toContain("not a regex");
     await h.keys("escape");
   });
@@ -77,7 +61,7 @@ describe("READ in SOURCE view: vim's moves, find and replace (KEY-D17)", () => {
     await h.keys("escape"); // closes the rows, keeps the edits and the search
     expect(h.app.overlay).toBeNull();
     expect(v.find?.query).toBe("cat");
-    await h.keys("escape", "u");
+    await h.keys("escape", "ctrl+z");
     expect(v.buf.source).toBe("# R\n\ncow dog cat\n\n**cat** here\n"); // all of them in one step
     // ctrl+r opens the same rows (ctrl+h in them goes to the replace row); the buttons do what the keys do; regex
     // replacements take groups.
@@ -105,15 +89,15 @@ describe("READ in SOURCE view: vim's moves, find and replace (KEY-D17)", () => {
     await ex("s/cat/dog/"); // the cursor's line, its first match
     expect(v.buf.source).toBe("one dog cat\n\ntwo cat\n\nthree cat cat\n");
     expect([v.source, v.insert ?? false]).toEqual([true, false]); // on the markdown, in READ
-    await h.keys("u");
+    await h.keys("ctrl+z");
     await ex("%s/(c)at/\\1ow/"); // the first on each line; \1 a group
     expect(v.buf.source).toBe("one cow cat\n\ntwo cow\n\nthree cow cat\n");
     expect(h.frame()).toContain("3 substitutions on 3 lines");
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect(v.buf.source).toBe(note);
     await ex("%s/CAT/x/gi");
     expect(v.buf.source).toBe("one x x\n\ntwo x\n\nthree x x\n");
-    await h.keys("u");
+    await h.keys("ctrl+z");
     // c: the find and replace rows ask at each match.
     await ex("%s/cat/X/gc");
     expect(h.frame()).toContain("replace? y n a q");
@@ -122,55 +106,29 @@ describe("READ in SOURCE view: vim's moves, find and replace (KEY-D17)", () => {
     await h.keys("a");
     expect(h.app.overlay).toBeNull();
     expect(v.buf.source).toBe("one X cat\n\ntwo X\n\nthree X X\n");
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect(v.buf.source).toBe(note); // the whole confirm, one step
     await ex("%s/cat/X/c");
     await h.keys("y", "q");
     expect(v.buf.source).toBe("one X cat\n\ntwo cat\n\nthree cat cat\n");
-    await h.keys("u");
+    await h.keys("ctrl+z");
     // '<,'>: typed for you when : is pressed on a selection; only those lines.
     h.app.moveCursor(v, { row: rowStarting(h, "two"), col: 0 });
-    await h.keys("shift+v", "j", "j", ":");
+    await h.keys("ctrl+l", "l", "down", "down", "escape", ":");
     expect(h.app.overlay?.kind === "list" && h.app.overlay.input).toBe("'<,'>");
     await h.keys(...[..."s/cat/Z/g"], "enter");
     expect(v.buf.source).toBe("one cat cat\n\ntwo Z\n\nthree Z Z\n");
     await ex("s/nothing/x/");
     expect(h.frame()).toContain("not found: nothing");
   });
-  test("keys are handled in order, one at a time: a fast j then i doesn't interleave", async () => {
+  test("keys are handled in order, one at a time: a fast down then i doesn't interleave", async () => {
     const root = makeVault();
     writeFileSync(join(root, "v.md"), "# Vim\n\nthe quick brown fox\njumps over the lazy dog\n");
     const h = await harness({ root, open: "v.md", width: 100, height: 30 });
-    await h.keys("ctrl+k", "k", "j", "j", "w");
-    // Both at once, not awaiting the first: as a terminal delivers "ji" typed fast.
-    await Promise.all([h.app.input.handleKey("j"), h.app.input.handleKey("i")]);
+    await h.keys("ctrl+k", "k", "down", "down", "alt+right");
+    // Both at once, not awaiting the first: as a terminal delivers them typed fast.
+    await Promise.all([h.app.input.handleKey("down"), h.app.input.handleKey("i")]);
     await h.keys("shift+z");
     expect(h.app.view!.buf.source).toBe("# Vim\n\nthe quick brown fox\njumpZs over the lazy dog\n");
-  });
-  test("f F t T and ; , — as motions, with counts, in both views", async () => {
-    const { keys, at, text, v, h } = await setup("call(a, b, c) done\n");
-    at(0, 0);
-    await keys("f", "(");
-    expect(v.cur.col).toBe(4);
-    await keys("2", "f", ",");
-    expect(v.cur.col).toBe(9); // the second comma
-    await keys(",");
-    expect(v.cur.col).toBe(6); // back to the first
-    await keys("t", ")");
-    expect(v.cur.col).toBe(11);
-    await keys(";"); // t again moves on past the one right next to it: nothing more, stays
-    expect(v.cur.col).toBe(11);
-    await keys("shift+f", "a");
-    expect(v.cur.col).toBe(5);
-    expect(text()).toBe("call(a, b, c) done\n"); // READ types nothing
-    // In the render too.
-    await keys("ctrl+k", "k", "0", "f", "d");
-    expect(h.app.view!.source).toBe(false);
-    expect(
-      h.app
-        .currentLayout(v)
-        .lines[h.app.view!.cur.row]!.spans.map((x) => x.text)
-        .join("")[h.app.view!.cur.col],
-    ).toBe("d");
   });
 });

@@ -403,10 +403,8 @@ export class NoteBuffer {
   /** Vim's change list (`g;` `g,`): where the text was changed, oldest first, as offsets kept in
    *  step with later edits; a change on the line of the one before replaces it. */
   changes: number[] = [];
-  /** Where `g;` / `g,` are in `changes` (its length: past the newest). */
+  /** Where stepping through the changes (`ctrl+f v c`) is in `changes` (its length: past the newest). */
   changeAt = 0;
-  /** Where the last insert session ended (`gi`). */
-  lastInsert: number | null = null;
   /** The last reload's change, and the versions before and after it: a view's cursor is moved through it (KEY-T5). */
   reloaded: { from: number; to: number; stretch: Stretch } | null = null;
   /** The last selection's first and last lines (`'<` `'>`), as the offsets of their starts kept in
@@ -435,7 +433,6 @@ export class NoteBuffer {
     const d = text.length - removed.length;
     const shift = (o: number) => (o > at ? Math.max(at, o + d) : o);
     this.changes = this.changes.map(shift);
-    if (this.lastInsert !== null) this.lastInsert = shift(this.lastInsert);
     this.moveMarks(at, length, text);
     this.cancelParse();
     this.parseFailed = false;

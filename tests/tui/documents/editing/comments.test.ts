@@ -31,20 +31,20 @@ describe("comments toggled in the editor (25.2)", () => {
     await h.keys("home", "shift+down", "shift+down", "shift+end", "ctrl+/");
     expect(text(h)).toBe("// const a = 1;\n// const b = 2;\n// if (a) {\n  b();\n}\n");
     expect(h.app.view!.sel).not.toBeNull();
-    await h.keys("escape", "escape", "u");
+    await h.keys("escape", "escape", "ctrl+z");
     expect(text(h)).toBe(plain);
   });
   test("a selection's lines while typing; ctrl+/ on the line, the cursor on its character", async () => {
     const h = await open({ "app.py": "def f():\n    x = 1\n    return x\n\ny = 2\nz = 3\n" }, "app.py", 2);
-    await h.keys("shift+i", "shift+down", "shift+end", "ctrl+/", "escape", "escape");
+    await h.keys("home", "i", "shift+down", "shift+end", "ctrl+/", "escape", "escape");
     expect(text(h)).toBe("def f():\n    # x = 1\n    # return x\n\ny = 2\nz = 3\n");
     await h.app.run("cursor.goto_line 2");
-    await h.keys("shift+i", "ctrl+/", "escape");
+    await h.keys("home", "i", "ctrl+/", "escape");
     expect(text(h)).toBe("def f():\n    x = 1\n    # return x\n\ny = 2\nz = 3\n");
     // Typing on line 2 after "x": the comment goes in before it, the cursor stays after the x.
-    await h.keys("shift+i", "right", "ctrl+/", "!", "escape");
+    await h.keys("home", "i", "right", "ctrl+/", "!", "escape");
     expect(text(h)).toBe("def f():\n    # x! = 1\n    # return x\n\ny = 2\nz = 3\n");
-    await h.keys("shift+i", "ctrl+_", "escape");
+    await h.keys("home", "i", "ctrl+_", "escape");
     expect(text(h)).toBe("def f():\n    x! = 1\n    # return x\n\ny = 2\nz = 3\n");
   });
   test("a component's parts each in their own: its script's lines //, its template's <!-- -->", async () => {

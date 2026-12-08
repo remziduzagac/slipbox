@@ -98,6 +98,9 @@ export async function harness(opts: Opts = {}): Promise<Harness> {
   // the lens's tests, the default's own among them, turn it back on.
   config.editor.edit_in = "source";
   config.walk.exclude = ["drafts/"];
+  // A PC's keyboard on every system, as on Linux: "auto" is a Mac's on macOS, where `alt+right` stops at a word's end
+  // (PNL-D15) and `ctrl+a` is the line's start. The keyboards' own tests set theirs.
+  config.input.keyboard = "pc";
   opts.config?.(config);
   const loc = opts.loc ?? locateVault({ root });
   const graph = openGraph(loc, config, false);

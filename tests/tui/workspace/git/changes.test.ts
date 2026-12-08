@@ -134,10 +134,10 @@ describe("git in the TUI: marks, what changed, a note's diff, worktrees, conflic
     expect(h.app.floating).toBeNull();
     expect((h.app.overlay as ListOverlay).title).toStartWith("Changed against main");
     // `q` goes back too.
-    await h.keys("enter", "q");
+    await h.keys("enter", "ctrl+w", "q");
     expect((h.app.overlay as ListOverlay).title).toStartWith("Changed against main");
     await h.keys("enter");
-    await h.keys("j", "j", "j", "j", "j"); // on + TWO
+    await h.keys("down", "down", "down", "down", "down"); // on + TWO
     await h.keys("enter");
     expect(h.app.floating).toBeNull();
     expect(h.app.overlay).toBeNull();
@@ -256,12 +256,12 @@ describe("git in the TUI: marks, what changed, a note's diff, worktrees, conflic
     const root = repo();
     if (!root) return;
     const h = await harness({ root, open: "a.md" });
-    await h.keys("ctrl+k", "k", "shift+g", "o", ...[..."four"], "escape");
+    await h.keys("ctrl+k", "k", "ctrl+end", "o", ...[..."four"], "escape");
     await h.app.run("git.diff");
     const labels = h.app.floating!.view.buf.source.split("\n");
     expect(labels).toContain("+ four");
     expect(labels).toContain("+ TWO");
-    await h.keys("escape", "u");
+    await h.keys("escape", "ctrl+z");
     expect(h.app.floating).toBeNull();
     git(root, "checkout", "-q", "--", "a.md");
     await h.app.run("file.open notes/../c.md");

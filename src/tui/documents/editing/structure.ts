@@ -327,7 +327,7 @@ export class Structure {
     view.visual = "char";
     this.app.views.select(view, { ...view.cur }, false);
     E.placeAt(this.app, view, Math.max(s.from, E.prevBoundary(view.buf.source, s.to)));
-    this.app.moveCursor(view, view.cur);
+    this.app.moveCursor(view, view.cur, { extend: true });
   }
 
   /** The cursor's place in the text: its character in an editable window or on a row of code; else its line's start. */

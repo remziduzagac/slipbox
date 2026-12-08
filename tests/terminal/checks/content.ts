@@ -37,8 +37,7 @@ export const CONTENT_CHECKS: Check[] = [
       // A word selected in RENDER, then SOURCE view: still selected, so SELECT's c copies it.
       await findText(s, "readable after");
       await s.keys("ctrl+l", "i", "w", "escape", "ctrl+k", "k");
-      await s.status(/^ SOURCE [│|] VISUAL /);
-      await s.see("1 word selected");
+      await s.status(/^ SOURCE [│|] READ .* 1 word selected /);
       await s.keys("ctrl+l", "c");
       await s.until(() => s.clipboard() === "readable", 3000, "the word kept selected in SOURCE view, copied");
       // ctrl+k twice: back to RENDER.

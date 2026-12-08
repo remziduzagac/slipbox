@@ -55,7 +55,7 @@ test("a pending export leaves keys available and rechecks its target before publ
     expect([...h.app.background.tasks.values()].map((task) => task.label)).toEqual([
       `Export to ${h.app.graph.shownPath(target)}`,
     ]);
-    await h.keys("j");
+    await h.keys("down");
     expect(existsSync(target)).toBe(false);
     writeFileSync(target, "created while export was preparing");
     const dir = await PreparedExport.directory();

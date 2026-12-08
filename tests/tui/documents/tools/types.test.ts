@@ -54,18 +54,18 @@ describe("document types (22.2, 22.3)", () => {
 
   test("] t / [ t: the next and previous of this note's type, in its order; said at the ends, and off a type", async () => {
     const { h } = await setup();
-    await h.keys("]", "t");
+    await h.keys("ctrl+f", "g", "t", "escape");
     expect(h.app.view!.buf.rel).toBe("docs/adr/0002-use-json.md");
     expect(h.app.messages.at(-1)?.text).toBe("adr 2 of 3 — Superseded by [0003](0003-node-sqlite.md)");
-    await h.keys("]", "t");
+    await h.keys("ctrl+f", "g", "t", "escape");
     expect(h.app.view!.buf.rel).toBe("docs/adr/0003-node-sqlite.md");
-    await h.keys("]", "t");
+    await h.keys("ctrl+f", "g", "t", "escape");
     expect(h.app.view!.buf.rel).toBe("docs/adr/0003-node-sqlite.md");
     expect(h.app.messages.at(-1)?.text).toBe("the last adr (3)");
-    await h.keys("[", "t");
+    await h.keys("ctrl+f", "g", "shift+t", "escape");
     expect(h.app.view!.buf.rel).toBe("docs/adr/0002-use-json.md");
     h.app.open("index.md");
-    await h.keys("]", "t");
+    await h.keys("ctrl+f", "g", "t", "escape");
     expect(h.app.view!.buf.rel).toBe("index.md");
     expect(h.app.messages.at(-1)?.text).toBe("index.md is of no document type: ctrl+f d lists them");
   });

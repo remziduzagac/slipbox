@@ -25,6 +25,30 @@ export const COMMAND_SPECS: CommandSpec[] = [
   ...FILE_SPECS,
 ];
 
+/**
+ * Commands that went with READ's vim keys (PNL-T6), each with where its work is now: a binding or an alias naming one is
+ * reported with it, not as an unknown command.
+ */
+export const GONE_COMMANDS: ReadonlyMap<string, string> = new Map([
+  ["visual.char", "ctrl+l selects (SELECT), and shift with a move"],
+  ["visual.line", "ctrl+l l selects the row"],
+  ["visual.exit", "esc drops the selection"],
+  ["visual.yank", "ctrl+c copies the selection"],
+  ["copy.smart", "ctrl+c copies the selection, or the row"],
+  ["cursor.find_char", "ctrl+f j jumps to a place on the screen; ctrl+f f finds"],
+  ["cursor.find_repeat", "ctrl+f n finds the next match, as f3 does"],
+  ["edit.insert_line_start", "home, then i"],
+  ["edit.append_line_end", "end, then a"],
+  ["edit.insert_last", "ctrl+f v c steps back to the last change; then a"],
+]);
+
+/** What a config says of a binding or an alias naming no command (`spec`, as written): where its work is, for one
+ *  gone with READ's vim keys; else that it's unknown. */
+export function unknownCommand(id: string, spec = id): string {
+  const now = GONE_COMMANDS.get(id);
+  return now ? `"${id}", which went with READ's vim keys: ${now}` : `unknown command "${spec}"`;
+}
+
 /** A command's former id → its id now (D274): `note.rename` → `file.rename`. */
 export const FORMER_IDS: ReadonlyMap<string, string> = new Map(
   COMMAND_SPECS.flatMap((c) => (c.formerly ?? []).map((old): [string, string] => [old, c.id])),

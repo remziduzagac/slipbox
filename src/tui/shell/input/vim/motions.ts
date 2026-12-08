@@ -1,10 +1,7 @@
-// Text-object ranges, for visual mode in READ (KEY-D5); the moves a count doesn't repeat.
+// Text-object ranges, for SELECT's `i` and `o` (PNL-D9), by the text.
 import type { View } from "../../../app/runtime/app.ts";
 import * as E from "../../../documents/editing/editing.ts";
 import type { Range } from "./state.ts";
-
-/** Moves a count doesn't repeat (KEY-D5): the matching bracket, one jump whatever the number (`3 %`). */
-export const ONCE = new Set(["cursor.match_bracket"]);
 
 /** Whole source lines `first`..`last` (1-based), with their line break. */
 export function linesRange(view: View, first: number, last: number): Range {

@@ -504,8 +504,8 @@ An undo is refused when a file it wrote has changed since. Put the file back as 
 
 In a git repository, a rename is undone only on the branch it was made on.
 
-A delete is undone from the trash (above), and a copy by deleting the copy. `u` in a note undoes changes to its text,
-never to files.
+A delete is undone from the trash (above), and a copy by deleting the copy. `ctrl+z` in a note undoes changes to its
+text, never to files.
 
 ## A folder of its own
 

@@ -12,7 +12,7 @@ describe("what keymap.md and tui.md promise (review: docs against the tests)", (
     expect([t.views.length, t.orientation]).toEqual([2, "side"]);
     await h.keys("ctrl+w", "o");
     const from = h.app.view!.buf.rel;
-    await h.keys("]", "l", "g", "x"); // the first link, followed
+    await h.keys("ctrl+f", "g", "k", "escape", "enter"); // the first link, followed
     const to = h.app.view!.buf.rel;
     expect(to).not.toBe(from);
     await h.find("b");

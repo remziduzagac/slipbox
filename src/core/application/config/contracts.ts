@@ -277,11 +277,10 @@ export interface Config {
   };
   /**
    * key sequence → command spec, e.g. `"leader n t" = "task.toggle"`; `""` unbinds a default.
-   * Sub-tables `visual`, `explorer`, `git`, `outline`, `footnotes`, `info` and `resize` hold the keymaps of those
-   * contexts; `find`, `select` and `content` remap the which-key panels' entries by their paths (PNL-D23).
+   * Sub-tables `explorer`, `git`, `outline`, `footnotes`, `info` and `resize` hold the keymaps of those contexts;
+   * `find`, `select` and `content` remap the which-key panels' entries by their paths (PNL-D23).
    */
   keys: Record<string, string> & {
-    visual?: Record<string, string>;
     explorer?: Record<string, string>;
     /** The git panel's own keys (GIT-D12): staging, discarding, committing, the remote's, the branches'. */
     git?: Record<string, string>;

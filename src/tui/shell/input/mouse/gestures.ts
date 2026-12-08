@@ -4,7 +4,6 @@ import { cells, clampPos, type Pos, wordAt } from "../../../documents/editing/cu
 import type { Geometry } from "../../screen/draw.ts";
 import { prettyKey } from "../keys.ts";
 import type { App, View } from "../../../app/runtime/app.ts";
-import { editable } from "../../../documents/editing/editable.ts";
 import { taskMarkAt } from "../../../documents/views/views.ts";
 import { linkAt } from "../../../documents/navigation/linking.ts";
 import type { Layout } from "../../../../core/rendering/layout/ir.ts";
@@ -212,9 +211,7 @@ export class MouseGestures {
           `copied ${text.length} characters · ${prettyKey(`${this.app.leader} s a`, this.app.leader)} adds it to the scratch`,
         );
       }
-      // In SOURCE · READ a drag is a visual selection (as vim's mouse makes one): y and the keys that grow it act on
-      // it, and esc leaves it.
-      if (editable(d.view) && !d.view.visual) d.view.visual = d.view.sel.line ? "line" : "char";
+      // It stays selected: ctrl+c copies it again, SELECT (ctrl+l) carries it on, and esc or a move drops it.
       return;
     }
     d.view.sel = null;

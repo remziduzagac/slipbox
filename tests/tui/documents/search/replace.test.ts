@@ -32,7 +32,7 @@ describe("review cycle 1 (TUI)", () => {
   });
   test("replace all keeps to the selection as it shrinks or grows", async () => {
     const { h, v } = await source("cat cat\ncat cat\ncat\n");
-    await h.keys("shift+v", "j");
+    await h.keys("ctrl+l", "l", "down"); // SELECT's whole rows, carried into FIND (PNL-D5)
     await h.find("r");
     await h.keys(...[..."cat"], "tab", "c", "alt+a");
     expect(v.buf.source).toBe("c c\nc c\ncat\n");
@@ -90,7 +90,7 @@ describe("review cycle 4 (TUI)", () => {
     const v = h.app.view!;
     await h.keys("ctrl+k", "k", ":", ...[..."s/, /\\r/"].map((c) => (c === " " ? "space" : c)), "enter");
     expect(v.buf.source.replace(/\r\n/g, "")).not.toContain("\n");
-    await h.keys("G", ":", ...[..."s/a*/X/gc"], "enter", "y");
+    await h.keys("ctrl+end", ":", ...[..."s/a*/X/gc"], "enter", "y");
     expect(h.app.overlay).toBeNull(); // one match asked about, as /g replaces one
     expect(v.buf.source).toBe("a\r\nb\r\nX\r\n");
   });
@@ -123,7 +123,7 @@ describe(":s in the view it's run from (KEY-D28)", () => {
     await h.keys(":", ..."%s/pear/plum/", "enter");
     expect([...mode(), v.buf.source]).toEqual(["rendered", false, "# K\n\n- plum\n- apple\n"]);
     expect(h.frame()).toContain("• plum"); // rendered
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect([...mode(), v.buf.source]).toEqual(["rendered", false, "# K\n\n- pear\n- apple\n"]);
     // With c, the editing view (edit_in's, the lens here): the rendered one can't show the match it asks about.
     await h.keys(":", ..."%s/pear/plum/c", "enter");

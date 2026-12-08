@@ -48,7 +48,7 @@ describe("vaults in the TUI (17.x)", () => {
     writeFileSync(join(notes, "zq b.md"), "# Spaced\n");
     const h = await harness({ root: notes, open: "sub/here.md" });
     await h.app.run("view.source");
-    await h.keys("shift+g", "o");
+    await h.keys("ctrl+end", "o");
     for (const k of "[x](") await h.keys(k);
     const shown = (h: Harness) => h.app.completion?.shown.map((i) => i.label) ?? [];
     expect(h.app.completion?.links).toBe("markdown");
@@ -92,7 +92,7 @@ describe("vaults in the TUI (17.x)", () => {
       const index = join(cacheDir(readRoots().find((v) => v.path === app)!), "index.json");
       const h = await harness({ root: notes, open: "index.md" });
       await h.app.run("view.source");
-      await h.keys("shift+g", "o");
+      await h.keys("ctrl+end", "o");
       const read = fs.readFileSync;
       let reads = 0;
       let named = 0;
@@ -171,7 +171,7 @@ describe("vaults in the TUI (17.x)", () => {
     // what ranking the whole list would.
     const h = await harness({ root: notes, open: "index.md" });
     await h.app.run("view.source");
-    await h.keys("shift+g", "o");
+    await h.keys("ctrl+end", "o");
     await h.keys("[", "[");
     for (const k of "to") {
       await h.keys(k);
@@ -250,7 +250,7 @@ describe("vaults in the TUI (17.x)", () => {
     writeFileSync(join(root, "target.md"), "# Target\n");
     const h = await harness({ root, open: "index.md" });
     await h.app.run("view.source");
-    await h.keys("shift+g", "o");
+    await h.keys("ctrl+end", "o");
     for (const k of "[[t") await h.keys(k);
     const details = () => h.app.completion?.shown.map((i) => i.detail) ?? [];
     // More match than are shown, and target.md, the longest, isn't among those shown.
@@ -267,7 +267,7 @@ describe("vaults in the TUI (17.x)", () => {
     await h.app.run("view.source");
     // Pasted while a link's list shows, on into another target or past the target's end: closed, and tab is the
     // editor's.
-    await h.keys("shift+g", "o");
+    await h.keys("ctrl+end", "o");
     for (const k of "[[to") await h.keys(k);
     expect(h.app.completion?.shown.length).toBeGreaterThan(0);
     await h.app.input.paste("]] [[qqq");
@@ -321,7 +321,7 @@ describe("vaults in the TUI (17.x)", () => {
     const h = await harness({ root: notes, open: "a.md" });
     await h.app.run("view.source");
     const complete = async (typed: string) => {
-      await h.keys("shift+g", "o");
+      await h.keys("ctrl+end", "o");
       for (const k of `[x](one/tw${n}/${typed}`) await h.keys(k);
       expect(h.app.completion?.shown[0]?.detail).toEndWith(join(twin1, "t1.md"));
       await h.keys("tab");
@@ -371,7 +371,7 @@ describe("vaults in the TUI (17.x)", () => {
     writeFileSync(join(priv, "p.md"), "# p\n");
     initVault(priv, `pv${n}`, { private: true });
     openGraph(locate({ root: priv }), DEFAULT_CONFIG, true);
-    await h.keys("shift+g", "o");
+    await h.keys("ctrl+end", "o");
     for (const k of `[p](pv${n}/p.m`) await h.keys(k);
     expect(h.app.completion?.shown[0]?.detail).toEndWith(join(priv, "p.md"));
     await h.keys("tab");
@@ -391,7 +391,7 @@ describe("vaults in the TUI (17.x)", () => {
     writeFileSync(join(root, "sub", "here.md"), "# Here\n");
     const h = await harness({ root, open: "sub/here.md" });
     await h.app.run("view.source");
-    await h.keys("shift+g", "o");
+    await h.keys("ctrl+end", "o");
     const shown = () => h.app.completion?.shown.map((i) => [i.label, i.detail]) ?? [];
     for (const k of "[[") await h.keys(k);
     expect(h.app.completion?.links).toBe("wiki");

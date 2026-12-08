@@ -196,7 +196,7 @@ export const WINDOW_SPECS: CommandSpec[] = [
     id: "shell.filter",
     title: "Filter lines through a command",
     cli: I,
-    desc: ":'<,'>!sort, :%!cmd, :.!cmd, :3,7!cmd — the lines replaced by what it prints, one undo step; ! in visual mode",
+    desc: ":'<,'>!sort, :%!cmd, :.!cmd, :3,7!cmd — the lines replaced by what it prints, one undo step; ctrl+l t ! on the selection",
   },
   {
     id: "shell.stop",

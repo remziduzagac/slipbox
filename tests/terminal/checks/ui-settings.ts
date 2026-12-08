@@ -36,7 +36,7 @@ export const UI_SETTINGS: Check[] = [
       // O27's summary: a paragraph of two source lines with a web link, at the bottom (the messages are at the top).
       const at = lineOf(s, HANDBOOK, "[the campaign page](https://example.org/dark-sky/marrowby)");
       await goto(s, at);
-      await s.keys("z", "b");
+      await s.keys("ctrl+f", "space", "z", "z", "z", "escape"); // the scroll's cycle: middle, top, then bottom
       const FIRST = "The summary follows";
       const LAST = "published months.";
       await s.see(FIRST);
@@ -197,19 +197,25 @@ export const UI_SETTINGS: Check[] = [
   },
   {
     area: "navigating",
-    name: "settings: spelling on marks the misspelt — ] s goes to one; off, nothing to go to",
+    name: "settings: spelling on marks the misspelt — ctrl+f g s goes to one; off, nothing to go to",
     covers: { cases: ["ui"], commands: ["ui.spell", "spell.next"] },
     options: { home: true, startAt: "home/notes/reading/okuma-notlari.md", size: { cols: 120, rows: 30 } },
     run: async (s) => {
       // The note's deliberate typo: "kitpa" (kitap), at column 14 — not its code span's.
       const typo = { line: lineOf(s, "~/notes/reading/okuma-notlari.md", "Bu hafta iki kitpa"), col: 14 };
-      await s.keys("]", "s");
-      s.expect(pos(s).line === 1, `off: ] s goes nowhere, not to L${pos(s).line}`);
+      await s.keys("ctrl+f", "g", "s", "escape");
+      s.expect(pos(s).line === 1, `off: ctrl+f g s goes nowhere, not to L${pos(s).line}`);
       await s.keys("ctrl+k", "s", "o", "escape");
       await s.message("Spelling: on");
-      // The dictionaries load in the background: ] s from the top, until it lands.
+      // The dictionaries load in the background: ctrl+f g s from the top, until it lands.
       const there = () => pos(s).line === typo.line && pos(s).col === typo.col;
-      await s.retry(() => s.keys("g", "g", "]", "s"), there, "] s on the misspelt word", 1000, 20000);
+      await s.retry(
+        () => s.keys("ctrl+home", "ctrl+f", "g", "s", "escape"),
+        there,
+        "ctrl+f g s on the misspelt word",
+        1000,
+        20000,
+      );
       await s.keys("ctrl+k", "s", "o", "escape");
       await s.message("Spelling: off");
     },

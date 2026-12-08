@@ -8,6 +8,7 @@ import { tildePath } from "../../../../src/core/foundation/platform/paths.ts";
 import { probe, setLinkAnswer } from "../../../../src/core/workspace/vaults/symlinks.ts";
 import type { ListOverlay } from "../../../../src/tui/app/runtime/app.ts";
 import { peekOf } from "../../../../src/tui/documents/navigation/peek.ts";
+import { toLink } from "../../../support/tui/peek-reading.ts";
 import { answerSwitch, makeSandbox, harness, onlyRootsUnder, type Harness } from "../../../tui-harness.ts";
 
 // The model harness applies the file-local timeout and sandbox policy.
@@ -42,7 +43,7 @@ describe("out of the vault open, the links of the place a file is in: the peek, 
   test("a peek into another vault through its link not followed doesn't read it, and says so; t keeps nothing; o goes there, where it asks", async () => {
     const { notes, cloned } = places();
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     expect(peeked(h)?.abs).toBe(join(cloned, "readme.md"));
     expect(peeked(h)!.source).toContain(`isn't followed in ${tildePath(cloned)}`);
     expect(h.frame()).not.toContain("not for a peek");
@@ -60,9 +61,10 @@ describe("out of the vault open, the links of the place a file is in: the peek, 
   test("inside a peek, a link its vault hasn't followed moves it without reading; b and forward read only what may be", async () => {
     const { notes, cloned } = places();
     const h = await harness({ root: notes, open: "via.md" });
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     expect(peeked(h)?.abs).toBe(join(cloned, "hub.md"));
-    await h.keys("]", "l", "enter");
+    await toLink(h); // inside the peek
+    await h.keys("enter");
     expect(peeked(h)?.abs).toBe(join(cloned, "docs.md"));
     expect(held(h)).toBe(false);
     await h.keys("b");
@@ -85,13 +87,13 @@ describe("out of the vault open, the links of the place a file is in: the peek, 
     symlinkSync(cloned, join(notes, "ext"));
     writeFileSync(join(notes, "own.md"), "# Own\n\n[c](ext/hub.md)\n");
     const h = await harness({ root: notes, open: "far.md" });
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     expect(peeked(h)?.abs).toBe(join(loose, "leaf.md"));
     expect(peeked(h)!.source).toContain("isn't followed in Elsewhere");
     expect(held(h)).toBe(false);
     h.app.overlays.closeFloating();
     await h.app.run("file.open own.md");
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     expect(h.app.floating).toBeNull();
     expect((h.app.overlay as ListOverlay).title).toBe(
       `${tildePath(join(notes, "ext"))} → ${tildePath(cloned)} leads out of ${tildePath(notes)}: follow it?`,
@@ -110,7 +112,7 @@ describe("out of the vault open, the links of the place a file is in: the peek, 
     writeFileSync(join(notes, "to.md"), "# To\n\n[t](../other/target.md)\n");
     await onlyRootsUnder(top, async () => {
       const h = await harness({ root: notes, open: "to.md" });
-      await h.keys("]", "l", "enter");
+      await h.keys("ctrl+f", "g", "k", "escape", "enter");
       expect(peeked(h)?.abs).toBe(join(other, "target.md"));
       await peekOf(h.app)!.reading;
       expect(h.frame()).not.toContain("](<");

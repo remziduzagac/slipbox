@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Config } from "../../../../src/core/application/config/config.ts";
-import { makeSandbox, makeVault, harness, rowText, type Harness } from "../../../tui-harness.ts";
+import { makeSandbox, makeVault, harness, rowText } from "../../../tui-harness.ts";
 
 // The model harness applies the file-local timeout and sandbox policy.
 makeSandbox();
@@ -22,12 +22,12 @@ describe("review cycle 3 (TUI)", () => {
       ex: (cmd: string) => h.keys(":", ...[...cmd].map((c) => (c === " " ? "space" : c)), "enter"),
     };
   };
-  test("counts: 3gg and 5G go to that line", async () => {
+  test("a line by its number, vim's 5G and 3gg: ctrl+f 5 l, ctrl+f 3 l (PNL-T6)", async () => {
     const { h, at } = await src("l1\nl2\nl3\nl4\nl5\nl6\n");
     at(0, 0);
-    await h.keys("5", "G");
+    await h.keys("ctrl+f", "5", "l", "escape");
     expect(rowText(h).trim().endsWith("l5")).toBe(true);
-    await h.keys("3", "g", "g");
+    await h.keys("ctrl+f", "3", "l", "escape");
     expect(rowText(h).trim().endsWith("l3")).toBe(true);
   });
 });
@@ -41,7 +41,7 @@ describe("review cycle 5 (vim edges)", () => {
     await h.keys("ctrl+k", "k", ":", ..."2,3s/b/X/", "enter");
     expect(v.buf.source).toBe("a\nb\nc\n");
     expect(h.app.messages.some((m) => m.text.includes("'<,'>"))).toBe(true);
-    await h.keys("shift+a", "Y", "Z", "ctrl+u", "escape");
+    await h.keys("end", "a", "Y", "Z", "ctrl+u", "escape");
     expect(v.buf.source).toBe("a\nb\nc\n");
   });
 });
@@ -65,29 +65,12 @@ describe("review (tui): vim and editing edges", () => {
   };
   test("toggle case over a letter whose other case is longer (ß, İ) toggles the rest and keeps it", async () => {
     const a = await setup("aßb\n");
-    await a.keys("v", "l", "l");
+    await a.h.keys("ctrl+l", "right", "right", "escape");
     await a.h.app.run("edit.toggle_case");
     expect(a.text()).toBe("AßB\n");
     const b = await setup("İstanbul\n");
-    await b.keys("v", "$");
+    await b.h.keys("ctrl+l", "end", "escape");
     await b.h.app.run("edit.toggle_case");
     expect(b.text()).toBe("İSTANBUL\n");
-  });
-});
-
-describe("lists and commands no test had run (the TUI model)", () => {
-  const last = (h: Harness) => h.app.messages.at(-1)!.text;
-
-  test("vim: ; before any f or t says so, nothing changed", async () => {
-    const root = makeVault();
-    writeFileSync(join(root, "v.md"), 'no quotes "here\ncall(a, b\n');
-    const h = await harness({ root, open: "v.md" });
-    await h.keys("ctrl+k", "k");
-    const v = h.app.view!;
-    const before = v.buf.source;
-    await h.keys(";");
-    expect(last(h)).toBe("no f or t to repeat yet");
-    expect(v.buf.source).toBe(before);
-    expect(v.buf.dirty).toBe(false);
   });
 });

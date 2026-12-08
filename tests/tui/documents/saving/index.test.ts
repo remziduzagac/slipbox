@@ -11,7 +11,7 @@ describe("saving keeps the index true (found by the creation scenario)", () => {
     const root = makeVault();
     const h = await harness({ root, open: "notes/alpha.md" });
     expect(h.app.graph.backlinks("crlf.md").some((b) => b.from === "notes/alpha.md")).toBe(false);
-    await h.keys("ctrl+k", "k", "shift+g", "o");
+    await h.keys("ctrl+k", "k", "ctrl+end", "o");
     for (const c of "[crlf](../crlf.md)") await h.keys(c);
     await h.keys("escape", "ctrl+s");
     expect(h.app.graph.backlinks("crlf.md").some((b) => b.from === "notes/alpha.md")).toBe(true);
@@ -20,7 +20,7 @@ describe("saving keeps the index true (found by the creation scenario)", () => {
   test("a watcher resync after our own save (a new folder) doesn't take the save for a change on disk", async () => {
     const root = makeVault();
     const h = await harness({ root, open: "notes/alpha.md", watch: true });
-    await h.keys("ctrl+k", "k", "shift+a", "!", "escape", "ctrl+s");
+    await h.keys("ctrl+k", "k", "end", "a", "!", "escape", "ctrl+s");
     await Bun.sleep(300); // the save's own events, seen and passed over
     // A folder made beside it: the watcher resyncs from the index, then hears of the folder and
     // checks the notes around it — the saved one among them.

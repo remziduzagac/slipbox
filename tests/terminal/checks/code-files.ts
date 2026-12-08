@@ -18,7 +18,7 @@ export const CODE_FILES: Check[] = [
       await s.see(/is_calibration\s+\d+/);
       await s.see("science");
       await s.keys("escape");
-      await moveTo(s, ["4", "1", "G"], (l) => l === 41, "41G into Night.reduce");
+      await moveTo(s, ["ctrl+f", "4", "1", "l", "escape"], (l) => l === 41, "41G into Night.reduce");
       await s.see(/Night\s*›\s*reduce/); // the breadcrumb
       // A comment's `halley.toml:10`: enter opens the file at that line.
       await followLink(s, "halley.toml:10");
@@ -51,7 +51,7 @@ export const CODE_FILES: Check[] = [
       await s.ex("e scratch/half-written.py"); // code isn't in ctrl+p by default (files.show)
       await s.status("half-written.py");
       await s.status(signed("{error}"), 5000);
-      await s.keys("G", "o");
+      await s.keys("ctrl+end", "o");
       await s.status("EDIT");
       await s.until(() => !signed("{error}").test(s.statusLine()), 3000, "no error marks while typing");
       await s.keys("escape");
@@ -118,11 +118,11 @@ export const CODE_FILES: Check[] = [
       await s.see(/RouteTable19\s+4091\s*│/);
       // Picked: the cursor at its line.
       await moveTo(s, ["enter"], (l) => l === 4091, "enter on RouteTable19 to its line");
-      await moveTo(s, ["G"], (l) => l >= 4300, "G to the end of 4,304 lines");
+      await moveTo(s, ["ctrl+end"], (l) => l >= 4300, "ctrl+end to the end of 4,304 lines");
       // Keys answer at once there: each move lands within the usual wait, not after a re-parse.
       const end = pos(s).line;
-      await moveTo(s, ["k", "k", "k"], (l) => l < end, "k three times");
-      await moveTo(s, ["g", "g"], (l) => l === 1, "gg back to the top");
+      await moveTo(s, ["up", "up", "up"], (l) => l < end, "up three times");
+      await moveTo(s, ["ctrl+home"], (l) => l === 1, "ctrl+home back to the top");
       // To line 4000 by :4000.
       await line(s, 4000);
       await s.until(() => /RouteTable18/.test(crumb(s)), 5000, "the breadcrumb in RouteTable18 at line 4000");

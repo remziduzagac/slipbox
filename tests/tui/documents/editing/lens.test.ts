@@ -41,7 +41,7 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
       h.app.mouse.handle({ type: "up", x: b.x + 1, y: b.y, button: 0 });
     };
     const rep = () => (h.app.overlay as { replace?: { focus: boolean } } | null)?.replace;
-    await h.keys("/", "c", "a", "t");
+    await h.keys("ctrl+f", "f", "c", "a", "t");
     click();
     expect(rep()?.focus).toBe(true);
     expect(h.frame()).toContain("⇄ ");
@@ -414,7 +414,7 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     );
     const h = await harness({ root, open: "big.md", width: 150, height: 60 });
     const v = h.app.view!;
-    await h.keys("g", "g", "space", "n", "l");
+    await h.keys("ctrl+home", "space", "n", "l");
     expect(v.liveBase!.active).toEqual([1, 4]); // the heading and the prose, not the 83-line block
     h.app.placeAtLine(v, 31);
     h.frame();

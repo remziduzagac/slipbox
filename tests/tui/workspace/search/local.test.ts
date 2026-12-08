@@ -13,7 +13,7 @@ describe("the key map as agreed (vim first, desktop editors' ctrl keys, space fo
     writeFileSync(join(root, "s1.md"), "# One\n\nthe zebra line\n");
     writeFileSync(join(root, "s2.md"), "# Two\n\nno\n\nzebra again\n");
     const h = await harness({ root, open: "s2.md" });
-    await h.keys("ctrl+k", "k", "g", "g", "A");
+    await h.keys("ctrl+k", "k", "ctrl+home", "end", "a");
     for (const c of " zebra") await h.keys(c === " " ? "space" : c);
     await h.keys("escape"); // unsaved: the search sees it
     await h.find("shift+f");
@@ -75,14 +75,14 @@ describe("search in the TUI (6.5, 6.9)", () => {
     const found = (q: string) => h.app.search.query(q).hits.map((x) => `${x.path}:${x.line}`);
     await h.app.run("file.open a.md");
     // Typed, not saved: found as it's shown — and not as the file still has it.
-    await h.keys("shift+g", "o", ...[..."a zebra"].map((ch) => (ch === " " ? "space" : ch)), "escape");
+    await h.keys("ctrl+end", "o", ...[..."a zebra"].map((ch) => (ch === " " ? "space" : ch)), "escape");
     expect(h.app.view!.buf.dirty).toBe(true);
     expect(found("zebra")).toEqual(["a.md:4"]);
     expect(h.app.search.index!.query('"zebra"', { limit: 5 })).toEqual([]); // the index is the disk's
     await h.keys("ctrl+s");
     expect(h.app.search.index!.query('"zebra"', { limit: 5 })!.map((r) => r.path)).toEqual(["a.md"]); // the save, through the feed
     // Unsaved again, the word gone: not found, though the index has it.
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect(h.app.view!.buf.dirty).toBe(true);
     expect(found("zebra")).toEqual([]);
     await h.keys("ctrl+r");

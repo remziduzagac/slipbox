@@ -39,8 +39,8 @@ The status says `RENDER │ READ`. Headings and paragraphs are drawn as document
 identifies where your next action applies.
 
 Selection, copying, following links and searching are available while reading. Ordinary typing keys run commands in
-this state, and type nothing. For example, `u` undoes your last change and `q` closes the current window. If you undo
-by mistake, `shift+u` or `ctrl+y` redoes it.
+this state, and type nothing. For example, `ctrl+z` undoes your last change and `ctrl+w q` closes the current window.
+If you undo by mistake, `ctrl+y` redoes it.
 
 ## Open it
 

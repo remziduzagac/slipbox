@@ -22,13 +22,6 @@ export function editActions(): Record<string, Run> {
     // From READ's selection (the palette's '<,'>): its lines, as typing would have selected them (KEY-D10).
     "edit.move_line_up": (a) => selectionEdit(a, (v) => E.moveLines(a, v, -1)),
     "edit.move_line_down": (a) => selectionEdit(a, (v) => E.moveLines(a, v, 1)),
-    "edit.insert_last": (a) =>
-      withView(a, (v) => {
-        const at = v.buf.lastInsert;
-        if (at === null) return a.message("info", "no insert yet in this note");
-        a.history.push(v);
-        E.startInsert(a, v, () => Math.min(at, v.buf.source.length));
-      }),
     "task.toggle": (a) => withView(a, (v) => a.views.toggleTaskAt(v)),
     "note.edit": (a) => withView(a, (v) => a.handoff.editInEditor(v)),
     // READ's keys into EDIT (KEY-D19), in either view: from RENDER the lens opens (or SOURCE view, by edit_in), typing at
@@ -41,14 +34,6 @@ export function editActions(): Record<string, Run> {
           return Math.min(E.nextBoundary(w.buf.source, at), E.lineEnd(w, at));
         }),
       ),
-    "edit.insert_line_start": (a) =>
-      withView(a, (v) =>
-        E.startInsert(a, v, (w) => {
-          const src = E.lineOf(w, E.offsetOf(a, w));
-          return (w.buf.lineStarts()[src - 1] ?? 0) + /^\s*/.exec(E.lineText(w, src))![0].length;
-        }),
-      ),
-    "edit.append_line_end": (a) => withView(a, (v) => E.startInsert(a, v, (w) => E.lineEnd(w, E.offsetOf(a, w)))),
     // `o` / `O`: typing on a line opened below or above, as ctrl+enter / ctrl+shift+enter open it while typing.
     "edit.open_below": (a) =>
       withView(a, (v) => {

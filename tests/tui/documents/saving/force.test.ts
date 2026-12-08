@@ -19,17 +19,17 @@ describe("review cycle 5 (TUI, behaviour no test had pinned)", () => {
     writeFileSync(file, "one\n");
     const h = await harness({ root, open: "e.md" });
     const v = h.app.view!;
-    await h.keys("ctrl+k", "k", "shift+a", "X", "escape");
+    await h.keys("ctrl+k", "k", "end", "a", "X", "escape");
     await ex(h, "e!");
     expect(v.buf.source).toBe("one\n");
     expect(v.buf.dirty).toBe(false);
-    await h.keys("shift+a", "Y", "escape");
+    await h.keys("end", "a", "Y", "escape");
     writeFileSync(file, "theirs\n");
     const t = Date.now() / 1000 + 5;
     (await import("node:fs")).utimesSync(file, t, t);
     await ex(h, "w!");
     expect(readFileSync(file, "utf8")).toBe("oneY\n");
-    await h.keys("/", "o", "n", "e", "enter");
+    await h.keys("ctrl+f", "f", "o", "n", "e", "enter");
     expect(v.find?.matches.length).toBeGreaterThan(0);
     await ex(h, "noh");
     expect(v.find?.matches.length ?? 0).toBe(0);
@@ -50,7 +50,7 @@ describe("a forced save refuses a read-only tab, as a save does", () => {
     initVault(other, "fother");
     openGraph(locateVault({ root: other }), DEFAULT_CONFIG, true);
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("]", "l", "enter", "t");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter", "t");
     const buf = h.app.view!.buf;
     expect(buf.abs).toBe(file);
     expect(buf.readOnly).toBe("read-only here: fother's — go into fother to edit it");
@@ -89,7 +89,7 @@ describe("a forced save refuses a read-only tab, as a save does", () => {
     writeFileSync(file, "# Kept\n");
     const h = await harness({ root, open: "kept.md" });
     const buf = h.app.view!.buf;
-    await h.keys("shift+a", "space", "space", "escape");
+    await h.keys("end", "a", "space", "space", "escape");
     expect(buf.dirty).toBe(true);
     buf.readOnly = "kept.md is read-only: you may not write it (no permission)";
     return { h, buf, file, typed: buf.source };

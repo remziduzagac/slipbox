@@ -190,12 +190,12 @@ export const GIT: Check[] = [
       await s.see("the sixth failure parks it");
       const row = () => s.screen()[s.rowOf("the sixth failure parks")] ?? "";
       s.expect(!row().includes("…") && !row().includes("hold the whole queue."), "its end beyond the edge, not cut");
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type("sixth");
-      await s.keys("enter", "$");
+      await s.keys("enter", "end");
       await s.see("hold the whole queue.");
       s.expect(row().includes("+‹"), "its start scrolled out of sight, said so");
-      await s.keys("0");
+      await s.keys("ctrl+left");
       await s.see("+ ([ADR 4](adr/0004-retry-budget.md));");
       await s.notSee("hold the whole queue.");
       await s.keys("escape", "escape");
@@ -436,7 +436,7 @@ export const GIT: Check[] = [
       await s.keys("enter");
       await s.see("# Amending the last commit: 0 files staged.");
       await s.notSee("This root isn't trusted", 500);
-      await s.keys("A");
+      await s.keys("end", "a");
       await s.type(", amended");
       await s.keys("escape", "ctrl+s");
       await s.message(/amended [0-9a-f]+: Docs: the line the agent/, 8000); // the box wraps the rest
@@ -664,7 +664,7 @@ export const GIT: Check[] = [
   },
   {
     area: "links-and-files",
-    name: "git: the gutter's changes — ] c and [ c go to them, Preview the change shows one, Undo the change undoes it after asking",
+    name: "git: the gutter's changes — ctrl+f g g and g shift+g go to them, Preview the change shows one, Undo the change undoes it after asking",
     covers: {
       cases: ["git"],
       commands: ["git.change_next", "git.change_prev", "git.change_preview", "git.change_undo"],
@@ -678,12 +678,12 @@ export const GIT: Check[] = [
         `${was.replace("How an edit gets from one device to the others.", "How an edit travels between devices.")}\nA line the agent added.\n`,
       );
       await s.status("reloaded", 5000);
-      await s.keys("g", "g");
-      await moveTo(s, ["]", "c"], (l) => l > 1, "] c: the first change");
+      await s.keys("ctrl+home");
+      await moveTo(s, ["ctrl+f", "g", "g", "escape"], (l) => l > 1, "ctrl+f g g: the first change");
       const first = pos(s).line;
-      await moveTo(s, ["]", "c"], (l) => l > first, "] c: the next");
+      await moveTo(s, ["ctrl+f", "g", "g", "escape"], (l) => l > first, "ctrl+f g g: the next");
       const last = pos(s).line;
-      await moveTo(s, ["[", "c"], (l) => l === first, "[ c: back to the first");
+      await moveTo(s, ["ctrl+f", "g", "shift+g", "escape"], (l) => l === first, "ctrl+f g shift+g: back to the first");
       // Its diff, against what's staged.
       await s.ex("Preview the change");
       await s.see(`line ${first}, against what's staged`);

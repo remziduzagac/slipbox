@@ -35,17 +35,17 @@ describe("scratch (space s)", () => {
   /** The line the window's cursor is on, from 1. */
   const lineAt = (h: Harness, v = h.app.view!) => lineOf(v, offsetOf(h.app, v));
 
-  test("add the cursor row reference, add a selection: each shown floating, typing its note; esc then q back, a note left empty dropped; open, copy (#43, D229, D268)", async () => {
+  test("add the cursor row reference, add a selection: each shown floating, typing its note; esc then ctrl+w q back, a note left empty dropped; open, copy (#43, D229, D268)", async () => {
     const h = await harness({ open: "notes/alpha.md" });
     const path = h.app.scratch.location().path;
     await h.keys("space", "s", "a");
     const at = () => [h.app.floating?.kind, h.app.displayName(h.app.view!.buf), lineAt(h), h.app.view!.insert];
     expect(at()).toEqual(["scratch", "scratch", 3, true]);
-    await h.keys("f", "i", "x", "escape", "q");
+    await h.keys("f", "i", "x", "escape", "ctrl+w", "q");
     expect([h.app.floating, h.app.view!.buf.key]).toEqual([null, "notes/alpha.md"]);
     expect(untimed(readFileSync(path, "utf8"))).toBe("**At:** `notes/alpha.md:1`\\\n**Note:** fix\n");
     h.app.moveCursor(h.app.view!, { row: rowStarting(h, "Back to"), col: 0 });
-    await h.keys("v", "e", "space", "s", "a");
+    await h.keys("ctrl+l", "right", "right", "right", "escape", "space", "s", "a");
     expect(untimed(readFileSync(path, "utf8"))).toEndWith(
       "\n\n---\n\n**At:** `notes/alpha.md:9`\n\n```\nBack\n```\n\n**Note:** \n",
     );
@@ -53,8 +53,8 @@ describe("scratch (space s)", () => {
     // Copied with nothing said yet: the empty note isn't in it.
     await h.keys("escape", "ctrl+l", "y", "s");
     expect(h.copied.at(-1)).toEndWith("```\nBack\n```\n");
-    // Nothing said: q closes it, and the empty note goes.
-    await h.keys("q");
+    // Nothing said: ctrl+w q closes it, and the empty note goes.
+    await h.keys("ctrl+w", "q");
     expect([h.app.floating, h.app.view!.buf.key]).toEqual([null, "notes/alpha.md"]);
     const text = readFileSync(path, "utf8");
     expect(untimed(text)).toBe(
@@ -83,14 +83,14 @@ describe("scratch (space s)", () => {
     const [y, rows] = [box.y + 1, box.h - 2];
     expect(Math.abs(y - pane.y - (pane.y + pane.h - (y + rows)))).toBeLessThanOrEqual(3);
     expect([box.w - 4, rows >= Math.floor((pane.h * 2) / 3)]).toEqual([90, true]);
-    expect(h.frame()).toContain("─ q closes, saved ");
+    expect(h.frame()).toContain("─ ctrl+w q closes, saved ");
     await h.keys("i", "d", "e", "a", "escape"); // typed at once (KEY-D25)
     expect(h.app.view!.buf.dirty).toBe(true);
-    await h.keys("q");
+    await h.keys("ctrl+w", "q");
     expect([h.app.floating, readFileSync(path, "utf8")]).toEqual([null, "idea"]);
   });
 
-  test("the floating scratch is a window like any: rendered, the lens, ctrl+k; esc leaves the lens and a find, never the scratch: q does (#43, D268)", async () => {
+  test("the floating scratch is a window like any: rendered, the lens, ctrl+k; esc leaves the lens and a find, never the scratch: ctrl+w q does (#43, D268)", async () => {
     // The lens, as slipbox's own default has it (the harness edits in source mode).
     const h = await harness({
       open: "notes/alpha.md",
@@ -109,41 +109,41 @@ describe("scratch (space s)", () => {
     expect([h.app.floating?.kind, status()]).toEqual(["scratch", expect.stringMatching(/^ RENDER │ READ /)]);
     expect(h.frame()).toContain("▌ Ideas");
     // The lens again, typing in it at once.
-    await h.keys("j", "j", "i");
+    await h.keys("down", "down", "i");
     expect(status()).toMatch(/^ RENDER │ EDIT /);
     await h.keys("escape");
     expect([h.app.floating?.kind, status()]).toEqual(["scratch", expect.stringMatching(/^ RENDER │ READ /)]);
     // A find: esc ends it first.
-    await h.keys("/", "i", "d", "e", "a", "enter");
+    await h.keys("ctrl+f", "f", "i", "d", "e", "a", "enter");
     expect(h.app.view!.find).not.toBeNull();
     await h.keys("escape");
     expect([h.app.floating?.kind, h.app.view!.find]).toEqual(["scratch", null]);
-    // ctrl+k: its markdown, still floating; esc, with nothing else to leave, leaves it open; q closes it.
+    // ctrl+k: its markdown, still floating; esc, with nothing else to leave, leaves it open; ctrl+w q closes it.
     await h.keys("ctrl+k", "k");
     expect([h.app.floating?.kind, status()]).toEqual(["scratch", expect.stringMatching(/^ SOURCE │ READ /)]);
     await h.keys("escape");
     expect(h.app.floating?.kind).toBe("scratch");
-    await h.keys("q");
+    await h.keys("ctrl+w", "q");
     expect([h.app.floating, h.app.view!.buf.key]).toEqual([null, "notes/alpha.md"]);
   });
 
-  test("a capture in the lens: typing in it at once; esc leaves the typing and the lens, q closes the scratch, saved (D229)", async () => {
+  test("a capture in the lens: typing in it at once; esc leaves the typing and the lens, ctrl+w q closes the scratch, saved (D229)", async () => {
     const h = await harness({ open: "notes/alpha.md", width: 120, config: (c) => (c.editor.edit_in = "live") });
     const status = () => h.frame().split("\n").at(-1)!;
     await h.keys("space", "s", "a");
     expect([h.app.floating?.kind, status()]).toEqual(["scratch", expect.stringMatching(/^ RENDER │ EDIT /)]);
     // One message, saying how to go on: not the lens's own.
-    expect(h.app.toasts.map((m) => m.text)).toEqual(["added to the scratch; add a note, esc then q closes it"]);
+    expect(h.app.toasts.map((m) => m.text)).toEqual(["added to the scratch; add a note, esc then ctrl+w q closes it"]);
     await h.keys("d", "o", "escape");
     expect([h.app.floating?.kind, status()]).toEqual(["scratch", expect.stringMatching(/^ RENDER │ READ /)]);
-    await h.keys("q");
+    await h.keys("ctrl+w", "q");
     expect([h.app.floating, untimed(readFileSync(h.app.scratch.location().path, "utf8"))]).toEqual([
       null,
       "**At:** `notes/alpha.md:1`\\\n**Note:** do\n",
     ]);
   });
 
-  test("[capture] open_in = right: the scratch on the right; a capture goes to it, typing its note; q closes it, saved, an empty note dropped; space s r; the UI settings switch it, kept (#43, D229)", async () => {
+  test("[capture] open_in = right: the scratch on the right; a capture goes to it, typing its note; ctrl+w q closes it, saved, an empty note dropped; space s r; the UI settings switch it, kept (#43, D229)", async () => {
     const root = makeVault();
     const h = await harness({
       root,
@@ -168,7 +168,7 @@ describe("scratch (space s)", () => {
     await h.keys("w", "h", "y", "escape");
     // The next, from the note: what was typed saved first, the entry after it.
     t.active = 0;
-    await h.keys("j", "space", "s", "a");
+    await h.keys("down", "space", "s", "a");
     expect([t.active, lineAt(h)]).toEqual([1, 91]);
     // Nothing said, and another: the note left empty goes as it's added.
     await h.keys("escape");
@@ -176,7 +176,7 @@ describe("scratch (space s)", () => {
     await h.keys("space", "s", "a");
     expect(readFileSync(path, "utf8").match(/\*\*Note:\*\*.*/g)).toEqual(["**Note:** why", "**Note:** "]);
     // Closed with q, nothing said this time either: that note goes too, the rest saved.
-    await h.keys("escape", "q");
+    await h.keys("escape", "ctrl+w", "q");
     expect([t.views.length, h.app.view!.buf.key]).toEqual([1, "notes/alpha.md"]);
     const entry = "\\*\\*At:\\*\\* `notes\\/alpha\\.md:\\d+`\\n";
     expect(untimed(readFileSync(path, "utf8"))).toMatch(
@@ -189,10 +189,10 @@ describe("scratch (space s)", () => {
     await h.app.run("ui.scratch_in");
     await h.keys("space", "s", "s");
     expect([h.app.floating?.kind, h.app.view!.insert]).toEqual(["scratch", true]);
-    await h.keys("escape", "q", "space", "s", "r");
+    await h.keys("escape", "ctrl+w", "q", "space", "s", "r");
     expect([h.app.floating, t.views.length, h.app.displayName(h.app.view!.buf)]).toEqual([null, 2, "scratch"]);
     // In a split already: its other window takes the scratch.
-    await h.keys("q");
+    await h.keys("ctrl+w", "q");
     h.app.windows.split("side");
     t.active = 0;
     await h.keys("space", "s", "r");

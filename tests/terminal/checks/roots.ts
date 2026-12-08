@@ -92,7 +92,7 @@ export const ROOTS: Check[] = [
     run: async (s) => {
       // home's last link: outreach/index.md, in a root nested in this one (enter: the row's link) — a vault of its
       // own, so a peek (VV-D7); o goes into it.
-      await s.keys("shift+g", "enter");
+      await s.keys("ctrl+end", "enter");
       await s.see("outreach › index.md", 5000);
       await s.keys("o");
       await goInto(s);
@@ -100,7 +100,7 @@ export const ROOTS: Check[] = [
       await s.status("index.md");
       await s.see("The observatory's public programme");
       // Two deep: the school visits.
-      await s.keys("g", "g", "]", "l", "]", "l", "enter");
+      await s.keys("ctrl+home", "ctrl+f", "g", "k", "escape", "ctrl+f", "g", "k", "escape", "enter");
       await s.see("outreach-school-visits › index.md", 5000);
       await s.keys("o");
       await goInto(s);
@@ -225,7 +225,7 @@ export const ROOTS: Check[] = [
     options: { home: true, startAt: "home/hobbies/photography/index.md" },
     run: async (s) => {
       // Read to the end of a note, then quit: the place is kept, by file.
-      await moveTo(s, ["shift+g"], (l) => l > 10, "the end of the note");
+      await moveTo(s, ["ctrl+end"], (l) => l > 10, "the end of the note");
       const left = pos(s).line;
       await s.quit();
       // Moved by hand, then opened where it is now: photography, by its .slipbox/ id, its state along.

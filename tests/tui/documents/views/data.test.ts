@@ -54,7 +54,7 @@ describe("data files render as documents (16.11–16.14)", () => {
     const v = h.app.view!;
     const row = h.app.currentLayout(v).lines.findIndex((x) => x.spans.some((s) => s.text.includes("autosave_ms")));
     h.app.moveCursor(v, { row, col: 2 });
-    await h.keys("shift+a", "0"); // the lens, typing at once (KEY-D19)
+    await h.keys("end", "a", "0"); // the lens, typing at once (KEY-D19)
     expect(v.live).toBe(true);
     expect(v.buf.source).toContain("autosave_ms = 300000\n");
     // Break it: an unclosed string. Mid-typing the lens stays; leaving typing, SOURCE · READ.
@@ -65,7 +65,7 @@ describe("data files render as documents (16.11–16.14)", () => {
     expect(h.app.messages.some((m) => m.text.includes("doesn't parse"))).toBe(true);
     await h.keys("ctrl+k", "k"); // still broken: refused, with the error
     expect(v.source).toBe(true);
-    await h.keys("u", "ctrl+k", "k"); // undone: it renders again
+    await h.keys("ctrl+z", "ctrl+k", "k"); // undone: it renders again
     expect(v.source).toBeFalsy();
   });
 });

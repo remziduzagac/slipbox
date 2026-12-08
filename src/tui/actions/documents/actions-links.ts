@@ -47,8 +47,9 @@ export function linkActions(): Record<string, Run> {
         const i = a.linking.linkForFollow(v);
         const link = i >= 0 ? lay(a, v).links[i]! : sourceLinkAt(a, v);
         if (!link) {
-          // The keys bound to the next link, as configured: one of its own, and the leader's.
-          const keys = a.keymap.keysFor("link.next");
+          // The keys bound to the next link, as configured: one of its own (else its path in a panel, `ctrl+f g k`), and
+          // the leader's.
+          const keys = a.input.keysFor("link.next");
           const lead = canonKey(a.leader);
           const said = [keys.find((k) => k.split(" ")[0] !== lead), keys.find((k) => k.split(" ")[0] === lead)]
             .filter((k) => k !== undefined)

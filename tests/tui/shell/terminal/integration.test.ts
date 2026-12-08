@@ -34,11 +34,16 @@ describe("OpenTUI end to end", () => {
     await renderOnce();
     expect(captureCharFrame()).toContain("Home");
     const wait = () => new Promise((r) => setTimeout(r, 20));
-    // The test renderer has no kitty protocol, so ctrl+tab would arrive as tab: `] l`, the next link.
-    for (const k of ["]", "l"]) {
+    // FIND's next link, ctrl+f g k: a ctrl letter, which the test renderer's keys (no kitty protocol) carry; escape
+    // leaves FIND, and enter follows the link.
+    mockInput.pressKey("f", { ctrl: true });
+    await wait();
+    for (const k of ["g", "k"]) {
       mockInput.pressKey(k);
       await wait();
     }
+    mockInput.pressEscape();
+    await wait();
     mockInput.pressEnter();
     await wait();
     await renderOnce();

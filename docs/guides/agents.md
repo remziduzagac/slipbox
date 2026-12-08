@@ -177,10 +177,10 @@ Elsewhere. You and the agent both add to it. You read it, and paste it into the 
 2. Put the cursor on the line `A ratio of 1 to 16 suits a pour-over.`, and press `space s a`. The scratch gets when
    you added it and that line's place, `path:line`: `` **At:** `ideas/coffee.md:5` ``.
 
-   If you select lines first (`shift+v`, then `j`), the scratch gets `path:line-line` and the lines themselves.
+   If you select lines first (`ctrl+l l l`), the scratch gets `path:line-line` and the lines themselves.
 3. The scratch opens, floating in the middle of the screen, ready to type after **Note:**. Say what you want about the
    place: an idea, a question, or what the agent should do there (`check the ratio for the small pot`). Then press
-   `esc` and `q` to go back to the note. If you say nothing, the empty **Note:** goes.
+   `esc` and `ctrl+w q` to go back to the note. If you say nothing, the empty **Note:** goes.
 4. Press `space s s` to open the scratch again, or `space s r` to keep it in the window on the right while you work.
    `capture.open_in = "right"` makes the right its usual place. It changes as the agent adds to it:
 
@@ -272,7 +272,7 @@ The agent reads it:
 slipbox history --json        # data.current: the note on screen; data.read: newest first
 ```
 
-So "the note I'm looking at" in a prompt needs no path. To point at a line, press `y r`. It copies the cursor's
+So "the note I'm looking at" in a prompt needs no path. To point at a line, press `ctrl+l y r`. It copies the cursor's
 `path:line`, to paste.
 
 It works the other way round too. `slipbox send ideas/coffee --line 5` opens the note at that line in your running

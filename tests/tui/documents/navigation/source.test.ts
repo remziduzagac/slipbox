@@ -26,7 +26,8 @@ describe("review cycle 2 (TUI navigation)", () => {
         ),
         col: 0,
       });
-      if (mode === "v") await h.keys("f", "[", "enter");
+      if (mode === "v")
+        await h.keys("right", "right", "right", "right", "enter"); // on its `[`
       else {
         expect(v.insert).toBe(true);
         placeAt(h.app, v, v.buf.source.indexOf("[alpha"), true);
@@ -47,7 +48,7 @@ describe("review cycle 5 (TUI, behaviour no test had pinned)", () => {
     const root = makeVault();
     writeFileSync(join(root, "m.md"), LINKS);
     const h = await harness({ root, open: "m.md", width: 160, height: 40 });
-    await h.keys("ctrl+k", "k", "j", "j", "l", "l", "enter");
+    await h.keys("ctrl+k", "k", "down", "down", "right", "right", "enter");
     expect(h.app.view!.buf.rel).toBe("notes/alpha.md");
   });
 });

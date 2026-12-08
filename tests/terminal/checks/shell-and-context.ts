@@ -61,7 +61,7 @@ export const SHELL_AND_CONTEXT: Check[] = [
   {
     area: "outside-and-code",
     name: "shell: lines filtered through a command — :17,20!sort -r, one undo step; ! on a visual selection",
-    covers: { commands: ["shell.filter", "edit.undo", "visual.line"] },
+    covers: { commands: ["shell.filter", "edit.undo"] },
     options: { open: MEETING },
     run: async (s) => {
       const above = (a: string, b: string) => s.rowOf(a) >= 0 && s.rowOf(a) < s.rowOf(b);
@@ -72,13 +72,13 @@ export const SHELL_AND_CONTEXT: Check[] = [
       await s.message("4 lines through sort -r", 5000);
       await s.until(() => above("Lena: update", "Tomasz: book"), 3000, "the lines sorted");
       s.expect(!s.read(MEETING).includes("- [x] Lena: update the visitor leaflet\n- [ ] Tomasz"), "nothing written");
-      // One undo step brings them back: the filter left the note in READ, where u undoes (KEY-D28).
+      // One undo step brings them back: the filter left the note in READ, where ctrl+z undoes.
       await s.status(CHIP.read);
-      await s.keys("u");
-      await s.until(() => above("Tomasz: book", "Lena: update"), 3000, "the order back with one u");
-      // Two lines picked in visual mode, ! asks the command for them.
+      await s.keys("ctrl+z");
+      await s.until(() => above("Tomasz: book", "Lena: update"), 3000, "the order back with one ctrl+z");
+      // Two rows picked in SELECT (ctrl+l l, down), its t ! asks the command for them.
       await s.ex("17");
-      await s.keys("shift+v", "j", "!");
+      await s.keys("ctrl+l", "l", "down", "t", "!");
       await s.see("'<,'>!");
       await s.type("tr a-z A-Z");
       await s.keys("enter");

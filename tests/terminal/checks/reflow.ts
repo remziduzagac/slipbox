@@ -86,7 +86,7 @@ export const REFLOW: Check[] = [
     name: "reflow: Reflow paragraphs wraps an item, a quote and a paragraph to markdownlint's width; Unwrap paragraphs joins each back",
     covers: {
       cases: ["editing"],
-      commands: ["palette.open", "visual.line", "edit.reflow", "edit.unwrap", "file.save"],
+      commands: ["palette.open", "edit.reflow", "edit.unwrap", "file.save"],
     },
     options: { home: true, startAt: "home/work/product/drafts/2.3-retro.md", size: { cols: 160, rows: 40 } },
     run: async (s) => {
@@ -110,31 +110,31 @@ export const REFLOW: Check[] = [
       await palette(s, "Unwrap paragraphs");
       await s.message("unwrapped 1 paragraph");
       for (const at of ["Write up the retry", "What went well"]) {
-        await s.keys("g", "g");
+        await s.keys("ctrl+home");
         await findText(s, at);
         await palette(s, "Unwrap paragraphs");
       }
       await saved(s, before, "each joined back to one line");
       // A selection's lines: from the paragraph to the end wrapped together, then the whole note's joined back; the
       // palette has '<,'> typed, the command's name after it.
-      await s.keys("g", "g");
+      await s.keys("ctrl+home");
       await findText(s, "What went well");
-      await s.keys("shift+v", "shift+g");
+      await s.keys("ctrl+left", "shift+ctrl+end"); // from the row's start to the note's end
       await palette(s, "Reflow paragraphs");
       await s.message("wrapped 4 paragraphs");
       await saved(s, at120, "the selection's paragraphs wrapped at 120");
-      await s.keys("g", "g", "shift+v", "shift+g");
+      await s.keys("ctrl+home", "shift+ctrl+end");
       await palette(s, "Unwrap paragraphs");
       await s.message("unwrapped 5 paragraphs");
       await saved(s, before, "the selection's paragraphs joined back");
       // :reflow 40 at the cursor; from a selection, its lines typed for you; :%unwrap, the whole note.
-      await s.keys("g", "g");
+      await s.keys("ctrl+home");
       await findText(s, "What went well");
       await ex(s, "reflow 40");
       await s.message("40 columns");
-      await s.keys("g", "g");
+      await s.keys("ctrl+home");
       await findText(s, "Malik: next time");
-      await s.keys("shift+v");
+      await s.keys("ctrl+l", "l", "escape"); // SELECT's row, kept as it's left
       await ex(s, "reflow 40");
       await saved(s, wrapped(before, [PARAGRAPH_AT_40, QUOTE_AT_40]), "the paragraph and the quote wrapped at 40");
       await ex(s, "%unwrap");

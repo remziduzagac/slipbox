@@ -27,7 +27,7 @@ describe("review cycle 1 (TUI)", () => {
   };
   test("a change on disk while typing waits for esc: typed letters never pick l, k, d or m", async () => {
     const { h, v, file } = await source("mine\n");
-    await h.keys("shift+a", "space", "h", "e");
+    await h.keys("end", "a", "space", "h", "e");
     await touch(file, "theirs\n");
     h.app.watch.reloadBuffer(v.buf);
     expect(h.app.overlay).toBeNull();
@@ -35,12 +35,12 @@ describe("review cycle 1 (TUI)", () => {
     expect(v.buf.source).toBe("mine hello\n");
     await h.keys("escape");
     expect(h.app.overlay).toBeNull(); // not on the esc: a second one (closing the lens) would dismiss it
-    await h.keys("0");
+    await h.keys("ctrl+left");
     expect((h.app.overlay as ListOverlay).title).toContain("changed on disk");
   });
   test("the watcher saying an open note came, its file as it was read (a folder it only now watches): nothing asked, nothing reloaded (#73)", async () => {
     const { h, v, file } = await source("mine\n");
-    await h.keys("shift+a", "!", "escape");
+    await h.keys("end", "a", "!", "escape");
     h.app.watch.applyChanges({ changes: [{ rel: "r.md", kind: "created", isNote: true }], rescan: false });
     expect(h.app.overlay).toBeNull();
     expect(v.buf.source).toBe("mine!\n");
@@ -50,7 +50,7 @@ describe("review cycle 1 (TUI)", () => {
     h.app.watch.applyChanges({ changes: [{ rel: "r.md", kind: "changed", isNote: true }], rescan: false });
     expect(h.app.messages.some((m) => m.text.includes("reloaded"))).toBe(false);
     // Changed there since: asked.
-    await h.keys("shift+a", "?", "escape");
+    await h.keys("end", "a", "?", "escape");
     await touch(file, "theirs\n");
     h.app.watch.applyChanges({ changes: [{ rel: "r.md", kind: "changed", isNote: true }], rescan: false });
     expect((h.app.overlay as ListOverlay).title).toContain("changed on disk");
@@ -60,7 +60,7 @@ describe("review cycle 1 (TUI)", () => {
     const changed = () =>
       h.app.watch.applyChanges({ changes: [{ rel: "r.md", kind: "changed", isNote: true }], rescan: false });
     // Changed there while typing: the prompt waits; put back, there's nothing left to ask.
-    await h.keys("shift+a", "!");
+    await h.keys("end", "a", "!");
     await touch(file, "theirs\n");
     changed();
     expect(v.buf.conflictWaiting).toBe(true);
@@ -73,7 +73,7 @@ describe("review cycle 1 (TUI)", () => {
     changed();
     await h.keys("k");
     expect(v.buf.conflictKept).toBe(true);
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect(v.buf.dirty).toBe(false);
     await touch(file, "mine\n");
     changed();
@@ -89,7 +89,7 @@ describe("review cycle 1 (TUI)", () => {
     utimesSync(file, future, future);
     h.app.watch.applyChanges({ changes: [{ rel: "r.md", kind: "changed", isNote: true }], rescan: false });
     expect(v.buf.invalidUtf8).toBe(true);
-    await h.keys("shift+a", "!", "escape", "ctrl+s");
+    await h.keys("end", "a", "!", "escape", "ctrl+s");
     expect([...readFileSync(file)]).toEqual([0x61, 0xff, 0x0a]);
   });
 });
@@ -143,7 +143,7 @@ describe("review cycle 4 (TUI)", () => {
         writeFileSync(file, "# AGENT\n"); // lands between the rename and the stamp
         orig(rel, st);
       };
-      await h.keys("ctrl+k", "k", "shift+a", "x", "escape", "ctrl+s");
+      await h.keys("ctrl+k", "k", "end", "a", "x", "escape", "ctrl+s");
       w.noteOwnWrite = orig;
       expect(v.buf.changedOnDisk()).toBe(true);
     } finally {

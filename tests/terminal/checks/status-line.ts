@@ -20,13 +20,13 @@ export const STATUS_LINE: Check[] = [
       // Where you are on the top bar, so not here (WSP-D5): the mode, then the file.
       await s.where(/^notes(?: │|$)/, /^ RENDER │ READ +‹ projects\/kestrel-v2-3\.md › +[✖⚠] \d+ +● watching /);
       await s.status(new RegExp(` ${count("~/notes/projects/kestrel-v2-3.md")} words +L1:1 0% *$`));
-      await s.keys("G");
+      await s.keys("ctrl+end");
       await s.status(/ 100% *$/);
-      await s.keys("g", "g");
-      // The lens, typing, unsaved; a count waiting, a third segment of its own.
-      await s.keys("3");
-      await s.status(/^ RENDER │ READ +3 +‹/);
-      await s.keys("escape", "j", "i");
+      await s.keys("ctrl+home");
+      // The lens, typing, unsaved; a panel's count waiting, a third segment of its own.
+      await s.keys("ctrl+f", "3");
+      await s.status(/^ RENDER │ FIND +3 +‹/);
+      await s.keys("escape", "down", "i");
       await s.status(/^ RENDER │ EDIT /);
       await s.type("x");
       await s.status(/› • unsaved /);
@@ -39,9 +39,9 @@ export const STATUS_LINE: Check[] = [
       await s.status(/^ SOURCE │ EDIT /);
       await s.keys("escape", "ctrl+k", "k");
       await s.status(/^ RENDER │ READ /);
-      // A selection: its words.
-      await s.keys("v", "e");
-      await s.status(/^ RENDER │ VISUAL .* \d+ words? selected /);
+      // A selection: its words, READ's chip kept (PNL-D34).
+      await s.keys("shift+alt+right");
+      await s.status(/^ RENDER │ READ .* \d+ words? selected /);
       await s.keys("escape");
       // Han and kana: a word each.
       await s.ex("e daily/2026-08-24.md");

@@ -287,8 +287,6 @@ sidebar_vault = { bold = true, underline = true }
 "leader ; b n" = "cursor.heading_next"
 "leader ; b o" = "cursor.paragraph_prev"
 "leader ; b p" = "cursor.paragraph_next"
-"leader ; b q" = "cursor.find_char"
-"leader ; b r" = "cursor.find_repeat"
 "leader ; b s" = "cursor.half_down"
 "leader ; b t" = "cursor.half_up"
 "leader ; b u" = "cursor.page_down"
@@ -307,13 +305,8 @@ sidebar_vault = { bold = true, underline = true }
 "leader ; 2 a" = "picture.size"
 "leader ; 2 b" = "picture.scroll_left"
 "leader ; 2 c" = "picture.scroll_right"
-"leader ; h a" = "visual.char"
-"leader ; h b" = "visual.line"
 "leader ; h c" = "visual.swap"
-"leader ; h d" = "visual.yank"
-"leader ; h e" = "visual.exit"
 "leader ; n a" = "app.escape"
-"leader ; m a" = "copy.smart"
 "leader ; m b" = "copy.selection"
 "leader ; m c" = "copy.path"
 "leader ; m d" = "copy.ref"
@@ -342,7 +335,6 @@ sidebar_vault = { bold = true, underline = true }
 "leader ; u b" = "change.next"
 "leader ; a a" = "edit.move_line_up"
 "leader ; a b" = "edit.move_line_down"
-"leader ; a c" = "edit.insert_last"
 "leader ; q a" = "history.back"
 "leader ; q b" = "history.forward"
 "leader ; q c" = "history.list"
@@ -406,8 +398,6 @@ sidebar_vault = { bold = true, underline = true }
 "leader ; R a" = "task.toggle"
 "leader ; a d" = "edit.insert"
 "leader ; a e" = "edit.append"
-"leader ; a f" = "edit.insert_line_start"
-"leader ; a g" = "edit.append_line_end"
 "leader ; a h" = "edit.open_below"
 "leader ; a i" = "edit.open_above"
 "leader ; a u" = "edit.join"
@@ -610,8 +600,8 @@ sidebar_vault = { bold = true, underline = true }
 "leader ; n e" = "app.restart"
 "leader ; n f" = "app.upgrade"
 
-[keys.visual]
-"Y" = "visual.yank"
+[keys.select]                   # the select which-key panel's entries, by the path after ctrl+l
+"shift+y" = "copy.path"
 
 [keys.explorer]
 "p" = "open"

@@ -81,8 +81,8 @@ export const GIT_KEYS: Check[] = [
       await s.notSee("Source control");
       await s.until(() => !s.statusLine().includes("GIT"), undefined, "the note focused again");
       // The first change: staged alone, from the note.
-      await s.keys("g", "g");
-      await moveTo(s, ["]", "c"], (l) => l === 3, "] c: the first change");
+      await s.keys("ctrl+home");
+      await moveTo(s, ["ctrl+f", "g", "g", "escape"], (l) => l === 3, "ctrl+f g g: the first change");
       await leader(s, "g", "s");
       await s.message("staged the change at line 3 of days.md");
       await s.until(
@@ -91,7 +91,7 @@ export const GIT_KEYS: Check[] = [
         "the first change staged, the last not",
       );
       // The last: undone, after asking — its line as staged, unsaved.
-      await moveTo(s, ["]", "c"], (l) => l === 7, "] c: the last change");
+      await moveTo(s, ["ctrl+f", "g", "g", "escape"], (l) => l === 7, "ctrl+f g g: the last change");
       await leader(s, "g", "d");
       await s.see("Undo the change at line 7?");
       await s.keys("y");
@@ -184,7 +184,7 @@ export const GIT_KEYS: Check[] = [
       const first = gitOk(s, TRAIL, "rev-parse", "HEAD");
       await s.where(/ │ main$/);
       // The guide's paragraph, its third line.
-      await moveTo(s, ["G"], (l) => l === 3, "G: the paragraph");
+      await moveTo(s, ["ctrl+end"], (l) => l === 3, "ctrl+end: the paragraph");
       await s.keys("ctrl+l", "y", "w");
       await s.until(() => s.clipboard() === linkAt(first), 8000, "the line's web link copied");
       await s.message(`${first.slice(0, 7)} isn't on origin yet`);

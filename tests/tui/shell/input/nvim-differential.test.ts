@@ -8,17 +8,31 @@ import { makeSandbox, makeVault, harness } from "../../../tui-harness.ts";
 makeSandbox();
 
 describe("review cycle 5 (editing against nvim)", () => {
-  // Each case's expected text is what `nvim --clean` makes of the same keys (with the final newline slipbox adds to a
-  // note that had none): from READ into EDIT and typing, Normal mode's operators having gone (KEY-T7). Run in SOURCE
-  // view, and in the lens where no row move comes before typing (the read view's rows aren't the note's lines).
-  const CASES: [string, string, string[], string, "lens"?][] = [
-    ["noeol-o", "a", ["o", "b", "<Esc>"], "a\nb\n", "lens"],
-    ["noeol-Aenter", "ab", ["A", "<CR>", "x", "<Esc>"], "ab\nx\n", "lens"],
-    ["noeol-jo", "x\na", ["j", "o", "b", "<Esc>"], "x\na\nb\n"],
-    ["noeol-crlf", "a\r\nb", ["j", "o", "c", "<Esc>"], "a\r\nb\r\nc\r\n"],
-    ["empty-o", "", ["o", "a", "<Esc>"], "\na\n", "lens"],
-    ["cu-typed", "ab cd\n", ["A", "X", "Y", "<C-u>", "<Esc>"], "ab cd\n", "lens"],
-    ["lensGi", "# T\n\n- a\n- b\n- c\n\nx\nlast\n", ["G", "i", "Z", "<Esc>"], "# T\n\n- a\n- b\n- c\n\nx\nZlast\n"],
+  // Each case's expected text is what `nvim --clean` makes of vim's keys (with the final newline slipbox adds to a note
+  // that had none): from READ into EDIT and typing, Normal mode's operators having gone (KEY-T7). slipbox gets its own
+  // keys for the same edit, where READ's vim keys went (PNL-T6): `A` is `end a`, `j` `down`, `G` `ctrl+end`. Run in
+  // SOURCE view, and in the lens where no row move comes before typing (the read view's rows aren't the note's lines).
+  const CASES: [string, string, string[], string[], string, "lens"?][] = [
+    ["noeol-o", "a", ["o", "b", "<Esc>"], ["o", "b", "<Esc>"], "a\nb\n", "lens"],
+    ["noeol-Aenter", "ab", ["A", "<CR>", "x", "<Esc>"], ["end", "a", "<CR>", "x", "<Esc>"], "ab\nx\n", "lens"],
+    ["noeol-jo", "x\na", ["j", "o", "b", "<Esc>"], ["down", "o", "b", "<Esc>"], "x\na\nb\n"],
+    ["noeol-crlf", "a\r\nb", ["j", "o", "c", "<Esc>"], ["down", "o", "c", "<Esc>"], "a\r\nb\r\nc\r\n"],
+    ["empty-o", "", ["o", "a", "<Esc>"], ["o", "a", "<Esc>"], "\na\n", "lens"],
+    [
+      "cu-typed",
+      "ab cd\n",
+      ["A", "X", "Y", "<C-u>", "<Esc>"],
+      ["end", "a", "X", "Y", "<C-u>", "<Esc>"],
+      "ab cd\n",
+      "lens",
+    ],
+    [
+      "lensGi",
+      "# T\n\n- a\n- b\n- c\n\nx\nlast\n",
+      ["G", "i", "Z", "<Esc>"],
+      ["ctrl+end", "i", "Z", "<Esc>"],
+      "# T\n\n- a\n- b\n- c\n\nx\nZlast\n",
+    ],
   ];
   const SPECIAL: Record<string, string> = {
     "<Esc>": "escape",
@@ -29,12 +43,12 @@ describe("review cycle 5 (editing against nvim)", () => {
   };
   const key = (t: string) => SPECIAL[t] ?? (t === " " ? "space" : /^[A-Z]$/.test(t) ? `shift+${t.toLowerCase()}` : t);
   for (const mode of ["source", "live"] as const) {
-    const cases = CASES.filter((c) => mode === "source" || c[4] === "lens");
+    const cases = CASES.filter((c) => mode === "source" || c[5] === "lens");
     test(
       `${mode === "source" ? "SOURCE view" : "the lens"}: ${cases.length} cases agree with nvim`,
       async () => {
         const wrong: string[] = [];
-        for (const [id, input, keys, want] of cases) {
+        for (const [id, input, , keys, want] of cases) {
           const root = makeVault();
           writeFileSync(join(root, "v.md"), input);
           const h = await harness({

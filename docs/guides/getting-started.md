@@ -93,7 +93,7 @@ close either. There is no need to memorize the full keymap.
 
 ## Follow a link and come back
 
-1. Click the coffee link, or move to it with `] l` and press `enter`.
+1. Click the coffee link, or move to it with `ctrl+f g k`, then `esc`, and press `enter`.
 2. Check that `coffee.md` is open and its Brewing and Beans headings are rendered.
 3. Press `ctrl+f b` to return to the place you left in Inbox.
 

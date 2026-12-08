@@ -196,7 +196,7 @@ button's and the palette's. Each acts on the cell at the cursor. Click the butto
 
 | Button | Keys | What it does |
 | --- | --- | --- |
-| `▾` / `▸` | `ctrl+k f`, `z a` | Folds the cell to its header (a class with its members), or opens it |
+| `▾` / `▸` | `ctrl+k f` | Folds the cell to its header (a class with its members), or opens it |
 | `✎` | the palette's **Edit the cell** | Edits the cell: the lens on all its lines |
 | `⧉` | `ctrl+k c y` | Copies its lines, as the file has them |
 | `⇢` | `ctrl+k c u` | Shows where its definition is used, from its language server |
@@ -214,11 +214,12 @@ cursor goes to the first changed cell. Press it again to open every cell.
 ### Moving and editing
 
 The cursor moves over the text of the cells, never their borders. The one exception is a folded cell's header, its one
-row, where `z a` opens it again.
+row, where `ctrl+k f` opens it again.
 
-The outline (`space o`) and the breadcrumb list the definitions, as in SOURCE view. `] ]` and `[ [` move from one to
-the next. `] f` and `[ f` go to the next and previous function, `] a` and `[ a` to the next and previous argument, and
-`] o` and `[ o` to the next and previous block. The cursor lands on the row where it starts.
+The outline (`space o`) and the breadcrumb list the definitions, as in SOURCE view. `ctrl+f g h` and
+`ctrl+f g shift+h` move from one to the next. `ctrl+f g m` and `ctrl+f g shift+m` go to the next and previous function,
+`ctrl+f g a` and `ctrl+f g shift+a` to the next and previous argument, and `ctrl+f g o` and `ctrl+f g shift+o` to the
+next and previous block. The cursor lands on the row where it starts.
 
 Editing works as in a rendered note. [Editing](editing.md) has the lens and SOURCE view.
 
@@ -248,8 +249,8 @@ leaves the readable source and reports why structure is unavailable. When its th
 time or stopping, opening the file again tries once more. Editing or reloading always does. Source files above 4 MiB
 keep their text without this structure.
 
-**An outline**: the file's definitions, nested as they are, in the outline (`space o`) and the breadcrumb. `] ]` and
-`[ [` move between them. The definitions are:
+**An outline**: the file's definitions, nested as they are, in the outline (`space o`) and the breadcrumb.
+`ctrl+f g h` and `ctrl+f g shift+h` move between them. The definitions are:
 
 - functions, classes, methods, types and the like
 - a Dockerfile's stages
@@ -268,8 +269,9 @@ Syntax errors are checked as you pause typing. They show once you stop typing, s
 broken. Once a language server has answered, its own errors take their place.
 
 **Structure for editing**: the text objects `f` (a function), `c` (a class or type), `a` (an argument) and `o` (a
-block), so `v a f` selects a function and `v i a` an argument. `] f`, `] a` and `] o` move to the next of each,
-and `alt+o` grows a selection by the code's syntax. [Editing](editing.md#the-vim-keys) says what each takes. They work
+block), so `ctrl+l o f` selects a function and `ctrl+l i a` an argument. `ctrl+f g m`, `ctrl+f g a` and `ctrl+f g o`
+move to the next of each, and `alt+o` grows a selection by the code's syntax.
+[Editing](editing.md#coming-from-vim) says what each takes. They work
 in a note's fenced block too, by the block's language.
 
 ## Links in code
@@ -525,23 +527,23 @@ These keys ask about what's under the cursor:
 
 | Keys | What it does |
 | --- | --- |
-| `shift+k` | Shows what's under the cursor in a floating window: its type and documentation, from the server |
-| `g d` | Goes to the definition |
-| `g y` | Goes to the definition of its type |
-| `g shift+i` | Goes to what implements it: an interface's classes, an abstract method's overrides |
-| `g r` | Lists its references: every place it's used |
+| `ctrl+k h` | Shows what's under the cursor in a floating window: its type and documentation, from the server |
+| `f12`, `ctrl+f g d` | Goes to the definition |
+| `ctrl+f g y` | Goes to the definition of its type |
+| `ctrl+f g i` | Goes to what implements it: an interface's classes, an abstract method's overrides |
+| `shift+f12`, `ctrl+f g u` | Lists its references: every place it's used |
 
 One place opens at once. Several places are a list to pick from, each `file:line` with its line's text.
 
 A definition outside the vault, in a dependency's types for instance, opens as a file of its own.
 
-`esc` or `q` closes the floating window.
+`esc` closes the floating window.
 
 In a note, these keys work on links ([Links and backlinks](links-and-vaults.md)):
 
-- `shift+k` shows where the link under the cursor lands.
-- `g d` follows it.
-- `g r` lists the note's backlinks.
+- `ctrl+k h` shows where the link under the cursor lands.
+- `f12` follows it.
+- `shift+f12` lists the note's backlinks.
 
 A file with no server says so. `slipbox doctor` says which server it would have.
 
@@ -705,9 +707,9 @@ count opens it on the file's problems, or on the vault's when the file has none.
 
 ### Going from one problem to the next
 
-`] d` goes to the file's next problem and `[ d` to the one before, round from the last to the first. They visit the
-problems that show: those at `diagnostics.severity` and up, without the lint findings the Problems panel hides.
-`ctrl+f b` comes back.
+`f8` goes to the file's next problem and `shift+f8` to the one before, round from the last to the first. They visit the
+problems that show: those at `diagnostics.severity` and up, without the lint findings the Problems panel hides. `ctrl+f
+b` comes back.
 
 In SOURCE view and the code view, the cursor lands on the problem's first character. In a note drawn as a page, it
 lands on the link a link's problem is about, and on the problem's line for the others.
@@ -724,7 +726,7 @@ message. In that window:
 | --- | --- |
 | `y` | Copies them, a line each: `notes/coffee.md:12:5 warning: broken link: images/slit.png (slipbox unresolved)` |
 | `s` | Adds each to [the scratch](editing.md#the-scratch), its place and its message |
-| `esc`, `q` | Close it |
+| `esc` | Close it |
 
 **Copy the problem** and **Add the problem to the scratch**, from the command palette, do the same for the problems at
 the cursor.

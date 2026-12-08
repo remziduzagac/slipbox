@@ -45,7 +45,7 @@ describe("vaults in the TUI (17.x)", () => {
     const root = makeVault();
     writeFileSync(join(root, "rep.md"), "# Rep\n\nText.\n");
     const h = await harness({ root, open: "rep.md" });
-    await h.keys("shift+g", "shift+a", "!", "escape");
+    await h.keys("ctrl+end", "end", "a", "!", "escape");
     expect(h.app.view!.buf.dirty).toBe(true);
     await h.find("p", "w");
     expect(h.app.overlay).toMatchObject({ kind: "list", title: "Export rep.md as" });
@@ -466,7 +466,7 @@ describe("vaults in the TUI (17.x)", () => {
     } finally {
       chmodSync(join(root, "ro"), 0o755);
     }
-    await h.keys("shift+g", "shift+a", "!", "escape");
+    await h.keys("ctrl+end", "end", "a", "!", "escape");
     writeFileSync(join(root, "rep.md"), "# Rep, rewritten by an agent\n");
     await h.app.run("note.export docx");
     await h.keys("enter");

@@ -208,7 +208,7 @@ export class History {
         data: i,
       }))
       .reverse();
-    const key = this.app.keymap.keysFor("copy.path")[0];
+    const key = this.app.input.keysFor("copy.path")[0]; // its own key, else its path in a panel (`ctrl+l y p`)
     const items: ListItem[] = [
       { label: "  Copy path", hint: key ? prettyKey(key, this.app.leader) : undefined, data: "copy" },
       ...places,

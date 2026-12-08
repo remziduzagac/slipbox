@@ -44,9 +44,9 @@ export const NAVIGATION_TOOLS: Check[] = [
       await s.keys("enter");
       await s.status("dome-refit.md");
       // The tags on its last line, one link after the other; the second followed, its notes.
-      await s.keys("shift+g", "]", "l");
+      await s.keys("ctrl+end", "ctrl+f", "g", "k", "escape");
       await s.status("→ #dome/shutter");
-      await s.keys("]", "l");
+      await s.keys("ctrl+f", "g", "k", "escape");
       await s.status("→ #budget/2026");
       await s.keys("enter");
       await s.see("#budget/2026 — 1 note");
@@ -116,7 +116,7 @@ export const NAVIGATION_TOOLS: Check[] = [
       await s.type("gateway client block");
       await s.keys("enter");
       await s.until(() => pos(s).line === sub, 3000, "the cursor on the subheading");
-      await s.keys("j", "j");
+      await s.keys("down", "down");
       await find(s, "g", "p");
       await s.see("Path");
       await s.see(/└─ O22: Remote access through one gateway/);

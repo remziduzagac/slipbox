@@ -41,7 +41,7 @@ export const INFO: Check[] = [
       await s.keys("ctrl+k", "p");
       await s.see("Properties — people/kenji-mori.md (YAML)");
       // It opens typing (KEY-D25): escape to READ, then G o under the last line.
-      await s.keys("escape", "shift+g", "o");
+      await s.keys("escape", "ctrl+end", "o");
       await s.type("status: visiting");
       await s.keys("escape", "escape");
       await s.message("properties written");

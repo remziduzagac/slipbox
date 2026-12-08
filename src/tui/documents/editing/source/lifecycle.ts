@@ -51,7 +51,6 @@ export function endTyping(app: App, view: View, at: number): void {
   app.completion = null;
   app.signature = null;
   endSnippet(app);
-  view.buf.lastInsert = at; // gi comes back here
   view.buf.endStep(at);
 }
 
@@ -71,7 +70,7 @@ export function stopInsert(app: App, view: View): void {
 export function leaveTyping(app: App, view: View): void {
   // Where typing stopped, read while still typing: a new layout pending (the index done, a grammar loaded) puts the
   // cursor back by typing's rule, past a line's last character. Read after, by READ's, it would be on that character,
-  // and the cursor and gi one short.
+  // and the cursor one short.
   const at = offsetOf(app, view);
   view.insert = false;
   if (!view.visual) view.sel = null;

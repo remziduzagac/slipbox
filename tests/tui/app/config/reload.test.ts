@@ -41,6 +41,36 @@ describe("configuration: everything from config, and live reload", () => {
     expect(h.app.messages.some((m) => m.text.includes("no.such"))).toBe(true);
     expect(h.app.messages.some((m) => m.text.includes("nope.cmd"))).toBe(true);
   });
+  test("a binding or an alias naming a command gone with READ's vim keys says where its work is (PNL-T6)", async () => {
+    const h = await harness({
+      config: (c) => (
+        (c.keys = { v: "visual.char", "g i": "edit.insert_last" } as Config["keys"]),
+        (c.aliases = { yy: "visual.yank" })
+      ),
+    });
+    const text = h.app.messages.map((m) => m.text);
+    expect(text).toContain(
+      'config: [keys] binds "visual.char", which went with READ\'s vim keys: ctrl+l selects (SELECT), and shift with a move',
+    );
+    expect(text).toContain(
+      'config: [keys] binds "edit.insert_last", which went with READ\'s vim keys: ctrl+f v c steps back to the last change; then a',
+    );
+    expect(text).toContain(
+      'config: [aliases] yy = "visual.yank", which went with READ\'s vim keys: ctrl+c copies the selection',
+    );
+    expect(text.filter((t) => t.includes("unknown command"))).toEqual([]);
+  });
+  test("a key of your own where READ's vim keys were is read: j bound to a move moves (PNL-T6)", async () => {
+    const h = await harness({
+      open: "samples/handbook/operations-handbook.md",
+      config: (c) => (c.keys = { j: "cursor.down", "z z": "scroll.center" } as unknown as Config["keys"]),
+    });
+    const row = h.app.view!.cur.row;
+    await h.keys("down");
+    expect(h.app.view!.cur.row).toBeGreaterThan(row);
+    await h.keys("ctrl+f", "space", "z", "escape");
+    expect(h.app.messages.filter((m) => m.level === "warn")).toEqual([]);
+  });
   test("space v c reloads: new keys, theme and UI defaults apply live", async () => {
     const dir = mkdtempSync(join(sandbox, "cfg-"));
     const file = join(dir, "config.toml");

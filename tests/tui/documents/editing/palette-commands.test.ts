@@ -41,7 +41,7 @@ async function typing(mode: Mode, text = NOTE, config?: (c: Config) => void) {
     },
   });
   const v = h.app.view!;
-  await h.keys("g", "g", "i"); // one press into EDIT, the lens or SOURCE view's (KEY-D19)
+  await h.keys("ctrl+home", "i"); // one press into EDIT, the lens or SOURCE view's (KEY-D19)
   expect(v.insert).toBe(true);
   expect(mode === "lens" ? v.live : v.source).toBe(true);
   const src = () => v.buf.source;
@@ -448,9 +448,9 @@ describe.each(MODES)("typing's undo step around a palette command, %s", (mode) =
   });
 });
 
-describe("the palette opened from visual mode's selection in SOURCE · READ: carried into EDIT (KEY-D10)", () => {
-  /** SOURCE · READ, where visual mode is, the cursor before `at`. */
-  const visual = async (at: string) => {
+describe("the palette opened from a selection in SOURCE · READ: carried into EDIT (KEY-D10)", () => {
+  /** SOURCE · READ, the cursor before `at`. */
+  const sourceRead = async (at: string) => {
     const t = await typing("source");
     await t.h.keys("escape");
     expect(t.v.insert).toBe(false);
@@ -458,18 +458,18 @@ describe("the palette opened from visual mode's selection in SOURCE · READ: car
     return t;
   };
 
-  test("join lines: V's lines, then typing, the selection gone", async () => {
-    const t = await visual("gamma");
-    await t.h.keys("shift+v", "j", "j");
+  test("join lines: ctrl+l l's lines, then typing, the selection gone", async () => {
+    const t = await sourceRead("gamma");
+    await t.h.keys("ctrl+l", "l", "down", "down", "escape");
     await t.pick("join lines");
     expect(t.ran.at(-1)).toBe("edit.join");
     expect(line(t.src(), 3)).toBe("alpha beta (gamma) delta second line here third");
     expect([t.v.visual, t.v.sel, t.v.insert]).toEqual([null, null, true]);
   });
 
-  test("toggle case: v's text whole, its last character too, still selected while typing", async () => {
-    const t = await visual("gamma");
-    await t.h.keys("v", "j");
+  test("toggle case: SELECT's text whole, its last character too, still selected while typing", async () => {
+    const t = await sourceRead("gamma");
+    await t.h.keys("ctrl+l", "down", "escape");
     await t.pick("toggle case");
     expect(t.ran.at(-1)).toBe("edit.toggle_case");
     expect(t.src()).toBe(NOTE.replace("gamma) delta\nsecond line here", "GAMMA) DELTA\nSECOND LINE Here"));
@@ -477,9 +477,9 @@ describe("the palette opened from visual mode's selection in SOURCE · READ: car
     expect(t.selected()).toBe("GAMMA) DELTA\nSECOND LINE H");
   });
 
-  test("move line down: v's lines, the selection going with them", async () => {
-    const t = await visual("gamma");
-    await t.h.keys("v", "j");
+  test("move line down: SELECT's lines, the selection going with them", async () => {
+    const t = await sourceRead("gamma");
+    await t.h.keys("ctrl+l", "down", "escape");
     await t.pick("move line down");
     expect(t.src()).toBe(
       NOTE.replace(
@@ -569,16 +569,16 @@ describe.each(MODES)("from the palette on a selection in the read view, %s", (mo
   // typos: off
   test("the selection's last character drawn from several (an entity): carried whole, so typing over it leaves none", async () => {
     const text = "caf&Eacute; au lait &amp;\n";
-    // By its range (v over "café"), and by its row (ctrl+l l, ending on the drawn "&").
-    for (const [keys, left] of [
-      [["v", "l", "l", "l"], "x au lait &amp;\n"],
-      [["ctrl+l", "l", "escape"], "x\n"],
+    // By its range (SELECT over "café"), and by its row (ctrl+l l, ending on the drawn "&").
+    for (const [keys, typed, left] of [
+      [["ctrl+l", "right", "right", "right", "escape"], "CAF&eACUTE;", "x au lait &amp;\n"],
+      [["ctrl+l", "l", "escape"], "CAF&eACUTE; AU LAIT &AMP;", "x\n"],
     ] as const) {
       const r = await reading(text);
       r.onText("caf");
       await r.h.keys(...keys);
       await r.pick("toggle case");
-      expect(r.typingOn()).toBe(keys[0] === "v" ? "CAF&eACUTE;" : "CAF&eACUTE; AU LAIT &AMP;");
+      expect(r.typingOn()).toBe(typed);
       await r.h.keys("x");
       expect(r.v.buf.source).toBe(left);
     }

@@ -71,28 +71,28 @@ describe("spelling (25.6)", () => {
         .join("")
         .slice(v.cur.col, v.cur.col + 7);
     const spot = () => `${at()}@${v.cur.row}`;
-    await h.keys("]", "s");
+    await h.keys("ctrl+f", "g", "s", "escape");
     const first = spot();
-    await h.keys("]", "s");
+    await h.keys("ctrl+f", "g", "s", "escape");
     const second = spot();
-    await h.keys("]", "s");
+    await h.keys("ctrl+f", "g", "s", "escape");
     const third = spot();
     expect([first, second, third].map((x) => x.split("@")[0])).toEqual(["recieve", "seccond", "recieve"]);
     // The paragraph's two on one row; the code's line's on another.
     expect(first.split("@")[1]).toBe(second.split("@")[1]);
     expect(third.split("@")[1]).not.toBe(first.split("@")[1]);
-    await h.keys("]", "s");
+    await h.keys("ctrl+f", "g", "s", "escape");
     expect(spot()).toBe(first); // around the end
-    await h.keys("[", "s");
+    await h.keys("ctrl+f", "g", "shift+s", "escape");
     expect(spot()).toBe(third); // around the start
-    await h.keys("[", "s", "[", "s");
+    await h.keys("ctrl+f", "g", "shift+s", "escape", "ctrl+f", "g", "shift+s", "escape");
     expect(spot()).toBe(first); // the one before seccond, on its row
     // Source mode: by their offsets.
     await h.keys("ctrl+k", "k");
     expect(styleAt(h, "seccond word here", "seccond")).toMatchObject({ fg: spell.fg, underline: true });
     expect(styleAt(h, "`recieve` is code", "recieve").fg).not.toBe(spell.fg);
     expect(styleAt(h, "this recieve isn't", "recieve")).toMatchObject({ fg: spell.fg, underline: true });
-    await h.keys("g", "g", "]", "s");
+    await h.keys("ctrl+home", "ctrl+f", "g", "s", "escape");
     expect(h.app.view!.buf.source.slice(offsetOf(h.app, h.app.view!), offsetOf(h.app, h.app.view!) + 7)).toBe(
       "recieve",
     );
@@ -101,7 +101,7 @@ describe("spelling (25.6)", () => {
     // matches none, and this file's tests leave hundreds.
     await onlyRootsUnder(root, () =>
       h.keys(
-        "shift+g",
+        "ctrl+end",
         "o",
         "enter",
         ...[..."[recieve](recieve.md) and likely lik"].map((k) => (k === " " ? "space" : k)),
@@ -125,50 +125,54 @@ describe("spelling (25.6)", () => {
     expect(styleAt(h, "y lik", "lik")).toMatchObject({ fg: spell.fg, underline: true });
     await h.keys("ctrl+k", "k");
     // A find's match over one shows as the match.
-    await h.keys("/", ...[..."seccond"], "enter");
+    await h.keys("ctrl+f", "f", ...[..."seccond"], "enter");
     expect(styleAt(h, "seccond word here", "seccond").fg).not.toBe(spell.fg);
     // Off again: no marks, ] s says why.
     await h.keys("escape", "ctrl+k", "s", "o", "escape");
     expect(h.app.speller.misspelt(h.app.view!)).toBeNull();
-    await h.keys("]", "s");
+    await h.keys("ctrl+f", "g", "s", "escape");
     expect(h.app.messages.at(-1)?.text).toBe("spelling is off — ctrl+k s o turns it on");
   });
 
-  test("z = suggests: enter puts one in its place, one undo step; its last row adds the word; z g too — another note's mark goes", async () => {
+  test("ctrl+k s c suggests: enter puts one in its place, one undo step; its last row adds the word; ctrl+k s a too — another note's mark goes", async () => {
     const root = vault({ "s1.md": "A recieve and Zorvexium.\n", "s2.md": "Zorvexium again, and Quorblet.\n" });
     const h = await harness({ root, open: "s2.md", width: 120, height: 30 });
     h.app.openInNewTab("s1.md");
     expect(await on(h)).toEqual(["recieve", "Zorvexium"]);
-    await h.keys("]", "s", "z", "=");
+    await h.keys("ctrl+f", "g", "s", "escape", "ctrl+k", "s", "c");
     const list = h.app.overlay as ListOverlay;
     expect(list.items[0]!.label).toBe("receive");
     expect(list.items.at(-1)!.label).toBe('add "recieve" to your words');
     await h.keys("enter");
     expect(h.app.view!.buf.source).toBe("A receive and Zorvexium.\n");
     expect(h.app.view!.buf.dirty).toBe(true);
-    await h.keys("ctrl+z");
+    // CONTENT's back after its list (PNL-D6): esc leaves it.
+    expect(h.app.input.panel.def?.name).toBe("CONTENT");
+    await h.keys("escape", "ctrl+z");
     expect(h.app.view!.buf.source).toBe("A recieve and Zorvexium.\n");
     // The text changed under the list (a reload): the word isn't replaced where it no longer is.
-    await h.keys("g", "g", "]", "s", "z", "=");
+    await h.keys("ctrl+home", "ctrl+f", "g", "s", "escape", "ctrl+k", "s", "c");
     h.app.view!.buf.edit(0, 0, "So ");
     await h.keys("enter");
     expect(h.app.messages.at(-1)?.text).toBe('"recieve" changed meanwhile — not replaced');
+    await h.keys("escape");
     expect(h.app.view!.buf.source).toBe("So A recieve and Zorvexium.\n");
-    // z g on the other: added, marked nowhere — here, nor in the other note.
-    await h.keys("g", "g", "]", "s", "]", "s");
-    await h.keys("z", "g");
+    // ctrl+k s a on the other: added, marked nowhere — here, nor in the other note.
+    await h.keys("ctrl+home", "ctrl+f", "g", "s", "escape", "ctrl+f", "g", "s", "escape");
+    await h.keys("ctrl+k", "s", "a", "escape");
     expect(h.app.messages.at(-1)?.text).toStartWith('"Zorvexium" added to your words');
     expect(h.app.speller.misspelt(h.app.view!)!.map((w) => w.word)).toEqual(["recieve"]);
     h.app.openInNewTab("s2.md");
     expect(await checked(h)).toBe(true);
     expect(h.app.speller.misspelt(h.app.view!)!.map((w) => w.word)).toEqual(["Quorblet"]);
-    // The add row does as z g.
-    await h.keys("]", "s", "z", "=");
+    // The add row does as ctrl+k s a.
+    await h.keys("ctrl+f", "g", "s", "escape", "ctrl+k", "s", "c");
     await h.keys(...Array((h.app.overlay as ListOverlay).items.length - 1).fill("down"), "enter");
     expect(h.app.messages.at(-1)?.text).toStartWith('"Quorblet" added to your words');
     // Off a misspelt word: said.
-    await h.keys("g", "g", "z", "=");
+    await h.keys("escape", "ctrl+home", "ctrl+k", "s", "c");
     expect(h.app.messages.at(-1)?.text).toBe("no misspelt word under the cursor");
+    await h.keys("escape");
   });
 
   test("a note's lang: picks its dictionaries; a language with none is said once; not a note, no spelling", async () => {
@@ -190,7 +194,7 @@ describe("spelling (25.6)", () => {
     expect(h.app.speller.misspelt(h.app.view!)!.map((w) => w.word)).toEqual(["evlerinzde"]);
     h.app.openInNewTab("s5.ts");
     expect(h.app.speller.misspelt(h.app.view!)).toBeNull();
-    await h.keys("]", "s");
+    await h.keys("ctrl+f", "g", "s", "escape");
     expect(h.app.messages.at(-1)?.text).toBe("spelling is a note's");
   });
 
@@ -228,7 +232,7 @@ describe("spelling (25.6)", () => {
       expect(await checked(h)).toBe(true);
       expect(h.app.speller.misspelt(h.app.view!)!.map((w) => w.word)).toEqual(["evlerinzde"]);
       // Typing a word the thread hasn't answered: the marks it has answered stay, at every key.
-      await h.keys("shift+g", "shift+a");
+      await h.keys("ctrl+end", "end", "a");
       for (const k of ["space", ..."kitpa"]) {
         await h.keys(k);
         expect(h.app.speller.misspelt(h.app.view!)!.map((w) => w.word)).toContain("evlerinzde");
@@ -264,9 +268,9 @@ describe("spelling (25.6)", () => {
         expect(h.app.speller.misspelt(h.app.view!)).toBeNull();
         await new Promise((turn) => setTimeout(turn, 0));
         expect([hold.state(), h.app.speller.misspelt(h.app.view!)]).toEqual(["waiting", null]);
-        await h.keys("]", "s");
+        await h.keys("ctrl+f", "g", "s", "escape");
         expect(h.app.messages.at(-1)?.text).toBe("spelling: its dictionaries are loading");
-        await h.keys("shift+g", "shift+a");
+        await h.keys("ctrl+end", "end", "a");
         for (const k of ["space", ..."kitpa"]) {
           await h.keys(k);
           expect(h.app.speller.misspelt(h.app.view!)).toBeNull();

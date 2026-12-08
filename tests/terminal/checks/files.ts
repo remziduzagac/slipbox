@@ -185,7 +185,7 @@ const FILES: Check[] = [
       await s.message("halden isn't inside another vault");
       // In a root nested in halden (outreach, by home's link): made part of halden.
       await open(s, "home");
-      await s.keys("shift+g", "enter");
+      await s.keys("ctrl+end", "enter");
       await s.see("outreach › index.md", 5000); // a peek (VV-D7): o goes into it
       await s.keys("o");
       await goInto(s);
@@ -205,7 +205,7 @@ const FILES: Check[] = [
     run: async (s) => {
       await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
-      await s.keys("G", "o");
+      await s.keys("ctrl+end", "o");
       await s.type("Typed before the move");
       await s.keys("escape");
       await s.status("unsaved");

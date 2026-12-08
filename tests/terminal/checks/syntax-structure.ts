@@ -19,17 +19,22 @@ async function jump(s: Session, keys: string[], n: number, what: string): Promis
   await s.until(() => pos(s).line === n, 5000, `${what}: on line ${n}, not ${s.statusLine()}`);
 }
 
-/** Copied, as `y` copies: what the clipboard holds after, waited for. */
+/** Copied, as `ctrl+c` copies (the selection kept, PNL-D34): what the clipboard holds after, waited for; then escape
+ *  lets the selection go. */
 async function copied(s: Session, ok: (text: string) => boolean, what: string): Promise<void> {
-  await s.keys("y");
+  await s.keys("ctrl+c");
   await s.until(() => ok(s.clipboard()), 3000, `${what}: copied ${JSON.stringify(s.clipboard().slice(0, 80))}`);
-  await s.status("SOURCE");
+  await s.keys("escape");
+  await s.until(() => !/ selected /.test(s.statusLine()), 3000, `${what}: the selection gone`);
 }
+
+/** A selection on the status line: its words said, READ's chip kept. */
+const selecting = (s: Session) => s.status(/^ SOURCE [│|] READ .* \d+ words? selected /);
 
 export const SYNTAX_STRUCTURE: Check[] = [
   {
     area: "editing",
-    name: "structure: ] o, ] f, ] a and back in a note's fenced blocks; alt+o grows a word to its section, alt+i back; v i k, v a l, v a h, v i o, v a f select and y copies, changing nothing",
+    name: "structure: ctrl+f g o, g m, g a and back in a note's fenced blocks; alt+o grows a word to its section, alt+i back; SELECT's i k, o l, o h, i o, o f select and c copies, changing nothing",
     covers: {
       cases: ["editing", "cursor", "selection"],
       commands: [
@@ -51,23 +56,23 @@ export const SYNTAX_STRUCTURE: Check[] = [
       await s.status("SOURCE");
 
       // The fenced blocks, from the top: the file tree's (31), RetryPolicy's TypeScript (50), and back.
-      await s.keys("g", "g");
-      await jump(s, ["]", "o"], 31, "] o to the first fenced block");
-      await jump(s, ["]", "o"], 50, "] o to the TypeScript");
-      await jump(s, ["[", "o"], 31, "[ o back");
+      await s.keys("ctrl+home");
+      await jump(s, ["ctrl+f", "g", "o", "escape"], 31, "] o to the first fenced block");
+      await jump(s, ["ctrl+f", "g", "o", "escape"], 50, "] o to the TypeScript");
+      await jump(s, ["ctrl+f", "g", "shift+o", "escape"], 31, "[ o back");
       // Inside them, by their language: the constructor is the first function, its parameters the arguments.
-      await jump(s, ["]", "f"], 52, "] f to the constructor");
-      await jump(s, ["]", "a"], 53, "] a to maxAttempts");
-      await jump(s, ["]", "a"], 54, "] a to baseMs");
-      await jump(s, ["[", "a"], 53, "[ a back to maxAttempts");
-      await jump(s, ["[", "f"], 52, "[ f back to the constructor");
+      await jump(s, ["ctrl+f", "g", "m", "escape"], 52, "] f to the constructor");
+      await jump(s, ["ctrl+f", "g", "a", "escape"], 53, "] a to maxAttempts");
+      await jump(s, ["ctrl+f", "g", "a", "escape"], 54, "] a to baseMs");
+      await jump(s, ["ctrl+f", "g", "shift+a", "escape"], 53, "[ a back to maxAttempts");
+      await jump(s, ["ctrl+f", "g", "shift+m", "escape"], 52, "[ f back to the constructor");
 
       // alt+o from a word: the paragraph, the item, the list, the section; y copies the section.
       await line(s, 176);
       await findText(s, "branch");
       await s.until(() => pos(s).line === 176 && pos(s).col === 15, 3000, "the cursor on branch");
       await s.keys("alt+o");
-      await s.status("VISUAL");
+      await selecting(s);
       await s.keys("alt+o", "alt+o", "alt+o", "alt+o");
       await copied(
         s,
@@ -83,53 +88,56 @@ export const SYNTAX_STRUCTURE: Check[] = [
       await line(s, 176);
       await findText(s, "branch");
       await s.keys("alt+o");
-      await s.status("VISUAL");
+      await selecting(s);
       await s.keys("alt+i");
       await s.until(
-        () => !s.statusLine().includes("VISUAL") && pos(s).line === 176 && pos(s).col === 15,
+        () => !/ selected /.test(s.statusLine()) && pos(s).line === 176 && pos(s).col === 15,
         3000,
         `alt+i from the word: no selection, the cursor on branch (${s.statusLine()})`,
       );
 
-      // The text objects select after v, and y copies: READ changes no text, `d` and `c` gone with Normal mode (KEY-D17).
+      // The text objects select in SELECT (ctrl+l), and c copies and leaves it: nothing written.
       const before = s.read(NOTE);
       const yanked = async (keys: string[], ok: (t: string) => boolean, what: string) => {
         await s.keys(...keys);
         await s.until(() => ok(s.clipboard()), 3000, `${what}: copied ${JSON.stringify(s.clipboard().slice(0, 80))}`);
       };
-      // v i k: the link's text.
+      // i k: the link's text.
       await line(s, 182);
-      await yanked(["v", "i", "k", "y"], (t) => t === "Aiko's page", "v i k y to copy the link's text");
-      // v a l: a list item, its whole line, its text alone (a visual selection, by characters).
+      await yanked(["ctrl+l", "i", "k", "c"], (t) => t === "Aiko's page", "ctrl+l i k c to copy the link's text");
+      await s.keys("escape");
+      // o l: a list item, its whole line, its text alone (a selection by characters).
       await line(s, 177);
       await yanked(
-        ["v", "a", "l", "y"],
+        ["ctrl+l", "o", "l", "c"],
         (t) => t === '- Bramble the dashboard: "Bramble queue", owned by Malik.',
-        "v a l y to copy the item's line",
+        "ctrl+l o l c to copy the item's line",
       );
-      // v a h: the Queue states section, its heading to the next of its level.
+      await s.keys("escape");
+      // o h: the Queue states section, its heading to the next of its level.
       await line(s, 131);
       await yanked(
-        ["v", "a", "h", "y"],
+        ["ctrl+l", "o", "h", "c"],
         (t) => t.startsWith("## Queue states\n") && t.includes("The columns are all unbreakable tokens"),
-        "v a h y to copy the section",
+        "ctrl+l o h c to copy the section",
       );
-      // v i o: the Python's lines, as rows (V-LINE); y copies them.
+      await s.keys("escape");
+      // i o: the Python's lines, as rows; c copies them.
       await line(s, 75);
-      await s.keys("v", "i", "o");
-      await s.status("V-LINE");
-      await copied(
-        s,
+      await yanked(
+        ["ctrl+l", "i", "o", "c"],
         (t) => t.startsWith("async def apply_batch(") && !t.includes("```"),
-        "v i o then y: the Python's lines",
+        "ctrl+l i o c: the Python's lines",
       );
-      // v a f: the TypeScript's delay method, by the fence's language.
+      await s.keys("escape");
+      // o f: the TypeScript's delay method, by the fence's language.
       await line(s, 59);
       await yanked(
-        ["v", "a", "f", "y"],
+        ["ctrl+l", "o", "f", "c"],
         (t) => t.includes("delay(attempt: number): number {") && t.includes("Math.random") && !t.includes("shouldPark"),
-        "v a f y to copy the delay method",
+        "ctrl+l o f c to copy the delay method",
       );
+      await s.keys("escape");
       s.expect(s.read(NOTE) === before, "nothing written: the text objects only copied");
       await s.status("SOURCE │ READ");
     },

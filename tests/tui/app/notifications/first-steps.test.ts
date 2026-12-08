@@ -62,7 +62,7 @@ describe("first steps (FR1, FR4)", () => {
 
   test("a key handled before it would show: not shown, and not recorded, so the next start shows it", async () => {
     const h = await fresh();
-    await h.keys("j");
+    await h.keys("down");
     showFirstSteps(h.app);
     expect(hintBoxes(h)).toEqual([]);
     expect(existsSync(firstStepsFile())).toBe(false);

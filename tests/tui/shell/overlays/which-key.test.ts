@@ -86,7 +86,7 @@ describe("which-key", () => {
       height: 40,
       config: (c) => (
         (c.input.which_key_delay_ms = 10),
-        (c.keys = { "g q a": "file.save" }),
+        (c.keys = { "g q a": "file.save", "y y": "copy.selection" }),
         (c.groups = { y: "yank: what's copied", "g q": "quick: a group under g" })
       ),
     });
@@ -100,34 +100,45 @@ describe("which-key", () => {
       await h.keys("escape");
       return row?.slice(row.indexOf("┌─ ") + 3, row.lastIndexOf(" ─")).trim();
     };
-    for (const prefix of ["z", "[", "]", "g"]) {
+    for (const [prefix, shown] of [
+      ["ctrl+w", "C-w"],
+      ["ctrl+t", "C-t"],
+    ] as const) {
       const { name, desc } = parseGroup(DEFAULT_GROUPS[prefix]!);
-      expect(await title(prefix)).toBe(`${prefix} › ${name}: ${desc}`); // the box as wide as it, room allowing
+      expect(await title(prefix)).toBe(`${shown} › ${name}: ${desc}`); // the box as wide as it, room allowing
     }
-    expect(await title("y")).toBe("y › yank: what's copied"); // [groups]' too
+    expect(await title("y")).toBe("y › yank: what's copied"); // a prefix of your own, [groups]' explanation
     // Under the leader or another prefix, a group's explanation is in the popup above it, beside its name: the title
     // its name alone.
     expect(await title("space", "t")).toBe("␣ t › tabs");
     expect(await title("g", "q")).toBe("g q › quick");
     // A narrower screen cuts it, in the popup's width.
-    const narrow = await harness({ width: 90, height: 40, config: (c) => (c.input.which_key_delay_ms = 10) });
-    await narrow.keys("z");
+    const long =
+      "yank: what's copied, the selection or the cursor's row, kept for a paste, and every other thing to copy";
+    const narrow = await harness({
+      width: 90,
+      height: 40,
+      config: (c) => (
+        (c.input.which_key_delay_ms = 10), (c.keys = { "y y": "copy.selection" }), (c.groups = { y: long })
+      ),
+    });
+    await narrow.keys("y");
     await new Promise((r) => setTimeout(r, 40));
     const row = narrow
       .frame()
       .split("\n")
       .find((r) => r.includes("┌─ "))!;
-    expect(row).toContain("z › scroll: the cursor's line");
+    expect(row).toContain("y › yank: what's copied");
     expect(row).toContain("…");
     expect(row.trimEnd().endsWith("┐")).toBe(true);
   });
   test("other prefixes show it only after the delay", async () => {
     const h = await harness({ config: (c) => (c.input.which_key_delay_ms = 50) });
-    await h.keys("y");
+    await h.keys("ctrl+w");
     expect(h.app.input.whichKey).toBe(false);
     await new Promise((r) => setTimeout(r, 90));
     expect(h.app.input.whichKey).toBe(true);
-    expect(h.frame()).toContain("Copy note path");
+    expect(h.frame()).toContain("Split side by side");
   });
 });
 

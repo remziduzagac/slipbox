@@ -150,7 +150,7 @@ describe("surround in the editor (EG-D8)", () => {
       // Still selected: typing replaces the text inside.
       await h.keys("t", "r", "a", "i", "n", "escape");
       expect(text(h)).toBe(NOTE.replace("rail", '"**train**"'));
-      await h.keys("u");
+      await h.keys("ctrl+z");
       expect(text(h)).toBe(NOTE);
     });
 

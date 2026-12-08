@@ -35,7 +35,7 @@ export const READ_CURSOR: Check[] = [
           ["i", "QI"],
           ["a", "QA"],
         ] as const) {
-          await s.keys("g", "g");
+          await s.keys("ctrl+home");
           await findText(s, text);
           // One press: the lens, typing (KEY-D3).
           await s.keys(key);

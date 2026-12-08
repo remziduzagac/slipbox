@@ -61,18 +61,6 @@ export const EDITING_SPECS: CommandSpec[] = [
     desc: "Types after the character under the cursor, from READ into EDIT (a)",
   },
   {
-    id: "edit.insert_line_start",
-    title: "Insert at the line's start",
-    cli: I,
-    desc: "Types before the line's first non-blank character, from READ into EDIT (shift+i)",
-  },
-  {
-    id: "edit.append_line_end",
-    title: "Append at the line's end",
-    cli: I,
-    desc: "Types at the end of the line, from READ into EDIT (shift+a)",
-  },
-  {
     id: "edit.open_below",
     title: "Open a line below",
     cli: I,

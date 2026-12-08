@@ -112,9 +112,9 @@ describe("completion while typing (19.16)", () => {
     // The move kept "ix": q went in after its i, the mirrors following.
     expect(text()).toBe("SNIPPETS\nfor (iqx = 0; iqx < n; iqx++) {\n  \n}\n");
     // The snippet ended, then READ; the move closed an undo step (KEY-D26): q, then the snippet.
-    await h.keys("escape", "escape", "u");
+    await h.keys("escape", "escape", "ctrl+z");
     expect(text()).toBe("SNIPPETS\nfor (ix = 0; ix < n; ix++) {\n  \n}\n");
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect(text()).toBe("SNIPPETS\n");
     await h.keys("o", "n", "e");
     expect(await until(() => shown(h)[0] === "nest")).toBe(true);
@@ -290,7 +290,7 @@ describe("completion while typing (19.16)", () => {
     writeFileSync(join(root, "a.fk"), "OVERASECOND alpha alpine\nsecond line\n");
     const h = await harness({ root, open: "a.fk", config: served });
     await ready(h);
-    await h.keys("A", "space", "a", "l", "ctrl+n", "escape", "j", "i");
+    await h.keys("end", "a", "space", "a", "l", "ctrl+n", "escape", "down", "i");
     expect(h.app.view!.insert).toBe(true);
     // Past the second, then past the server's answer: nothing opened on the line typing went on at.
     await Bun.sleep(1200);

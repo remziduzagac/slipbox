@@ -486,10 +486,10 @@ describe("found in hands-on review", () => {
     });
     const canvas = () => app.draw(new TextCanvas(100, 20));
     canvas();
-    for (let i = 0; i < 20; i++) {
-      await app.input.handleKey("]");
-      await app.input.handleKey("]");
-    }
+    await app.input.handleKey("ctrl+f");
+    await app.input.handleKey("g");
+    for (let i = 0; i < 20; i++) await app.input.handleKey("h");
+    await app.input.handleKey("escape");
     canvas();
     const topText = () =>
       app

@@ -26,7 +26,7 @@ describe("review cycle 2 (TUI navigation)", () => {
       ),
       col: 0,
     });
-    await h.keys("f", "[", "enter");
+    await h.keys("right", "right", "right", "right", "enter"); // on the link's `[`
     expect(statusRow(h.frame())).not.toContain("no heading");
     expect(
       h.app

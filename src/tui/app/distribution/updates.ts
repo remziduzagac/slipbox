@@ -171,16 +171,17 @@ export class Updates {
   }
 
   /**
-   * Nothing going on that a dialog would cut into: nothing pending — a key sequence, the which-key popup, an operator,
-   * a count or a character awaited — nothing being typed into — not inserting, no visual selection, no panel's filter,
-   * not the git panel's message — and nothing open over the windows.
+   * Nothing going on that a dialog would cut into: nothing pending — a key sequence, the which-key popup, a which-key
+   * panel (its count with it), a character awaited — nothing being typed into — not inserting, no selection, no pane's
+   * filter, not the git panel's message — and nothing open over the windows.
    */
   private calm(): boolean {
     const a = this.app;
     if (a.quitting || a.overlay || a.floating) return false;
-    if (a.pending.length || a.input.whichKey || a.panels.resizeMode) return false;
-    if (a.vim.count || a.vim.awaitChar) return false;
-    if (a.allViews().some((v) => v.insert || v.visual !== null)) return false;
+    if (a.pending.length || a.input.whichKey || a.input.panel.active || a.panels.resizeMode) return false;
+    if (a.vim.awaitChar) return false;
+    // A selection, made by any way: READ's Visual mode, which held it back, went with its vim keys (PNL-T6).
+    if (a.allViews().some((v) => v.insert || v.sel)) return false;
     return !(a.sidebar.filtering || a.outline.filtering || a.problems.list().filtering || a.gitPanel.typing);
   }
 

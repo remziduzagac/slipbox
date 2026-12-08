@@ -38,7 +38,7 @@ describe("the lint surface: your linter's findings in notes (3.21)", () => {
     expect(statusRow(h.frame())).toContain("⚠ 1"); // how many of each severity (19.8)
     // Elsewhere, only counted; on line 3's text, what it says too (EG-D5).
     expect(statusRow(h.frame())).not.toContain("line-length");
-    await h.keys("j", "j");
+    await h.keys("down", "down");
     expect(statusRow(h.frame())).toContain("⚠ 1");
     expect(statusRow(h.frame())).toContain("⚠ line-length: Line length [Expected: 80]");
     const c = h.canvas();
@@ -87,7 +87,7 @@ describe("the lint surface: your linter's findings in notes (3.21)", () => {
     expect(h.app.view!.buf.rel).toBe("l.md");
     expect(statusRow(h.frame())).toContain("L3:1"); // rendered: its line's start, not the row's end (a regression)
     // Filtered, the note's row first: enter takes it to its finding, not its top (a regression).
-    await h.keys("g", "g");
+    await h.keys("ctrl+home");
     await h.keys("space", "v", "p");
     await until(() => !h.app.languages.vaultLint.running);
     await h.keys("/");
@@ -97,7 +97,7 @@ describe("the lint surface: your linter's findings in notes (3.21)", () => {
     expect(h.app.cursorLine(h.app.view!)).toBe(3);
     // In source mode, on its column.
     await h.app.run("view.source");
-    await h.keys("g", "g", "space", "v", "p");
+    await h.keys("ctrl+home", "space", "v", "p");
     h.app.problems.panel.all.selected = h.app.problems.rows().findIndex((r) => r.lint?.file.endsWith("/l.md"));
     await h.keys("enter");
     expect(statusRow(h.frame())).toContain("L3:5");

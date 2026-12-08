@@ -68,7 +68,7 @@ describe("the key map as agreed (vim first, desktop editors' ctrl keys, space fo
 });
 
 describe("lists and commands no test had run (the TUI model)", () => {
-  test("y y with a mouse selection copies the selection, not the row, and ends it", async () => {
+  test("ctrl+c with a mouse selection copies the selection, not the row, and keeps it, as typing's does; a move lets it go", async () => {
     const h = await harness({ open: "notes/alpha.md" });
     const pane = h.app.geometry!.panes[0]!;
     const row = rowStarting(h, "Back to");
@@ -76,10 +76,11 @@ describe("lists and commands no test had run (the TUI model)", () => {
     h.app.mouse.handle({ type: "drag", x: pane.textX + 6, y: pane.y + row, button: 0 });
     h.app.mouse.handle({ type: "up", x: pane.textX + 6, y: pane.y + row, button: 0 });
     h.copied.length = 0;
-    await h.keys("y", "y");
+    await h.keys("ctrl+c");
     expect(h.copied).toEqual(["Back to"]);
+    expect(h.app.view!.sel).not.toBeNull();
+    await h.keys("right", "ctrl+c"); // no selection now: the row
     expect(h.app.view!.sel).toBeNull();
-    await h.keys("y", "y"); // no selection now: the row
     expect(h.copied.at(-1)).toBe("Back to index and on to beta.");
   });
 });

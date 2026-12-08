@@ -171,7 +171,7 @@ export const LISTS_OF_PLACES: Check[] = [
     run: async (s) => {
       await s.status(signed("{error} 1"), 15000); // the server has read the file
       await onto(s, "formatKm(km");
-      await s.keys("g", "r");
+      await s.keys("shift+f12");
       await s.see(/2 references/, 10000);
       await previewed(s, /\S*share\.ts:23/, true);
       await s.until(() => marked(s, "formatKm"), 3000, "formatKm marked in the preview");

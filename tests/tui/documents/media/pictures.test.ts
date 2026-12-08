@@ -121,7 +121,7 @@ describe("caption spacing and placement", () => {
       expect(caption === "top" ? captions.at(-1) : captions[0]).toBe(caption === "top" ? gap - 1 : gap + 1);
       for (const i of captions) expect(i - layout.lines[i]!.pic!.row).toBe(first);
       h.app.moveCursor(v, { row: captions[0]!, col: 0 });
-      await h.keys("z", "p");
+      await h.keys("ctrl+k", "v", "s", "escape");
       expect(layoutOf(h).lines.some((line) => line.image?.own)).toBe(true);
       h.app.quit();
     });
@@ -250,12 +250,12 @@ describe("at its own size, by a click or z p (PIC-D3)", () => {
     const { h, v } = await open();
     const { caption } = rowsOf(layoutOf(h));
     h.app.moveCursor(v, { row: caption[0]!, col: 0 });
-    await h.keys("z", "p");
+    await h.keys("ctrl+k", "v", "s", "escape");
     expect(rowsOf(layoutOf(h)).p.own).toBe(true);
-    await h.keys("z", "p");
+    await h.keys("ctrl+k", "v", "s", "escape");
     expect(rowsOf(layoutOf(h)).p.own).toBeUndefined();
     h.app.moveCursor(v, { row: 0, col: 0 });
-    await h.keys("z", "p");
+    await h.keys("ctrl+k", "v", "s", "escape");
     expect(h.app.messages.at(-1)!.text).toContain("no picture here");
   });
   test("where no pictures are drawn, z p on a ▣ line says why, not where to go", async () => {
@@ -265,7 +265,7 @@ describe("at its own size, by a click or z p (PIC-D3)", () => {
     const h = await harness({ root, open: "p.md", width: 100, height: 40 });
     const v = h.app.view!;
     h.app.moveCursor(v, { row: layoutOf(h).lines.findIndex((l) => lineText(l).includes("▣")), col: 0 });
-    await h.keys("z", "p");
+    await h.keys("ctrl+k", "v", "s", "escape");
     expect(h.app.messages.at(-1)!.text).toContain("no pictures drawn");
   });
   test("one already whole at its own size stays, and says so", async () => {
@@ -326,24 +326,24 @@ describe("scrolled sideways (PIC-D3)", () => {
     const { h } = await atOwn();
     const { first } = rowsOf(layoutOf(h));
     const w = layoutOf(h).lines[first]!.scroll!.w;
-    await h.keys("z", "l");
+    await h.keys("ctrl+k", "v", "right", "escape");
     const step = Math.floor(w / 4);
     expect(h.app.code.offset(h.app.view!, layoutOf(h), first)).toBe(step);
     expect(h.canvas().images).toEqual([
       expect.objectContaining({ left: step, wide: 169, cols: Math.min(w, 169 - step) }),
     ]);
-    for (let k = 0; k < 10; k++) await h.keys("z", "l");
+    for (let k = 0; k < 10; k++) await h.keys("ctrl+k", "v", "right", "escape");
     expect(h.app.code.offset(h.app.view!, layoutOf(h), first)).toBe(169 - w);
     expect(h.canvas().images).toEqual([expect.objectContaining({ left: 169 - w, cols: w })]);
-    for (let k = 0; k < 10; k++) await h.keys("z", "h");
+    for (let k = 0; k < 10; k++) await h.keys("ctrl+k", "v", "left", "escape");
     expect(h.app.code.offset(h.app.view!, layoutOf(h), first)).toBe(0);
   });
   test("fitted, z l says it scrolls at its own size; the wheel sideways and its bar move it too", async () => {
     const { h, v } = await open({ placeholders: true });
     h.app.moveCursor(v, { row: rowsOf(layoutOf(h)).caption[0]!, col: 0 });
-    await h.keys("z", "l");
+    await h.keys("ctrl+k", "v", "right", "escape");
     expect(h.app.messages.at(-1)!.text).toContain("ctrl+k v s shows it at its own size");
-    await h.keys("z", "p");
+    await h.keys("ctrl+k", "v", "s", "escape");
     const { first } = rowsOf(layoutOf(h));
     const r = drawnRect(h);
     h.app.mouse.handle({
@@ -373,7 +373,7 @@ describe("how long it stays at its own size (PIC-D4)", () => {
     const { h, v, root } = await open({ placeholders: true });
     const r = drawnRect(h);
     click(h, r.x + 1, r.y + 1);
-    await h.keys("ctrl+d", "ctrl+d", "g", "g");
+    await h.keys("alt+pagedown", "alt+pagedown", "ctrl+home");
     expect(rowsOf(layoutOf(h)).p.own).toBe(true);
     // An agent's write above it: the file read again, the picture moved down a line.
     writeFileSync(
@@ -393,7 +393,7 @@ describe("how long it stays at its own size (PIC-D4)", () => {
     h.frame();
     expect(rowsOf(layoutOf(h)).p.own).toBeUndefined();
     // Back, then forward, through the window's history alone: likewise.
-    await h.keys("g", "g");
+    await h.keys("ctrl+home");
     const third = drawnRect(h);
     click(h, third.x + 1, third.y + 1);
     expect(rowsOf(layoutOf(h)).p.own).toBe(true);
@@ -457,7 +457,7 @@ describe("wrapping off (PIC-D6)", () => {
     expect(rowsOf(own).p.scrolls).toBeUndefined();
     expect(own.extent).toBe(169);
     // z l scrolls the window.
-    await h.keys("z", "l");
+    await h.keys("ctrl+k", "v", "right", "escape");
     expect(v.left).toBe(Math.floor(cols / 4));
     expect(h.canvas().images).toEqual([expect.objectContaining({ left: v.left, wide: 169 })]);
     v.left = 169 - cols;
@@ -593,10 +593,10 @@ test("with sixel, quick steps sideways hold a view's pictures back, as quick ste
   const drawn = () => o.h.canvas().images.length > 0;
   expect(drawn()).toBe(true);
   t += 1000;
-  await o.h.keys("z", "l");
+  await o.h.keys("ctrl+k", "v", "right", "escape");
   expect(o.h.canvas().images.length).toBe(1); // a step: drawn
   t += 30;
-  await o.h.keys("z", "l");
+  await o.h.keys("ctrl+k", "v", "right", "escape");
   expect(drawn()).toBe(false); // quick: held back
   t += PICTURES_REST_MS + 1;
   expect(drawn()).toBe(true);
@@ -629,7 +629,7 @@ describe("found in review (PIC, round 1)", () => {
     const { h, v } = await open({ height: 24, placeholders: true });
     const before = rowsOf(layoutOf(h)).p;
     expect(before.rows).toBeLessThan(28); // fitted to the window's height
-    await h.keys("/");
+    await h.keys("ctrl+f", "f");
     expect(h.app.overlay?.kind === "prompt" || !!v.find).toBe(true);
     h.frame();
     expect(rowsOf(layoutOf(h)).p).toMatchObject({ cols: before.cols, rows: before.rows });
@@ -641,10 +641,10 @@ describe("found in review (PIC, round 1)", () => {
     expect(Number.isFinite(p.cols) && Number.isFinite(p.rows)).toBe(true);
     expect(p.cols).toBe(Math.min(169, layoutOf(h).width));
   });
-  test("a click on a picture in visual mode ends the selection, as any click does", async () => {
+  test("a click on a picture with a selection made ends it, as any click does", async () => {
     const { h, v } = await open();
-    await h.keys("v", "j", "j");
-    expect(v.visual).toBe("char");
+    await h.keys("shift+down", "shift+down");
+    expect(v.sel).not.toBeNull();
     const r = drawnRect(h);
     click(h, r.x + 1, r.y + 1);
     expect(v.visual).toBeNull();
@@ -673,7 +673,7 @@ describe("found in review (PIC, round 1)", () => {
     h.frame();
     expect(rowsOf(layoutOf(h)).p.own).toBeUndefined();
     // Back to the code file, then forward, through the window's history alone: likewise.
-    await h.keys("g", "g");
+    await h.keys("ctrl+home");
     const third = drawnRect(h);
     click(h, third.x + 1, third.y + 1);
     expect(rowsOf(layoutOf(h)).p.own).toBe(true);
@@ -808,18 +808,18 @@ describe("found in review (PIC, round 2)", () => {
     }
     expect(h.app.code.offset(v, layoutOf(h), row)).toBeGreaterThan(0);
   });
-  test("z p on the ▣ line of a picture that isn't drawn says why; z p in visual mode ends it", async () => {
+  test("ctrl+k v s on the ▣ line of a picture that isn't drawn says why; with a selection made, it ends it", async () => {
     const { h, v } = await open({
       md: `# P\n\n![gone](missing.png)\n\n![a screenshot](shot.png)\n\n${PARAS.join("\n\n")}\n`,
     });
     h.app.moveCursor(v, { row: layoutOf(h).lines.findIndex((l) => lineText(l).includes("▣ gone")), col: 0 });
-    await h.keys("z", "p");
+    await h.keys("ctrl+k", "v", "s", "escape");
     expect(h.app.messages.at(-1)!.text).toContain("isn't drawn");
     h.app.moveCursor(v, { row: layoutOf(h).lines.findIndex((l) => lineText(l).includes("Paragraph 2,")), col: 0 });
-    await h.keys("v", "k", "k", "k");
+    await h.keys("shift+up", "shift+up", "shift+up");
     h.app.moveCursor(v, { row: rowsOf(layoutOf(h)).caption[0]!, col: 0 }, { extend: true });
-    expect(v.visual).toBe("char");
-    await h.keys("z", "p");
+    expect(v.sel).not.toBeNull();
+    await h.keys("ctrl+k", "v", "s", "escape");
     expect(v.visual).toBeNull();
     expect(v.sel).toBeNull();
     expect(rowsOf(layoutOf(h)).p.own).toBe(true);
@@ -887,10 +887,10 @@ describe("found in review (PIC, round 2, the rest)", () => {
     h.app.moveCursor(v, { row: layoutOf(h).lines.findIndex((l) => lineText(l).includes("Paragraph 3,")), col: 0 });
     await h.keys("i", "escape");
     v.live = true;
-    await h.keys("z", "p");
+    await h.keys("ctrl+k", "v", "s", "escape");
     expect(h.app.messages.at(-1)!.text).toContain("no picture here");
     h.app.lens.setViewMode(v, "source");
-    await h.keys("z", "p");
+    await h.keys("ctrl+k", "v", "s", "escape");
     expect([!!v.source, h.app.messages.at(-1)!.text]).toEqual([false, expect.stringContaining("no picture here")]);
   });
 });

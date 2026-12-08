@@ -37,17 +37,17 @@ within and across them.
 
 ## Following a link
 
-Put the cursor on a link and press `enter`. `g f`, `g x`, `ctrl+f k f` and a click on the link do the same. If the
+Put the cursor on a link and press `enter`. `ctrl+f k f` and a click on the link do the same. If the
 cursor isn't on a link, `enter` follows the first link on its row.
 
 | Key | Does |
 | --- | --- |
 | `ctrl+f k t` | Follows the link into a new tab, as a browser's ctrl+click does |
 | `ctrl+w f` (`ctrl+f k s`) | Follows it into the other window of a split, splitting first |
-| `] l`, `[ l` (also `ctrl+f g k`, `ctrl+f g shift+k`) | Moves to the next or previous link |
+| `ctrl+f g k`, `ctrl+f g shift+k` | Moves to the next or previous link |
 | `ctrl+f b` | Goes back to where you were ([History](finding.md#history)) |
 | `ctrl+f shift+b` | Goes forward again |
-| `y l` (`ctrl+f k y`) | Copies the link's target: the full path of the file it reaches, or the link as written |
+| `ctrl+f k y` (`ctrl+l y k`) | Copies the link's target: the full path of the file it reaches, or the link as written |
 
 In SOURCE view and in the lens, you see the Markdown itself. There, `enter` reads the link around the cursor from the
 text.
@@ -79,7 +79,8 @@ What happens depends on what the link reaches:
 Following a link never moves you to another vault. A note there opens in a peek: a large floating window over the one
 you are in, the note drawn as it would be there. Your tabs, your vault and your place stay as they were.
 
-A peek is for reading. `/` finds in it, and you can select and copy, but you can't edit it.
+A peek is for reading: the arrows and the page keys move, `shift` with them selects and `ctrl+c` copies, but you
+can't edit it. A which-key panel, `ctrl+f` too, closes it and acts on the note beneath.
 
 | Key | Does |
 | --- | --- |
@@ -236,13 +237,13 @@ While the cursor is on a link in a rendered note, the status line names it and s
 Sometimes a tie between two notes of one name decided where the link went. Then the status line says that too:
 `→ [[coffee]] (resolved, the shortest path of 2 named so)`.
 
-`shift+k` on a link opens a small window with what the link lands on: the heading's section, the block, or the top of
+`ctrl+k h` on a link opens a small window with what the link lands on: the heading's section, the block, or the top of
 the note. The window is titled with the note's path.
 
 For a heading or block that isn't there, the window says so. It also says that the link opens the note at its top, and
 shows that top.
 
-`g d` follows the link, as `enter` does.
+`f12` follows the link, as `enter` does.
 
 Links are drawn in the theme's link colour. A link that reaches nothing has a colour of its own, red in most themes. So
 does a link that several notes answer to.
@@ -395,9 +396,9 @@ A private name is written, and slipbox says that pointer works on this machine o
 
 ## Backlinks
 
-`ctrl+f k b` (or `g r`) lists the notes that link to the one you are reading, each with its line and the link's text.
-`enter` opens one at the link. One from another vault is read in a peek there
-([A peek at another vault](#a-peek-at-another-vault)).
+`ctrl+f k b` (or `shift+f12`) lists the notes that link to the one you are reading, each with its line and the link's
+text. `enter` opens one at the link. One from another vault is read in a peek there ([A peek at another
+vault](#a-peek-at-another-vault)).
 
 `ctrl+f k l` lists this note's own links, each with whether it resolves. `enter` follows one.
 
