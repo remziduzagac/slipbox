@@ -77,7 +77,7 @@ export function drawFloating(app: App, c: Canvas, mainY: number, mainH: number, 
             : f.kind === "scratch"
               ? " ctrl+w q closes, saved "
               : f.kind === "peek"
-                ? ` o go there · t keep as a tab · z ${f.peek.full ? "smaller" : "fill"}${f.peek.back.length ? " · b back" : ""} · esc closes `
+                ? peekHint(f.peek, w)
                 : f.kind === "review"
                   ? " esc ends the review "
                   : f.kind === "merge"
@@ -90,4 +90,13 @@ export function drawFloating(app: App, c: Canvas, mainY: number, mainH: number, 
   drawText(c, x + stringWidth(bottom), y + h - 1, truncate(hint, w - stringWidth(bottom) - 1) + b.br, dim);
   drawPane(app, c, f.view, { x: x + 1, y: y + 1, w: w - 2, h: h - 2 }, true, false, true, false, geo);
   return full ? { x, y, w, h } : { x: x - 2, y: y - 1, w: w + 4, h: h + 2 };
+}
+
+/** A peek's keys along its bottom border: the next and previous link's (`k`, `shift+k`, PNL-D35) when the border has
+ *  room for them too. */
+function peekHint(p: { full: boolean; back: unknown[] }, w: number): string {
+  const head = ` o go there · t keep as a tab · z ${p.full ? "smaller" : "fill"}`;
+  const tail = `${p.back.length ? " · b back" : ""} · esc closes `;
+  const links = `${head} · k / S-k links${tail}`;
+  return stringWidth(links) <= w - 3 ? links : `${head}${tail}`;
 }

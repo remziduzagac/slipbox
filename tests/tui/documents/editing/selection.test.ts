@@ -40,7 +40,7 @@ describe("selection", () => {
     expect([v.source, !!v.insert]).toEqual([true, false]);
     for (const [ctrl, alt, text] of [
       // From where the cursor was, not from where it goes (the last line's place found first moved it).
-      ["ctrl+shift+end", "alt+shift+end", "beta gamma\n\nl"],
+      ["ctrl+shift+end", "alt+shift+end", "beta gamma\n\nlast line"], // to the note's last character (PNL-D35)
       ["ctrl+shift+home", "alt+shift+home", "# Top\n\nalpha b"],
     ]) {
       await h.app.run("cursor.goto_line 3");

@@ -7,18 +7,11 @@ export async function read(h: Harness): Promise<string> {
   return h.app.view!.buf.source;
 }
 
-/**
- * Inside a peek, the cursor onto the next link down (or up), a word at a time (`alt+right`, `alt+left`: a link's text
- * starts a word, and a word move goes on to the next row), as a peek reads: FIND's `g k` would close it (PNL-D7), and
- * `] l` went with READ's vim keys (PNL-T6).
- */
+/** Inside a peek, the cursor onto the next link down (or up): the peek's `k` (or `shift+k`), `ctrl+f g k`'s letters,
+ *  since FIND would close the peek (PNL-D7, PNL-D35). */
 export async function toLink(h: Harness, way: "down" | "up" = "down"): Promise<void> {
   const from = h.app.linking.linkUnderCursor(h.app.view!);
-  const key = way === "down" ? "alt+right" : "alt+left";
-  for (let i = 0; i < 200; i++) {
-    await h.keys(key);
-    const at = h.app.linking.linkUnderCursor(h.app.view!);
-    if (at >= 0 && at !== from) return;
-  }
-  throw new Error(`no link ${way} from here`);
+  await h.keys(way === "down" ? "k" : "shift+k");
+  const at = h.app.linking.linkUnderCursor(h.app.view!);
+  if (at < 0 || at === from) throw new Error(`no link ${way} from here`);
 }

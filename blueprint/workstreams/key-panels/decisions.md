@@ -5,7 +5,8 @@ of those actions into panels; the three panels' letters in a letter pass the sam
 keys were chosen; PNL-D18 to PNL-D23 on 2026-12-06, the maintainer's answers to the design's open points, each the
 recommended one; PNL-D24 to PNL-D29 on 2026-12-08, while PNL-T2 was built, PNL-D30 and PNL-D31 the same day, while
 PNL-T3 was built, and PNL-D32 the same day, while PNL-T4 was built, each the recommended answer the maintainer's
-standing answer for this build takes. Each says what was
+standing answer for this build takes; PNL-D35 on 2026-12-09, the maintainer's answers to what PNL-T6 left open. Each
+says what was
 chosen and why, and what was offered beside it where that was recorded; the design settles what they leave to it. An
 entry is never rewritten; a dated note goes under it (blueprint/README.md § How things are recorded).
 
@@ -535,3 +536,30 @@ applying a language server's edit to the files that can be changed and skipping 
 
 **Not chosen:** a selection in READ that every move extends, as Visual mode's did (a move without `shift` would act
 unlike typing's); reporting a user's binding of a removed key (it's their key now); removing `mode_visual`.
+
+## PNL-D35: PNL-T6b's choices (2026-12-09)
+
+**Decision:**
+
+- The palette shows a command's path in a which-key panel when it has no key of its own, written as a message writes it
+  (`C-f g k`, through `Input.keysFor`); a command with a key of its own still shows that key. This amends PNL-D28,
+  which left the palette to direct keys until the other panels were built.
+- Inside a peek, `k` and `shift+k` go to the next and previous link, `ctrl+f g k`'s and `g shift+k`'s letters, as the
+  peek's `b` is `ctrl+f b`'s (PNL-D24); not `tab`, which doesn't step through links again (PNL-D20). The peek's bottom
+  border names them, `k / S-k links`, when it has room for them with its other keys.
+- Inside a peek, `f` finds in it, `ctrl+f f`'s letter, as `/` did: the find row in the peek, `f3` and `shift+f3` on
+  through its matches.
+- READ's plain `ctrl+end` (and `ctrl+down`, `cmd+down`) goes to the note's last character, in either view, as typing's
+  goes to the note's end: READ takes typing's meanings of its keys. In a rendered note it's the last row's last
+  character, or that row's start where it has none (a picture, a table's border); `shift+ctrl+end` selects to the same
+  place. A line jump by its number from a panel (`ctrl+f 42 l`) still goes to the line's start. `ctrl+home` is
+  unchanged.
+- The terminal checks and tests reach a link inside a peek with its `k` and `shift+k`.
+
+**Why:** The maintainer's answers to the questions PNL-T6 left open (notes.md): the palette's paths and the peek's `f`
+as recommended; the peek's `k` over the recommended `tab`, which PNL-D20 rules out; and READ's `ctrl+end`, which the
+maintainer added, as it stopped on the last row's first character.
+
+**Not chosen:** `tab` and `shift+tab` in a peek (PNL-D20 says by name that `tab` doesn't step through links again);
+FIND acting inside a peek (it would undo PNL-D7's rule that a panel closes one); no find in a peek; the palette's
+panel paths written as configured keys are (`ctrl+f g k`), unlike the messages.

@@ -101,11 +101,13 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   - `h` `j` `k` `l`: the arrows. `w` / `b`: `alt+right` / `alt+left`. `e`: `alt+right` with a Mac's keyboard
     (`input.keyboard`), where it stops at a word's end. `0`, `^` / `$`: `home` / `end`. `{` / `}`: `alt+up` /
     `alt+down`. `ctrl+d` / `ctrl+u`: `alt+pagedown` / `alt+pageup`.
-  - `g g` / `shift+g`: `ctrl+home` / `ctrl+end`; a line by its number, `ctrl+g` or `ctrl+f 42 l`. `shift+h`,
+  - `g g` / `shift+g`: `ctrl+home` / `ctrl+end`, which goes to the note's last character, as while you type it goes
+    to the note's end; a line by its number, `ctrl+g` or `ctrl+f 42 l`. `shift+h`,
     `shift+m`, `shift+l`: `ctrl+f space shift+h`, `shift+m`, `shift+l`. `z z`, `z t`, `z b`: `ctrl+f space z`, again.
   - `f`, `t`, `;`, `,`, `s`, `g w`: `ctrl+f j`, or `ctrl+f f` then `ctrl+f n`. `%`: `ctrl+\`, by typing's rule now:
     the bracket at the cursor, else the one just before it.
-  - `/`, `n` / `shift+n`, `*` / `#`: `ctrl+f f`, `f3` / `shift+f3`, `ctrl+f w` / `ctrl+f shift+w`.
+  - `/`, `n` / `shift+n`, `*` / `#`: `ctrl+f f`, `f3` / `shift+f3`, `ctrl+f w` / `ctrl+f shift+w`. Inside a peek,
+    where `ctrl+f` would close it, `f` finds and `k` / `shift+k` go to the next / previous link.
   - `] ]`, `] f`, `] a`, `] o`, `] t`, `] l`, `] s`, `] c`: `ctrl+f g` and `h`, `m`, `a`, `o`, `t`, `k`, `s`, `g`, and
     with `shift` for their `[`. `] d` / `[ d`: `f8` / `shift+f8`. `g ;` / `g ,`: `ctrl+f v c` / `ctrl+f v shift+c`.
   - `g d`, `g y`, `g shift+i`, `g r`: `f12`, `ctrl+f g y`, `ctrl+f g i`, `shift+f12`. `g f`, `g x`: `enter`, which
@@ -122,7 +124,8 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 
   `[keys]` in your configuration binds any of them back (`j = "cursor.down"`). A binding or an alias of a command gone
   with them (`visual.char`, `cursor.find_char`, `copy.smart`…) says what does its work now, and `[keys.visual]` is no
-  longer read: `[keys.select]` holds the select keys'.
+  longer read: `[keys.select]` holds the select keys'. The palette shows a command with no key of its own by its path in
+  a which-key panel: **Next link**, `C-f g k`.
 - **Breaking:** off macOS, `ctrl+a` selects everything, in the rendered note and while you type; it went to the row's
   start, and `ctrl+shift+a` no longer selects to it. To keep both, set `input.keyboard = "mac"`. Over SSH, `ctrl+a`
   stays the row's start, as the host can't tell the keyboard: from a PC, set `input.keyboard = "pc"`. The row's start is

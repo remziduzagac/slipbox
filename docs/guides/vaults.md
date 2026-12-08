@@ -58,8 +58,8 @@ Follow a link that crosses into another vault. It opens a read-only peek, leavin
 Try `esc` to close it, then follow it again and use `o` to go into that vault. `ctrl+f b` comes back.
 
 ![A peek over notes' index: kestrel's docs/architecture.md drawn in a large floating window titled kestrel ›
-docs/architecture.md, its bottom border reading o go there · t keep as a tab · z fill · esc closes, the top bar still
-in notes](../images/vaults-peek.png)
+docs/architecture.md, its bottom border reading o go there · t keep as a tab · z fill · k / S-k links · esc closes, the
+top bar still in notes](../images/vaults-peek.png)
 
 Some links lead through symlinks or outside known places. Read the question before allowing one: consent changes
 which files slipbox can follow. The [symlink rules](../manual/vaults.md#links-that-lead-out) explain the scope.

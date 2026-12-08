@@ -90,7 +90,7 @@ export const PEEK: Check[] = [
       await s.see("kestrel › docs/architecture.md", 5000);
       // Its own vault's: the peek moves there; b comes back inside the peek, notes untouched.
       // Inside the peek, near its end: "sync.md, if you work" (each link by its target as written, not a backlink's).
-      await peekLink(s, /^sync\.md$/, "up", 59);
+      await peekLink(s, /^sync\.md$/, "up");
       await s.keys("enter");
       await s.see("kestrel › docs/sync.md", 5000);
       await s.see("b back");
@@ -98,7 +98,7 @@ export const PEEK: Check[] = [
       await s.see("kestrel › docs/architecture.md", 5000);
       await s.where(/^notes(?: │|$)/);
       // This vault's: the peek closes, the note opens in the tabs, as usual.
-      await peekLink(s, /^\.\.\/\.\.\/\.\.\/notes\/projects\/sync-rewrite\.md$/, "up", 53);
+      await peekLink(s, /^\.\.\/\.\.\/\.\.\/notes\/projects\/sync-rewrite\.md$/, "up");
       await s.keys("enter");
       await s.notSee(PEEK_HINT, 5000);
       await opened(s, "projects/sync-rewrite.md");
@@ -107,7 +107,7 @@ export const PEEK: Check[] = [
       await s.restart({ startAt: "home/notes/meetings/2026-09-05-feedback-synthesis.md" });
       await follow(s, "the pricing section");
       await s.see("product › prd/route-sharing.md", 5000);
-      await peekLink(s, /^\.\.\/\.\.\/kestrel\/docs\/features\/route-sharing\.md$/, "up", 99); // "the feature doc"
+      await peekLink(s, /^\.\.\/\.\.\/kestrel\/docs\/features\/route-sharing\.md$/, "up"); // "the feature doc"
       await s.keys("enter");
       await s.see("kestrel › docs/features/route-sharing.md", 5000);
       await s.where(/^notes(?: │|$)/);

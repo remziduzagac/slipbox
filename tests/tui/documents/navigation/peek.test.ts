@@ -230,6 +230,40 @@ describe("vaults in the TUI (17.x)", () => {
     expect(h.app.view!.buf.rel).toBe("start.md");
   });
 
+  test("inside a peek, k and shift+k go to the next and previous link and f finds, FIND's letters (PNL-D35); its border names k when there's room", async () => {
+    const { notes, app } = await twoVaults();
+    writeFileSync(
+      join(app, "hub.md"),
+      "# Hub\n\nOne [mine](design.md) here.\n\nTwo [home](../notes/todo.md).\n\nA kestrel.\n",
+    );
+    writeFileSync(join(notes, "start.md"), "# Start\n\n[hub](../app/hub.md)\n");
+    for (const width of [120, 60]) {
+      const h = await harness({ root: notes, open: "start.md", width });
+      await h.keys("ctrl+f", "g", "k", "escape", "enter");
+      expect(h.app.floating?.kind).toBe("peek");
+      const v = h.app.view!;
+      expect(v.buf.abs).toBe(join(app, "hub.md"));
+      const target = () => {
+        const i = h.app.linking.linkUnderCursor(v);
+        return i < 0 ? null : h.app.currentLayout(v).links[i]!.target;
+      };
+      // The border's keys: k with the rest where they fit; on a narrow one, the rest alone.
+      expect([width, h.frame().includes("k / S-k links")]).toEqual([width, width === 120]);
+      if (width === 120) expect(h.frame()).toContain("k / S-k links · esc closes");
+      await h.keys("k");
+      expect(target()).toBe("design.md");
+      await h.keys("k");
+      expect(target()).toBe("../notes/todo.md");
+      await h.keys("shift+k");
+      expect(target()).toBe("design.md");
+      // f: the find row, in the peek; the match, the peek still open on it.
+      await h.keys("f", ..."kestrel".split(""), "enter");
+      expect([h.app.floating?.kind, h.app.view, v.find?.matches.length]).toEqual(["peek", v, 1]);
+      const m = v.find!.matches[0]!;
+      expect([v.cur.row, v.cur.col]).toEqual([m.row, m.col]);
+    }
+  });
+
   test("a backlink from another vault peeks (VV-D7); a peeked note shows its backlinks when its vault has an index, else how to see them", async () => {
     const { base, notes, app, n } = await twoVaults();
     // design.md links to links.md, in app: its index has it.

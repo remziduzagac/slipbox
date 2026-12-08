@@ -52,7 +52,8 @@ describe("editing: insert mode, undo, save (step 3b)", () => {
       await h.keys(key);
       seen.push(at());
     }
-    expect(seen).toEqual([8, 17, 8, 17, 0, 8]); // reading: the end is on the last character; the bottom, the last line
+    // Reading: the end is on the line's last character; the bottom on the note's, as typing's is its end (PNL-D35).
+    expect(seen).toEqual([8, 17, 8, 17, 0, 17]);
     expect(v.source).toBe(true); // ctrl+e moves: it never switches the view any more
     // Extending: shift with them.
     await h.keys("ctrl+a", "shift+ctrl+e");

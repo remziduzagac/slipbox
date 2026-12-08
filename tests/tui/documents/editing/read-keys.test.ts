@@ -122,11 +122,11 @@ describe("the read view's keys by the text (KEY-T6)", () => {
     ]) {
       onText(h, "words one");
       await h.keys(...keys);
-      // The last row's last character, past where a move alone lands (its first): copied to the note's last word.
+      // The last row's last character, where a move alone lands too (PNL-D35): copied to the note's last word.
       expect([
         keys,
         v.cur.row,
-        v.cur.col > bottom.col,
+        v.cur.col === bottom.col,
         selected(h).startsWith("words one"),
         selected(h).endsWith("end."),
       ]).toEqual([keys, bottom.row, true, true, true]);

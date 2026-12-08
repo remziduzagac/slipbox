@@ -80,13 +80,17 @@ Following a link never moves you to another vault. A note there opens in a peek:
 you are in, the note drawn as it would be there. Your tabs, your vault and your place stay as they were.
 
 A peek is for reading: the arrows and the page keys move, `shift` with them selects and `ctrl+c` copies, but you
-can't edit it. A which-key panel, `ctrl+f` too, closes it and acts on the note beneath.
+can't edit it. A which-key panel, `ctrl+f` too, closes it and acts on the note beneath, so the peek has keys of its
+own for what you'd use FIND for inside it: the same letters, without `ctrl+f`.
 
 | Key | Does |
 | --- | --- |
 | `o` | asks, then goes there: into its vault, its own tabs, as [switching vaults](vaults.md#switching-vaults) does |
 | `t` | keeps it as a tab in this vault, read-only, the tab marked with its vault's name (`kestrel: sync.md`) |
 | `z` | fills the screen, or makes it most of the screen again |
+| `k` / `shift+k` | goes to the next / previous link |
+| `f` | finds in it, as `ctrl+f f` finds in a note |
+| `b` / `shift+b` | goes back / forward through the files its links moved it to |
 | `esc` | closes it. You are where you were |
 
 The links in a peek are read in the note's own vault:

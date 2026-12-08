@@ -79,7 +79,10 @@ describe("overlays and the : prompt", () => {
     expect(line()).toBe(3);
     await h.keys("shift+f3");
     expect(line()).toBe(1);
-    await h.keys("ctrl+end", "shift+f3"); // from the bottom: backward is the one above
+    // From the note's last character (PNL-D35): backward is the match on its line, then the one above.
+    await h.keys("ctrl+end", "shift+f3");
+    expect(line()).toBe(5);
+    await h.keys("shift+f3");
     expect(line()).toBe(3);
   });
   test("help: grouped, every binding its own keycap, the description in the footer, groups kept while filtering", async () => {
@@ -234,6 +237,21 @@ describe("overlays and the : prompt", () => {
     expect(new Set(keyCols).size).toBe(1);
     expect(new Set(aliasCols).size).toBe(1);
     expect(h.app.recentCommands[0]).toBe("ui.zen");
+  });
+  test("palette: a command with no key of its own shows its path in a panel, as a message names it; one with a key, the key (PNL-D35)", async () => {
+    const h = await harness();
+    await h.keys("ctrl+shift+p");
+    const items = (h.app.overlay as ListOverlay).items.filter((i) => !i.header);
+    const keyOf = (id: string) => items.find((i) => i.data === id)?.keys?.[0];
+    expect([keyOf("link.next"), keyOf("cursor.heading_next"), keyOf("cursor.screen_top"), keyOf("edit.undo")]).toEqual([
+      "C-f g k",
+      "C-f g h",
+      "C-f ␣ S-h",
+      "ctrl+z",
+    ]);
+    // Drawn in the key column, as the keys are.
+    await h.keys(..."next link".split("").map((c) => (c === " " ? "space" : c)));
+    expect(h.frame()).toMatch(/Next link\s+C-f g k\b/);
   });
   test("messages, note info, vault info", async () => {
     const h = await harness();

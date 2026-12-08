@@ -74,6 +74,25 @@ describe("cursor movement", () => {
     await h.keys("ctrl+home");
     expect(h.app.view!.cur.row).toBe(0);
   });
+  test("READ's ctrl+end: the note's last character in either view, as typing's goes to its end; shift selects to it; a counted line jump keeps its line (PNL-D35)", async () => {
+    const root = makeVault();
+    writeFileSync(join(root, "e.md"), "# Top\n\nalpha beta gamma\n\nlast line\n");
+    for (const view of ["render", "source"] as const) {
+      const h = await harness({ root, open: "e.md" });
+      const v = h.app.view!;
+      if (view === "source") await h.keys("ctrl+k", "k");
+      // `a` types after the cursor's character: after the note's last.
+      await h.keys("ctrl+end", "a", "X", "escape");
+      expect([view, v.buf.source]).toEqual([view, "# Top\n\nalpha beta gamma\n\nlast lineX\n"]);
+      await h.keys("ctrl+z");
+      await h.app.run("cursor.goto_line 3");
+      await h.keys("shift+ctrl+end");
+      expect([view, h.app.views.selectionText(v)]).toEqual([view, "alpha beta gamma\n\nlast line"]);
+      // FIND's line jump with a count: that line's start, not the last character.
+      await h.keys("escape", "ctrl+f", "3", "l", "escape", "a", "Y", "escape");
+      expect([view, v.buf.source.split("\n")[2]]).toEqual([view, "aYlpha beta gamma"]);
+    }
+  });
   test("headings with ctrl+f g h and shift+h; paragraphs with alt+up alt+down; ctrl+up ctrl+down the note's ends (KEY-D6)", async () => {
     const h = await harness({ open: "samples/handbook/operations-handbook.md" });
     const heads = () => h.app.currentLayout(h.app.view!).headings.map((x) => x.line);

@@ -118,8 +118,9 @@ describe("the read view's keys that changed (KEY-D6), and the other way each old
         "one line\n\nHead two\n\nsecond para with a link and other.\n\na task\n\nthird para (a [b] c)",
       ]);
     }
+    // ctrl+end alone: the note's last character, as typing's is its end (PNL-D35).
     await h.keys("escape", "ctrl+end");
-    expect(rowText(h).slice(v.cur.col)).toStartWith("third para");
+    expect(rowText(h).slice(v.cur.col).trimEnd()).toBe(")");
     await h.keys("escape", "ctrl+end", "ctrl+shift+up");
     expect(text()).toContain("Head one");
     // alt+shift+end / home as ctrl+shift+end / home, which Windows Terminal keeps for its scrolling.
@@ -317,7 +318,7 @@ describe("the editing view's Normal mode gives the changed keys typing's meaning
     await h.keys("ctrl+k", "k"); // SOURCE view, Normal mode
     expect(v.source).toBe(true);
     const src = v.buf.source;
-    await h.keys("ctrl+end");
+    await h.keys("ctrl+end", "home");
     while (!h.app.currentLayout(v).lines[v.cur.row]?.spans.some((s) => s.text.includes("third"))) await h.keys("up");
     const open = src.indexOf("(a [b]");
     while (offsetOf(h.app, v) < open) await h.keys("right");
