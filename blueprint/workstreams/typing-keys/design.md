@@ -175,8 +175,11 @@ before it; `App.run` closes typing's step before any command, so a command is a 
 **The shell filter** (`:{range}!cmd`, `!` on a selection; design/tui.md § Commands run by your shell) acts in the view
 and the mode it's run from, never going into EDIT (KEY-D28): from READ, in either view, its lines change in place, the
 note shown as the view shows it, the cursor on the first, and `u` undoes it; from EDIT typing goes on after it. Run from
-RENDER it no longer switches the window by `edit_in`. The merge screen's `e`, for settling a conflict by hand, goes into
-EDIT at the conflict: from RENDER the lens typing (`edit_in`'s view), as before; in SOURCE view, typing starts there.
+RENDER it no longer switches the window by `edit_in`. Vim's substitute (`:s`) does the same, save with `c` (KEY-D28's
+note): asking at each match, it switches a rendered note to the editing view by `edit_in`, whose cursor and highlights
+show the match it asks about, which the rendered view can't, and typing goes on there after it. The merge screen's
+`e`, for settling a conflict by hand, goes into EDIT at the conflict: from RENDER the lens typing (`edit_in`'s view), as
+before; in SOURCE view, typing starts there.
 
 **Typing's keys in detail** (KEY-T1). With nothing selected, `ctrl+c` copies the line with its break and `ctrl+x` cuts
 it (a last line without a break takes the break before it instead), the cursor on the line that takes its place, or on

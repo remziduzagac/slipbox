@@ -281,6 +281,10 @@ In the replacement:
 
 A substitute is one undo step. It works on the Markdown, as replacing does.
 
+The note stays in the view and the mode you ran it from, as with a filter. On a rendered note you see the result
+rendered, and `u` undoes it. With `c`, a rendered note switches to where `editor.edit_in` says, the lens unless you
+changed it, so you see each match it asks about. You're typing there after it.
+
 From the command line, `slipbox replace <note> <old> <new>` replaces in one note. Add `--dry-run` to see each change
 first.
 

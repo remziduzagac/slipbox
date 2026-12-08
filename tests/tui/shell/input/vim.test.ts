@@ -101,9 +101,10 @@ describe("READ in SOURCE view: vim's moves, find and replace (KEY-D17)", () => {
     const h = await harness({ root, open: "s.md", width: 100, height: 30 });
     const v = h.app.view!;
     const ex = (cmd: string) => h.keys(":", ...[...cmd], "enter");
+    await h.keys("ctrl+k"); // SOURCE · READ (from RENDER · READ :s stays there: replace.test.ts)
     await ex("s/cat/dog/"); // the cursor's line, its first match
     expect(v.buf.source).toBe("one dog cat\n\ntwo cat\n\nthree cat cat\n");
-    expect(v.source).toBe(true); // on the markdown
+    expect([v.source, v.insert ?? false]).toEqual([true, false]); // on the markdown, in READ
     await h.keys("u");
     await ex("%s/(c)at/\\1ow/"); // the first on each line; \1 a group
     expect(v.buf.source).toBe("one cow cat\n\ntwo cow\n\nthree cow cat\n");
