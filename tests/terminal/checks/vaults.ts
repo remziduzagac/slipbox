@@ -1,6 +1,6 @@
 // Vault switch choices with unsaved notes, the question going into another vault asks, and the destination list.
 
-import { type Check, leader } from "../check.ts";
+import { type Check, find } from "../check.ts";
 import { PEEK_HINT } from "../support/links.ts";
 
 export const VAULTS: Check[] = [
@@ -14,7 +14,7 @@ export const VAULTS: Check[] = [
     options: { home: true, startAt: "home/notes/index.md" },
     run: async (s) => {
       await s.status("index.md");
-      await s.keys("ctrl+k", "i");
+      await s.keys("ctrl+k", "k", "i");
       await s.type("probe ");
       await s.keys("escape", ":");
       await s.type(`e ${s.path("~/work/kestrel/README.md")}`);
@@ -30,9 +30,9 @@ export const VAULTS: Check[] = [
       await s.see("Unsaved notes — change vault?");
       await s.keys("d");
       await s.status("README.md");
-      await leader(s, "v", "v");
+      await find(s, "p", "shift+v");
       await s.see("Vaults — enter goes into one; / filters");
-      await s.keys("escape", "ctrl+k", "i");
+      await s.keys("escape", "ctrl+k", "k", "i");
       await s.type("saved ");
       await s.keys("escape");
       await s.ex(`e ${s.path("~/notes/index.md")}`);

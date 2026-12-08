@@ -94,7 +94,7 @@ export class Overlays {
     input?: string;
     fold?: (item: ListItem, open: boolean) => boolean;
     widen?: () => void;
-    /** A list of places (EG-D2), of this kind: its rows' places previewed, `space '` opens it again. */
+    /** A list of places (EG-D2), of this kind: its rows' places previewed, `ctrl+f v '` opens it again. */
     places?: string;
   }): void {
     const o: ListOverlay = {
@@ -148,7 +148,7 @@ export class Overlays {
     if (app.region === "content" && app.floating) return "window";
     if (app.region === "content" && app.view?.insert) return "note";
     const vim = app.vim;
-    if (app.region === "content" && (vim.op || vim.count || vim.awaitChar)) return "command";
+    if (app.region === "content" && (vim.count || vim.awaitChar)) return "command";
     if (app.panels.resizeMode) return "resize";
     if (app.region === "content" && app.view?.visual) return "visual";
     return "";
@@ -244,6 +244,12 @@ export class Overlays {
         return;
       }
       if (o.view && key === "alt+h") return void this.app.search.toggleReplaceRow(o.view);
+      // A cursor on every match, the box closed, so typing replaces them all (PNL-D31).
+      if (o.view && !o.replace && key === "ctrl+l") {
+        this.app.overlay = null;
+        await o.accept(o.text);
+        return void (await this.app.run("select.search_matches"));
+      }
       // Find's replace field: tab or ctrl+h into it, shift+tab back to the find field.
       if (o.view && (key === "tab" || key === "ctrl+h")) return R.openReplace(this.app, o, o.view);
       if (o.view && o.replace && key === "shift+tab") {

@@ -105,7 +105,7 @@ describe("cursor movement", () => {
     const root = makeVault();
     writeFileSync(join(root, "w.md"), "one two\nthree four\n");
     const h = await harness({ root, open: "w.md" });
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     const v = h.app.view!;
     const from = async (row: number, col: number, key: string) => {
       h.app.moveCursor(v, { row, col });

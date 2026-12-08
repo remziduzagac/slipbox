@@ -205,7 +205,7 @@ export class MouseRouting {
       }
       case "cell": {
         const [action, line] = arg.split(":");
-        return this.app.code.cellAction(action!, Number(line));
+        return void this.app.code.cellAction(action!, Number(line));
       }
       // The Problems panel's tabs and close button; the status line's problems open it on this file's.
       case "ptab":
@@ -263,7 +263,7 @@ export class MouseRouting {
         break;
       }
       case "mode": {
-        // mode:<window>:<read|lens|source> — the header's buttons (HDR-D2): that window focused (typing ended already,
+        // mode:<window>:<read|lens|source> — the header's buttons (KEY-D23): that window focused (typing going on in it,
         // as by every click), then its mode's command run: it switches, says why it can't, or (the selected one) does
         // nothing.
         const [w, which] = arg.split(":");

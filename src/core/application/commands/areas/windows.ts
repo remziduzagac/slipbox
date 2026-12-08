@@ -151,6 +151,30 @@ export const WINDOW_SPECS: CommandSpec[] = [
     desc: "Searches this note; the cursor goes to matches",
   },
   {
+    id: "find.in_selection",
+    title: "Find inside the selection",
+    cli: I,
+    desc: "Searches only the selected text: the cursor goes to the matches there, and n steps through them",
+  },
+  {
+    id: "panel.find",
+    title: "Find and go",
+    cli: I,
+    desc: "The find-and-go panel: finding, going, reading, history, links, files and folders, a key each; open until esc",
+  },
+  {
+    id: "panel.select",
+    title: "Select",
+    cli: I,
+    desc: "The select panel: every move extends the selection; rows, all, text objects; copy, cut, paste; copies; changes",
+  },
+  {
+    id: "panel.content",
+    title: "Content",
+    cli: I,
+    desc: "The content panel: the view's switch, a task, renaming, folding, code actions, problems, spelling, cells, pictures",
+  },
+  {
     id: "find.replace",
     title: "Find and replace",
     cli: "slipbox replace <note> <old> <new>",
@@ -158,9 +182,9 @@ export const WINDOW_SPECS: CommandSpec[] = [
   },
   {
     id: "find.vault",
-    title: "Find in every note",
+    title: "Find in all files",
     cli: "slipbox find <query>",
-    desc: "Every line of every note (and open file) with the text or regex; enter opens the note at the match",
+    desc: "Every line of every note and every file the explorer shows with the text or regex; enter opens it at the match",
   },
   {
     id: "shell.run",
@@ -182,8 +206,8 @@ export const WINDOW_SPECS: CommandSpec[] = [
   },
   {
     id: "find.replace_vault",
-    title: "Replace in every note",
+    title: "Replace in all files",
     cli: "slipbox replace --all <old> <new> [--files]",
-    desc: "Asks what to find and what with, then previews each line it changes in every note and shown file: enter does it, space v shift+u undoes it",
+    desc: "Asks what to find and what with, then previews each line it changes in every note and shown file: enter does it, ctrl+f p shift+u undoes it",
   },
 ];

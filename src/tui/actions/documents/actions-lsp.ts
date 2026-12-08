@@ -1,10 +1,11 @@
 // The commands of language servers (`lsp.*`, 3.x): hover, definitions, references, renames, code actions,
 // formatting, symbols — each asked of the server for the file on screen.
 
+import { cannotEdit } from "../../documents/editing/editing.ts";
 import { type Run, withView } from "../actions.ts";
 import { landingText, findHeading } from "../../../core/workspace/links/landing.ts";
 import { isAbsolute } from "node:path";
-import { markdownText } from "./actions-links.ts";
+import { markdownText, sourceLinkAt } from "./actions-links.ts";
 import type {
   Hover,
   Location,
@@ -30,8 +31,9 @@ export function lspActions(): Record<string, Run> {
     "lsp.hover": (a) =>
       withView(a, async (v) => {
         if (v.buf.rel && a.graph.notes.has(v.buf.rel)) {
-          const link =
-            a.linking.linkUnderCursor(v) >= 0 ? a.currentLayout(v).links[a.linking.linkUnderCursor(v)] : undefined;
+          // In the editing views, from the text, as following a link finds one (PNL-T5).
+          const i = a.linking.linkUnderCursor(v);
+          const link = i >= 0 ? a.currentLayout(v).links[i] : sourceLinkAt(a, v);
           if (!link) return a.message("info", "nothing to show here: on a link, where it lands");
           const r = a.graph.resolveLink(
             { kind: link.kind === "embed" ? "embed" : link.kind === "wiki" ? "wiki" : "markdown", target: link.target },
@@ -141,8 +143,10 @@ export function lspActions(): Record<string, Run> {
         pickLocation(a, `${locs.length} reference${locs.length === 1 ? "" : "s"}`, locs);
       }),
     // What a code file's language server changes (19.15): a rename, its fixes, its formatting.
+    // Each refused first on a file that can't be edited, with the reason, as note edits are (PNL-D7).
     "lsp.rename": (a, arg) =>
       withView(a, async (v) => {
+        if (refused(a, v)) return;
         if (v.buf.rel && a.graph.notes.has(v.buf.rel))
           return void a.run(arg ? `heading.rename ${arg}` : "heading.rename");
         a.languages.sync(v.buf);
@@ -179,6 +183,7 @@ export function lspActions(): Record<string, Run> {
       }),
     "lsp.code_action": (a) =>
       withView(a, async (v) => {
+        if (refused(a, v)) return;
         a.languages.sync(v.buf);
         const s = a.languages.servers;
         // In a note, slipbox's own fixes for the cursor's line too (a fragile link named for sure).
@@ -241,6 +246,7 @@ export function lspActions(): Record<string, Run> {
       }),
     "lsp.format": (a) =>
       withView(a, async (v) => {
+        if (refused(a, v)) return;
         a.languages.sync(v.buf);
         const s = a.languages.servers;
         if (!s?.isOpen(v.buf.abs))
@@ -382,4 +388,11 @@ async function runAction(
     });
   a.message("info", action.title);
   a.host.requestRender();
+}
+
+/** A file that can't be edited (read-only, deleted, not UTF-8): said, true (PNL-D7). */
+function refused(a: App, v: View): boolean {
+  const why = cannotEdit(v);
+  if (why) a.message("warn", why);
+  return !!why;
 }

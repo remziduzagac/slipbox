@@ -256,7 +256,7 @@ describe("git in the TUI: marks, what changed, a note's diff, worktrees, conflic
     const root = repo();
     if (!root) return;
     const h = await harness({ root, open: "a.md" });
-    await h.keys("space", "n", "v", "shift+g", "o", ...[..."four"], "escape");
+    await h.keys("ctrl+k", "k", "shift+g", "o", ...[..."four"], "escape");
     await h.app.run("git.diff");
     const labels = h.app.floating!.view.buf.source.split("\n");
     expect(labels).toContain("+ four");

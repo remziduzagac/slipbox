@@ -1,6 +1,6 @@
 // Code outlines, navigation and syntax diagnostics.
 
-import { type Check, moveTo, opened, pos, signed } from "../check.ts";
+import { type Check, moveTo, opened, pos, signed, find } from "../check.ts";
 import { crumb, edit, followLink, KESTREL, line, outlinePicker } from "../support/reading.ts";
 
 export const CODE_FILES: Check[] = [
@@ -23,7 +23,7 @@ export const CODE_FILES: Check[] = [
       // A comment's `halley.toml:10`: enter opens the file at that line.
       await followLink(s, "halley.toml:10");
       await s.status("halley.toml");
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await s.status("reduce.py");
     },
   },
@@ -52,7 +52,7 @@ export const CODE_FILES: Check[] = [
       await s.status("half-written.py");
       await s.status(signed("{error}"), 5000);
       await s.keys("G", "o");
-      await s.status("INSERT");
+      await s.status("EDIT");
       await s.until(() => !signed("{error}").test(s.statusLine()), 3000, "no error marks while typing");
       await s.keys("escape");
       await s.status(signed("{error}"), 5000);
@@ -123,7 +123,7 @@ export const CODE_FILES: Check[] = [
       const end = pos(s).line;
       await moveTo(s, ["k", "k", "k"], (l) => l < end, "k three times");
       await moveTo(s, ["g", "g"], (l) => l === 1, "gg back to the top");
-      // The code view reads no counts (normal mode's are source mode's and the lens's): :4000.
+      // To line 4000 by :4000.
       await line(s, 4000);
       await s.until(() => /RouteTable18/.test(crumb(s)), 5000, "the breadcrumb in RouteTable18 at line 4000");
     },

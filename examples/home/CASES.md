@@ -474,7 +474,7 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 - link follow in source mode and lens reads link from raw text — `hobbies/cooking/Home.md`,
   `notes/projects/kestrel-v2-3.md` (tui.md Following links para 3; test 'enter follows a link in source mode and in the
   lens')
-- links list (space l l) with status resolved/unresolved/ambiguous/external/attachment — `notes/reading/bookmarks.md`,
+- links list (ctrl+f k l) with status resolved/unresolved/ambiguous/external/attachment — `notes/reading/bookmarks.md`,
   `notes/research/link-styles.md` (links.open; test 'unresolved, external and attachment links')
 - backlinks list incl. from another vault shown as 'name: path' — `notes/projects/kestrel-v2-3.md`,
   `work/kestrel/docs/architecture.md` (backlinks.open; tests 'backlinks from another vault are listed in its vault
@@ -804,9 +804,9 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 
 ### data-modes
 
-- Data file rendered view and source mode toggle (space n v), and the lens edits a card —
+- Data file rendered view and source mode toggle (ctrl+k k), and the lens edits a card —
   `work/kestrel/config/feature-flags.json`, `work/kestrel/kestrel.toml` (tui.md Data files open rendered)
-- File that stops parsing during edit switches to source mode when insert ends; space n v renders it again after fixing
+- File that stops parsing during edit switches to source mode when insert ends; ctrl+k k renders it again after fixing
   — `work/kestrel/config/app.toml`, `work/kestrel/config/base.yaml`, `work/kestrel/config/feature-flags.json` (tui.md
   'one that stops parsing while edited', 16.14)
 - Data file that doesn't parse opens in source mode with the error each time it opens (link, :e, history) —
@@ -1026,7 +1026,7 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
   tree-sitter)
 - Server edits: rename symbol, format, code action through App.writeBuffer with preview —
   `work/kestrel/api/kestrel_api/sync.py`, `work/kestrel/src/routes/share.ts`, `work/kestrel/src/routes/sign.ts`,
-  `work/kestrel/src/sync/retry.ts` (plan 19.15; test 'space c r' 'space c f' 'space c a')
+  `work/kestrel/src/sync/retry.ts` (plan 19.15; test 'ctrl+k r' 'ctrl+k shift+f' 'ctrl+k a')
 - Completion and signature help in insert mode in code — `work/kestrel/api/kestrel_api/sync.py`,
   `work/kestrel/src/sync/queue.ts` (plan 19.16, 19.12)
 - insert/append/open/insert\_line\_start/append\_line\_end on lists, tasks, quotes, indentation, empty lines —
@@ -1068,8 +1068,8 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 
 ### yaml-frontmatter
 
-- YAML inside markdown frontmatter vs a standalone yaml file differ; space n shift+p edits note YAML in a float —
-  `notes/people/aiko-tanaka.md`, `notes/people/aiko-tanaka.yaml` (test 'space n shift+p: the YAML in a floating
+- YAML inside markdown frontmatter vs a standalone yaml file differ; ctrl+k p edits note YAML in a float —
+  `notes/people/aiko-tanaka.md`, `notes/people/aiko-tanaka.yaml` (test 'ctrl+k p: the YAML in a floating
   editor'; parse.ts MAX\_YAML 64 KB)
 
 ### mixed-roots
@@ -1174,7 +1174,7 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
   `notes/meetings/standup-log.md` (cursor.find\_char/find\_repeat; test 'f F t T and ; , — as motions, with counts')
 - half/full page scrolling, scrolloff and H M L, zz zt zb — `hobbies/cycling/202601010900-training-log-2026.md`,
   `notes/meetings/all-hands-archive.md` (cursor.half\_\*/page\_\*/screen\_\*; scroll.\*; ui.scrolloff)
-- goto line by prompt (ctrl+g, :42, space / l) and a line inside a wrapped paragraph or a joined row —
+- goto line by prompt (ctrl+g, :42, ctrl+f l) and a line inside a wrapped paragraph or a joined row —
   `notes/daily/2026-09-08.md`, `work/kestrel/src/generated/routes-big.ts` (cursor.goto\_line; 'goto a line whose
   paragraph joins it with others on one row')
 - positions survive resize: top-of-view and cursor anchors in wrapped paragraph and table rows —
@@ -1242,7 +1242,7 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 
 ### window-header
 
-- the mode's buttons, Read · Lens · Source, one selected (the window's mode), following ctrl+k, space n l, esc and
+- the mode's buttons, Read · Lens · Source, one selected (the window's mode), following ctrl+k k, space n l, esc and
   typing; a click switches straight there (Lens from Source), the chip agreeing; the selected one changes nothing;
   a click while typing ends it, the unsaved text kept — `notes/meetings/all-hands-archive.md`,
   `work/kestrel/docs/qa/render-torture.md` (tui.md The window header, HDR-D2; tests 'the window header's mode buttons')
@@ -1278,7 +1278,7 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 
 - outline with many heading levels, folds, follows cursor, filter, rename heading —
   `notes/meetings/all-hands-archive.md`, `notes/meetings/standup-log.md` (outline.\*; tests outline)
-- outline pick (space / o) and breadcrumb borrowed in source mode — `notes/meetings/all-hands-archive.md`,
+- outline pick (ctrl+f h) and breadcrumb borrowed in source mode — `notes/meetings/all-hands-archive.md`,
   `work/kestrel/docs/runbooks/sync-queue.md` (outline.pick; 'unsaved ... source mode's outline comes from a quick
   scan')
 - outline lists headings with source lines — `notes/meetings/all-hands-archive.md`,
@@ -1361,9 +1361,9 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 
 - quick switcher: recent first, previous on top, filter words in any order, # for headings/symbols — `notes/index.md`,
   `work/kestrel/README.md` (switcher.open; tests 'ctrl+p lists recent...')
-- a file by its path: space f e asks for one, ~ home, its folders and files completed as typed (tab completes, enter
+- a file by its path: ctrl+f p e asks for one, ~ home, its folders and files completed as typed (tab completes, enter
   goes into a folder, ctrl+w back), opened as :e opens it, another vault's asked first; the switcher takes one starting
-  /, ~/, ./ or ../ — `notes/index.md`, `work/kestrel/README.md` (file.open_path, switcher.open; tests 'space f e: a
+  /, ~/, ./ or ../ — `notes/index.md`, `work/kestrel/README.md` (file.open_path, switcher.open; tests 'ctrl+f p e: a
   file by its path')
 
 ### palette
@@ -1493,7 +1493,7 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 ### problems
 
 - code as a document: definitions in the margin, doc comments as prose with their tags, imports folded (enter), long
-  lines broken at their structure, guides; space n v to source — `work/kestrel/src/routes/RouteMap.tsx` (code-view.md
+  lines broken at their structure, guides; ctrl+k k to source — `work/kestrel/src/routes/RouteMap.tsx` (code-view.md
   24.x; tests)
 - code as a document in Python: docstrings above their definitions, comments as prose, notes in the margin —
   `work/kestrel/api/kestrel_api/app.py` (code-view.md 24.11-12; tests)
@@ -1508,7 +1508,7 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
   default; space u shift+d cycles), status line, severity threshold — `work/kestrel/src/routes/RouteMap.tsx`,
   `work/product/drafts/notes-from-offsite.md` (Problems where they are 19.8-11)
 - problems one by one: ] d / [ d through the file's problems at the severity shown, round the ends, onto a link's
-  problem as drawn; the cursor's problem said on the status line in its colour, worst first, +n; space c d shows them
+  problem as drawn; the cursor's problem said on the status line in its colour, worst first, +n; ctrl+k e d shows them
   whole, y copies, s adds to the scratch — `notes/meetings/2026-09-05-feedback-synthesis.md`,
   `work/product/drafts/notes-from-offsite.md` (code.md Going from one problem to the next; at-cursor.test)
 - problems lists broken, ambiguous links and orphans; a path is never ambiguous —
@@ -1558,7 +1558,7 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 - note rename/move preview: list of every changed line in every vault, git dirty trees noted, links skipped, open notes
   follow, history follows, unsaved refused — `notes/projects/kestrel-v2-3.md`, `work/kestrel/docs/architecture.md`
   (Renames 17.15)
-- heading rename (space n h, outline r): every link to #heading rewritten — `notes/projects/kestrel-v2-3.md`,
+- heading rename (ctrl+k r, outline r): every link to #heading rewritten — `notes/projects/kestrel-v2-3.md`,
   `work/kestrel/docs/runbooks/sync-queue.md` (heading.rename 11.9)
 - naming a folder (slipbox name, space v n): its .slipbox/ name changed, the old kept, pointers by it still found;
   undo last rename (space v shift+u) refused when a file changed — `hobbies/photography/.slipbox/config.toml`,
@@ -1641,7 +1641,7 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 
 ### ui
 
-- spelling (space u s, on in the kitchen sink): a Turkish and English note's deliberate typo (kitpa) marked, not
+- spelling (ctrl+k s o, on in the kitchen sink): a Turkish and English note's deliberate typo (kitpa) marked, not
   in its code span; ] s, z = (kitap), z g; an English note's names; while its dictionaries load, keys answered and
   ] s says so (a check holds the spell checker's thread); a dictionary that won't load said once, the note's other
   languages still checking (a check's own dictionary and note) — `notes/reading/okuma-notlari.md`,
@@ -1748,9 +1748,10 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 
 ### status
 
-- status line: mode chips (READ SOURCE LENS INSERT VISUAL V-LINE FILES OUTLINE RESIZE), pending keys, markers (unsaved,
-  differs from disk, reloaded, deleted), link under cursor with status, words, tab N/M, L:col, percentage, narrow
-  dropping order — `notes/projects/kestrel-v2-3.md`, `work/kestrel/docs/qa/render-torture.md` (The status line)
+- status line: view and mode chips (RENDER SOURCE, READ EDIT VISUAL V-LINE; FILES OUTLINE RESIZE), pending keys,
+  markers (unsaved, differs from disk, reloaded, deleted), link under cursor with status, words, tab N/M, L:col,
+  percentage, narrow dropping order — `notes/projects/kestrel-v2-3.md`, `work/kestrel/docs/qa/render-torture.md`
+  (The status line)
 - where you are, the top bar's middle: a vault by name or path, home `~` and a folder of it by name (`~ › household`),
   Elsewhere, a worktree's `name@branch`, a detached head, ahead/behind, a merge or rebase under way; centred, cut to
   fit in order, clear of the chip and the right end; the vault clicked lists the named folders, the branch the
@@ -1905,7 +1906,7 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 - mv of a folder moves everything, including files the walk doesn't list, links rewritten from where each linking file
   will be — `.build/kestrel.toml`, `work/product/README.md` (cli.md A folder (18.3); cli.test cp rm trash mv folder)
 - mv into a folder: a new path that is a folder already, or ends in /, keeps the name — `mv inbox.md archive/` makes
-  `archive/inbox.md`; space f m likewise — `notes/inbox.md`, `notes/projects/` (cli.md mv; files.md)
+  `archive/inbox.md`; ctrl+f p r likewise — `notes/inbox.md`, `notes/projects/` (cli.md mv; files.md)
 - mv a nested vault's folder: links into it by path rewritten across vaults, recorded at new place —
   `notes/research/route-engine-spike/README.md`, `work/product/handbook/how-we-write.md` (cli.md A nested vault's
   folder (18.7))
@@ -2520,6 +2521,8 @@ A long note: headings, paragraphs, pages to move through; the daily note has the
   (catalog.ts)
 - `cursor.line_start` — Start of row — `notes/meetings/all-hands-archive.md`, `notes/daily/2026-10-05.md`
   (catalog.ts)
+- `cursor.home` — First non-blank, then start of row — `notes/meetings/all-hands-archive.md`,
+  `notes/daily/2026-10-05.md` (catalog.ts)
 - `cursor.line_end` — End of row — `notes/meetings/all-hands-archive.md`, `notes/daily/2026-10-05.md` (catalog.ts)
 - `cursor.first_nonblank` — First non-blank of row — `notes/meetings/all-hands-archive.md`, `notes/daily/2026-10-05.md`
   (catalog.ts)
@@ -2573,6 +2576,7 @@ A long note: headings, paragraphs, pages to move through; the daily note has the
 - `scroll.center` — Cursor's line to the middle — `notes/meetings/all-hands-archive.md` (catalog.ts)
 - `scroll.top` — Cursor's line to the top — `notes/meetings/all-hands-archive.md` (catalog.ts)
 - `scroll.bottom` — Cursor's line to the bottom — `notes/meetings/all-hands-archive.md` (catalog.ts)
+- `scroll.cycle` — Cursor's line to the middle, top, bottom — `notes/meetings/all-hands-archive.md` (catalog.ts)
 
 ### picture
 
@@ -2590,19 +2594,6 @@ A long note: headings, paragraphs, pages to move through; the daily note has the
 - `visual.yank` — Copy selection and leave visual mode — `notes/daily/2026-09-22.md`, `notes/projects/kestrel-v2-3.md`
   (catalog.ts)
 - `visual.exit` — Leave visual mode — `notes/daily/2026-09-22.md`, `notes/projects/kestrel-v2-3.md` (catalog.ts)
-- `visual.delete` — Delete the selection — `notes/daily/2026-09-22.md`, `notes/projects/kestrel-v2-3.md`
-  (catalog.ts)
-- `visual.change` — Change the selection — `notes/daily/2026-09-22.md`, `notes/projects/kestrel-v2-3.md`
-  (catalog.ts)
-- `visual.indent` — Indent the selection — `notes/daily/2026-09-22.md`, `notes/projects/kestrel-v2-3.md`
-  (catalog.ts)
-- `visual.outdent` — Outdent the selection — `notes/daily/2026-09-22.md`, `notes/projects/kestrel-v2-3.md`
-  (catalog.ts)
-- `visual.comment` — Comment or uncomment the selection — `work/kestrel/src/sync/queue.ts`, `notes/inbox.md`
-  (catalog.ts)
-- `visual.reflow` — Reflow the selection — `work/product/drafts/2.3-retro.md` (catalog.ts)
-- `visual.unwrap` — Unwrap the selection — `work/product/drafts/2.3-retro.md` (catalog.ts)
-- `visual.surround` — Surround the selection — `notes/weekly/2026-W39.md` (catalog.ts)
 - `visual.grow` — Grow the selection — `notes/projects/sync-rewrite.md`, `work/kestrel/src/sync/queue.ts` (catalog.ts)
 - `visual.shrink` — Shrink the selection back — `notes/projects/sync-rewrite.md`, `work/kestrel/src/sync/queue.ts`
   (catalog.ts)
@@ -2733,52 +2724,18 @@ Notes being written today: lists, tasks, tables, quotes, code to change.
   `notes/daily/2026-10-05.md` (catalog.ts)
 - `edit.open_above` — Open a line above — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
   `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.delete_char` — Delete the character — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.op_delete` — Delete (operator) — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.op_change` — Change (operator) — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.op_yank` — Yank (operator) — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.op_indent` — Indent (operator) — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.op_outdent` — Outdent (operator) — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.op_comment` — Comment or uncomment (operator) — `work/kestrel/src/sync/queue.ts`,
-  `work/kestrel/api/kestrel_api/sync.py`, `notes/inbox.md` (catalog.ts)
-- `edit.comment_line` — Comment or uncomment the line — `work/kestrel/tools/greeter/greeter.go`,
-  `work/kestrel/kestrel.toml` (catalog.ts)
-- `edit.op_reflow` — Reflow (operator) — `work/product/drafts/2.3-retro.md` (catalog.ts)
-- `edit.op_unwrap` — Unwrap (operator) — `work/product/drafts/2.3-retro.md` (catalog.ts)
 - `edit.reflow` — Reflow paragraphs — `work/product/drafts/2.3-retro.md` (catalog.ts)
 - `edit.unwrap` — Unwrap paragraphs — `work/product/drafts/2.3-retro.md` (catalog.ts)
-- `edit.surround_add` — Surround (operator) — `notes/weekly/2026-W39.md` (catalog.ts)
 - `edit.surround_delete` — Delete the surrounding marks — `notes/weekly/2026-W39.md` (catalog.ts)
 - `edit.surround_change` — Change the surrounding marks — `notes/weekly/2026-W39.md` (catalog.ts)
-- `edit.delete_to_end` — Delete to the line's end — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.change_to_end` — Change to the line's end — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.substitute` — Substitute the character — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.substitute_line` — Substitute the line — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.replace_char` — Replace the character — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
 - `edit.join` — Join lines — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`, `notes/daily/2026-10-05.md`
   (catalog.ts)
-- `edit.paste_after` — Put after — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.paste_before` — Put before — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
 - `edit.cut` — Cut — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`, `notes/daily/2026-10-05.md`
   (catalog.ts)
+- `edit.delete` — Delete the selection — `notes/weekly/2026-W39.md` (catalog.ts)
 - `edit.paste` — Paste — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`, `notes/daily/2026-10-05.md`
   (catalog.ts)
 - `edit.toggle_case` — Toggle case — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.repeat` — Repeat the last change — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
   `notes/daily/2026-10-05.md` (catalog.ts)
 - `edit.undo` — Undo — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`, `notes/daily/2026-10-05.md`
   (catalog.ts)
@@ -2903,9 +2860,10 @@ The same notes, one per tab.
   (catalog.ts)
 - `find.replace` — Find and replace — `notes/meetings/all-hands-archive.md`, `work/kestrel/api/kestrel_api/sync.py`
   (catalog.ts)
-- `find.vault` — Find in every note — `notes/meetings/all-hands-archive.md`, `work/kestrel/api/kestrel_api/sync.py`
+- `find.in_selection` — Find inside the selection — `notes/meetings/all-hands-archive.md` (catalog.ts)
+- `find.vault` — Find in all files — `notes/meetings/all-hands-archive.md`, `work/kestrel/api/kestrel_api/sync.py`
   (catalog.ts)
-- `find.replace_vault` — Replace in every note — `notes/meetings/all-hands-archive.md`,
+- `find.replace_vault` — Replace in all files — `notes/meetings/all-hands-archive.md`,
   `work/kestrel/api/kestrel_api/sync.py` (catalog.ts)
 
 ### git changes
@@ -2940,7 +2898,7 @@ The same notes, one per tab.
 - a branch's commits since its base: the panel's This branch's commits, a branch's under Branches, :log and space g l;
   a commit's files with their states, a rename's old name, a file's change in the diff window, esc back a step —
   `work/kestrel/README.md` (tui.md A branch's commits (EG-D4); tests 'this branch's commits', ':log')
-- a line's web link: space g y copies, space g w opens (copied over SSH or before a push); GitHub's and GitLab's remote
+- a line's web link: ctrl+l y w copies, space g w opens (copied over SSH or before a push); GitHub's and GitLab's remote
   forms, a selection's range, lines added since mapped, a line not committed or a remote elsewhere said —
   `work/kestrel/README.md`, `work/kestrel/src/sync/retry.ts` (tui.md A line's web link (EG-D18); tests 'web link')
 - signs in the gutter for unsaved edits, ] c, space g enter, space g d; an untracked file all added; staged, none —
@@ -2970,7 +2928,7 @@ The same notes, one per tab.
 - `git.review_go` — Go to the change (review) — `work/kestrel/docs/sync.md` (catalog.ts)
 - an agent's changes to three of kestrel's files reviewed among the working tree's others (`.editorconfig`, the
   untracked `docs/plan.md`): `n` and `p` through them; one kept (staged), one reverted (as staged, saved), one noted for
-  the agent (the scratch, `space s y`); `esc`'s summary; `enter` to a change in its file; a file with unsaved typing
+  the agent (the scratch, `ctrl+l y s`); `esc`'s summary; `enter` to a change in its file; a file with unsaved typing
   skipped — `work/kestrel/README.md`, `work/kestrel/docs/architecture.md`, `work/kestrel/docs/sync.md` (GIT's design.md
   Reviewing a change (GIT-D3); tests 'reviewing a change (GIT-D3)')
 - `git.merge_screen` — Settle the conflicts — `work/kestrel/docs/release-notes/2.3.md` (catalog.ts)
@@ -3110,6 +3068,27 @@ The same notes, one per tab.
 
 - `palette.open` — Command palette — `notes/index.md` (catalog.ts)
 
+### panel
+
+- `panel.find` — Find and go — `notes/meetings/all-hands-archive.md`, `work/kestrel/api/kestrel_api/sync.py`
+  (catalog.ts)
+- `panel.select` — Select — `work/product/drafts/2.3-retro.md`, `notes/weekly/2026-W39.md` (catalog.ts)
+- `panel.content` — Content — `notes/research/document-html.md`, `work/kestrel/src/routes/RouteMap.tsx` (catalog.ts)
+
+### select
+
+- `select.inside` — Select inside — `work/product/drafts/2.3-retro.md`, `notes/weekly/2026-W39.md` (catalog.ts)
+- `select.around` — Select around — `notes/weekly/2026-W39.md` (catalog.ts)
+- `select.add_next` — Add the next match — `work/product/drafts/2.3-retro.md` (catalog.ts)
+- `select.add_previous` — Add the previous match — `work/product/drafts/2.3-retro.md` (catalog.ts)
+- `select.skip_match` — Skip the match — `work/product/drafts/2.3-retro.md` (catalog.ts)
+- `select.remove_cursor` — Remove the last cursor — `work/product/drafts/2.3-retro.md` (catalog.ts)
+- `select.add_above` — Add a cursor above — `work/product/drafts/2.3-retro.md` (catalog.ts)
+- `select.add_below` — Add a cursor below — `work/product/drafts/2.3-retro.md` (catalog.ts)
+- `select.row_ends` — A cursor at each row's end — `work/product/drafts/2.3-retro.md` (catalog.ts)
+- `select.every_match` — A cursor on every match — `work/product/drafts/2.3-retro.md` (catalog.ts)
+- `select.search_matches` — A cursor on every search match — `work/product/drafts/2.3-retro.md` (catalog.ts)
+
 ### ui
 
 - `ui.list` — UI settings — `work/kestrel/docs/qa/render-torture.md`, `notes/meetings/all-hands-archive.md`
@@ -3187,9 +3166,9 @@ The same notes, one per tab.
   (catalog.ts)
 - `view.live` — Lens / rendered — `work/kestrel/docs/qa/render-torture.md`, `work/kestrel/docs/qa/theme-showcase.md`
   (catalog.ts)
-- `view.mode_read` — Read view — `work/kestrel/docs/qa/render-torture.md`, `work/kestrel/config/app.toml`
-  (catalog.ts; the window header's Read)
-- `view.mode_lens` — Toggle lens — `work/kestrel/docs/qa/render-torture.md`, `work/kestrel/config/app.toml`
+- `view.mode_read` — Render view — `work/kestrel/docs/qa/render-torture.md`, `work/kestrel/config/app.toml`
+  (catalog.ts; the window header's Render)
+- `view.mode_lens` — Open the lens — `work/kestrel/docs/qa/render-torture.md`, `work/kestrel/config/app.toml`
   (catalog.ts; the window header's Lens)
 - `view.mode_source` — Source view — `work/kestrel/docs/qa/render-torture.md`, `work/kestrel/config/app.toml`
   (catalog.ts; the window header's Source)
@@ -3245,6 +3224,8 @@ Wide tables and code blocks to edit in place.
   (catalog.ts)
 - `problems.open` — Problems: open, focus, close — `notes/research/link-styles.md`, `notes/index.md` (catalog.ts)
 - `cell.fold` — Fold or unfold the cell — `work/kestrel/src/routes/RouteMap.tsx`, `notes/index.md` (catalog.ts)
+- `fold.here` — Fold or unfold here — `notes/research/document-html.md`, `work/kestrel/src/routes/RouteMap.tsx`
+  (catalog.ts; the innermost cell, import run or details holding the cursor)
 - `cell.edit` — Edit the cell — `work/kestrel/src/routes/RouteMap.tsx`, `notes/index.md` (catalog.ts)
 - `cell.copy` — Copy the cell — `work/kestrel/api/kestrel_api/app.py`, `notes/index.md` (catalog.ts)
 - `cell.references` — Where the cell's definition is used — `work/kestrel/src/routes/RouteMap.tsx`, `notes/index.md`

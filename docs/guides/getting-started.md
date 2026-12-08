@@ -77,17 +77,16 @@ slipbox ~/slipbox-tour/inbox.md
 This opens Inbox directly. Opening a folder instead can restore the note you last read there.
 
 The document is rendered on the right. The explorer lists files on the left. The tab names `inbox.md`, and the
-status chip says `READ │ NORMAL`. Click a row or use the arrow keys to put the reading cursor there.
+status chip says `RENDER │ READ`. Click a row or use the arrow keys to put the reading cursor there.
 
 ![slipbox open on Inbox in ~/slipbox-tour: the explorer on the left, inbox.md rendered with its two tasks and the coffee
-link, the status chip reading READ and NORMAL](../images/getting-started-first.png)
+link, the status chip reading RENDER and READ](../images/getting-started-first.png)
 
 The top bar keeps your place, background work count and running version visible. `space b` opens the work list;
 `space a` opens version and upgrade information. You can leave both for later in this tour.
 
-The first time slipbox starts on a machine, a box on the screen says how to begin: `i` to start typing (twice from the
-rendered view, where the first `i` opens the lens), `space` for the menu, `?` for the keys and `:` for a command. It
-goes at the first key and never comes back.
+The first time slipbox starts on a machine, a box on the screen says how to begin: `i` to start typing, `space` for
+the menu, `?` for the keys and `:` for a command. It goes at the first key and never comes back.
 
 Two discovery keys are worth trying now: `space` opens the action groups, and `?` lists bindings. Press `esc` to
 close either. There is no need to memorize the full keymap.
@@ -96,7 +95,7 @@ close either. There is no need to memorize the full keymap.
 
 1. Click the coffee link, or move to it with `] l` and press `enter`.
 2. Check that `coffee.md` is open and its Brewing and Beans headings are rendered.
-3. Press `ctrl+o` to return to the place you left in Inbox.
+3. Press `ctrl+f b` to return to the place you left in Inbox.
 
 This is reading history, rather than undo. It brings you back after following a link or opening a search result.
 
@@ -109,20 +108,21 @@ selected. Search stays within this practice vault unless you explicitly widen it
 ![The switcher, Open note, with coffee typed and ideas/coffee.md listed beside its title, Coffee; beside the list, a
 preview of the note](../images/getting-started-switcher.png)
 
-To find a word in that note, press `ctrl+f`, type `Washed`, and press `enter`. To search the vault's files instead,
-press `space / s` and type `coffee`. `esc` leaves the results without opening one.
+To find a word in that note, press `ctrl+f f`, type `Washed`, and press `enter`. To search the vault's files instead,
+press `ctrl+f s` and type `coffee`. `esc` leaves the results without opening one.
 
 ## Make a small edit
 
-Return to `inbox.md` with `ctrl+p`. Find `Try the new` with `ctrl+f` and press `enter`.
+Return to `inbox.md` with `ctrl+p`. Find `Try the new` with `ctrl+f f` and press `enter`.
 
-1. Press `i` to open the lens around the task.
-2. Press `o` to insert a new line below it. You are now typing; the status says `INSERT`.
-3. Type `Order more beans`. A list can continue its marker for you; inspect the source in the lens.
-4. Press `esc` to stop typing, then `ctrl+s` to save.
-5. Look for `saved inbox.md` and check that the tab's unsaved mark disappears. Press `esc` to close the lens.
+1. Press `o` to start typing on a new line below the task. The lens opens around it, showing its Markdown, and the
+   status says `RENDER │ EDIT`: you are typing.
+2. Type `Order more beans`. The list continues its marker for you.
+3. Press `ctrl+s` to save.
+4. Look for `saved inbox.md` and check that the tab's unsaved mark disappears. Press `esc` to close the lens and go
+   back to reading.
 
-![inbox.md with the lens open, a new task, Order more beans, typed in it, the status line reading INSERT and
+![inbox.md with the lens open, a new task, Order more beans, typed in it, the status line reading RENDER │ EDIT and
 unsaved](../images/getting-started-editing.png)
 
 The next guide explains the lens, SOURCE view and typing as separate parts of the workflow. For now, check that
@@ -130,7 +130,7 @@ your saved change is visible when you open the file in another editor. The file 
 
 ## Tick a task
 
-Move the reading cursor onto Buy filter papers and press `space n t`. The checkbox changes.
+Move the reading cursor onto Buy filter papers and press `ctrl+k t`. The checkbox changes.
 On a saved note, this toggle writes to disk immediately; when the note already has unsaved edits, it joins those
 edits instead. `ctrl+s` saves them. `ctrl+z` undoes a change if you want to restore it; save again after undoing.
 

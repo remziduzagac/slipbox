@@ -293,13 +293,35 @@ describe("review cycle 3 (config)", () => {
     ).toHaveLength(2);
     expect((r.config.keys as Record<string, string>)["g r"]).toBe("help.report_send browser");
   });
+  test("[keys.source] is reported, once, as no longer read, saying where its keys went; the rest applies (KEY-T7)", () => {
+    for (const text of ['[keys.source]\nx = "edit.delete_char"\nd = "edit.op_delete"\n', '[keys]\nsource = "x"\n']) {
+      const r = loadConfig({ configFile: write(`theme = "nord"\n${text}`).f });
+      expect(r.config.theme).toBe("nord");
+      const said = r.warnings.filter((w) => w.includes("[keys.source] is no longer read"));
+      expect(said).toHaveLength(1);
+      expect(said[0]).toContain("select with shift and a move, then delete, ctrl+x or type over it");
+      expect((r.config.keys as Record<string, unknown>).source).toBeUndefined();
+    }
+  });
+  test("[ui] relative_numbers is reported as retired, whatever its value; the rest applies (KEY-T7)", () => {
+    for (const value of ["lens", "source", "both", "off"]) {
+      const r = loadConfig({ configFile: write(`theme = "nord"\n[ui]\nrelative_numbers = "${value}"\n`).f });
+      expect(r.config.theme).toBe("nord");
+      expect(r.warnings).toEqual([
+        expect.stringContaining(
+          "\"ui.relative_numbers\" is retired — the lens's counters and SOURCE view's relative line numbers went",
+        ),
+      ]);
+      expect("relative_numbers" in r.config.ui).toBe(false);
+    }
+  });
   test("wrong shapes are warnings and the rest of the file applies", () => {
     const a = loadConfig({ configFile: write('theme = "nord"\n[walk]\nexclude = [{ path = "x/" }]\n').f });
     expect(a.config.theme).toBe("nord");
     expect(a.warnings.some((w) => w.includes("list of strings"))).toBe(true);
-    const b = loadConfig({ configFile: write('[keys]\nsource = "edit.delete_char"\n').f });
+    const b = loadConfig({ configFile: write('[keys]\nvisual = "visual.yank"\n').f });
     expect(b.warnings.some((w) => w.includes("must be a table"))).toBe(true);
-    expect((b.config.keys as Record<string, unknown>).source).toBeUndefined();
+    expect((b.config.keys as Record<string, unknown>).visual).not.toBe("visual.yank");
     const c = loadConfig({ configFile: write("[walk]\nextensions = []\n").f });
     expect(c.config.walk.extensions.length).toBeGreaterThan(0);
   });

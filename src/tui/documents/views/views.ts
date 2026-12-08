@@ -157,6 +157,7 @@ export class Views {
           view.find.regex,
           false,
           view,
+          view.find.within,
         );
       // (While typing, its end may be past a row's last character, as the cursor may.)
       if (view.sel)
@@ -403,11 +404,11 @@ export class Views {
     return null;
   }
 
-  /** Toggle a task's checkbox (plan 4.11): `space n t`, or a click on it. */
+  /** Toggle a task's checkbox (plan 4.11): `ctrl+k t`, or a click on it. */
   toggleTaskAt(view: View, task = this.taskAt(view)): void {
     if (!task) {
-      // The key bound to it, as configured (`space n t`; ctrl+l selects the row now, KEY-D6).
-      const key = this.app.keymap.keysFor("task.toggle")[0];
+      // The keys bound to it, as configured: `ctrl+k t` (PNL-D10), or a key of a user's.
+      const key = this.app.input.keysFor("task.toggle")[0];
       const how = key ? ` — ${prettyKey(key, this.app.leader)} toggles a list item's [ ]` : "";
       return this.app.message("info", `no task here${how}`);
     }

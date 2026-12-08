@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { join } from "node:path";
 import { type ListOverlay, App } from "../../../../src/tui/app/runtime/app.ts";
 import { stringWidth } from "../../../../src/core/foundation/text/width.ts";
+import { viewMode } from "../../../../src/tui/shell/input/modes.ts";
 import { makeSandbox, harness, topRow, type Harness } from "../../../tui-harness.ts";
 
 // The model harness applies the file-local timeout and sandbox policy.
@@ -168,10 +169,7 @@ describe("git's review, merge screen, pull and rebase (GIT-D3, GIT-D5, GIT-D6)",
         // None left: the review's end, what it did said.
         expect(h.app.floating).toBeNull();
         expect(
-          await said(
-            h,
-            "review: 1 kept (staged), 1 reverted, 1 note for the agent in the scratch — space s y copies it",
-          ),
+          await said(h, "review: 1 kept (staged), 1 reverted, 1 note for the agent in the scratch — C-l y s copies it"),
         ).toBe(true);
         // Nothing committed.
         expect(git(root, "log", "--oneline").split("\n").length).toBe(1);
@@ -516,9 +514,11 @@ describe("git's review, merge screen, pull and rebase (GIT-D3, GIT-D5, GIT-D6)",
           "<<<<<<< HEAD\nA 409 parks the op.\n||||||| base\nA 409 retries the op.\n=======\nA 409 drops the op.",
         );
         expect(scratch).toContain("**Note:** both meant");
-        // e: the result in the file, the one not settled still marked, the lens on it; unsaved, autosave off.
+        // e: the result in the file, the one not settled still marked, typed in at it (KEY-D28: here SOURCE · EDIT, as
+        // the harness's edit_in has it); unsaved, autosave off.
         await h.keys("e");
         expect(h.app.floating).toBeNull();
+        expect([viewMode(h.app.view!), h.app.view!.insert]).toEqual(["source", true]);
         const buf = h.app.view!.buf;
         expect(buf.rel).toBe("sync.md");
         expect(buf.source).toContain("Retry with a budget.\nRetry up to a minute.\n");
@@ -673,6 +673,8 @@ describe("git's review, merge screen, pull and rebase (GIT-D3, GIT-D5, GIT-D6)",
         const marked = "start\n<<<<<<< HEAD\nmine\n=======\ntheirs\n=======\nmore\n>>>>>>> theirs\nend\n";
         writeFileSync(join(root, "a.md"), marked);
         const h = await harness({ root, open: "a.md", width: 120, height: 50 });
+        await h.keys("ctrl+k", "k"); // from SOURCE · READ: e types there (KEY-D28)
+        expect([viewMode(h.app.view!), h.app.view!.insert ?? false]).toEqual(["source", false]);
         await h.app.git.refreshNow();
         await h.app.run("git.merge_screen");
         expect(h.app.floating?.kind).toBe("merge");
@@ -689,6 +691,7 @@ describe("git's review, merge screen, pull and rebase (GIT-D3, GIT-D5, GIT-D6)",
         expect(readFileSync(join(root, "a.md"), "utf8")).toBe(marked);
         await h.keys("e");
         expect(h.app.floating).toBeNull();
+        expect([viewMode(h.app.view!), h.app.view!.insert]).toEqual(["source", true]);
         expect(h.app.view!.buf.source).toBe(marked);
         expect(h.app.view!.buf.markers).toBe(true);
       });

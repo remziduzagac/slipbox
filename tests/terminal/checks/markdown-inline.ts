@@ -1,6 +1,6 @@
 // Inline highlights and comments; the inline styles in SOURCE view (SIS).
 
-import { type Check, leader } from "../check.ts";
+import type { Check } from "../check.ts";
 import { TOKYO } from "../support/appearance.ts";
 
 export const MARKDOWN_INLINE: Check[] = [
@@ -19,7 +19,7 @@ export const MARKDOWN_INLINE: Check[] = [
         !!marked && !!plain && (marked.bg !== plain.bg || marked.fg !== plain.fg),
         `the highlight drawn apart: ${JSON.stringify([marked, plain])}`,
       );
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await s.see("%%the Cretan tin, not the bottle%%");
       await s.see("==bold yellow==");
@@ -38,7 +38,7 @@ export const MARKDOWN_INLINE: Check[] = [
     covers: { cases: ["inline"], commands: ["view.source"] },
     options: { open: "handbook/operations-handbook.md" },
     run: async (s) => {
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await s.see("**Decision:** Every operational decision");
       const [marker, bold, plain] = [

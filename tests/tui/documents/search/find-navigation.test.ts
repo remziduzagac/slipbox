@@ -59,7 +59,7 @@ describe("review cycle 3 (TUI)", () => {
     const root = makeVault();
     writeFileSync(join(root, "e.md"), text);
     const h = await harness({ root, open: "e.md", width, height, config });
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     const v = h.app.view!;
     return {
       h,

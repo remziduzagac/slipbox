@@ -17,11 +17,11 @@ import { type Spot, spellSpots } from "../../diagnostics/spelling.ts";
 import { gitSigns } from "../../../../core/workspace/git/gitsigns.ts";
 import { codeBlocks } from "../code.ts";
 import type { Role } from "../../../../core/rendering/theme/theme.ts";
-import { LENS_COUNTERS } from "../../../../core/rendering/layout/markdown/live.ts";
 import { extentOf, scrolledCol, scrolledInSight } from "../../../../core/rendering/layout/ir.ts";
 import { SEVERITY_ROLE, barRows, problemLines, problemMarks, severityGlyph } from "./marks/problems.ts";
 import { commentLinksShown } from "./marks/links.ts";
 import { SIGN_ROLE, gitGlyph, rowSign } from "./marks/git.ts";
+import { cursorLines, cursorMarks } from "./cursor-marks.ts";
 import { codeMarks, drawLine, offsetMarks } from "./lines.ts";
 import { hitMarks } from "./marks/hit.ts";
 import { drawHScrollbar, drawScrollbar } from "./chrome/scrollbars.ts";
@@ -230,9 +230,6 @@ export function drawPane(
   const barW = app.views.barWidth(view);
   // A layout of its own (a diff) has no gutter: no lines of a file to number.
   const numbers = app.ui.line_numbers && !view.buf.drawn;
-  const relative = app.config.ui.relative_numbers;
-  const relativeNumbers = relative === "lens" || relative === "both";
-  const sourceRelative = view.source && (relative === "source" || relative === "both");
   // Where each problem starts: the bar's sign there, or — beside line numbers, no bar — the number clicked.
   const barAt = barW || numbers ? barRows(layout, problems) : null;
   // A click on a sign (or a number) opens the Problems panel on the worst problem starting there.
@@ -263,6 +260,8 @@ export function drawPane(
       stopLines.set(ln + 1, [{ from: Math.max(0, stop[0] - starts[ln]!), to: stop[1] - starts[ln]! }]);
     }
   }
+  // Several cursors (PNL-T4): the others, by their source line.
+  const others = cursorLines(view);
   // Misspelt words (25.6), by the row they show on.
   const misspelt = app.speller.misspelt(view);
   const spelling = new Map<number, Spot[]>();
@@ -316,8 +315,7 @@ export function drawPane(
     }
     if (numbers) {
       // A row the layout adds (the code view's blank between cells, a box's bottom, the lens's rules) has no number.
-      const number = sourceRelative && line.src !== cursorSrc ? Math.abs(line.src - (cursorSrc ?? 1)) : line.src;
-      const num = line.src !== prevSrc && !line.decor ? String(number).padStart(gutter - barW - 2) : "";
+      const num = line.src !== prevSrc && !line.decor ? String(line.src).padStart(gutter - barW - 2) : "";
       // A line with problems: its number in the worst one's colour, bold; where one starts, clicked as a sign is.
       const on = onLine.get(line.src);
       const role: Role = on
@@ -376,6 +374,9 @@ export function drawPane(
     if (links) marks.push(...offsetMarks(line, links.get(line.src), false, "link"));
     if (brackets && !line.decor) marks.push(...offsetMarks(line, brackets.get(line.src), false, "bracket_match"));
     if (stop && !line.decor) marks.push(...offsetMarks(line, stopLines.get(line.src), false, "selection"));
+    const more =
+      others && !line.decor ? cursorMarks(line, others.get(line.src), layout.lines[row + 1]?.src !== line.src) : null;
+    if (more) marks.push(...more.marks);
     // Last: the first mark a cell has is the one drawn, so a find's match or the selection shows over a misspelt word.
     for (const s of spelling.get(row) ?? []) marks.push({ from: s.col, to: s.col + s.width, role: "spell" });
     // A code block that scrolls sideways on its own (`[render] code_wrap`): its code drawn from its offset, the rest
@@ -384,6 +385,8 @@ export function drawPane(
     const codeOff = scroll ? app.code.offset(view, layout, row) : 0;
     const clip = scroll && !scroll.part ? { ...scroll, off: codeOff } : undefined;
     drawLine(c, textX, y, line, textW, theme, band, page, underCursor, marks, view.left, clip);
+    const endX = more?.end != null ? textX + more.end - view.left : -1;
+    if (endX >= textX && endX < textX + textW) drawText(c, endX, y, " ", roleStyle(theme, "cursor", band ?? page));
     if (clip) codeMarks(app, c, textX - view.left, y, line, clip, band, page);
     // Its scrollbar, on its last row, under its code.
     if (scroll?.part === "bar" && scroll.total > scroll.w) {
@@ -391,19 +394,6 @@ export function drawPane(
       const bg = band ?? (line.fill ? (theme.roles[line.fill].bg ?? page) : page);
       drawHScrollbar(app, c, r, scroll.total, codeOff, active, bg);
       geo.scrollbars.push({ ...r, view, total: scroll.total, horizontal: true, block: codeRows.byRow.get(row)!.key });
-    }
-    // The lens's counters (`[ui] relative_numbers`), in the column its rows keep free: each row's distance from the
-    // cursor's, the cursor's 0 — every row a step of j and k, a wrapped line's too — so vim's counts read off them. In
-    // the lens's accent; the cursor's in the current line's colour.
-    if (relativeNumbers && line.lens === "source" && view.left === 0) {
-      const current = row === view.cur.row;
-      const n = String(Math.min(999, Math.abs(row - view.cur.row))).padStart(LENS_COUNTERS - 1);
-      const tint = band ?? (line.fill ? theme.roles[line.fill].bg : undefined) ?? page;
-      drawText(c, textX, y, n, {
-        ...roleStyle(theme, current ? "line_number_current" : "lens", page),
-        ...(current ? {} : { bold: false }),
-        bg: tint,
-      });
     }
     // A code cell's box (24.13): its borders over the row's spaces there; its header's buttons, each clickable.
     if (line.frame) {
@@ -456,7 +446,7 @@ export function drawPane(
       if (n) {
         const label = ` ${line.lens === "top" ? "↑" : "↓"} ${n} line${n === 1 ? "" : "s"} `;
         const x = textX + Math.max(0, Math.min(layout.width, textW) - stringWidth(label) - 2);
-        drawText(c, x, y, label, { ...roleStyle(theme, view.insert ? "lens_edit" : "lens", page), bg: page });
+        drawText(c, x, y, label, { ...roleStyle(theme, "lens_edit", page), bg: page });
       }
     }
     // In a scrolled code block's code, the cursor is where its character is drawn, if it's in sight: in a side by side

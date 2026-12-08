@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { type Check, leader, opened, problemListed, signed, TSC } from "../check.ts";
+import { type Check, opened, problemListed, signed, TSC, find } from "../check.ts";
 import { numberStyle } from "../support/diagnostics.ts";
 import { onto } from "../support/outside-and-code.ts";
 
@@ -60,7 +60,8 @@ export const LANGUAGE_SERVERS: Check[] = [
       );
       // Fixed and typed in: gone once the server says so again.
       await s.ex("35");
-      await s.keys("f", '"', "d", "a", '"', "i");
+      // READ changes no text (KEY-D17): from the quote, typing, its seven characters ("3600" and a space) deleted.
+      await s.keys("f", '"', "i", ...Array(7).fill("delete"));
       await s.type("3600 ");
       await s.keys("escape");
       await s.see("ttlSeconds: 3600 }");
@@ -83,7 +84,7 @@ export const LANGUAGE_SERVERS: Check[] = [
       await s.keys("g", "d");
       await opened(s, "src/routes/sign.ts");
       await s.status(/L6:17\b/, 10000);
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "src/routes/share.ts");
       // formatKm's uses, to pick from: here, and in format.mts beside its definition.
       await onto(s, "formatKm(km");
@@ -127,7 +128,7 @@ export const LANGUAGE_SERVERS: Check[] = [
       await s.status(signed("{error} 1"), 15000);
       // expires, the local of create(): renamed by the server, its three uses, after a preview.
       await onto(s, "expires = Math");
-      await leader(s, "c", "r");
+      await s.keys("ctrl+k", "r");
       await s.see("rename expires to:", 10000);
       await s.keys("ctrl+u");
       await s.type("expiry");
@@ -137,10 +138,10 @@ export const LANGUAGE_SERVERS: Check[] = [
       await s.see("const expiry = Math.floor");
       await s.see("const sig = sign(opts.routeId, expiry);");
       // Its code actions for the line, and its formatting: each says what it did.
-      await leader(s, "c", "a");
+      await s.keys("ctrl+k", "a");
       await s.until(() => /Code actions|no code actions here/.test(s.text()), 10000, "the code actions, or none");
       await s.keys("escape");
-      await leader(s, "c", "f");
+      await s.keys("ctrl+k", "shift+f");
       await s.until(() => /formatted|doesn't format/.test(s.text()), 10000, "formatted, or said it can't");
     },
   },
@@ -183,7 +184,7 @@ export const LANGUAGE_SERVERS: Check[] = [
   },
   {
     area: "outside-and-code",
-    name: "language servers: ] d onto the server's error, round to it again; the status line says it; space c d, y copies it",
+    name: "language servers: ] d onto the server's error, round to it again; the status line says it; ctrl+k e d, y copies it",
     covers: { cases: ["lsp", "problems"], commands: ["problem.next", "problem.prev", "problem.show", "problem.copy"] },
     options: { home: true, startAt: SHARE, config: TS_CONFIG },
     run: async (s) => {
@@ -197,7 +198,7 @@ export const LANGUAGE_SERVERS: Check[] = [
       // The only one: round to it again, both ways.
       await s.keys("g", "g", "[", "d");
       await s.status(`L35:${at}`);
-      await leader(s, "c", "d");
+      await s.keys("ctrl+k", "e", "d", "escape");
       await s.see(/problem at \S*share\.ts:35\b/);
       await s.keys("y");
       const line = new RegExp(

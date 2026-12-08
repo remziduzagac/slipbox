@@ -1,14 +1,14 @@
-// The window header (HDR, #24): its Read, Lens and Source buttons driven by the mouse in a terminal, the modes a file
+// The window header (HDR, #24): its Render, Lens and Source buttons driven by the mouse in a terminal, the modes a file
 // can't be shown in, a split narrowed, hover and which-key over them; in the editing area, where `view.*` is, in a file
 // of its own, editing.ts being near the size limit.
 
-import { type Check, explorerOpen, follow, leader, open, opened } from "../check.ts";
+import { CHIP, type Check, explorerOpen, follow, leader, open, opened, find } from "../check.ts";
 import { type Session, type StyledRun, WAIT } from "../session.ts";
 import { at, findText, ready, SEPT1 } from "./editing.ts";
 
-// The window header's mode buttons (HDR-D2): `Read  Lens  Source`, shortened `R  L  S`, on the row atop each window.
-const MODE_GROUPS = [{ re: /\bR {2}L {2}S\b/g, at: { Read: 0, Lens: 3, Source: 6 } }] as const;
-type ModeLabel = "Read" | "Lens" | "Source";
+// The window header's mode buttons (HDR-D2, KEY-D23): ` R  L  S `, Render, Lens and Source, on the row atop each window.
+const MODE_GROUPS = [{ re: /\bR {2}L {2}S\b/g, at: { Render: 0, Lens: 3, Source: 6 } }] as const;
+type ModeLabel = "Render" | "Lens" | "Source";
 
 /** The style of the character at index `at` of screen row `y`, and its column. */
 function cellAt(s: Session, y: number, at: number): { x: number; y: number; style: StyledRun } | null {
@@ -61,80 +61,89 @@ async function clickMode(s: Session, label: ModeLabel, nth = 0): Promise<void> {
   await s.send(`\x1b[<0;${b!.x + 1};${b!.y + 1}m`);
 }
 
+/** Typing's colour (`mode_insert`) as the status line's EDIT is drawn in it, or null when the chip says no EDIT. */
+function typingBg(s: Session): string | null {
+  const y = s.screen().length - 1;
+  const at = s.screen()[y]!.indexOf(" EDIT ");
+  return at < 0 ? null : (cellAt(s, y, at + 1)?.style.bg ?? null);
+}
+
 /**
- * Window `nth`'s selected mode: the one button drawn bold on the header's own background. The hovered one is bold too,
- * lit: the pointer stays where it clicked, and a button it rests on lights once a click there would switch.
+ * Window `nth`'s selected buttons: each drawn bold on the header's own background, but Lens, selected, in typing's
+ * colour (KEY-D20), as the focused window's EDIT is. The hovered one is bold too, lit: the pointer stays where it
+ * clicked, and a button it rests on lights once a click there would switch.
  */
 const selectedMode = (s: Session, nth = 0) =>
-  (["Read", "Lens", "Source"] as const).filter((l) => {
+  (["Render", "Lens", "Source"] as const).filter((l) => {
     const b = modeButton(s, l, nth);
-    return !!b?.style.bold && b.style.bg === b.band;
+    if (!b?.style.bold) return false;
+    return b.style.bg === b.band || (l === "Lens" && b.style.bg !== null && b.style.bg === typingBg(s));
   });
 
 export const WINDOW_HEADER: Check[] = [
   {
     area: "editing",
-    name: "window header: Read · Lens · Source follow the mode; a click switches straight there, the chip agreeing",
+    name: "window header: Render · Lens · Source follow the view; a click switches straight there, the chip agreeing",
     covers: {
-      cases: ["window-header", "mouse", "status"],
+      cases: ["window-header", "mouse"],
       commands: ["view.mode_read", "view.mode_lens", "view.mode_source", "view.source", "view.live"],
     },
     options: at("~/notes/meetings/all-hands-archive.md"),
     run: async (s) => {
       await ready(s);
-      await s.until(() => selectedMode(s).join() === "Read", WAIT, "Read selected on opening");
+      await s.until(() => selectedMode(s).join() === "Render", WAIT, "Render selected on opening");
       // The keys move the selection.
-      await s.keys("ctrl+k");
-      await s.status("SOURCE");
+      await s.keys("ctrl+k", "k");
+      await s.status(CHIP.sourceRead);
       await s.until(() => selectedMode(s).join() === "Source", WAIT, "Source selected after ctrl+k");
-      // Source to Lens in one click, never through Read; the chip agrees.
+      // Source to Lens in one click, never through Render: the lens, typing (KEY-D23); the chip agrees.
       await clickMode(s, "Lens");
-      await s.status("LENS");
-      await s.until(() => selectedMode(s).join() === "Read,Lens", WAIT, "Lens selected after its click");
+      await s.status(CHIP.lens);
+      await s.until(() => selectedMode(s).join() === "Render,Lens", WAIT, "Lens selected after its click");
       await s.keys("escape"); // esc closes the lens
-      await s.status("READ");
-      await s.until(() => selectedMode(s).join() === "Read", WAIT, "Read selected after esc");
+      await s.status(CHIP.read);
+      await s.until(() => selectedMode(s).join() === "Render", WAIT, "Render selected after esc");
       await clickMode(s, "Source");
-      await s.status("SOURCE");
-      await clickMode(s, "Read");
-      await s.status("READ");
+      await s.status(CHIP.sourceRead);
+      await clickMode(s, "Render");
+      await s.status(CHIP.read);
       // The selected one: nothing changes.
-      await clickMode(s, "Read");
-      await s.status("READ");
+      await clickMode(s, "Render");
+      await s.status(CHIP.read);
       await leader(s, "n", "l");
-      await s.status("LENS");
-      await s.until(() => selectedMode(s).join() === "Read,Lens", WAIT, "Lens selected after space n l");
+      await s.status(CHIP.lens);
+      await s.until(() => selectedMode(s).join() === "Render,Lens", WAIT, "Lens selected after space n l");
     },
   },
   {
     area: "editing",
-    name: "window header: a click while typing ends it, the unsaved text kept; the selected one only ends typing",
-    covers: { cases: ["window-header", "mouse"], commands: ["view.mode_source", "view.live", "edit.insert"] },
+    name: "window header: clicks while typing — Source keeps typing, Render from there opens the lens and in it ends typing, the unsaved text kept; Lens selected changes nothing",
+    covers: { cases: ["window-header", "mouse"], commands: ["view.mode_source", "view.mode_read", "view.live"] },
     options: at(SEPT1),
     run: async (s) => {
       await ready(s);
       await findText(s, "Lunch: walk");
       await leader(s, "n", "l");
-      await s.status("LENS");
-      await s.keys("i");
-      await s.status("INSERT");
+      await s.status(CHIP.lens);
       await s.type("Zq");
-      // Typing isn't a mode: Lens stays selected.
-      s.expect(selectedMode(s).join() === "Read,Lens", `Lens selected while typing: ${selectedMode(s)}`);
-      // LENS toggles off; clicking it again opens the lens for the next insert.
+      // The lens is RENDER in EDIT: Render and Lens selected; Lens clicked again changes nothing, typing goes on.
+      s.expect(selectedMode(s).join() === "Render,Lens", `Render and Lens selected while typing: ${selectedMode(s)}`);
       await clickMode(s, "Lens");
-      await s.status("READ │ NORMAL");
-      await clickMode(s, "Lens");
-      await s.status("LENS");
-      await s.keys("i");
-      await s.status("INSERT");
-      await s.type("Wx");
-      // Another mode: typing ends, the window switches, the text is the buffer's still (unsaved).
+      await s.settle();
+      await s.status(CHIP.lens);
+      // Source keeps the mode (KEY-D21): SOURCE · EDIT, typing on where it was.
       await clickMode(s, "Source");
-      await s.status("SOURCE");
-      // Both edits survive closing and reopening the lens, then switching to SOURCE. The lens opened again on the
-      // character typing ended on, the q (KEY-D14), and `i` typed before it.
-      await s.see("ZWxqLunch");
+      await s.status(CHIP.sourceEdit);
+      await s.type("Wx");
+      // Render from SOURCE · EDIT opens the lens; Render clicked in the lens closes it to RENDER · READ (KEY-D23).
+      await clickMode(s, "Render");
+      await s.status(CHIP.lens);
+      await clickMode(s, "Render");
+      await s.status(CHIP.read);
+      await clickMode(s, "Source");
+      await s.status(CHIP.sourceRead);
+      // Both edits kept through every switch, unsaved.
+      await s.see("ZqWxLunch");
       await s.see(/\d+ 2026-09-01\.md •/); // the tab: unsaved
       s.expect(!s.read(SEPT1).includes("Wx"), "nothing written to the file");
     },
@@ -146,20 +155,21 @@ export const WINDOW_HEADER: Check[] = [
     options: at("~/work/kestrel/tools/greeter/greeter.py"),
     run: async (s) => {
       await ready(s);
-      // Code as a document: all three, Read selected; an enabled button's colour, to tell a disabled one by.
-      await s.until(() => selectedMode(s).join() === "Read", WAIT, "Read selected in a code document");
+      // Code as a document: all three, Render selected; an enabled button's colour, to tell a disabled one by.
+      await s.until(() => selectedMode(s).join() === "Render", WAIT, "Render selected in a code document");
       const enabled = modeButton(s, "Lens")!.style.fg;
       await clickMode(s, "Lens");
-      await s.status("LENS");
-      await clickMode(s, "Read");
+      await s.status(CHIP.lens);
+      await clickMode(s, "Render");
+      await s.status(CHIP.read);
       // A text file: Source alone.
       await s.restart({ startAt: "home/work/kestrel/api/requirements.txt" });
       await ready(s);
       await s.status("SOURCE");
       await s.until(() => selectedMode(s).join() === "Source", WAIT, "Source selected in a text file");
-      for (const l of ["Read", "Lens"] as const)
+      for (const l of ["Render", "Lens"] as const)
         s.expect(modeButton(s, l)!.style.fg !== enabled, `${l} disabled in a text file: drawn as an enabled one`);
-      await clickMode(s, "Read");
+      await clickMode(s, "Render");
       await s.message("requirements.txt has no rendered view: source mode");
       await s.status("SOURCE");
       // Data that doesn't parse: Source alone, a click warning why.
@@ -181,11 +191,11 @@ export const WINDOW_HEADER: Check[] = [
     run: async (s) => {
       await ready(s);
       await s.keys("ctrl+w", "v");
-      await s.until(() => modeButton(s, "Read", 1) !== null, WAIT, "two headers, side by side");
-      // The right window, Source; the left still Read: each window its own.
+      await s.until(() => modeButton(s, "Render", 1) !== null, WAIT, "two headers, side by side");
+      // The right window, Source; the left still Render: each window its own.
       await clickMode(s, "Source", 1);
       await s.status("SOURCE");
-      s.expect(selectedMode(s, 0).join() === "Read", `the left window still Read: ${selectedMode(s, 0)}`);
+      s.expect(selectedMode(s, 0).join() === "Render", `the left window still Render: ${selectedMode(s, 0)}`);
       // Narrowed by resize mode: the right window's buttons shorten, then only its selected letter is left.
       await leader(s, "w", "r");
       await s.status("RESIZE");
@@ -196,7 +206,7 @@ export const WINDOW_HEADER: Check[] = [
         "the letters, as the window narrows",
         50,
       );
-      // Narrower still: the narrow window's selected letter alone, bold, in its own columns — the left's Read before
+      // Narrower still: the narrow window's selected letter alone, bold, in its own columns — the left's Render before
       // the wide one's buttons, or the right's Source after them, whichever the resize narrowed.
       const lone = () => {
         const y = s.screen().findIndex((r) => /\bR {2}L {2}S\b/.test(r));
@@ -214,7 +224,7 @@ export const WINDOW_HEADER: Check[] = [
   },
   {
     area: "editing",
-    name: "window header: data broken while typed in the lens, Read clicked — source mode, said once; broken on disk, Source at once",
+    name: "window header: data broken while typed in the lens, Render clicked — source mode, said once; broken on disk, Source at once",
     covers: {
       cases: ["window-header", "data", "watching"],
       commands: ["view.live", "view.mode_read", "messages.open"],
@@ -224,15 +234,13 @@ export const WINDOW_HEADER: Check[] = [
       const FILE = "~/work/kestrel/config/regions.yaml";
       const BROKEN = "regions.yaml doesn't parse";
       await ready(s);
-      await s.until(() => selectedMode(s).join() === "Read", WAIT, "Read selected on a YAML file that parses");
+      await s.until(() => selectedMode(s).join() === "Render", WAIT, "Render selected on a YAML file that parses");
       const enabled = modeButton(s, "Lens")!.style.fg;
       await leader(s, "n", "l");
-      await s.status("LENS");
-      await s.keys("i");
-      await s.status("INSERT");
+      await s.status(CHIP.lens);
       await s.type(": [x");
-      // Read clicked: typing ends, the window goes to source mode, and that it doesn't parse is said once.
-      await clickMode(s, "Read");
+      // Render clicked: typing ends, the window goes to source mode, and that it doesn't parse is said once.
+      await clickMode(s, "Render");
       await s.status("SOURCE");
       await s.message(BROKEN);
       await s.ex("messages");
@@ -241,10 +249,10 @@ export const WINDOW_HEADER: Check[] = [
       const said = () => s.screen().filter((r) => r.includes(BROKEN) && /warn \d\d:\d\d:\d\d/.test(r)).length;
       s.expect(said() === 1, `said once in the messages list, not ${said()} times:\n${s.text()}`);
       await s.keys("escape");
-      // Undone, it parses again; Read. Then broken on disk, with the breadcrumb hidden: Source, the others disabled.
+      // Undone, it parses again; Render. Then broken on disk, with the breadcrumb hidden: Source, the others disabled.
       await s.keys("u");
-      await clickMode(s, "Read");
-      await s.status("READ");
+      await clickMode(s, "Render");
+      await s.status(CHIP.read);
       await s.keys(":");
       await s.type("Breadcrumb");
       await s.keys("enter");
@@ -252,26 +260,26 @@ export const WINDOW_HEADER: Check[] = [
       s.write(FILE, "regions: [eu, us\n");
       await s.status("SOURCE");
       await s.until(() => selectedMode(s).join() === "Source", WAIT, "Source selected once the file stopped parsing");
-      for (const label of ["Read", "Lens"] as const)
+      for (const label of ["Render", "Lens"] as const)
         s.expect(modeButton(s, label)!.style.fg !== enabled, `${label} disabled: drawn as an enabled one`);
     },
   },
   {
     area: "editing",
-    name: "window header: code as source by [render] code, Source alone; a window given a note has Read again, and back",
+    name: "window header: code as source by [render] code, Source alone; a window given a note has Render again, and back",
     covers: { cases: ["window-header", "code-files", "history"], commands: ["view.mode_read", "history.back"] },
     options: { ...at("~/work/kestrel/tools/greeter/greeter.py"), config: '[render]\ncode = "source"\n' },
     run: async (s) => {
       await ready(s);
       await s.status("SOURCE");
       await s.until(() => selectedMode(s).join() === "Source", WAIT, "Source selected: code shown as source");
-      await clickMode(s, "Read");
-      await s.status("READ │ NORMAL");
-      // A note in the same window: Read again; the enabled buttons' colour, to tell the disabled ones by.
+      await clickMode(s, "Render");
+      await s.status(CHIP.read);
+      // A note in the same window: Render again; the enabled buttons' colour, to tell the disabled ones by.
       await open(s, "README.md");
-      await s.until(() => selectedMode(s).join() === "Read", WAIT, "Read selected on a note");
+      await s.until(() => selectedMode(s).join() === "Render", WAIT, "Render selected on a note");
       const enabled = modeButton(s, "Lens")!.style.fg;
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "tools/greeter/greeter.py");
       await s.until(() => selectedMode(s).join() === "Source", WAIT, "Source default restored on the code again");
       s.expect(modeButton(s, "Lens")!.style.fg === enabled, "lens remains available on code opened in SOURCE");
@@ -288,22 +296,22 @@ export const WINDOW_HEADER: Check[] = [
     run: async (s) => {
       await ready(s);
       await leader(s, "s", "s");
-      await s.until(() => modeButton(s, "Read", 1) !== null, WAIT, "the scratch on the right, its header's buttons");
+      await s.until(() => modeButton(s, "Render", 1) !== null, WAIT, "the scratch on the right, its header's buttons");
       await clickMode(s, "Source", 1);
       await s.status("SOURCE");
-      s.expect(selectedMode(s, 0).join() === "Read", `the note still Read: ${selectedMode(s, 0)}`);
+      s.expect(selectedMode(s, 0).join() === "Render", `the note still Render: ${selectedMode(s, 0)}`);
       s.expect(selectedMode(s, 1).join() === "Source", `the scratch in Source: ${selectedMode(s, 1)}`);
-      await s.keys("q"); // the scratch's window closed
-      await s.until(() => modeButton(s, "Read", 1) === null, WAIT, "one window again");
+      await s.keys("escape", "q"); // the scratch opened typing (KEY-D25): to READ, then its window closed
+      await s.until(() => modeButton(s, "Render", 1) === null, WAIT, "one window again");
       // Stacked: the lower window's header has its own.
       await s.keys("ctrl+w", "s");
-      await s.until(() => modeButton(s, "Read", 1) !== null, WAIT, "two headers, stacked");
-      const [upper, lower] = [modeButton(s, "Read", 0)!, modeButton(s, "Read", 1)!];
+      await s.until(() => modeButton(s, "Render", 1) !== null, WAIT, "two headers, stacked");
+      const [upper, lower] = [modeButton(s, "Render", 0)!, modeButton(s, "Render", 1)!];
       s.expect(lower.y > upper.y, `the second header below the first (rows ${upper.y}, ${lower.y})`);
       await clickMode(s, "Lens", 1);
-      await s.status("LENS");
-      s.expect(selectedMode(s, 0).join() === "Read", `the upper window still Read: ${selectedMode(s, 0)}`);
-      s.expect(selectedMode(s, 1).join() === "Read,Lens", `the lower window in the lens: ${selectedMode(s, 1)}`);
+      await s.status(CHIP.lens);
+      s.expect(selectedMode(s, 0).join() === "Render", `the upper window still Render: ${selectedMode(s, 0)}`);
+      s.expect(selectedMode(s, 1).join() === "Render,Lens", `the lower window in the lens: ${selectedMode(s, 1)}`);
     },
   },
   {
@@ -313,7 +321,7 @@ export const WINDOW_HEADER: Check[] = [
     options: { ...at("~/notes/meetings/all-hands-archive.md"), size: { cols: 120, rows: 14 } },
     run: async (s) => {
       await ready(s);
-      await s.until(() => selectedMode(s).join() === "Read", WAIT, "Read selected");
+      await s.until(() => selectedMode(s).join() === "Render", WAIT, "Render selected");
       /** The pointer moved over window 0's `label` (SGR's motion report), and that button's background then. */
       const hoverOver = async (label: ModeLabel) => {
         const b = modeButton(s, label)!;
@@ -323,9 +331,9 @@ export const WINDOW_HEADER: Check[] = [
       const band = modeButton(s, "Lens")!.style.bg;
       const lens = await hoverOver("Lens");
       await s.until(() => lens() !== band, WAIT, "Lens lit under the pointer");
-      const read = await hoverOver("Read");
+      const read = await hoverOver("Render");
       await s.until(() => lens() === band, WAIT, "Lens unlit once the pointer left it");
-      s.expect(read() === band, "the selected Read never lit");
+      s.expect(read() === band, "the selected Render never lit");
       // Which-key over the header: a click where Lens is goes nowhere.
       const at = modeButton(s, "Lens")!;
       await s.keys("space");
@@ -333,24 +341,24 @@ export const WINDOW_HEADER: Check[] = [
       await s.send(`\x1b[<0;${at.x + 1};${at.y + 1}M`);
       await s.send(`\x1b[<0;${at.x + 1};${at.y + 1}m`);
       await s.settle();
-      s.expect(!s.statusLine().includes("LENS"), "the click under the popup opened the lens");
+      s.expect(!s.statusLine().includes("EDIT"), "the click under the popup opened the lens");
       // Nor said it had: no message floats up saying so (the messages list has no room in 14 rows).
       s.expect(!s.text().includes("the lens:"), "the click under the popup said it opened the lens");
       await s.keys("escape");
-      await s.status("READ");
-      // A text file: its disabled Read never lit.
+      await s.status(CHIP.read);
+      // A text file: its disabled Render never lit.
       await s.restart({ startAt: "home/work/kestrel/api/requirements.txt" });
       await ready(s);
       await s.until(() => selectedMode(s).join() === "Source", WAIT, "Source selected in a text file");
       const textBand = modeButton(s, "Source")!.style.bg;
-      const disabled = await hoverOver("Read");
+      const disabled = await hoverOver("Render");
       await s.settle();
-      s.expect(disabled() === textBand, "the disabled Read never lit");
+      s.expect(disabled() === textBand, "the disabled Render never lit");
     },
   },
   {
     area: "editing",
-    name: "window header: a split on one data file, typing in one — neither header dims mid-typing; Read clicked in the other, said once",
+    name: "window header: a split on one data file, typing in one — neither header dims mid-typing; Render clicked in the other, said once",
     covers: {
       cases: ["window-header", "data", "windows"],
       commands: ["window.split_side", "view.mode_source", "view.mode_lens"],
@@ -360,22 +368,20 @@ export const WINDOW_HEADER: Check[] = [
       const BROKEN = "regions.yaml doesn't parse";
       await ready(s);
       await s.keys("ctrl+w", "v");
-      await s.until(() => modeButton(s, "Read", 1) !== null, WAIT, "two headers, side by side");
+      await s.until(() => modeButton(s, "Render", 1) !== null, WAIT, "two headers, side by side");
       const enabled = modeButton(s, "Lens", 0)!.style.fg;
       // The left in source mode; the right types in the lens until the data no longer parses.
       await clickMode(s, "Source", 0);
       await s.status("SOURCE");
       await clickMode(s, "Lens", 1);
-      await s.status("LENS");
-      await s.keys("i");
-      await s.status("INSERT");
+      await s.status(CHIP.lens);
       await s.type(":[x");
       await s.settle();
-      // Mid-typing, neither header judges it: Read lit in both.
-      s.expect(modeButton(s, "Read", 0)!.style.fg === enabled, "left Read stays available mid-typing");
-      s.expect(modeButton(s, "Read", 1)!.style.bold, "right READ stays selected alongside LENS mid-typing");
-      // The left's Read: ending the right's typing says the file doesn't parse; the click says it no more.
-      await clickMode(s, "Read", 0);
+      // Mid-typing, neither header judges it: Render lit in both.
+      s.expect(modeButton(s, "Render", 0)!.style.fg === enabled, "left Render stays available mid-typing");
+      s.expect(modeButton(s, "Render", 1)!.style.bold, "right Render stays selected alongside Lens mid-typing");
+      // The left's Render: ending the right's typing says the file doesn't parse; the click says it no more.
+      await clickMode(s, "Render", 0);
       await s.message(BROKEN);
       await s.ex("messages");
       await s.see("Messages");
@@ -414,7 +420,7 @@ export const WINDOW_HEADER: Check[] = [
   },
   {
     area: "editing",
-    name: "window header: a big data file opened broken, fixed in source mode — Read and Lens lit again; Read renders it",
+    name: "window header: a big data file opened broken, fixed in source mode — Render and Lens lit again; Render renders it",
     covers: { cases: ["window-header", "data", "large"], commands: ["view.mode_read"] },
     options: at("~/notes/meetings/all-hands-archive.md"),
     run: async (s) => {
@@ -424,11 +430,12 @@ export const WINDOW_HEADER: Check[] = [
       await ready(s);
       await s.status("SOURCE");
       await s.until(() => selectedMode(s).join() === "Source", WAIT, "Source selected: the file doesn't parse");
-      const dimmed = modeButton(s, "Read")!.style.fg;
-      await s.keys("g", "g", "d", "d");
-      await s.until(() => modeButton(s, "Read")!.style.fg !== dimmed, WAIT, "Read lit once the broken line went");
-      await clickMode(s, "Read");
-      await s.status("READ");
+      const dimmed = modeButton(s, "Render")!.style.fg;
+      // READ changes no text (KEY-D17): the first line cut while typing.
+      await s.keys("g", "g", "i", "ctrl+x", "escape");
+      await s.until(() => modeButton(s, "Render")!.style.fg !== dimmed, WAIT, "Render lit once the broken line went");
+      await clickMode(s, "Render");
+      await s.status(CHIP.read);
     },
   },
   {
@@ -439,7 +446,7 @@ export const WINDOW_HEADER: Check[] = [
     run: async (s) => {
       await ready(s);
       await s.keys("ctrl+w", "v");
-      await s.until(() => modeButton(s, "Read", 1) !== null, WAIT, "two headers, side by side");
+      await s.until(() => modeButton(s, "Render", 1) !== null, WAIT, "two headers, side by side");
       // Narrowed just until one window's buttons are letters: the edge where the form would flip.
       await leader(s, "w", "r");
       await s.status("RESIZE");
@@ -450,7 +457,7 @@ export const WINDOW_HEADER: Check[] = [
       // stay — the room the breadcrumb keeps is the file's, not the cursor's (HDR-D7).
       const row = s.screen().find((r) => /\bR {2}L {2}S\b/.test(r))!;
       const narrowLeft = [...row.matchAll(/\bR {2}L {2}S\b/g)].length > 1;
-      await clickMode(s, "Read", narrowLeft ? 0 : 1); // its own selected Read: the narrow window focused, nothing else
+      await clickMode(s, "Render", narrowLeft ? 0 : 1); // its own selected Render: the narrow window focused, nothing else
       for (const keys of [["g", "g"], ["shift+g"], ["g", "g"]]) {
         await s.keys(...keys);
         await s.settle();
@@ -465,7 +472,7 @@ export const WINDOW_HEADER: Check[] = [
     options: { ...at("~/notes/index.md"), config: "[ui]\nsidebar = false\n" },
     run: async (s) => {
       await ready(s);
-      await s.until(() => selectedMode(s).join() === "Read", WAIT, "Read selected on the note");
+      await s.until(() => selectedMode(s).join() === "Render", WAIT, "Render selected on the note");
       const at = modeButton(s, "Source")!;
       // A link into kestrel, read in a peek; z fills the screen with it, over the header's row.
       await follow(s, "architecture. The");
@@ -482,14 +489,14 @@ export const WINDOW_HEADER: Check[] = [
   },
   {
     area: "editing",
-    name: "window header: a narrow window on a data file keeps its buttons' form as its mode goes from Read to Source and back",
+    name: "window header: a narrow window on a data file keeps its buttons' form as it goes from Render to Source and back",
     covers: { cases: ["window-header", "data", "windows"], commands: ["window.split_side", "view.source"] },
     // The demo vault's targets.yaml: rendered, it has the parse's headings; as written, none.
     options: { open: "software/halley/targets.yaml", size: { cols: 160, rows: 34 } },
     run: async (s) => {
       await ready(s);
       await s.keys("ctrl+w", "v");
-      await s.until(() => modeButton(s, "Read", 1) !== null, WAIT, "two headers, side by side");
+      await s.until(() => modeButton(s, "Render", 1) !== null, WAIT, "two headers, side by side");
       await leader(s, "w", "r");
       await s.status("RESIZE");
       const letters = () => s.screen().some((r) => /\bR {2}L {2}S\b/.test(r));
@@ -497,11 +504,11 @@ export const WINDOW_HEADER: Check[] = [
       await s.keys("escape");
       const row = s.screen().find((r) => /\bR {2}L {2}S\b/.test(r))!;
       const narrowLeft = [...row.matchAll(/\bR {2}L {2}S\b/g)].length > 1;
-      await clickMode(s, "Read", narrowLeft ? 0 : 1); // its own selected Read: the narrow window focused, nothing else
+      await clickMode(s, "Render", narrowLeft ? 0 : 1); // its own selected Render: the narrow window focused, nothing else
       // Its source has no headings where its rendered view has the parse's: the room the breadcrumb keeps is its own
       // (HDR-D8), so the letters stay.
-      for (const mode of ["SOURCE", "READ"]) {
-        await s.keys("ctrl+k");
+      for (const mode of ["SOURCE", "RENDER"]) {
+        await s.keys("ctrl+k", "k");
         await s.status(mode);
         await s.settle();
         s.expect(letters(), `the narrow window's buttons changed form in ${mode}`);
@@ -519,20 +526,20 @@ export const WINDOW_HEADER: Check[] = [
     run: async (s) => {
       await ready(s);
       await s.keys("ctrl+w", "s");
-      await s.until(() => modeButton(s, "Read", 1) !== null, WAIT, "two headers, stacked");
-      await clickMode(s, "Read", 0); // the upper window focused, by its own selected Read
+      await s.until(() => modeButton(s, "Render", 1) !== null, WAIT, "two headers, stacked");
+      await clickMode(s, "Render", 0); // the upper window focused, by its own selected Render
       await s.until(() => modeButton(s, "Source", 1) !== null, WAIT, "the lower SOURCE target visible before typing");
       const lower = modeButton(s, "Source", 1)!;
       // At the end of the upper window's last row, a link begun: its popup hangs below, over the lower header.
-      await s.keys("shift+l", "shift+a", "shift+a");
-      await s.status("INSERT");
+      await s.keys("shift+l", "shift+a");
+      await s.status("EDIT");
       await s.type("[[");
       await s.until(() => modeButton(s, "Source", 1) === null, WAIT, "the popup over the lower header's Source");
       await s.send(`\x1b[<0;${lower.x + 1};${lower.y + 1}M`);
       await s.send(`\x1b[<0;${lower.x + 1};${lower.y + 1}m`);
       await s.settle();
       await s.until(() => modeButton(s, "Source", 1) !== null, WAIT, "the lower header seen again, typing ended");
-      s.expect(selectedMode(s, 1).join() === "Read", `the lower window switched: ${selectedMode(s, 1)}`);
+      s.expect(selectedMode(s, 1).join() === "Render", `the lower window switched: ${selectedMode(s, 1)}`);
     },
   },
 ];

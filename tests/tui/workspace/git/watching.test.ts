@@ -70,7 +70,7 @@ describe("a branch switch as one event (5.9)", () => {
     h.app.feed.checkHead();
     expect(shown(h)).toEqual(["b.md"]);
     // Unsaved: what's open stays open.
-    await h.keys("space", "n", "v", "shift+a", "!", "escape");
+    await h.keys("ctrl+k", "k", "shift+a", "!", "escape");
     expect(h.app.view!.buf.dirty).toBe(true);
     git(root, "checkout", "-q", "main");
     h.app.feed.checkHead();
@@ -107,10 +107,10 @@ describe("a branch switch as one event (5.9)", () => {
     git(root, "merge", "-q", "--ff-only", "upstream");
     h.app.feed.checkHead();
     expect(h.app.messages.at(-1)!.text).toBe(
-      "branch main moved on: git moved 1 file — links to it say where (space v p); space l r relinks a note's",
+      "branch main moved on: git moved 1 file — links to it say where (space v p); ctrl+f k r relinks a note's",
     );
     expect(shown(h)).toEqual(["b.md"]);
-    // Said with the graph caught up, the watcher's news not come yet (#40): space l r at once finds the link.
+    // Said with the graph caught up, the watcher's news not come yet (#40): ctrl+f k r at once finds the link.
     expect(h.app.graph.notes.has("docs/a.md")).toBe(true);
     expect(h.app.graph.problems().broken).toContainEqual(
       expect.objectContaining({ from: "b.md", target: "a.md", moved: "docs/a.md" }),

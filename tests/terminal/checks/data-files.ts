@@ -1,6 +1,6 @@
 // Structured data files and their source view.
 
-import { type Check, leader, moveTo, open, TOML } from "../check.ts";
+import { CHIP, type Check, leader, moveTo, open, TOML, find } from "../check.ts";
 import { edit, followLink, KESTREL } from "../support/reading.ts";
 
 const INFRA = "home/work/infra/README.md";
@@ -18,14 +18,14 @@ export const DATA_FILES: Check[] = [
       // A value that is a path is a link: find it, follow it, come back.
       await followLink(s, "pipeline-cookbook");
       await s.status("pipeline-cookbook.md");
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await s.status("halley.toml");
     },
   },
 
   {
     area: "reading",
-    name: "data: the lens edits one key of a TOML file on its own line; space n v shows the source",
+    name: "data: the lens edits one key of a TOML file on its own line; ctrl+k k shows the source",
     covers: { cases: ["data-modes"], commands: ["view.live", "view.source", "file.save"] },
     options: { open: TOML },
     run: async (s) => {
@@ -33,14 +33,13 @@ export const DATA_FILES: Check[] = [
       await s.keys("/");
       await s.type("bias_frames");
       await s.keys("enter", "escape");
-      await leader(s, "n", "l");
-      await s.status("LENS");
-      await s.keys("A");
-      await s.status("INSERT");
+      await leader(s, "n", "l"); // the lens, typing at the cursor
+      await s.status(CHIP.lens);
+      await s.keys("end");
       await s.type("0");
-      await s.keys("escape", "escape", "ctrl+s");
+      await s.keys("escape", "ctrl+s");
       await s.file(TOML, (t) => t.includes("bias_frames = 210"), "the lens edit saved");
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await s.see("bias_frames = 210");
     },
@@ -59,7 +58,7 @@ export const DATA_FILES: Check[] = [
       await s.see(/│ date\s+│ utc/);
       await s.keys("G");
       await s.see("… 600 more rows");
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await moveTo(s, ["G"], (l) => l === 2601, "G to the CSV's last line in source mode");
     },

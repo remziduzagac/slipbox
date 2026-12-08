@@ -307,7 +307,7 @@ describe("git worktrees in the TUI (17.19)", () => {
     expect(h.app.graph.linksOf("a.md")[4]!.reason).toBeUndefined();
     await h.keys("g", "g", "]", "l", "]", "l", "enter");
     expect(h.app.messages.at(-1)!.text).toBe(
-      `research${tag}:algorithms/dijkstra.md names a folder the old way — not a link; slipbox://research${tag}/algorithms/dijkstra.md is (space c a writes it)`,
+      `research${tag}:algorithms/dijkstra.md names a folder the old way — not a link; slipbox://research${tag}/algorithms/dijkstra.md is (ctrl+k a writes it)`,
     );
     // Written by the code actions: each a pointer, a markdown link.
     await h.app.run("lsp.code_action");
@@ -363,10 +363,12 @@ describe("git worktrees in the TUI (17.19)", () => {
     await h.keys("g", "g", "]", "l", "enter");
     expect(h.app.view!.buf.rel).toBe("n.md");
     expect(src()).toBe(7);
-    await h.keys("ctrl+o", "g", "g", "]", "l", "]", "l", "enter");
+    await h.find("b");
+    await h.keys("g", "g", "]", "l", "]", "l", "enter");
     expect(h.app.view!.buf.rel).toBe("n.md");
     expect(src()).toBe(13);
-    await h.keys("ctrl+o", "g", "g", "]", "l", "]", "l", "]", "l", "enter");
+    await h.find("b");
+    await h.keys("g", "g", "]", "l", "]", "l", "]", "l", "enter");
     expect(h.app.view!.buf.rel).toBe("a.md");
     expect(src()).toBe(7); // the anchor's own line
   });

@@ -2,7 +2,7 @@
 
 import { chmodSync, existsSync, lstatSync, mkdirSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Check, explorerOpen, explorerRow, inSwitcher, leader, mode, opened } from "../check.ts";
+import { CHIP, type Check, explorerOpen, explorerRow, inSwitcher, mode, opened, find } from "../check.ts";
 import { Skipped, sleep } from "../session.ts";
 import { lastMessage, toLink } from "../support/links.ts";
 import { asked, markOf, rowEnd, shelf, symlinkOnce, WIDE } from "../support/vaults.ts";
@@ -46,11 +46,11 @@ export const LINKED: Check[] = [
         refused === "just looking: ~/notes/shelf isn't followed — read-only — not editing",
         `typing refused: ${refused}`,
       );
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.message("backlinks are kept for the notes of a vault");
       await s.until(() => rowEnd(s, "shelf")?.describe === "→ ~/shelf  just looking", 3000, "the row: just looking");
       // Looking is for this once: started again, asked again; f: followed — read and indexed, its backlink found.
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "to-shelf.md");
       await s.restart();
       await toLink(s, "shelf/far.md");
@@ -71,7 +71,7 @@ export const LINKED: Check[] = [
       await s.retry(
         async () => {
           if (s.rowOf("Linking to") >= 0) await s.keys("escape");
-          await leader(s, "l", "b");
+          await find(s, "k", "b");
         },
         () => s.rowOf("Linking to far.md (1)") >= 0,
         "far.md's backlink, from to-shelf.md",
@@ -80,7 +80,7 @@ export const LINKED: Check[] = [
       );
       await s.keys("escape");
       // Kept: started again, the link opens, nothing asked.
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "to-shelf.md");
       await s.restart();
       await toLink(s, "shelf/far.md");
@@ -109,7 +109,7 @@ export const LINKED: Check[] = [
       await s.see("Symlinks you've answered");
       await s.keys("enter");
       await s.message("forgot", 5000);
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "to-shelf.md");
       await toLink(s, "shelf/far.md");
       await s.keys("enter");
@@ -121,7 +121,7 @@ export const LINKED: Check[] = [
       await s.retry(
         async () => {
           if (s.rowOf("Linking to") >= 0) await s.keys("escape");
-          await leader(s, "l", "b");
+          await find(s, "k", "b");
         },
         () => s.rowOf("Linking to far.md (1)") >= 0,
         "far.md's backlink, from to-shelf.md",
@@ -130,11 +130,7 @@ export const LINKED: Check[] = [
       );
       await s.keys("escape");
       await s.keys("i");
-      await s.until(
-        () => /^(?: SOURCE │ INSERT| READ·LENS │ (?:NORMAL|INSERT))\b/.test(s.statusLine()),
-        3000,
-        "i to edit: writable now",
-      );
+      await s.until(() => CHIP.edit.test(s.statusLine()), 3000, "i to edit: writable now");
       await s.keys("escape");
     },
   },
@@ -163,7 +159,7 @@ export const LINKED: Check[] = [
       await sleep(2500);
       await s.notSee("Rewritten on the shelf.");
       // Followed again: asked, f; the same window read again, and it takes typing.
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "to-shelf.md");
       await toLink(s, "shelf/far.md");
       await s.keys("enter");
@@ -172,11 +168,7 @@ export const LINKED: Check[] = [
       await opened(s, "shelf/far.md");
       await s.see("Rewritten on the shelf.", 10_000);
       await s.keys("i");
-      await s.until(
-        () => /^(?: SOURCE │ INSERT| READ·LENS │ (?:NORMAL|INSERT))\b/.test(s.statusLine()),
-        3000,
-        "i to edit: writable again",
-      );
+      await s.until(() => CHIP.edit.test(s.statusLine()), 3000, "i to edit: writable again");
       await s.keys("escape");
     },
   },
@@ -208,7 +200,7 @@ export const LINKED: Check[] = [
       await s.see("Symlinks you've answered");
       await s.keys("enter");
       await s.message("forgot", 5000);
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "to-big.md");
       await toLink(s, "shelf/big.md");
       await s.keys("enter");
@@ -247,11 +239,9 @@ export const LINKED: Check[] = [
       await opened(s, "shelf/big.md");
       // Opened through the link followed, the vault not taking it: typed into, saved — refused, as a note the vault
       // takes through a link is.
-      // Typed on a new line at its end: the lens, then typing in it.
+      // Typed on a new line at its end, in the lens.
       await s.keys("G", "o");
-      await s.status("LENS");
-      await s.keys("o");
-      await s.status("INSERT");
+      await s.status(CHIP.lens);
       await s.type("Typed here.");
       // The shelf watched once followed, its files said to have come, this one among them: as it was read, nothing to
       // settle. A conflict's prompt would take the keys below (#73).
@@ -266,7 +256,8 @@ export const LINKED: Check[] = [
   {
     area: "links-and-files",
     name: "links: a note looked at through a link, its task toggled; followed, typed into, the link forgotten, saved — nothing written through the link",
-    covers: { cases: ["links/state", "safety"], commands: ["link.follow", "vault.links", "task.toggle"] },
+    // The toggle's own refusal isn't reached: ctrl+k t refuses a read-only note first (PNL-D7).
+    covers: { cases: ["links/state", "safety"], commands: ["link.follow", "vault.links"] },
     options: {
       home: true,
       startAt: "home/notes/to-tasks.md",
@@ -294,23 +285,23 @@ export const LINKED: Check[] = [
       await s.keys("l");
       await opened(s, "shelf/tasks.md");
       await s.keys("shift+g");
-      await leader(s, "n", "t");
-      s.expect((await lastMessage(s, "not toggled")).includes("tasks.md: not toggled"), "the toggle refused");
+      // Refused by the panel first, with the file's reason (PNL-D7); the panel stays open, as for any entry refused,
+      // and escape leaves it.
+      await s.keys("ctrl+k", "t", "escape");
+      s.expect((await lastMessage(s, "just looking")).includes("isn't followed — read-only"), "the toggle refused");
       s.expect(s.read("~/shelf/tasks.md") === kept, "the task not toggled through the link");
       // Followed, typed into, then forgotten: what's typed isn't written through the link, :w or not.
       await forget();
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "to-tasks.md");
       await toLink(s, "shelf/tasks.md");
       await s.keys("enter");
       await s.see(asked("~/shelf"));
       await s.keys("f");
       await opened(s, "shelf/tasks.md");
-      // Typed on a new line at its end: the lens, then typing in it.
+      // Typed on a new line at its end, in the lens.
       await s.keys("G", "o");
-      await s.status("LENS");
-      await s.keys("o");
-      await s.status("INSERT");
+      await s.status(CHIP.lens);
       await s.type("Typed here.");
       await s.keys("escape");
       await forget();
@@ -319,8 +310,9 @@ export const LINKED: Check[] = [
       await sleep(2500);
       s.expect(!s.screen().some((r) => r.includes("you have unsaved changes")), "no conflict asked: theirs not read");
       await s.keys("k");
-      await leader(s, "n", "t");
-      s.expect((await lastMessage(s, "not toggled")).includes("tasks.md: not toggled"), "the toggle refused");
+      // Refused by the panel first again: the link forgotten, the note is read-only until opened again.
+      await s.keys("ctrl+k", "t", "escape");
+      s.expect((await lastMessage(s, "followed now")).includes("isn't followed now — read-only"), "the toggle refused");
       await s.notSee("Changed out there.");
       await s.ex("w");
       s.expect((await lastMessage(s, "not written")).includes("tasks.md not written"), ":w refused");
@@ -347,7 +339,7 @@ export const LINKED: Check[] = [
       await s.see("Symlinks you've answered");
       await s.keys("enter");
       await s.message("forgot", 5000);
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "to-shelf.md");
       // The shelf lists nothing now (its files still read and written): asked, it doesn't answer.
       chmodSync(s.path("~/shelf"), 0o300);
@@ -394,9 +386,7 @@ export const LINKED: Check[] = [
       await inSwitcher(s, "far-link", "far-link.md");
       await s.keys("escape");
       await s.keys("G", "o");
-      await s.status("LENS");
-      await s.keys("o");
-      await s.status("INSERT");
+      await s.status(CHIP.lens);
       await s.keys("escape");
     },
   },
@@ -431,7 +421,7 @@ export const LINKED: Check[] = [
       await opened(s, "shelf/far.md");
       await s.see("On shelf A.");
       s.expect(!s.text().includes("follow it?"), "followed: nothing asked");
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "to-shelf.md");
       // Pointed elsewhere (a pull, an agent): asked again, naming where it leads now; nothing read through it.
       rmSync(s.path("~/notes/shelf"));
@@ -506,7 +496,7 @@ export const LINKED: Check[] = [
       // Watched through its new name: changed from outside, it's read again.
       writeFileSync(s.path("~/shelf/far.md"), "# Far\n\nMoved along the shelf.\n");
       await s.see("Moved along the shelf.", 10_000);
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "to-shelf.md");
       // m on the relative one: into box, written again to lead where it did, and said so.
       await explorerOpen(s);
@@ -526,7 +516,7 @@ export const LINKED: Check[] = [
         ["box/attic", "attic"],
         ["shelved", "shelf"],
       ]) {
-        await leader(s, "v", "shift+u");
+        await find(s, "p", "shift+u");
         await s.see(`undo: ${from}/ → ${to}/`);
         // The relative one written again as it moves back, and said.
         if (from === "box/attic") await s.see("box/attic is a relative link: written again at attic");

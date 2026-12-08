@@ -64,7 +64,7 @@ describe("blame and a file's history (26.4, 22.1)", () => {
     const root = repo();
     if (!root) return;
     const h = await harness({ root, open: "new.md", width: 120, height: 40 });
-    if (!h.app.view!.source) await h.keys("ctrl+k");
+    if (!h.app.view!.source) await h.keys("ctrl+k", "k");
     await h.keys("g", "g");
     await h.app.run("git.blame");
     expect(h.app.floating?.kind).toBe("hover");
@@ -116,8 +116,8 @@ describe("blame and a file's history (26.4, 22.1)", () => {
     await h.keys("down", "down", "enter", "enter");
     const fv = h.app.floating!.view;
     expect(fv.buf.source).toBe("one\n\ntwo\n");
-    // Each refused, so what would be typed after never lands: insert's keys, rendered; then in source mode (ctrl+k)
-    // a delete, a line's delete, a paste too.
+    // Each refused, so what would be typed after never lands: the keys that start typing, rendered, then in SOURCE
+    // view (its command: a panel would close this read-only window, acting on the note beneath, PNL-D7).
     const refused = async (keys: string[]) => {
       await h.keys(...keys);
       expect(h.app.floating?.view).toBe(fv);
@@ -125,8 +125,8 @@ describe("blame and a file's history (26.4, 22.1)", () => {
       expect(h.app.messages.at(-1)?.text).toStartWith("the floating window is read-only");
     };
     for (const keys of [["A"], ["i"], ["o"]]) await refused(keys);
-    await h.keys("ctrl+k");
+    await h.app.run("view.source");
     expect(fv.source).toBe(true);
-    for (const keys of [["A"], ["i"], ["o"], ["x"], ["d", "d"], ["p"]]) await refused(keys);
+    for (const keys of [["A"], ["i"], ["o"]]) await refused(keys);
   });
 });

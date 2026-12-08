@@ -298,7 +298,7 @@ describe("code blocks that scroll sideways ([render] code_wrap)", () => {
     const v = h.app.view!;
     h.app.moveCursor(v, { row: rowOf(h, "anchovy"), col: 0 });
     // Captured, the scratch shows it floating, typing a note in its Markdown (edit_in = "source" here): rendered again.
-    await h.keys("shift+v", "space", "s", "a", "escape", "ctrl+k");
+    await h.keys("shift+v", "space", "s", "a", "escape", "ctrl+k", "k");
     expect(h.app.floating?.kind).toBe("scratch");
     const sv = h.app.floating!.view;
     expect(sv.source).toBeFalsy();
@@ -317,7 +317,7 @@ describe("code blocks that scroll sideways ([render] code_wrap)", () => {
     h.app.mouse.handle({ type: "scroll", x: pane.textX + 10, y: pane.y + three, button: 0, scroll });
     expect(block(h, three).off).toBe(6);
     h.app.open("notes/alpha.md");
-    await h.keys("ctrl+o");
+    await h.find("b");
     expect(h.app.view!.buf.key).toBe("tree.md");
     expect(block(h, three).off).toBe(0);
   });

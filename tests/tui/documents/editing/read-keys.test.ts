@@ -192,13 +192,11 @@ describe("the read view's keys by the text (KEY-T6)", () => {
       expect([key, v.cur.row, h.app.vim.count]).toEqual([key, bottom.row, ""]);
       await h.keys("escape");
     }
-    // The editing view's Normal mode, until it goes, and after an operator: the same.
-    await h.keys("ctrl+k");
+    // SOURCE · READ: the same.
+    await h.keys("ctrl+k", "k");
     expect(v.source).toBe(true);
     await h.keys("g", "g", "4", "ctrl+end");
     expect(h.app.cursorLine(v)).toBe(NOTE.split("\n").length - 1);
-    await h.keys("g", "g", "d", "4", "ctrl+end");
-    expect(v.buf.source).not.toContain("Last paragraph");
   });
   test("a count read as a line by g g and G alone: a key of your own bound to the note's bottom drops it too", async () => {
     const root = makeVault();
@@ -217,9 +215,9 @@ describe("the read view's keys by the text (KEY-T6)", () => {
     onText(h, "words one");
     await h.keys("4", "shift+g");
     expect(v.cur.row).toBeLessThan(bottom.row);
-    // After an operator, the same: to the note's end, not to line 4.
-    await h.keys("ctrl+k", "g", "g", "d", "4", "f9");
-    expect(v.buf.source).not.toContain("Last paragraph");
+    // In SOURCE · READ, the same: to the note's end, not to line 4.
+    await h.keys("ctrl+k", "k", "g", "g", "4", "f9");
+    expect(h.app.cursorLine(v)).toBe(NOTE.split("\n").length - 1);
   });
   test("in visual mode the note's other top and bottom keys select as their shift forms; g g and G keep vim's ends", async () => {
     const { h, v } = await open();
@@ -297,7 +295,7 @@ describe("the read view's keys by the text (KEY-T6)", () => {
   test("a click drops a count typed before it: 5, a click into a SOURCE split, then j goes one line", async () => {
     const { h } = await open();
     const reading = h.app.view!;
-    await h.keys("ctrl+w", "v", "space", "n", "v");
+    await h.keys("ctrl+w", "v", "ctrl+k", "k");
     const source = h.app.view!;
     expect([source === reading, source.source]).toEqual([false, true]);
     await h.keys("ctrl+w", "w");
@@ -326,7 +324,8 @@ describe("the read view's keys by the text (KEY-T6)", () => {
     peekAt(h.app, join(dir, "far.md"), elsewhereAt(dir));
     const end = performance.now() + 10_000;
     while (!h.frame().includes("five") && performance.now() < end) await Bun.sleep(5);
-    await h.keys("space", "n", "v");
+    // The peek's own view switched by its command: a panel would close it, acting on the note beneath (PNL-D7).
+    await h.app.run("view.source");
     const peek = h.app.view!;
     expect([h.app.floating?.kind, peek.source]).toEqual(["peek", true]);
     const row = peek.cur.row;

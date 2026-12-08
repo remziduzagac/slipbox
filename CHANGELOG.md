@@ -8,6 +8,11 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 
 ### Added
 
+- **Several cursors**: `ctrl+l m` adds them in the source view, on the next or previous match of the selection, on
+  the rows above and below, at the end of each selected row, or on every match in the note or of the last search, and
+  in the find box `ctrl+l` puts one on every match. What you type, the moves and the `ctrl+l` keys that select or
+  change text act at each; copy puts each cursor's text on its own line, paste one line at each when the counts match,
+  and one undo takes it all back. The status line says `3 cursors`.
 - Every `ctrl` key works with `cmd` in its place too, while you read and while you type, where your terminal passes
   `cmd` on: `cmd+s` saves, `cmd+z` undoes, `cmd+p` opens the switcher. A `cmd` key with a meaning of its own keeps it.
 - **Select all**: `cmd+a` and the palette, in the rendered note and while you type. In the rendered note it takes the
@@ -32,10 +37,71 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 
 ### Changed
 
+- **Breaking:** a window is in one of two modes, READ or EDIT, in either view, and vim's normal mode is gone from
+  editing. Every file opens in READ, SOURCE view too, where keys are commands and nothing types; a new note, the
+  properties editor and the scratch's floating editor open typing. `i`, `a`, `o`, their capitals and `g i` type at
+  once: on a rendered note the lens opens typing (no second press), and `esc` goes back to READ, closing the lens or
+  staying in SOURCE view. `ctrl+k` and the header's buttons switch the view and keep the mode. The status line says the
+  view, then the mode: `RENDER │ READ`, `RENDER │ EDIT` for the lens, `SOURCE │ EDIT`; the header's Read button is
+  Render. In READ, `ctrl+x` and `ctrl+v` change nothing, and say so, and a drag copies; while you type, a drag only
+  selects. What a vim user does instead of each key gone, all while typing:
+  - `x`, `d`, `c` or `y` with a move or a text object, `s`, `shift+s`: select (`shift` with a move, `ctrl+l`,
+    `alt+o`), then `delete`, `ctrl+x` or `ctrl+c`, or type over it. In READ, `v` and a text object select, and `y`
+    copies.
+  - `shift+d`, `shift+c`: `ctrl+d` or `ctrl+delete`, then type.
+  - `p`, `shift+p`: `ctrl+v`. `u` and `ctrl+r` while typing: `ctrl+z` and `ctrl+y`; `u` still undoes in READ.
+  - `>`, `<`: `tab` / `shift+tab` with a selection, or `ctrl+]`. `g c`: `ctrl+/`.
+  - `y s`: with `editor.auto_pairs` on, type the mark over a selection. `d s`, `c s`: **Delete the surrounding marks**
+    and **Change the surrounding marks** in the palette.
+  - `shift+j`, `g q`, `g shift+q`, `~`: **Join lines**, **Reflow paragraphs**, **Unwrap paragraphs** and **Toggle
+    case** in the palette, which start typing first when run from READ. `:reflow` and `:unwrap` stay.
+  - The lens's `+`, `-` and `=`: **Grow the lens**, **Shrink the lens** and **Lens to its own size** in the palette.
+  - `.`, `r`, the register, and a count before an edit: none.
+
+  `s` and `g w` put jump labels in SOURCE view's READ too. The lens has one look, green, and no column counting rows
+  from the cursor. In the lens, an arrow past its top or bottom rule moves the lens on, as `j` and `k` did, and you keep
+  typing. A shell filter (`:%!sort`) or a substitute (`:%s/a/b/`) run on a rendered note leaves it rendered, where `u`
+  undoes it; each opened the lens. A substitute with `c` still does, to show each match it asks about.
+  The merge screen's `e` starts typing at the conflict, in SOURCE view too. `[keys.source]` and `ui.relative_numbers`
+  are gone: each is named and ignored, with a warning, and `[keys]` binds a key for both views.
+- **Breaking:** `ctrl+f` opens the find-and-go keys, a which-key panel: finding, going to a place, links, history, and
+  files and folders, each on a plain key after it. It stays open after a key (`ctrl+f n n n` goes three matches on), a
+  number before a key repeats it or gives its line (`ctrl+f 42 l`), and `esc` leaves. Finding in this note is
+  `ctrl+f f`, or `/`. The leader's `space /`, `space l`, `space h`, `space d` and `space '` are gone, and so are the
+  file keys of `space f` and `space v`, `space n e`, `space n c`, `space n o`, `space n shift+o`, `space u r`,
+  `space w f` and `space shift+e`: each is under `ctrl+f`, as the keys manual lists. Back and forward are `ctrl+f b` and
+  `ctrl+f shift+b`, and `ctrl+o` does nothing; inside a peek, `b` and `shift+b`. `ctrl+shift+n` no longer makes a
+  folder: `ctrl+f p f n`. `home` goes to the row's first character that isn't a space, then to its start, as in VS Code.
+  `[keys]` in your configuration binds an old key back.
+- **Breaking:** `ctrl+l` opens the select keys, a which-key panel: while it's open, every move selects. On plain keys
+  after it: `l` selects the row, again the next one too (so does `ctrl+l` again); `a` everything; `g` and `shift+g` grow
+  and shrink the selection; `i` and `o` then a mark or a letter select inside or around a text object, `ctrl+l i w`
+  or `ctrl+l o (`, in the rendered note and the code view too, where visual mode's `v i w` works now as well; `c`,
+  `x`, `v` and `d` copy, cut, paste and delete, and leave. `y` copies
+  something else: the path, `path:line`, the link, the problem, the line's web link, the code cell, a picture, the
+  scratch, the note's context for an agent. `t` changes the selected text: join, case, reflow, the marks around it,
+  move lines, a shell filter. From READ, an edit goes into EDIT with the selection first. It stays open after a key,
+  `esc` leaves and keeps the selection. `space s y`, `space s e`, `space s c` and `space g y` are gone: `ctrl+l y s`,
+  `ctrl+l y shift+s`, `ctrl+l y a` and `ctrl+l y w`. `delete` deletes the selection while you type, and `alt+i` shrinks
+  it, while you read too. `[keys]` in your configuration binds an old key back.
+- **Breaking:** `ctrl+k` opens the content keys, a which-key panel for what's at the cursor or in the whole file, in
+  notes and code alike. On plain keys after it: `k` switches between the rendered note and SOURCE view (so does `ctrl+k`
+  again), keeping the mode, the cursor and now the selection; `t` ticks a task; `r` renames the heading or the symbol,
+  saving the note first; `f` folds or unfolds what the cursor is in, a code cell, the imports, HTML details or a
+  diff's unchanged lines, from a details' body too; `h` shows what's under the cursor, on a link while you type too;
+  `a` the code actions; `shift+f` formats; `i` puts in a link; `n` adds a footnote; `p` edits the properties. `e` holds
+  the problems (`ctrl+k e e` the next, `d` in full, `y` copies, `s` to the scratch), `s` spelling (`s s` the next word,
+  `c` suggestions, `a` adds it to your words, `o` on or off), `c` the code cells (`y`, `u`, `p`, `s`, `d`, `b` boxes or
+  bands) and `v` the picture at the cursor (`s` its own size, `left` and `right`, `p`, `c` and `i` copy); those four
+  stay open after a key. `space n v`, `space n t`, `space n h`, `space n shift+f`, `space n shift+p`, `space c` and its
+  keys, `space k` and its keys, `space u s` and `space u c` are gone: each is under `ctrl+k`, as the keys manual lists,
+  and editing a cell is its `✎` button's and the palette's. HTML details stay open or closed as you edit, and a language
+  server's edit that reaches a read-only file isn't made, and says why. `[keys]` in your configuration binds an old key
+  back.
 - **Breaking:** off macOS, `ctrl+a` selects everything, in the rendered note and while you type; it went to the row's
   start, and `ctrl+shift+a` no longer selects to it. To keep both, set `input.keyboard = "mac"`. Over SSH, `ctrl+a`
   stays the row's start, as the host can't tell the keyboard: from a PC, set `input.keyboard = "pc"`. The row's start is
-  also `home`, or `ctrl+left`.
+  also `ctrl+left`, or `home` (twice on an indented row).
 - **Breaking:** a key means the same while you read and while you type, and typing has a desktop editor's keys. Your
   own key bindings stay yours: `[keys]` in your configuration binds an old key back. In the rendered note, the keys
   that changed, and the other way to what each did:
@@ -48,13 +114,13 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
     `alt+shift+down`.
   - `alt+shift+up` / `alt+shift+down` select by paragraph and no longer move lines: **Move line up** and **Move line
     down** are in the palette.
-  - `tab` / `shift+tab` no longer go to the next and previous link: `] l` / `[ l`, or `space l n` / `space l p`.
-  - `ctrl+enter` no longer opens a link in a new tab: `space l t`.
-  - `ctrl+l` selects the row, and again the next one too, and no longer ticks a task: `space n t`, or a click on its
-    box.
-  - `ctrl+n` no longer makes a note: `space f n`, or `:new`.
+  - `tab` / `shift+tab` no longer go to the next and previous link: `] l` / `[ l`, or `ctrl+f g k` / `ctrl+f g shift+k`.
+  - `ctrl+enter` no longer opens a link in a new tab: `ctrl+f k t`.
+  - `ctrl+l` opens the select keys, and no longer ticks a task: `ctrl+k t`, or a click on its box. `ctrl+l l` selects
+    the row, and again the next one too.
+  - `ctrl+n` no longer makes a note: `ctrl+f p n`, or `:new`.
   - `ctrl+r` finds and replaces; redo is `shift+u` or `ctrl+y`.
-  - `ctrl+h` and `ctrl+backspace` no longer find and replace: `ctrl+r`, or `space / r`.
+  - `ctrl+h` and `ctrl+backspace` no longer find and replace: `ctrl+r`, or `ctrl+f r`.
   - `ctrl+\` goes to the matching bracket, and no longer splits the window: `ctrl+w v`, or `space w v`.
 
   New in the rendered note: `alt+pagedown` / `alt+pageup` move half a page, `ctrl+c` with nothing selected copies the
@@ -65,7 +131,7 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   While you type: `ctrl+w` starts the window keys and `alt+backspace` deletes the word before the cursor;
   `ctrl+backspace` deletes to the line's start, as `ctrl+u` does, `ctrl+d` and `ctrl+delete` to its end, `alt+delete`
   the word after; `ctrl+enter` / `ctrl+shift+enter` open a line below and above; with nothing selected, `ctrl+c` /
-  `ctrl+x` copy and cut the line and `ctrl+v` puts it back above the cursor's line; `ctrl+l` selects the line; `tab`,
+  `ctrl+x` copy and cut the line and `ctrl+v` puts it back above the cursor's line; `ctrl+l l` selects the line; `tab`,
   `shift+tab` and `ctrl+/` act on the selected lines; `ctrl+n` and `alt+/` open the completions, the open files' words
   where a language server has none or takes over a second; `ctrl+p` opens the switcher, and the previous completion is
   `up`; `ctrl+c` no longer stops typing, `esc` does. A key typing doesn't use does what it does while you read, and you
@@ -73,8 +139,8 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   so does `ctrl+backspace` where the terminal sends it as `ctrl+h`.
 - A selection on a rendered note takes in the note's text between its ends: in a table cell that wraps over several
   rows, that cell's text alone, not the other columns' beside it.
-- On a rendered note, `i` and `a` open the lens with its cursor on the character yours was on, not just on its line: the
-  second `i` types before it, the second `a` after it. `ctrl+k` opens SOURCE view on that character too. The cursor
+- On a rendered note, `i` and `a` start typing in the lens on the character yours was on, not just on its line: `i`
+  before it, `a` after it. `ctrl+k` opens SOURCE view on that character too. The cursor
   stays on its character when the window changes width, when you come back from the lens or SOURCE view, and when the
   note changes on disk only above it or only below it. On a bullet, a table's border, a picture or the column names
   beside a table drawn as records, these keys go by the line, as before.
@@ -96,10 +162,10 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 - In iTerm2 without the kitty keyboard protocol, `option` with an arrow, `home`, `end`, `pageup` or `pagedown` is `alt`:
   `option+shift+left` selects the word before the cursor. It was read as `cmd`, and selected to the line's start.
 - `o` on an empty list item opens the next item below it. It ended the list, as `enter` there does, and opened no line.
-- In a callout, the lines of text below its title counted as the line before their own: `space n e` from the first one
-  opened the note in your editor at the callout's title.
-- A front matter key written twice shows its last value, but its row counted as the first one's line: `space n e` from
-  it opened your editor there.
+- In a callout, the lines of text below its title counted as the line before their own: `ctrl+f p shift+e` from the
+  first opened the note in your editor at the callout's title.
+- A front matter key written twice shows its last value, but its row counted as the first one's line: `ctrl+f p shift+e`
+  from it opened your editor there.
 - A row starting inside inline code that runs over two lines counted as the code's first line.
 - Copying across a picture on a rendered note gave an empty line for each of the picture's rows. A picture, a diagram
   or a code block's frame now leaves one empty line where it was.

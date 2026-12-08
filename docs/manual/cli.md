@@ -373,7 +373,7 @@ With `--json`, the data is `{path, abs, sha, bom, crlf, invalidUtf8, content}`:
 
 ### `stat`
 
-Gives a note's facts in one call, as the screen's Info view (`space f i`) shows them:
+Gives a note's facts in one call, as the screen's Info view (`ctrl+f p i`) shows them:
 
 - its path and vault
 - its size and last change
@@ -706,7 +706,7 @@ replacement.
 
 ### `task`
 
-Lists a note's tasks, or ticks one by its line, as `space n t` does in the screen. A task is a `- [ ]` or `- [x]` item,
+Lists a note's tasks, or ticks one by its line, as `ctrl+k t` does in the screen. A task is a `- [ ]` or `- [x]` item,
 never one inside code.
 
 ```bash
@@ -1627,8 +1627,8 @@ from, reason}], chars, text}`:
 
 ### `send`
 
-Opens a note at a line, in an editor that's already running, as `space f s` does in the screen. By default the editor is
-a running nvim (0.9 or later). It's the first of these:
+Opens a note at a line, in an editor that's already running, as `ctrl+f p s` does in the screen. By default the editor
+is a running nvim (0.9 or later). It's the first of these:
 
 - the one you last picked in the screen, while it answers
 - the only one running

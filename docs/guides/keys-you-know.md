@@ -17,20 +17,20 @@ Four keys have no match in a desktop editor. Learn these, and the rest of this p
 
 | Key | What it does |
 | --- | --- |
-| `i` | Starts typing at the cursor. On a rendered note, the first `i` opens the lens, and the second types |
-| `esc` | Stops typing. A second `esc` closes the lens |
+| `i` | Starts typing at the cursor. On a rendered note, the lens opens around it |
+| `esc` | Stops typing, and closes the lens |
 | `space` | Opens a menu of everything else, in groups, and shows which key comes next |
 | `?` | Lists every key. Type to filter the list |
 
 slipbox shows a note rendered, and a key there is a command, not a letter typed. For example, `q` closes the tab. To
-type, press `i` first. A letter that does nothing says so, and says which keys type from the view you are in. The
-chip at the left of the status line shows the view beside `INSERT` while you type.
+type, press `i` first. A letter that does nothing says so, and says which key types. The chip at the left of the
+status line shows the view and the mode: `RENDER │ READ` while you read, `EDIT` while you type.
 
 The lens shows the Markdown around the cursor, with the rest of the note still rendered. [Editing](../manual/editing.md)
 says more about it.
 
-To type at the first `i`, set `editor.edit_in = "source"` ([Configuration](../manual/configuration.md)). Then `i`
-shows the whole note as Markdown and types at once.
+To type in the whole note's Markdown instead, set `editor.edit_in = "source"`
+([Configuration](../manual/configuration.md)). Then `i` shows the whole note as Markdown and types there.
 
 ## Moving
 
@@ -57,7 +57,7 @@ A click puts the cursor where you click. The wheel scrolls.
 | --- | --- |
 | Select | `shift` with a key that moves, or a drag |
 | Select a word / a row | A double-click / a triple-click |
-| Select the row, then the next row too | `ctrl+l` |
+| Select the row, then the next row too | `ctrl+l l`, then `l` again |
 | Copy / cut / paste | `ctrl+c` / `ctrl+x` / `ctrl+v` |
 | Copy / cut the row, with nothing selected | `ctrl+c` / `ctrl+x` |
 | Delete the selection | `backspace` or `delete`, in the lens or SOURCE view |
@@ -91,8 +91,8 @@ When you're not typing, these work on the note:
 | --- | --- |
 | Save | `ctrl+s` |
 | Undo / redo | `ctrl+z` / `ctrl+y` |
-| Tick a task, or untick it | `space n t`, or a click on its box |
-| See the whole note as Markdown, and back | `ctrl+k` |
+| Tick a task, or untick it | `ctrl+k t`, or a click on its box |
+| See the whole note as Markdown, and back | `ctrl+k k` |
 
 A changed note saves itself after 30 seconds without a key pressed.
 
@@ -100,7 +100,7 @@ A changed note saves itself after 30 seconds without a key pressed.
 
 | To | Press |
 | --- | --- |
-| Find in this note | `ctrl+f` |
+| Find in this note | `ctrl+f f` |
 | Find and replace in this note | `ctrl+r` |
 | The next / previous match | `f3` / `shift+f3` |
 | Find text in every note | `ctrl+shift+f` |
@@ -108,15 +108,18 @@ A changed note saves itself after 30 seconds without a key pressed.
 | Open a note by its name | `ctrl+p` |
 | Run a command by its name | `ctrl+shift+p`, `f1` |
 
+`ctrl+f` opens the find-and-go keys: finding, going to a place, links, history and files, each on a plain key after it,
+and a list of them while you choose. `ctrl+f f` finds in this note; `esc` leaves the keys.
+
 ## Links, tabs and windows
 
 | To | Press |
 | --- | --- |
 | Go to the next / previous link | `] l` / `[ l` |
 | Follow the link at the cursor | `enter`, or a click |
-| Follow it in a new tab | `space l t` |
-| Go back | `ctrl+o` |
-| Make a note / a folder | `space f n` / `ctrl+shift+n` |
+| Follow it in a new tab | `ctrl+f k t` |
+| Go back | `ctrl+f b` |
+| Make a note / a folder | `ctrl+f p n` / `ctrl+f p f n` |
 | Go to the next / previous tab | `ctrl+tab` / `ctrl+shift+tab`, or `ctrl+pagedown` / `ctrl+pageup` |
 | Go to tab 1 to 9 | `alt+1` to `alt+9` |
 | Split the window | `ctrl+w v` |
@@ -136,8 +139,8 @@ A few keys do something else here than in a desktop editor.
 - **`tab` doesn't step through links.** While you type it indents; `] l` goes to the next link.
 - **A click ends typing.** The cursor goes where you clicked. Press `i` to type there.
 - **`q` closes, and never quits.** While you type, it's a letter like any other.
-- **Your terminal may take a `ctrl` key first.** zellij, for one, takes `ctrl+p` and `ctrl+o`. Every `ctrl` key has
-  another way under `space`. For example, `space f f` opens a note by its name.
+- **Your terminal may take a `ctrl` key first.** zellij, for one, takes `ctrl+p`. Every `ctrl` key has
+  another way: `ctrl+f o` opens a note by its name, and `:` runs any command by its name.
 
 ## Next
 

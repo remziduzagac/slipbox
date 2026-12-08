@@ -21,22 +21,21 @@ mouse. vim's keys are there too, for those who want them. [The vim keys](#the-vi
 
 ## The basics
 
-While you edit, slipbox is in one of two states: typing, or not typing.
+A window is in one of two modes: READ or EDIT.
 
-- While you type, keys put text in.
-- While you don't, keys are commands: `j` moves down, `u` undoes, and so on.
+- READ is where every file opens. Keys are commands: `j` moves down, `u` undoes, and so on. Nothing you press types.
+- In EDIT, keys put text in.
 
 Three keys are all you need to go between the two:
 
-- `i` starts typing at the cursor. On a rendered note, the first `i` opens the lens, its cursor on the character yours
-  was on. The lens shows the Markdown around the cursor, as it is written, with the rest of the note still rendered.
-  The second `i` types into it, before that character. `a` does the same, typing after it.
-- `esc` stops typing. Your keys are commands again. A second `esc` closes the lens.
+- `i` starts typing at the cursor, before its character, and `a` after it. On a rendered note, the lens opens around
+  the cursor: the Markdown there as it is written, with the rest of the note still rendered. In SOURCE view you type
+  where the cursor is.
+- `esc` stops typing, and your keys are commands again. The lens closes with it. SOURCE view stays.
 - `ctrl+s` saves, typing or not.
 
-The chip at the left of the status line keeps the view and vim mode together: `READ │ NORMAL`,
-`READ·LENS │ INSERT` or `SOURCE │ VISUAL`. Escape changes INSERT to NORMAL without hiding the view.
-A second Escape closes the lens when it is open.
+The chip at the left of the status line says the view and the mode: `RENDER │ READ`, `RENDER │ EDIT` (the lens) or
+`SOURCE │ EDIT`. A new note opens in EDIT, typed into after its title.
 
 | To | Press |
 | --- | --- |
@@ -55,40 +54,38 @@ A second Escape closes the lens when it is open.
 | Replace the selection | Type, or paste |
 | Delete the selection | `backspace` or `delete` |
 | Copy / cut / paste | `ctrl+c` / `ctrl+x` / `ctrl+v` |
-| See the whole note as Markdown, and back | `ctrl+k` (SOURCE view) |
+| See the whole note as Markdown, and back | `ctrl+k k` (SOURCE view) |
 
 A few things work differently from a desktop editor:
 
-- **A click ends typing.** The cursor goes where you clicked. Press `i` to type there.
-- **A drag selects, and ends typing too.** Then `ctrl+x` cuts what it selected, and `ctrl+v` pastes over it. `c` types
-  in its place.
-- **`ctrl+c` and `ctrl+x` with nothing selected** copy and cut the cursor's line.
-- **`ctrl+v`** pastes at the cursor while you type, or over the selection if there is one. A line copied or cut whole
-  goes in above the cursor's line, as in a desktop editor. When you are not typing, it pastes after the cursor, or over
-  the selection, and a copied line goes under the cursor's line.
+- **A click in the text you type in moves the cursor, and you go on typing.** A click anywhere else ends typing.
+- **A drag selects.** While you type it only selects: `ctrl+c` copies it, `ctrl+x` cuts it, and what you type or paste
+  replaces it. In READ, a drag copies what it selects.
+- **`ctrl+c` with nothing selected** copies the cursor's line, and while you type `ctrl+x` cuts it.
+- **`ctrl+v`** pastes at the cursor, or over the selection if there is one. A line copied or cut whole goes in above
+  the cursor's line, as in a desktop editor. In READ it pastes nothing: `i`, `a` or `o` first.
 - **Unsaved changes are saved for you** after 30 seconds without a key pressed ([Saving](#saving)).
 
 <a id="source-mode-and-the-lens"></a>
 
 ## SOURCE view and the lens
 
-A window has two views: READ, the rendered file, and SOURCE, the file as written. The lens is a toggle within
-READ. The header's `R` and `S` buttons choose the view; `L` toggles the lens beside READ
-([The window header](screen.md#read-lens-and-source)).
+A window has two views: RENDER, the rendered file, and SOURCE, the file as written. Each has the two modes, READ and
+EDIT. The lens is RENDER in EDIT. The header's `R` and `S` buttons switch the view and keep the mode, and `L` opens the
+lens ([The window header](screen.md#read-lens-and-source)).
 
 <a id="source-mode"></a>
 
 ### SOURCE view
 
-Press `ctrl+k` to see the window's note as its Markdown. `space n v` and `:source` do the same. Press it again to see
-the note rendered.
+Press `ctrl+k k` to see the window's note as its Markdown. `ctrl+k` twice and `:source` do the same. Press it again to
+see the note rendered.
 
-The chip reads `SOURCE`. The cursor stays on its line across the switch. Normal mode has a block cursor; INSERT has
-a bar. The current line is highlighted, and the gutter carries line numbers, git changes and problem marks.
-
-Set `ui.relative_numbers = "source"` to number other lines by their distance from the current line, keeping the
-current line's own number. `"both"` also keeps the lens's relative counters; the default, `"lens"`, uses absolute
-line numbers in SOURCE view. `"off"` turns relative numbers off in both views.
+The chip reads `SOURCE`. SOURCE view opens in READ, as every view does: the cursor is a block, and nothing you press
+types. `i`, `a` or `o` types at the cursor, its cursor a bar, and `esc` goes back to READ, still in SOURCE view. The
+cursor keeps its place across a switch, and so do the mode and the selection: typing in the lens, `ctrl+k k` goes on
+typing here. The
+current line is highlighted, and the gutter carries line numbers, git changes and problem marks.
 
 Everything else works as in the rendered note:
 
@@ -123,22 +120,18 @@ note's diff does the same.
 
 ### The lens
 
-The lens edits a note in place. Press `space n l` (or `:lens`) to open it. [Reading and editing in
-slipbox](../guides/lens.md) walks through it with examples.
+The lens edits a note in place. Press `i`, `a` or `o` on a rendered note, or `space n l` (or `:lens`), to open it,
+typing at the cursor. [Reading and editing in slipbox](../guides/lens.md) walks through it with examples.
 
 The blocks around the cursor are shown as their Markdown, between two heavy rules. A block is a paragraph, a heading, a
 table, a code block or a list item. The rest of the note stays rendered above and below. Where you are looking is
 Markdown. Nothing is half rendered.
 
-**Its label.** The top rule says which lines the lens holds:
+**Its label.** The top rule says which lines the lens holds: `editing · lines 12–18`. Its rules and its rows' tint are
+green.
 
-- `source · lines 12–18` while you look
-- `editing · lines 12–18` while you type
-
-While you type, the rules and the rows' tint turn green.
-
-**Its keys.** When you are not typing, the keys work on the text in the lens, vim's commands too. `esc` closes the
-lens, and the whole note renders again.
+**Its keys.** The lens always types, so its keys are typing's ([Typing](#typing)). `esc` closes it, and the whole note
+renders again, in READ.
 
 **Moving.** The cursor stays in the lens.
 
@@ -148,7 +141,8 @@ lens, and the whole note renders again.
 - The lens keeps its place on the screen, and the page scrolls under it.
 - A click in the rendered text outside the lens moves the lens there.
 - The mouse wheel scrolls the page, and the lens rides with its text.
-- While you type, the arrow keys stop at its rules.
+- An arrow key past its top or bottom rule takes you to the line beyond, and the lens moves on with you. You keep
+  typing. The page keys stop at its rules.
 
 **Its size.** The lens opens on the section the cursor is in: the heading and everything under it. A horizontal rule
 (`---`) divides a note too: what lies between two rules, or between a rule and a heading, is a part of its own, like
@@ -156,46 +150,43 @@ each entry in the scratch. The lens opens on the smallest of these around the cu
 (`editor.lens_max`). Otherwise it opens on the cursor's block and its neighbours, until it holds at least six rows of
 Markdown (`editor.lens_min_rows`).
 
-| Key | What it does |
-| --- | --- |
-| `+` | Takes the next block in |
-| `-` | Drops the block farthest from the cursor |
-| `=` | Lets the lens size itself again |
+The palette has three commands for its size:
 
-After `+` or `-`, the lens keeps that size as it moves.
+| Command | What it does |
+| --- | --- |
+| **Grow the lens** | Takes the next block in |
+| **Shrink the lens** | Drops the block farthest from the cursor |
+| **Lens to its own size** | Lets the lens size itself again |
+
+Grown or shrunk, the lens keeps that size as it moves.
 
 A block taller than the lens scrolls inside it. The rows out of sight are counted on its rules (`↑ 21 lines`).
 
-**Its counters.** A narrow column before the lens's rows counts each row's distance from the cursor's row. The cursor's
-row shows `0`. So you can read vim's counts (`5 j`, `d 3 k`) off it. The gutter keeps the lines' own numbers.
-`ui.relative_numbers = "off"` hides the column.
-
-The lens follows you to another note. Following a link from it, or going back with `ctrl+o`, opens the lens on the note
-you land on.
+A note you reach from the lens, by following a link or going back or forward, opens in READ: the lens closes.
 
 ### Which one an editing key opens
 
-The editing keys are `i`, `a`, `o` and their capitals. On a rendered note, an editing key opens the way
-`editor.edit_in` says ([Configuration](configuration.md)):
+The editing keys are `i`, `a`, `o` and their capitals, and `g i`. On a rendered note, an editing key types at once,
+where `editor.edit_in` says ([Configuration](configuration.md)):
 
 | `editor.edit_in` | What an editing key does |
 | --- | --- |
-| `"live"`, the default | The first press opens the lens on the cursor's block, and the second edits |
-| `"source"` | The window switches to SOURCE view, and the key edits at once |
+| `"lens"`, the default | The lens opens on the cursor's block, typing |
+| `"source"` | The window switches to SOURCE view, typing |
 
-With `"live"`, `esc` `esc` leaves the way you came. The first `esc` stops typing, and the second closes the lens.
+`esc` goes back to READ in the view you are in: from the lens, the rendered note; from SOURCE view, SOURCE view.
 
-Either way, `ctrl+k` and `space n l` open the other one, as do the window header's buttons.
+Either way, `ctrl+k k` switches the view and you go on typing. `space n l` and the window header's Lens open the lens.
 
 ### Files beyond notes
 
 Data files (JSON, YAML, TOML, INI, CSV and the like) open rendered. The lens edits them one card at a time: a key and
 the values under it, or a few rows of a table.
 
-If a data file stops parsing while you edit it, it switches to SOURCE view when you stop typing. `space n v`, or the
-window header's Read, renders it again once it parses.
+If a data file stops parsing while you edit it, it switches to SOURCE view when you stop typing. `ctrl+k k`, or the
+window header's Render, renders it again once it parses.
 
-Other text files open in SOURCE view, since they have no rendered view. Code has a view of its own ([Code](code.md)).
+Other text files open in SOURCE view, in READ, since they have no rendered view. Code has a view of its own ([Code](code.md)).
 [Reading](reading.md) says how each kind of file is shown.
 
 Two kinds of file can't be edited:
@@ -205,7 +196,7 @@ Two kinds of file can't be edited:
 
 ## Typing
 
-While you type, the chip reads `INSERT` and most keys put text in. These keys don't:
+While you type, the chip reads `EDIT` and most keys put text in. These keys don't:
 
 | Key | What it does |
 | --- | --- |
@@ -226,7 +217,7 @@ While you type, the chip reads `INSERT` and most keys put text in. These keys do
 | `alt+up` / `alt+down` | To the previous / next paragraph |
 | `ctrl+\`, `ctrl+shift+\` | To the match of the bracket just after the cursor, or else of the one just before it |
 | `shift` with any of these moves | Selects ([below](#selecting-while-you-type)) |
-| `ctrl+l` | Selects the line, and again the next one too |
+| `ctrl+l` | The select keys: `ctrl+l l` selects the line, again the next one too ([Keys](keys.md#select-ctrll)) |
 | `cmd+a`, and `ctrl+a` on a PC | Selects everything ([`input.keyboard`](configuration.md): which keyboard you have) |
 | `alt+o` / `alt+i` | Grows the selection by the text's structure / shrinks it back |
 | `ctrl+z` / `ctrl+y` | Undoes / redoes, and you go on typing |
@@ -234,19 +225,19 @@ While you type, the chip reads `INSERT` and most keys put text in. These keys do
 | `ctrl+v` | Pastes the clipboard. A line copied or cut whole goes in above the cursor's line |
 | `ctrl+/` | Comments the line, or the selected lines, out or back in |
 | `ctrl+n`, `alt+/` | Completes ([Completion](#completion)) |
-| `ctrl+f`, `ctrl+r` | Finds, finds and replaces ([Finding](finding.md)); `f3` / `shift+f3` the next / previous match |
+| `ctrl+f f`, `ctrl+r` | Finds, finds and replaces ([Finding](finding.md)); `f3` / `shift+f3` the next / previous match |
 | `ctrl+s`, `ctrl+shift+s` | Saves, saves every changed file |
-| `esc`, `ctrl+[` | Stops typing. The cursor steps back onto the last character typed |
+| `esc`, `ctrl+[` | Closes a list or lets a selection go, else stops typing: READ, on the last character typed |
 
 Any other key with `ctrl`, `alt` or `cmd`, and the `f` keys, do what they do while you read, and you go on typing:
-`ctrl+w h` goes to the window on the left, `ctrl+p` opens the switcher, `ctrl+k` shows the note rendered, `f12` goes to
-a definition. Typing stops only when the key takes you to another window. `ctrl+w >` and the other resizing keys resize
+`ctrl+w h` goes to the window on the left, `ctrl+p` opens the switcher, `ctrl+k k` switches the view, `f12` goes to a
+definition. Typing stops only when the key takes you to another window. `ctrl+w >` and the other resizing keys resize
 a step, without resize mode.
 
 Each `ctrl` key works with `cmd` in its place too, where your terminal passes `cmd` on: `cmd+s` saves, `cmd+z` undoes
 ([Keys](keys.md#platform-notes)).
 
-Your terminal's own paste (`cmd+v`, `ctrl+shift+v`) types the text it pastes.
+Your terminal's own paste (`cmd+v`, `ctrl+shift+v`) types the text it pastes. In READ it goes nowhere.
 
 In code, `enter` goes a level in after an opening bracket, or after Python's or YAML's `:`.
 
@@ -260,13 +251,14 @@ In code, `enter` goes a level in after an opening bracket, or after Python's or 
 
 **Moving lines.** **Move line up** and **Move line down**, from the palette, move the cursor's line up or down, past
 the next one. With lines selected, with `shift+v` or while you type, they move those lines, which stay selected. Each
-move is one undo step. While you type, `ctrl+x` and `ctrl+v` move a line too: cut it, go where it belongs, and paste it
-above that line.
+move is one undo step, and from READ the window starts typing first. While you type, `ctrl+x` and `ctrl+v` move a
+line too: cut it, go where it belongs, and paste it above that line.
 
 ### Commands from the palette while you type
 
-Some editing has no key while you type. Open the palette with `f1` or `ctrl+shift+p`, type the command's name and press
-`enter`: it works on the selection, or else on the cursor's line, and you go on typing.
+Some editing has no key. Open the palette with `f1` or `ctrl+shift+p`, type the command's name and press `enter`: it
+works on the selection, or else on the cursor's line, and you go on typing. From READ, the window starts typing at the
+cursor first. Each command is an undo step of its own, apart from what you typed around it.
 
 | Command | What it does |
 | --- | --- |
@@ -283,7 +275,7 @@ From a selection, the palette opens with `'<,'>` typed for the selection's lines
 A selection made while you read goes into the editing view first (the lens, or SOURCE view with `editor.edit_in`),
 selected as when you type, and the command acts on it there: `alt+o` on a word, then **Toggle case**, toggles the word.
 
-The surrounding marks' commands read the next key as the mark (the chip says `mark to delete?`), as `d s` and `c s` do
+The surrounding marks' commands read the next key as the mark (the chip says `mark to delete?`)
 ([Surrounding text](#surrounding-text)); `esc` cancels and leaves the text as it was. Another key that isn't a mark,
 such as an arrow or `ctrl+s`, cancels too, and does what it does. The cursor, and the selection, stay on the same text.
 
@@ -311,21 +303,38 @@ Then:
 | `tab` / `shift+tab` | Indents / outdents its lines, and keeps them selected |
 | `ctrl+/` | Comments its lines out, or back in |
 | `left` / `right` | Goes to its start / end |
-| `esc` | Stops typing, and the selection goes with it |
+| `esc` | Lets the selection go; a second `esc` stops typing |
 | Any other key | Lets the selection go, and does what it does |
 
 What a selection replaces or deletes isn't copied. So `ctrl+v` over it puts what you copied before.
 
+### Several cursors
+
+`ctrl+l m` adds cursors in the source view: `ctrl+l m n n n` puts one on each of the next three matches of the word
+under the cursor, `ctrl+l m down` one on the row below, `ctrl+l l l l m r` one at the end of each of three rows. In the
+find box, `ctrl+l` puts one on every match. Then what you type, `enter`, `backspace`, the moves and their `shift` forms
+act at each, and so does `ctrl+l` while it's open. `esc` closes `ctrl+l` with the matches still selected, so typing
+replaces each:
+
+1. `ctrl+f f`, type `draft`, then `enter`.
+2. `ctrl+l m f`: a cursor on every `draft`.
+3. Type the new word. One `ctrl+z` takes all of it back.
+
+`ctrl+c` copies each cursor's text on its own line; `ctrl+v` puts one line at each cursor when the counts match, else
+the whole clipboard at each. Cursors that meet become one. `esc` leaves the first, where you started; a jump to one
+place, such as the note's top or a click, leaves one too. All the keys are in [Keys](keys.md#several-cursors-ctrll-m).
+
 ## Undo, redo and the clipboard
 
-| To | When you are not typing | While you type |
+| To | In READ | While you type |
 | --- | --- | --- |
 | Undo | `u` or `ctrl+z` | `ctrl+z` |
 | Redo | `ctrl+y` or `shift+u` | `ctrl+y` |
 
 While you type, you go on typing after an undo or a redo.
 
-Everything you type between `i` and `esc` is one step, or up to an undo while you type.
+What you type is one step until you move the cursor other than by typing, run a command, or press `esc`. A command run
+from the palette while you type is a step of its own.
 
 If you undo back to the text as it was saved, the note has no unsaved changes again.
 
@@ -334,28 +343,28 @@ A reload from disk is a step too. When an agent rewrites a note you have open, `
 `g ;` and `g ,` go back and forth through the places you changed. `g i` starts typing again where you last stopped.
 
 You select and copy the same way in a rendered note, in SOURCE view and in the lens. Cutting and pasting change the
-text, so they work on the Markdown.
+text, so they work while you type.
 
 **Selecting.**
 
 - `shift` with an arrow key extends a selection. So does `alt+shift` with one, by word or paragraph, and
   `ctrl+shift` with one, to the row's or the note's ends.
-- `ctrl+l` selects the cursor's row; again, the next row too.
+- `ctrl+l` opens the select keys, a which-key panel: while it's open, every move selects. `ctrl+l l` selects the
+  cursor's row; again, the next row too. `ctrl+l i` and `ctrl+l o` select inside or around a text object, `ctrl+l t`
+  changes the selected text, and `ctrl+l y` copies the note's path, a link and more
+  ([Select](keys.md#select-ctrll)).
 - Dragging with the mouse extends a selection too.
 - A double click selects a word, and a triple click the row.
 - `v` and `shift+v` start selecting by character or by whole rows ([The vim keys](#the-vim-keys)).
 - `esc` clears the selection.
 
-In SOURCE view and the lens, a selection made with `shift` or a drag is visual mode's. Then:
-
-- `backspace`, `delete`, `d` or `x` deletes it
-- `c` types in its place
-- any move extends it
-
-While you type, `shift` selects as a desktop editor does ([Selecting while you type](#selecting-while-you-type)).
+In SOURCE view's READ, a selection made with `shift` or a drag is visual mode's: any move extends it, and `y` copies
+it. While you type, `shift` selects as a desktop editor does, and what you type replaces the selection ([Selecting
+while you type](#selecting-while-you-type)).
 
 **Copying.** `ctrl+c` and `y y` copy the selection, or the cursor's row when nothing is selected.
-In visual mode, `y` alone copies it. A drag with the mouse, and a double or triple click, copy what they select.
+In visual mode, `y` alone copies it. In READ, a drag with the mouse, and a double or triple click, copy what they
+select. While you type they only select, and `ctrl+c` copies.
 
 In a rendered note, you copy the text as you see it on the page, not the Markdown under it.
 
@@ -367,17 +376,13 @@ Three more copies are about the note rather than its text, while you read:
 | `y r` | Its path and the cursor's line (`ideas/coffee.md:18`) |
 | `y l` | The target of the link under the cursor |
 
-**Cutting and pasting.** `ctrl+x` cuts the selection, or the cursor's line when nothing is selected. `ctrl+v` pastes
-after the cursor, or over the selection. A copied line goes under the cursor's line.
+**Cutting and pasting.** While you type, `ctrl+x` cuts the selection, or the cursor's line when nothing is selected.
+`ctrl+v` pastes at the cursor, or over the selection. A line copied whole goes in above the cursor's line. In READ they
+change nothing, and say so: `i`, `a` or `o` types first.
 
-On a rendered note with nothing selected, they first switch the window to editing, as `editor.edit_in` says. A
-selection made on the rendered page can be copied. Cutting it or pasting over it needs SOURCE view or the lens.
+Your terminal's own paste (`ctrl+shift+v`, `cmd+v`) types the text while you type. In READ it goes nowhere.
 
-Your terminal's own paste (`ctrl+shift+v`, `cmd+v`) types the text while you type. Otherwise it puts the text as
-`ctrl+v` does.
-
-**The clipboard.** Every copy and cut goes to your system clipboard. So does every delete in SOURCE view, as in vim
-with `clipboard=unnamedplus`.
+**The clipboard.** Every copy and cut goes to your system clipboard.
 
 slipbox copies two ways at once:
 
@@ -387,48 +392,46 @@ slipbox copies two ways at once:
 A paste reads the clipboard back, with `pbpaste`, `wl-paste`, `xclip`, `xsel`, or PowerShell in WSL. Where the
 clipboard can't be read (over SSH, say), slipbox pastes what it last copied or cut itself.
 
-Clipboard helpers run in the background. A helper has one second to answer (five seconds for PowerShell);
-if none answers, copying uses the fallback file and pasting uses the register. Closing slipbox cancels pending helpers.
-At most eight copies wait or run; if the clipboard is busy, a message asks you to copy again.
+Clipboard helpers run in the background. A helper has one second to answer (five seconds for PowerShell); if none
+answers, copying uses the fallback file and pasting uses what slipbox last copied. Closing slipbox cancels pending
+helpers. At most eight copies wait or run; if the clipboard is busy, a message asks you to copy again.
 
 [Troubleshooting](troubleshooting.md#copying-over-ssh) has the clipboard's problems.
 
 ## The vim keys
 
-If you know vim, you know most of this already:
+If you know vim, READ is most of its normal mode, without the keys that change the text:
 
-- not typing is vim's normal mode
-- typing is its insert mode
-- `v` and `shift+v` are its visual mode, by characters and by whole rows
+- its moves, with counts before them: `w`, `b`, `e`, `0`, `^`, `$`, `j`, `k`, `g g`, `shift+g`, `{`, `}`, `%`, `f`, `t`
+  and the rest, `3 j`, `2 }`
+- its searches: `/`, `n`, `*`, `#`
+- `v` and `shift+v`, its visual mode, by characters and by whole rows, to select and copy
+- its text objects after `v`: `v i w` selects a word, `v a p` a paragraph
+- `y y`, and `y` in visual mode, to copy; `u` to undo
+- `i`, `a`, `shift+i`, `shift+a`, `o`, `shift+o` and `g i`, which start typing where they say
 
-The chip shows the mode (`INSERT`, `VISUAL`) and what is waiting for its next key (`2d`, `di`).
+The chip shows the mode (`READ`, `EDIT`, `VISUAL`, `V-LINE`) and what is waiting for its next key (`3`, `f`).
 
-The operators and the other keys below are SOURCE view's and the lens's. In a rendered note, `i`, `a`, `o` and their
-capitals switch to editing first. `d`, `c`, `x` or `p` do nothing there.
+There is no normal mode while you type, and READ changes no text: its keys that did are gone. What to do instead, all
+while you type:
 
-**Operators** wait for a motion or a text object, and act on what it covers:
+- `x`, `d`, `c` or `y` with a move or an object, `s`, `shift+s`: select (`shift` with a move, `ctrl+l`, `alt+o`), then
+  `delete`, `ctrl+x` or `ctrl+c`, or type over it.
+- `shift+d`, `shift+c`: `ctrl+d` or `ctrl+delete`, then type.
+- `p`, `shift+p`: `ctrl+v`.
+- `>`, `<`: `tab` / `shift+tab` with a selection, `ctrl+]`.
+- `g c`: `ctrl+/`.
+- `y s`: with `editor.auto_pairs` on, type the mark over a selection.
+- `d s`, `c s`: **Delete the surrounding marks**, **Change the surrounding marks** from the palette.
+- `shift+j`, `g q`, `g shift+q`, `~`: **Join lines**, **Reflow paragraphs**, **Unwrap paragraphs**, **Toggle case** from
+  the palette.
+- `.`, `r`, the register, and a count before an edit: none.
 
-| Operator | What it does |
-| --- | --- |
-| `d` | Deletes |
-| `c` | Changes (deletes, then types) |
-| `y` | Yanks (copies) |
-| `>` and `<` | Indent and outdent |
-| `g c` | Comments out or back in |
-| `g q` and `g shift+q` | Wrap paragraphs to a width and join them back ([Reflowing](#reflowing-paragraphs)) |
-| `y s` | Puts a pair of marks around it, the mark typed after ([Surrounding](#surrounding-text)) |
+The palette's editing commands work from READ too: the window starts typing at the cursor, and the command acts at once
+([Commands from the palette while you type](#commands-from-the-palette-while-you-type)).
 
-Doubled, an operator takes the whole line: `d d`, `c c`, `y y`, `> >`, `< <`, `g c c`, `g q q`, `y s s`.
-
-**Motions** are the keys that move the cursor: `w`, `b`, `e`, `0`, `^`, `$`, `j`, `k`, `g g`, `shift+g`, `{`, `}`,
-`%`, `f`, `t` and the rest. A search is one too. For example, `d`, then `/`, the text and `enter`, deletes up to the
-match.
-
-**Text objects** follow `i` (inside) or `a` (around). An object is a word, text in quotes or brackets, or a paragraph:
-
-- `d i w` deletes a word
-- `c i "` changes what is in quotes
-- `y a p` copies a paragraph
+**Text objects** follow `i` (inside) or `a` (around), after `v`. An object is a word, text in quotes or brackets, or a
+paragraph: `v i w` selects a word, `v i "` what is in quotes, `v a p` a paragraph.
 
 Other objects go by what the text is made of. In code, as its language reads it:
 
@@ -449,28 +452,16 @@ In a note:
 | `k`, a link | the link | its text, a wikilink's alias, an image's description |
 
 Inside a note's fenced block, `f`, `c` and `a` are the code's, by the block's language, and `o` stays the fenced block.
-For example:
-
-- `d a h` deletes a section
-- `c i k` changes a link's text
-- `y a l` copies a list item
-- `v i o` selects a fenced block's code
-- `d a f` deletes the function the cursor is in
+For example, `v a h` selects a section, `v i o` a fenced block's code, and `v a f` the function the cursor is in. `y`
+copies what it selected.
 
 An object of whole lines selects whole rows, as `shift+v` does. Off a link, `k` takes the next one on the line, as vim
-does with quotes. A count takes the one around it: `d 2 a h` deletes the section the cursor's section is in.
+does with quotes. A count takes the one around it: `v 2 a h` selects the section the cursor's section is in.
 
 **Jumps by structure** go to the next or previous function (`] f` / `[ f`), argument (`] a` / `[ a`) and block
-(`] o` / `[ o`). In a note, `] o` goes to the next fenced block, and `] f` and `] a` go by the fenced blocks' code. They
-work while reading too, and after an operator: `d ] f` deletes up to the next function.
+(`] o` / `[ o`). In a note, `] o` goes to the next fenced block, and `] f` and `] a` go by the fenced blocks' code.
 
-**Counts** go before the command, the motion or the object: `3 d d`, `d 2 w`, `5 j`.
-
-**`.`** repeats the last change, the text typed with it included. After `c g n` (change the search's next match), type
-the new text and `esc`. Then each `.` changes the next match.
-
-**The register** is one. It holds the text last deleted, changed or yanked. A yank and every delete also go to the
-system clipboard, as in vim with `clipboard=unnamedplus`. `p` puts what the clipboard holds.
+**Counts** go before a move or an object: `5 j`, `3 w`, `v 2 a h`.
 
 **Undo** is `u`, as in vim. Redo is `shift+u` and `ctrl+y`: `ctrl+r` finds and replaces here, as it does while you
 type.
@@ -479,13 +470,7 @@ type.
 
 | Key | What it does |
 | --- | --- |
-| `d` | Deletes it |
-| `c` | Changes it |
 | `y` | Copies it |
-| `>` and `<` | Indent or outdent it |
-| `g c` | Comments it |
-| `g q` and `g shift+q` | Wrap its paragraphs to a width and join them back |
-| `shift+s`, then a mark | Puts the mark's pair around it |
 | `o` | Jumps to its other end |
 | `i` or `a` with an object | Selects that object (`v i w`) |
 | `:` | Types `'<,'>` for a command on its lines; a command's name after it runs on the selection |
@@ -499,17 +484,17 @@ around it. In code, it's the next piece of the code's syntax: an argument, the c
 function. `alt+i` goes back a step, and from the word to the cursor alone. A move or an edit starts over. Growing
 works while you read too ([Reading](reading.md#selecting-and-copying)).
 
-[Keys](keys.md) lists every key, and they can be changed. SOURCE view's keys are `[keys.source]` in your configuration,
-and visual mode's are `[keys.visual]` ([Configuration](configuration.md)).
+[Keys](keys.md) lists every key, and they can be changed. Visual mode's are `[keys.visual]` in your configuration
+([Configuration](configuration.md)).
 
 ### Where it isn't vim
 
-- Motions move by the rows you see. On a long line wrapped across several rows, `0`, `$`, `j` and `k` (and `d $`,
-  `d j`) work on the row. `shift+d`, `shift+c`, `shift+a`, `shift+i`, `d d` and `c c` take the whole line.
+- Motions move by the rows you see. On a long line wrapped across several rows, `0`, `$`, `j` and `k` work on the row.
+  `shift+a` and `shift+i` take the whole line.
 - A word motion never stops inside a word where it wraps.
 - `shift+u` redoes.
 - `ctrl+v` and `ctrl+x` are paste and cut, beside `ctrl+c`'s copy. So there is no block selection and no decrement.
-- There is one register, and no named ones. There are no macros (`q` closes the window).
+- There are no registers and no macros (`q` closes the window).
 - `n` always goes to the next match, and `shift+n` to the one before. That holds whichever of `/`, `*` or `#` started
   the search.
 - `?` is help, not a search backwards.
@@ -517,11 +502,10 @@ and visual mode's are `[keys.visual]` ([Configuration](configuration.md)).
 - A count before `i`, `a` or `o` is ignored (`3 i x` types one x).
 - A count before `g g` or `shift+g` is a line number. Before the note's other top and bottom keys (`ctrl+end`,
   `cmd+up`…), and a key of your own bound to the note's top or bottom, it's ignored: only those two read a line.
-- `$` in visual mode stops on the last character, so `v $ d` keeps the line break.
-- `.` doesn't repeat a change made in visual mode by characters across several lines.
-- `r` and `f` take a character typed, not `enter` or `tab`.
+- `$` in visual mode stops on the last character, so `v $ y` copies without the line break.
+- `f` and `t` take a character typed, not `enter` or `tab`.
 - The cursor stops on trailing spaces and on a tab. A tab is one stop, as wide as it is drawn.
-- `<` on a line indented with a tab takes the tab away. It never turns it into spaces.
+- `shift+tab` on a line indented with a tab takes the tab away. It never turns it into spaces.
 - Each CJK character is a word for `w`, `b` and `e`. `i w`, `*` and `#` take the whole run of them.
 - `:s` takes the ranges `%` and `'<,'>`, not line numbers.
 - A note without a last line break gets one when a line is added after its last.
@@ -592,7 +576,7 @@ The conflict prompt offers four answers, each by its key:
   the same lines, both are kept between `<<<<<<< yours`, `=======` and `>>>>>>> theirs`. The result is unsaved, and
   `:w` writes it. Autosave never saves conflict markers.
 
-`space n c` opens the prompt again.
+`ctrl+f p c` opens the prompt again.
 
 `:w` on a note whose file changed since you opened it opens the prompt instead of writing. `:w!` writes yours over it.
 Neither writes a read-only tab, such as another vault's note kept from a peek or a file you may not write: slipbox
@@ -600,7 +584,7 @@ says why.
 
 `:e!` throws your changes away and loads the file (`u` brings them back).
 
-`space f r` (or `:reload`) reads the note from disk again.
+`ctrl+f p shift+r` (or `:reload`) reads the note from disk again.
 
 - On a note with unsaved changes whose file hasn't changed, it asks first. `y` throws your changes away and loads the
   file (`u` brings them back). `n` or `esc` keeps them, and autosave goes on as before.
@@ -615,7 +599,7 @@ that it knows, a running slipbox keeps a list of the notes you have unsaved. Eve
 
 ## Tasks
 
-Press `space n t` to tick or untick the task at the cursor: `- [ ]` becomes `- [x]`, and back. A click on the box does
+Press `ctrl+k t` to tick or untick the task at the cursor: `- [ ]` becomes `- [x]`, and back. A click on the box does
 the same.
 
 In a list of tasks inside tasks, it ticks the innermost one, from any of its rows.
@@ -644,7 +628,7 @@ A list shows under the cursor. While it shows:
 | `down`, `ctrl+n` or `alt+/` / `up` | The next / previous item (`ctrl+n` and `alt+/` go round to the first) |
 | `tab` or `enter` | Puts the chosen one in |
 | `ctrl+e` | Closes the list, still typing |
-| `esc` | Closes the list and stops typing |
+| `esc` | Closes the list; a second `esc` stops typing |
 
 In a note, typing a link's target (after `](` or `[[`) lists the notes and files it could reach. The one you pick is
 written as the folder writes its links ([Links and backlinks](links-and-vaults.md)).
@@ -654,7 +638,7 @@ first blank. `tab` and `shift+tab` go to the next and previous blank ([Code](cod
 
 ## Spelling
 
-Spelling is off until you ask. `space u s` turns it on or off. `spell.enabled = true` makes it on from the start.
+Spelling is off until you ask. `ctrl+k s o` turns it on or off. `spell.enabled = true` makes it on from the start.
 
 With it on, slipbox marks the words of a note's prose that its dictionaries don't know. Code, addresses, tags, maths
 and front matter aren't checked.
@@ -731,21 +715,19 @@ uses.
 These all indent by it:
 
 - `tab`, `ctrl+]` and `shift+tab` while typing
-- `>` and `<`
 - a new line after an opening bracket
 
-`ctrl+/` comments out the cursor's line, or the selected lines, or brings them back in. In vim's way, `g c` with a
-motion does it too.
+`ctrl+/` comments out the cursor's line, or the selected lines, or brings them back in.
 
 A note's comments are HTML's: `<!--` and `-->`. A code file's are its language's.
 
 ## Reflowing paragraphs
 
-`g q` wraps a note's paragraphs to a width: `g q i p` the paragraph at the cursor, `g q q` the one on its line, `g q`
-on a selection those on its lines. `g shift+q` joins each paragraph back to one line, for a vault that keeps a
-paragraph a line, or text to paste where it wraps by itself. Each is one step to undo, and `.` does it again.
+**Reflow paragraphs**, from the palette, wraps a note's paragraphs to a width: the paragraph at the cursor, or those
+the selection's lines touch. **Unwrap paragraphs** joins each paragraph back to one line, for a vault that keeps a
+paragraph a line, or text to paste where it wraps by itself. Each is one step to undo.
 
-Every paragraph the keys touch is reflowed whole, list items, tasks and quotes among them. A reflow keeps:
+Every paragraph they touch is reflowed whole, list items, tasks and quotes among them. A reflow keeps:
 
 - a list item's marker, with its other lines indented under the item's text, and a task's box on its first line
 - a quote's `>` on every line, nested ones too
@@ -776,10 +758,10 @@ Reflowing is for Markdown notes. In any other file it says so and changes nothin
 
 ## Surrounding text
 
-`y s`, a motion or a text object, then a mark puts a pair of marks around the text: `y s i w b` makes the word at the
-cursor bold. `d s` and a mark takes out the nearest pair of it around the cursor and keeps the text: `d s (` deletes
-the brackets. `c s`, the mark there, then the one you want changes the pair: `c s *` then `` ` `` turns italic into
-code. In visual mode, `shift+s` and a mark puts the pair around the selection.
+**Delete the surrounding marks**, from the palette, asks for a mark and takes out the nearest pair of it around the
+cursor, keeping the text: `(` deletes the brackets. **Change the surrounding marks** asks for the mark there, then the
+one you want, and changes the pair: `*` then `` ` `` turns italic into code. With `editor.auto_pairs` on, typing a mark
+over a selection puts the pair around it (below).
 
 | Mark | The pair |
 | --- | --- |
@@ -791,20 +773,13 @@ code. In visual mode, `shift+s` and a mark puts the pair around the selection.
 | `(`, `[`, `{`, `<` | Brackets. A closing bracket is the same mark |
 | `"`, `'` | Quotes |
 
-White space at the ends of the text stays outside the pair: `y s a w b` makes the word bold, not the space after it.
-`y s s` puts the pair around the line's text. In a note, whole lines start at their text: a list item's bullet and
-task box, a heading's `#`s and a quote's `>` stay outside, so `y s s b` on `- milk` makes `- **milk**`.
-
-`d s` and `c s` find italic, bold, strikethrough, code and links as the note's Markdown reads them, so `_text_` is
+They find italic, bold, strikethrough, code and links as the note's Markdown reads them, so `_text_` is
 italic too; an image or an embedded note (`![[…]]`) isn't a link to them. They find brackets across lines, as `%`
 matches them, and quotes on the cursor's line. In a file that isn't a Markdown note, a backtick is found as a quote
-is, and `*`, `b`, `~` and `l` aren't found. A count before `d s` or `c s` is ignored.
+is, and `*`, `b`, `~` and `l` aren't found.
 
-Each change is one step to undo, and `.` does it again. A link's target typed after `l` is part of the same step.
-
-While you type, **Delete the surrounding marks** and **Change the surrounding marks** in the palette do what `d s` and
-`c s` do, around the cursor or around the whole selection ([Commands from the palette while you
-type](#commands-from-the-palette-while-you-type)).
+Each change is one step to undo. They work around the cursor, or around the whole selection, from READ too ([Commands
+from the palette while you type](#commands-from-the-palette-while-you-type)).
 
 **Typing over a selection.** With [`editor.auto_pairs`](configuration.md) on, typing a bracket, a quote or a backtick
 over a selection you made while typing puts it around the selection, instead of replacing it. In a Markdown note, `*`
@@ -813,13 +788,13 @@ The selection stays on the text inside, so typing `*` twice makes it bold.
 
 ## Footnotes and properties
 
-`space n shift+f` adds a footnote at the cursor, asking its text. The footnotes view (`space n f`) edits, renames and
+`ctrl+k n` adds a footnote at the cursor, asking its text. The footnotes view (`space n f`) edits, renames and
 deletes them. [Footnotes](finding.md#footnotes) has both.
 
-`space n shift+p` opens the note's properties, its front matter (YAML or TOML), in a floating editor. Every editing
-key works there.
+`ctrl+k p` opens the note's properties, its front matter (YAML or TOML), in a floating editor, typing at its
+top.
 
-- `esc` (not typing), `q` or `:q` closes it.
+- `esc` stops typing; then `esc`, `q` or `:q` closes it.
 - `ctrl+s` or `:w` keeps it open.
 
 Either way, what you changed is written into the note and saved. A note without front matter gets some.
@@ -872,6 +847,10 @@ output only: an error it prints isn't put in the note):
 | `:3,7!cmd` | Lines 3 to 7 |
 | `:'<,'>!column -t` | The selected lines (`!` in visual mode types it for you) |
 
+The note stays in the view and the mode you ran it from. On a rendered note you see the result rendered, and `u`
+undoes it. While you type, you go on typing after it. A substitute (`:s`) does the same, unless it asks at each match
+([Finding things](finding.md)).
+
 If the command fails, the lines stay as they were, and you see what it printed. The lines also stay as they were if
 the text changed while the command ran.
 
@@ -884,13 +863,13 @@ A folder's own configuration can't bind keys to these. Only your own can.
 
 Two keys give the note to another editor, at the cursor's line. Both save the note first.
 
-**`space n e`** steps aside for an editor in this terminal. slipbox hides, and the editor runs. When you quit it,
+**`ctrl+f p shift+e`** steps aside for an editor in this terminal. slipbox hides, and the editor runs. When you quit it,
 slipbox comes back, and reloads the note if it changed.
 
 The editor is `editor.command`, else `$VISUAL`, else `$EDITOR`, else `vi`. The usual ones (vim, nvim, nano, emacs,
 helix, micro and others) open at the line.
 
-**`space f s`** sends the note to an editor already running elsewhere, such as nvim in another pane. It doesn't wait.
+**`ctrl+f p s`** sends the note to an editor already running elsewhere, such as nvim in another pane. It doesn't wait.
 
 By default (`editor.remote = ["nvim"]`), slipbox finds the running nvims itself, any nvim 0.9 or later. It sends to:
 
@@ -898,7 +877,7 @@ By default (`editor.remote = ["nvim"]`), slipbox finds the running nvims itself,
 - else the only one
 - else it asks "Send to which nvim?", with the one working where the note lives first
 
-`space f p` always asks. The editor's saves show up in slipbox as they land.
+`ctrl+f p shift+s` always asks. The editor's saves show up in slipbox as they land.
 
 `editor.remote` can name other editors' commands instead. They run in order, with `{file}` and `{line}` filled in. For
 example: `["code -g {file}:{line}"]`.
@@ -906,7 +885,7 @@ example: `["code -g {file}:{line}"]`.
 These two settings name programs to run. So only your own configuration can set them, never a folder's
 ([Configuration](configuration.md)).
 
-From the command line, `slipbox send inbox.md --line 42` does what `space f s` does.
+From the command line, `slipbox send inbox.md --line 42` does what `ctrl+f p s` does.
 
 <a id="editing"></a>
 

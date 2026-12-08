@@ -16,30 +16,30 @@ describe("indentation in the editor (25.1)", () => {
     }
     const h = await harness({ root, open: file });
     // Source mode, whatever the file opens in (a note's render, code's document view).
-    if (!h.app.view!.source) await h.keys("ctrl+k");
+    if (!h.app.view!.source) await h.keys("ctrl+k", "k");
     await h.app.run(`cursor.goto_line ${line}`);
     return h;
   };
   const text = (h: Harness) => h.app.view!.buf.source;
 
-  test("a Go file: tab, shift+tab, > and < a tab a level — its language's, or its own lines'", async () => {
+  test("a Go file: tab, shift+tab and ctrl+] a tab a level — its language's, or its own lines'", async () => {
     const h = await open({ "main.go": "package main\n\nfunc f() {\nx()\n}\n" }, "main.go", 4);
     expect(h.app.view!.buf.indent()).toMatchObject({ tabs: true, from: "language" });
     await h.keys("i", "tab", "escape");
     expect(text(h)).toBe("package main\n\nfunc f() {\n\tx()\n}\n");
-    await h.keys(">", ">");
+    await h.keys("i", "ctrl+]", "escape");
     expect(text(h)).toBe("package main\n\nfunc f() {\n\t\tx()\n}\n");
-    await h.keys("<", "<", "i", "shift+tab", "escape");
+    await h.keys("i", "shift+tab", "shift+tab", "escape");
     expect(text(h)).toBe("package main\n\nfunc f() {\nx()\n}\n");
   });
 
-  test("a Python file indented by four: > adds four spaces, < takes four away (no more)", async () => {
+  test("a Python file indented by four: ctrl+] adds four spaces, shift+tab takes four away (no more)", async () => {
     const h = await open({ "app.py": "def f():\n    if x:\n        y()\nz = 1\n" }, "app.py", 4);
-    await h.keys(">", ">");
+    await h.keys("i", "ctrl+]");
     expect(text(h)).toBe("def f():\n    if x:\n        y()\n    z = 1\n");
-    await h.keys(">", ">");
+    await h.keys("ctrl+]");
     expect(text(h).split("\n")[3]).toBe("        z = 1");
-    await h.keys("<", "<", "<", "<", "<", "<");
+    await h.keys("shift+tab", "shift+tab", "shift+tab");
     expect(text(h).split("\n")[3]).toBe("z = 1");
   });
 
@@ -53,7 +53,7 @@ describe("indentation in the editor (25.1)", () => {
       4,
     );
     expect(h.app.view!.buf.indent()).toMatchObject({ tabs: false, size: 3, from: "editorconfig" });
-    await h.keys(">", ">");
+    await h.keys("i", "ctrl+]", "escape");
     expect(text(h).split("\n")[3]).toBe("   c();");
     const info = h.app.info.rows().find((r) => r.key === "indent");
     expect(info?.value).toBe("3 spaces (.editorconfig)");
@@ -106,7 +106,7 @@ describe("indentation in the editor (25.1)", () => {
     await h.keys("shift+a", "enter", "p", "escape");
     expect(text(h)).toBe("def g():\n    p\n");
     h.app.open("n.md");
-    await h.keys("ctrl+k", "shift+a", "enter", "escape");
+    await h.keys("ctrl+k", "k", "shift+a", "enter", "escape");
     expect(text(h)).toBe("Items (\n\n");
   });
 });

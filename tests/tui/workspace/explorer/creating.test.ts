@@ -8,11 +8,11 @@ import { answerSwitch, makeSandbox, makeVault, harness, type Harness } from "../
 makeSandbox();
 
 describe("creating notes and folders", () => {
-  test("space f n: a name, the note beside this one with its title, opened and typed into — in the lens or source mode", async () => {
+  test("ctrl+f p n: a name, the note beside this one with its title, opened and typed into — in the lens or source mode", async () => {
     for (const edit_in of ["live", "source"] as const) {
       const root = makeVault();
       const h = await harness({ root, open: "notes/alpha.md", config: (c) => (c.editor.edit_in = edit_in) });
-      await h.keys("space", "f", "n");
+      await h.find("p", "n");
       expect(h.frame()).toContain("new note in notes/");
       for (const c of "idea") await h.keys(c);
       await h.keys("enter");
@@ -40,7 +40,7 @@ describe("creating notes and folders", () => {
     expect(h.app.messages.at(-1)!.text).toContain("not inside the vault");
     expect(existsSync(join(root, "..", "escape.md"))).toBe(false);
   });
-  test("the explorer: n a note in the selected folder (space f n too), N a folder — shown though empty, and selected", async () => {
+  test("the explorer: n a note in the selected folder (ctrl+f p n too), N a folder — shown though empty, and selected", async () => {
     const root = makeVault();
     const h = await harness({ root });
     await h.keys("space", "e");
@@ -60,11 +60,11 @@ describe("creating notes and folders", () => {
     await h.keys("enter");
     expect(existsSync(join(root, "notes", "ideas", "first.md"))).toBe(true);
     expect(h.app.view!.buf.rel).toBe("notes/ideas/first.md");
-    // space f n, from the explorer: the same, in its selected folder.
+    // ctrl+f p n, from the explorer: the same, in its selected folder.
     await h.keys("escape", "space", "e");
     h.app.region = "sidebar";
     h.app.explorer.select("notes/ideas");
-    await h.keys("space", "f", "n");
+    await h.find("p", "n");
     expect(h.app.overlay).toMatchObject({ kind: "prompt", label: "new note in notes/ideas/" });
   });
   test("a pane's own key sequence waits for its second key: a global key it starts with isn't run after a pause", async () => {
@@ -93,7 +93,8 @@ describe("creating notes and folders", () => {
     expect(h.app.overlay).toMatchObject({ kind: "prompt", text: "future note" });
     await h.keys("enter");
     expect(existsSync(join(root, "notes", "future note.md"))).toBe(true);
-    await h.keys("escape", "ctrl+o");
+    await h.keys("escape");
+    await h.find("b");
     expect(h.app.view!.buf.rel).toBe("notes/hub.md");
     expect(h.app.graph.linksOf("notes/hub.md")[0]!.resolvedKind).toBe("note"); // the link resolves now
   });

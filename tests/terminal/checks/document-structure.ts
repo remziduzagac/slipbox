@@ -1,17 +1,17 @@
 // Heading renames and document types.
 
-import { type Check, leader, opened } from "../check.ts";
+import { type Check, opened, find } from "../check.ts";
 
 export const DOCUMENT_STRUCTURE: Check[] = [
   {
     area: "reading",
-    name: "headings: space n h renames the heading the cursor is in — a preview of each link to it, enter, every link rewritten",
+    name: "headings: ctrl+k r renames the heading the cursor is in — a preview of each link to it, enter, every link rewritten",
     covers: { cases: ["headings"], commands: ["heading.rename"] },
     options: { open: "equipment/telescope-comparison.md" },
     run: async (s) => {
       await s.ex("13");
       await s.see(/§ Telescope comparison › Fleet at a glance/);
-      await leader(s, "n", "h");
+      await s.keys("ctrl+k", "r");
       await s.see('rename the heading "Fleet at a glance" to:');
       await s.keys("ctrl+u");
       await s.type("The fleet");
@@ -31,11 +31,11 @@ export const DOCUMENT_STRUCTURE: Check[] = [
 
   {
     area: "reading",
-    name: "document types: space / d lists them with their notes; :type adr the ADRs in order, each its status; ] t and [ t step through them",
+    name: "document types: ctrl+f d lists them with their notes; :type adr the ADRs in order, each its status; ] t and [ t step through them",
     covers: { cases: ["notes"], commands: ["type.list", "type.next", "type.prev"] },
     options: { home: true, startAt: "home/work/kestrel/docs/adr/0002-route-engine-in-rust.md" },
     run: async (s) => {
-      await leader(s, "/", "d");
+      await find(s, "d");
       await s.see("Document types");
       await s.see(/adr\s+4 notes/);
       await s.keys("escape");

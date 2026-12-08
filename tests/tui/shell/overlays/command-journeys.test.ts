@@ -10,16 +10,17 @@ import { makeSandbox, makeVault, harness } from "../../../tui-harness.ts";
 makeSandbox();
 
 describe("overlays and the : prompt", () => {
-  test("ctrl+p quick switcher and space f f", async () => {
+  test("ctrl+p quick switcher and ctrl+f o", async () => {
     const h = await harness();
     await h.keys("ctrl+p", "b", "e", "t", "enter");
     expect(h.app.view!.buf.rel).toBe("notes/beta.md");
-    await h.keys("space", "f", "f");
+    await h.find("o");
     expect(h.frame()).toMatch(/Open (note|\()/); // "Open (n notes, m files)" once there are files
   });
   test("find: ctrl+f, cursor on the match, n / shift+n, esc clears", async () => {
     const h = await harness({ open: "samples/logs/observing-log-2026.md" });
-    await h.keys("ctrl+f", "m", "o", "d", "e", "enter");
+    await h.find("f");
+    await h.keys("m", "o", "d", "e", "enter");
     const v = h.app.view!;
     expect(v.find!.matches.length).toBeGreaterThan(3);
     const m0 = v.find!.matches[v.find!.current]!;
@@ -32,9 +33,9 @@ describe("overlays and the : prompt", () => {
     await h.keys("escape");
     expect(v.find).toBeNull();
   });
-  test("space / o outline picker", async () => {
+  test("ctrl+f h outline picker", async () => {
     const h = await harness({ open: "samples/handbook/operations-handbook.md" });
-    await h.keys("space", "/", "o");
+    await h.find("h");
     expect(h.frame()).toContain("Headings");
     await h.keys("down", "down", "enter");
     expect(h.app.view!.cur.row).toBeGreaterThan(0);
@@ -158,7 +159,7 @@ describe("overlays and the : prompt", () => {
     await h.keys("escape");
     expect(await start()).toEqual({ heading: "Cursor", selectedIsEntry: true }); // from the note: the top
     await h.app.run("file.open notes/alpha.md"); // some history
-    expect(await start("space", "h", "h")).toEqual({ heading: "Inside the history", selectedIsEntry: true });
+    expect(await start("ctrl+f", "v", "v")).toEqual({ heading: "Inside the history", selectedIsEntry: true });
     // It lists the history's keys, the jump keys gathered on one entry, and the filter's.
     await h.keys("space", "?");
     const o = h.app.overlay as ListOverlay;
@@ -245,7 +246,8 @@ describe("overlays and the : prompt", () => {
     await h.keys("Z");
     await h.keys("space", "m");
     expect(h.frame()).toContain("Messages");
-    await h.keys("escape", "space", "f", "i");
+    await h.keys("escape");
+    await h.find("p", "i");
     expect(h.frame()).toContain("backlinks");
     await h.keys("escape", "space", "v", "i");
     expect(h.frame()).toContain("watcher");

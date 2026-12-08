@@ -179,7 +179,7 @@ export class Updates {
     const a = this.app;
     if (a.quitting || a.overlay || a.floating) return false;
     if (a.pending.length || a.input.whichKey || a.panels.resizeMode) return false;
-    if (a.vim.count || a.vim.op || a.vim.awaitChar) return false;
+    if (a.vim.count || a.vim.awaitChar) return false;
     if (a.allViews().some((v) => v.insert || v.visual !== null)) return false;
     return !(a.sidebar.filtering || a.outline.filtering || a.problems.list().filtering || a.gitPanel.typing);
   }

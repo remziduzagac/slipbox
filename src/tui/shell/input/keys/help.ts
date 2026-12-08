@@ -295,25 +295,17 @@ export const RESIZE_ACTIONS: Record<string, { title: string; desc: string }> = {
 
 /** which-key groups by prefix, in config notation: "name: short explanation". */
 export const DEFAULT_GROUPS: Record<string, string> = {
-  "leader l": "links: follow, list and copy links",
-  "leader h": "history: back, forward, everywhere visited",
   "leader w": "window: split, focus, move, resize",
   "leader t": "tabs: open, switch, reorder, close",
-  "leader /": "find: in this note, in every note, search, replace; a heading, the tags, the types, a line",
-  "leader f":
-    "file: open by name or path, new, rename, move, delete, copy, cut, save, reload, info, send, problems, reveal — the file open; rename, move, delete, copy and cut the explorer's selected one when it has focus",
+  "leader f": "file: save, save all; this file's problems",
   "leader u": "ui: theme, icons, width, zen, toggles",
   "leader s": "scratch: collect references for agents",
-  "leader k": "cell: fold, edit, copy, references, problems, scratch — the code view's cell at the cursor",
-  "leader c": "code: rename, actions, format — the language server's; the problem at the cursor (d)",
-  "leader n":
-    "note: a task ticked, source, the lens, a heading renamed, footnotes, properties, a conflict resolved, export, your editor — what only a note has",
-  "leader d": "directory: new, rename, move, delete, copy, cut, paste — the explorer's selected folder, or this note's",
+  "leader n": "note: the lens (l), the footnotes pane (f)",
   "leader v":
-    "vault: go into one, its copies, name it, .slipbox/ in or out, the trash, restore, reindex, info, reload config, symlinks answered",
+    "vault: its copies, name it, .slipbox/ in or out, the Problems panel, reindex, info, reload config, symlinks answered",
   "leader q": "session: quit",
   "leader g":
-    "git: the panel (g); this line's change: stage (s), undo (d), preview (enter); this file unstaged (u); the branch's commits (l); the line's web link: copy (y), open (w)",
+    "git: the panel (g); this line's change: stage (s), undo (d), preview (enter); this file unstaged (u); the branch's commits (l); the line's web link (w)",
   y: "copy: selection, path, reference, link",
   "ctrl+w": "window: split, focus, move, resize",
   "ctrl+t": "tabs: open, switch, reorder, close",

@@ -43,7 +43,7 @@ describe("reflow in the editor (EG-D12)", () => {
       writeFileSync(join(root, rel), text);
     }
     const h = await harness({ root, open: file, config });
-    if (!h.app.view!.source) await h.keys("ctrl+k");
+    if (!h.app.view!.source) await h.keys("ctrl+k", "k");
     await h.app.run(`cursor.goto_line ${line}`);
     return h;
   };
@@ -57,75 +57,70 @@ describe("reflow in the editor (EG-D12)", () => {
     return [n + 1, offset - at[n]!];
   };
   const source = async (h: Harness) => {
-    if (!h.app.view!.source) await h.keys("ctrl+k");
+    if (!h.app.view!.source) await h.keys("ctrl+k", "k");
   };
   const width40 = (c: Config) => {
     c.editor.text_width = 40;
   };
 
-  test("g q i p wraps a list item, a quote and a paragraph; g shift+q i p joins each back; u undoes each in one step", async () => {
+  test("reflow and unwrap from the palette: a list item, a quote and a paragraph wrapped, each joined back; ctrl+z undoes each in one step", async () => {
     const h = await open({ "pack.md": NOTE }, "pack.md", 3, width40);
-    await h.keys("g", "q", "i", "p");
+    await h.app.run("edit.reflow");
+    expect(h.app.view!.insert).toBe(true); // from READ into EDIT (KEY-D10)
     await h.app.run("cursor.goto_line 7");
-    await h.keys("g", "q", "i", "p");
+    await h.app.run("edit.reflow");
     await h.app.run("cursor.goto_line 10");
-    await h.keys("g", "q", "i", "p");
+    await h.app.run("edit.reflow");
     expect(text(h)).toBe(WRAPPED);
     expect(said(h)).toBe("wrapped 1 paragraph to 40 columns (editor.text_width)");
     // The cursor on the last line wrapped, at its first non-blank.
     expect(where(h)).toEqual([12, 0]);
     // Back, each to one line, from the last.
-    await h.keys("g", "shift+q", "i", "p");
+    await h.app.run("edit.unwrap");
     await h.app.run("cursor.goto_line 7");
-    await h.keys("g", "shift+q", "i", "p");
+    await h.app.run("edit.unwrap");
     expect(where(h)).toEqual([7, 0]);
     await h.app.run("cursor.goto_line 4");
-    await h.keys("g", "shift+q", "i", "p");
+    await h.app.run("edit.unwrap");
     expect(text(h)).toBe(NOTE);
     expect(said(h)).toBe("unwrapped 1 paragraph, each to one line");
     // One undo step each.
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect(text(h)).toBe(lines(...WRAPPED.split("\n").slice(0, 6), ...NOTE.split("\n").slice(4, 7)));
-    await h.keys("u", "u");
+    await h.keys("ctrl+z", "ctrl+z");
     expect(text(h)).toBe(WRAPPED);
   });
-
-  test("g q q and a count; . does it again; a selection's g q and g shift+q; nothing to do is said", async () => {
+  test("a visual selection's lines in SOURCE · READ, unwrapped and wrapped from the palette; nothing to do is said", async () => {
     const h = await open({ "pack.md": NOTE }, "pack.md", 3, width40);
-    await h.keys("g", "q", "q");
+    await h.app.run("edit.reflow");
     expect(text(h).split("\n").slice(2, 5)).toEqual(WRAPPED.split("\n").slice(2, 5));
-    // . on the quote: the same there.
     await h.app.run("cursor.goto_line 7");
-    await h.keys(".");
+    await h.app.run("edit.reflow");
     expect(text(h).split("\n").slice(6, 8)).toEqual(WRAPPED.split("\n").slice(6, 8));
-    // A selection of the lines, joined; then wrapped again with g q.
+    // A selection of the lines, in READ: joined; then wrapped again.
+    await h.keys("escape");
     await h.app.run("cursor.goto_line 3");
-    await h.keys("shift+v", "4", "j", "g", "shift+q");
+    await h.keys("shift+v", "4", "j");
+    await h.app.run("edit.unwrap");
     expect(h.app.view!.visual).toBeFalsy();
     expect(text(h)).toBe(
       NOTE.replace(WRAPPED.split("\n").slice(9).join("\n"), WRAPPED.split("\n").slice(9).join("\n")),
     );
     expect(said(h)).toBe("unwrapped 2 paragraphs, each to one line");
+    await h.keys("escape");
     await h.app.run("cursor.goto_line 3");
-    await h.keys("shift+v", "shift+g", "g", "q");
+    await h.keys("shift+v", "shift+g");
+    await h.app.run("edit.reflow");
     expect(text(h)).toBe(WRAPPED);
     // Again: already so, said; a heading has no paragraph.
     await h.app.run("cursor.goto_line 3");
-    await h.keys("3", "g", "q", "q");
+    await h.app.run("edit.reflow");
     expect(said(h)).toBe("1 paragraph already wrapped to 40 columns (editor.text_width)");
     await h.app.run("cursor.goto_line 1");
-    await h.keys("g", "q", "q");
+    await h.app.run("edit.reflow");
     expect(said(h)).toContain("no paragraph here to reflow");
     expect(text(h)).toBe(WRAPPED);
-    // Doubled, g shift+q takes the line's paragraph.
-    await h.app.run("cursor.goto_line 4");
-    await h.keys("g", "shift+q", "shift+q");
-    expect(text(h).split("\n").slice(0, 5)).toEqual([
-      ...NOTE.split("\n").slice(0, 3),
-      ...WRAPPED.split("\n").slice(5, 7),
-    ]);
   });
-
   test(":reflow [width] and :unwrap: the cursor's paragraph, a range, the selection's lines typed for you", async () => {
     const h = await open({ "pack.md": NOTE }, "pack.md", 3, width40);
     await h.app.run("edit.reflow 50");
@@ -142,6 +137,7 @@ describe("reflow in the editor (EG-D12)", () => {
     await h.app.run("edit.unwrap 1,20");
     expect(text(h)).toBe(NOTE);
     // From a selection, the palette types '<,'> before the command, and its lines are the range.
+    await h.keys("escape"); // to READ, where visual mode is
     await h.app.run("cursor.goto_line 5");
     await h.keys("shift+v", "2", "j", ":");
     for (const ch of "reflow 30") await h.keys(ch === " " ? "space" : ch);
@@ -173,7 +169,7 @@ describe("reflow in the editor (EG-D12)", () => {
       },
       "docs/guide.md",
     );
-    await h.keys("g", "q", "q");
+    await h.app.run("edit.reflow");
     expect(
       Math.max(
         ...text(h)
@@ -184,16 +180,16 @@ describe("reflow in the editor (EG-D12)", () => {
     expect(said(h)).toBe("wrapped 1 paragraph to 60 columns (MD013 in docs/.markdownlint-cli2.jsonc)");
     await h.app.run("file.open other/note.md");
     await source(h);
-    await h.keys("g", "q", "q");
+    await h.app.run("edit.reflow");
     expect(said(h)).toBe("wrapped 1 paragraph to 50 columns (.editorconfig)");
     await h.app.run("file.open plain.md");
     await source(h);
-    await h.keys("g", "q", "q");
+    await h.app.run("edit.reflow");
     expect(said(h)).toBe("wrapped 1 paragraph to 80 columns (the default)");
     await h.app.run("file.open code.ts");
     await source(h);
     const before = text(h);
-    await h.keys("g", "q", "q");
+    await h.app.run("edit.reflow");
     expect(said(h)).toBe("reflow wraps a Markdown note's paragraphs — this file has none");
     expect(text(h)).toBe(before);
   });

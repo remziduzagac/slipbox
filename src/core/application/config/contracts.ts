@@ -98,9 +98,6 @@ export interface Config {
     cursorline: boolean;
     /** Source line numbers in a left gutter. */
     line_numbers: boolean;
-    /** The lens's counters: in a column of its own, each row's distance from the cursor's (the cursor's 0), vim's
-     * counts read off it (`5j`, `d3k`): "lens", or "off". */
-    relative_numbers: "lens" | "source" | "both" | "off";
     /** Wrap long lines to the pane; off, notes keep their natural width and scroll sideways. */
     wrap: boolean;
     /** Cap the text column at `readable_max` columns, centred. */
@@ -265,7 +262,7 @@ export interface Config {
   };
   /** Spelling in notes (25.6). */
   spell: {
-    /** Misspelt words marked in notes; `space u s` turns it on or off for the session. Off by default. */
+    /** Misspelt words marked in notes; `ctrl+k s o` turns it on or off for the session. Off by default. */
     enabled: boolean;
     /** The languages a note is checked in when its front matter names none (`lang: tr`). */
     languages: string[];
@@ -279,14 +276,12 @@ export interface Config {
     poll_ms: number;
   };
   /**
-   * key sequence → command spec, e.g. `"leader l n" = "link.next"`; `""` unbinds a default.
-   * Sub-tables `visual`, `source`, `explorer`, `git`, `outline`, `footnotes`, `info` and `resize` hold the
-   * keymaps of those contexts.
+   * key sequence → command spec, e.g. `"leader n t" = "task.toggle"`; `""` unbinds a default.
+   * Sub-tables `visual`, `explorer`, `git`, `outline`, `footnotes`, `info` and `resize` hold the keymaps of those
+   * contexts; `find`, `select` and `content` remap the which-key panels' entries by their paths (PNL-D23).
    */
   keys: Record<string, string> & {
     visual?: Record<string, string>;
-    /** Source mode's own keys, before the reading ones (`x` deletes a character there). */
-    source?: Record<string, string>;
     explorer?: Record<string, string>;
     /** The git panel's own keys (GIT-D12): staging, discarding, committing, the remote's, the branches'. */
     git?: Record<string, string>;
@@ -296,6 +291,10 @@ export interface Config {
     /** The Info view's own keys (3.19): the pane's moves, and y (copy) and e (edit). */
     info?: Record<string, string>;
     resize?: Record<string, string>;
+    /** The which-key panels' entries, by their paths from the panel's chord (`"g h" = "cursor.heading_next"`). */
+    find?: Record<string, string>;
+    select?: Record<string, string>;
+    content?: Record<string, string>;
   };
   /** `:` aliases: alias → command spec, e.g. `wq = "app.quit"`; `""` removes a default. */
   aliases: Record<string, string>;
@@ -305,7 +304,7 @@ export interface Config {
    * Validated when applied (core/theme: applyColorOverrides).
    */
   colors: Record<string, unknown>;
-  /** which-key group names by prefix, e.g. `"leader l" = "links"`. */
+  /** which-key group names by prefix, e.g. `"leader n" = "note"`. */
   groups: Record<string, string>;
 }
 

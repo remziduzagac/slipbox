@@ -13,33 +13,32 @@ describe("review cycle 1 (TUI)", () => {
     const file = join(root, "r.md");
     writeFileSync(file, text);
     const h = await harness({ root, open: "r.md", width, height, config });
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     const v = h.app.view!;
     const at = (row: number, col: number) => h.app.moveCursor(v, { row, col });
     const ex = (cmd: string) => h.keys(":", ...[...cmd].map((ch) => (ch === " " ? "space" : ch)), "enter");
     return { h, v, at, ex, file, root };
   };
-  test("a charwise put of lines into a CRLF note keeps it CRLF", async () => {
+  test("a charwise paste of lines into a CRLF note keeps it CRLF", async () => {
     const { h, v, at } = await source("ab\r\ncd\r\nxy\r\n");
     at(0, 1);
     await h.keys("v", "j", "y");
     at(2, 0);
-    await h.keys("p");
-    expect(v.buf.source.replace(/\r\n/g, "")).not.toContain("\n");
+    await h.keys("i", "ctrl+v", "escape");
+    expect(v.buf.source).toBe("ab\r\ncd\r\nb\r\ncdxy\r\n");
   });
 });
 
 describe("lists and commands no test had run (the TUI model)", () => {
-  test("vim: a line put after the last line of a note without a final line break, one undo step", async () => {
+  test("the last line of a note without a final line break, copied and pasted while typing: a line of its own, one undo step", async () => {
     const root = makeVault();
     writeFileSync(join(root, "v.md"), "first\nlast");
     const h = await harness({ root, open: "v.md" });
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     const v = h.app.view!;
-    await h.keys("y", "y", "j", "p");
-    expect(v.buf.source).toBe("first\nlast\nfirst");
-    expect(h.app.cursorLine(v)).toBe(3);
-    await h.keys("u");
+    await h.keys("j", "i", "ctrl+c", "ctrl+home", "ctrl+v");
+    expect(v.buf.source).toBe("last\nfirst\nlast");
+    await h.keys("escape", "u");
     expect(v.buf.source).toBe("first\nlast");
   });
 });

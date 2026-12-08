@@ -19,7 +19,7 @@ describe("review cycle 1 (TUI)", () => {
     const file = join(root, "r.md");
     writeFileSync(file, text);
     const h = await harness({ root, open: "r.md", width, height, config });
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     const v = h.app.view!;
     const at = (row: number, col: number) => h.app.moveCursor(v, { row, col });
     const ex = (cmd: string) => h.keys(":", ...[...cmd].map((ch) => (ch === " " ? "space" : ch)), "enter");
@@ -143,7 +143,7 @@ describe("review cycle 4 (TUI)", () => {
         writeFileSync(file, "# AGENT\n"); // lands between the rename and the stamp
         orig(rel, st);
       };
-      await h.keys("space", "n", "v", "shift+a", "x", "escape", "ctrl+s");
+      await h.keys("ctrl+k", "k", "shift+a", "x", "escape", "ctrl+s");
       w.noteOwnWrite = orig;
       expect(v.buf.changedOnDisk()).toBe(true);
     } finally {

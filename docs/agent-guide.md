@@ -31,16 +31,16 @@ saved files. Unsaved TUI changes remain in its buffer until saved.
 3. **Two keys teach the rest.** `space` shows the keys that can follow it. `?` lists every key, with a filter. The
    person doesn't need vim: the arrows and the shortcuts of other editors work
    ([Keys you already know](https://remziduzagac.github.io/slipbox/docs/guides/keys-you-know/)).
-4. **Moving and finding.** `ctrl+p` opens a note by name, `enter` follows a link, `ctrl+o` goes back, `space / s`
+4. **Moving and finding.** `ctrl+p` opens a note by name, `enter` follows a link, `ctrl+f b` goes back, `ctrl+f s`
    searches every note.
 5. **Editing.** `i` opens the lens (the Markdown around the cursor), `i` again types, `esc` steps back out, `ctrl+s`
-   saves. `ctrl+k` shows the whole note as Markdown.
+   saves. `ctrl+k k` shows the whole note as Markdown.
 6. **Vaults.** A vault is a folder whose notes belong together: a git repository, an Obsidian vault, a zk notebook, or
    a folder with `.slipbox/`. Links resolve and search works within the vault. The home folder is a vault too, home,
    and everything outside home and every vault is Elsewhere, with no index. A link into another vault opens a peek;
    `o` goes there ([Working across folders and vaults](https://remziduzagac.github.io/slipbox/docs/guides/vaults/)).
-7. **Working with an agent.** The scratch collects places to hand to an agent (`space s a` adds one, `space s y`
-   copies the scratch). `space s c` copies a note with what it links to and what links to it.
+7. **Working with an agent.** The scratch collects places to hand to an agent (`space s a` adds one, `ctrl+l y s`
+   copies the scratch). `ctrl+l y a` copies a note with what it links to and what links to it.
 8. **Trust.** A folder's own tools, scripts and hooks run only once the person trusts that vault.
 
 The full list of terms is the [Glossary](https://remziduzagac.github.io/slipbox/docs/manual/concepts/) page.

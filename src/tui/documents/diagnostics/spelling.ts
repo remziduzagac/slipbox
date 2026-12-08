@@ -108,7 +108,7 @@ export function spellSpots(layout: Layout, words: SpellWord[]): Spot[] {
 /** The view's misspelt words where it shows them, or why there are none to go to. */
 function spotsOf(app: App, view: View): Spot[] | string {
   if (view.buf.kind.group !== "note") return "spelling is a note's";
-  if (!app.ui.spell) return "spelling is off — space u s turns it on";
+  if (!app.ui.spell) return "spelling is off — ctrl+k s o turns it on";
   const words = app.speller.misspelt(view);
   if (!words) return "spelling: its dictionaries are loading";
   return spellSpots(app.currentLayout(view), words);

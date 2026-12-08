@@ -7,26 +7,70 @@ import { makeSandbox, makeVault, harness, statusRow } from "../../../tui-harness
 makeSandbox();
 
 describe("review cycle 1 (TUI)", () => {
-  test("the status chip shows the key waiting for its character: f, t, 2f, r, dT — never r for all", async () => {
+  test("the status chip shows the key waiting for its character: f, t, 2f — in either view", async () => {
     const h = await harness({ open: "index.md", width: 120, height: 30 });
     for (const [keys, chip] of [
       [["f"], " f "],
       [["shift+t"], " T "],
     ] as const) {
       await h.keys(...keys);
-      expect(statusRow(h.frame())).toContain(`NORMAL ${chip}`);
+      expect(statusRow(h.frame())).toContain(`READ ${chip}`);
       await h.keys("escape");
     }
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     for (const [keys, chip] of [
-      [["r"], " r "],
       [["2", "f"], " 2f "],
-      [["d", "shift+t"], " dT "],
+      [["t"], " t "],
     ] as const) {
       await h.keys(...keys);
-      expect(statusRow(h.frame())).toContain(`NORMAL ${chip}`);
+      expect(statusRow(h.frame())).toContain(`READ ${chip}`);
       await h.keys("escape");
     }
+  });
+});
+
+describe("the status line's view and mode (KEY-D20)", () => {
+  test("RENDER or SOURCE, then READ, EDIT, VISUAL or V-LINE in their roles; short of room R or S, then a letter", async () => {
+    const h = await harness({ open: "index.md", width: 120, height: 30, config: (c) => (c.editor.edit_in = "live") });
+    const v = h.app.view!;
+    const chips = () => statusRow(h.frame()).split("‹")[0]!.trim(); // up to the file's name
+    /** The view's chip and the mode's, each with its role's colours where the line draws it. */
+    const roles = (mode: "mode_normal" | "mode_insert" | "mode_visual", view: "view_read" | "view_source") => {
+      const c = h.canvas();
+      const y = h.app.height - 1;
+      const at = c.line(y).indexOf(" ", c.line(y).indexOf("│") + 2) - 1; // the mode's last letter
+      const theme = h.app.theme.roles;
+      return [c.styles[y]![1]!.fg === theme[view].fg, c.styles[y]![at]!.fg === theme[mode].fg];
+    };
+    expect([chips(), roles("mode_normal", "view_read")]).toEqual(["RENDER │ READ", [true, true]]);
+    await h.keys("i");
+    expect([chips(), roles("mode_insert", "view_read")]).toEqual(["RENDER │ EDIT", [true, true]]); // the lens
+    await h.keys("ctrl+k", "k");
+    expect([chips(), roles("mode_insert", "view_source")]).toEqual(["SOURCE │ EDIT", [true, true]]);
+    await h.keys("escape", "v");
+    expect([chips(), roles("mode_visual", "view_source")]).toEqual(["SOURCE │ VISUAL", [true, true]]);
+    await h.keys("shift+v");
+    expect(chips()).toBe("SOURCE │ V-LINE");
+    await h.keys("escape", "ctrl+k", "k");
+    expect(v.source ?? false).toBe(false);
+    // A count, a pane's name: a third segment, only then.
+    await h.keys("3");
+    expect(chips()).toBe("RENDER │ READ  3");
+    await h.keys("escape");
+    // Short of room: the view's letter, then the mode's.
+    const narrow = await harness({ open: "index.md", width: 34, height: 12 });
+    expect(statusRow(narrow.frame()).trimStart()).toMatch(/^R │ R /);
+    await narrow.keys("ctrl+k", "k", "i");
+    expect(statusRow(narrow.frame()).trimStart()).toMatch(/^S │ E /);
+  });
+
+  test("with no window the mode says READ, the focused pane's name beside it", async () => {
+    const h = await harness({ width: 120, height: 30 });
+    await h.app.run("tab.close_all");
+    expect(h.app.view).toBeNull();
+    expect(statusRow(h.frame()).trim()).toBe("READ  FILES"); // the files pane focused, the last window closed
+    h.app.region = "content";
+    expect(statusRow(h.frame()).trim()).toBe("READ");
   });
 });
 
@@ -38,7 +82,7 @@ describe("review cycle 5 (TUI journeys: the status line when narrow)", () => {
     writeFileSync(file, "one\n");
     const h = await harness({ root, open: "deep/folder/logbook.md", width: 40, height: 12 });
     const v = h.app.view!;
-    await h.keys("space", "n", "v", "shift+a", "!", "escape");
+    await h.keys("ctrl+k", "k", "shift+a", "!", "escape");
     writeFileSync(file, "theirs\n");
     const t = Date.now() / 1000 + 5;
     (await import("node:fs")).utimesSync(file, t, t);
@@ -63,7 +107,7 @@ describe("word count, save all, the change list, moving lines", () => {
     writeFileSync(join(root, "w.md"), "one two three\nfour five\n");
     const h = await harness({ root, open: "w.md", width: 120 });
     expect(statusRow(h.frame())).toContain("5 words");
-    await h.keys("space", "n", "v", "v", "e", "e");
+    await h.keys("ctrl+k", "k", "v", "e", "e");
     expect(statusRow(h.frame())).toContain("2 words selected");
     await h.keys("escape");
     await h.app.run("file.info");

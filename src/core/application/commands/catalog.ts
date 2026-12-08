@@ -47,7 +47,7 @@ export const COMMAND_GROUPS: { title: string; ids: RegExp }[] = [
   { title: "Cursor", ids: /^(cursor|scroll|picture)\./ },
   {
     title: "Selection & copy",
-    ids: /^(visual\.(char|line|select_line|swap|yank|exit|grow|shrink)$|copy\.|app\.escape$)/,
+    ids: /^(visual\.(char|line|select_line|swap|yank|exit|grow|shrink)$|select\.|panel\.select$|copy\.|app\.escape$)/,
   },
   { title: "Links & history", ids: /^(link\.|links\.|backlinks\.|peek\.|history\.|change\.|lsp\.)/ },
   { title: "Windows", ids: /^window\./ },
@@ -56,15 +56,17 @@ export const COMMAND_GROUPS: { title: string; ids: RegExp }[] = [
   { title: "Outline", ids: /^(outline\.(cycle|toggle)$|footnotes?\.)/ },
   {
     title: "Find",
-    ids: /^(find\.|list\.|search\.|tag\.list$|type\.|outline\.pick$|breadcrumb\.path$)/,
+    ids: /^(find\.|list\.|search\.|tag\.list$|type\.|outline\.pick$|breadcrumb\.path$|panel\.find$)/,
   },
   {
     title: "Editing",
     ids: /^(task\.|edit\.|spell\.|shell\.|visual\.(delete|change|indent|outdent|comment|reflow|unwrap|surround)$|view\.(source|live|mode_read|mode_lens|mode_source)$|lens\.|file\.(save|save_all|save_force|revert)$|note\.resolve$|app\.(save_quit|quit_force)$)/,
   },
+  // `ctrl+k`'s (PNL-T5), its code cells after it, as the keys chapter has them.
+  { title: "Content", ids: /^(panel\.content|fold\.here)$/ },
+  { title: "Code cells", ids: /^cell\./ },
   { title: "UI", ids: /^(ui\.|theme\.|glyphs\.|background\.|html\.)/ },
   { title: "Scratch", ids: /^(scratch\.|context\.copy$)/ },
-  { title: "Code cells", ids: /^cell\./ },
   { title: "Git", ids: /^git\./ },
   {
     title: "Note, file, folder, app",

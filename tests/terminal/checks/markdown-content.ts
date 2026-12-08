@@ -119,7 +119,7 @@ export const MARKDOWN_CONTENT: Check[] = [
 
   {
     area: "reading",
-    name: "footnotes: space n f opens the right panel's second view, its button under ▤; enter jumps to a reference; space n shift+f adds one; :footnotes toggles",
+    name: "footnotes: space n f opens the right panel's second view, its button under ▤; enter jumps to a reference; ctrl+k n adds one; :footnotes toggles",
     covers: { cases: ["footnotes"], commands: ["footnotes.cycle", "footnote.add", "footnotes.toggle"] },
     run: async (s) => {
       await open(s, "partners-and-names");
@@ -138,7 +138,7 @@ export const MARKDOWN_CONTENT: Check[] = [
       await s.keys("j", "enter");
       await s.status("→ 1 (resolved)");
       // Adding one (3.18): its text asked; [^2] after the cursor's word, its definition at the end.
-      await leader(s, "n", "shift+f");
+      await s.keys("ctrl+k", "n");
       await s.see("Add a footnote — its text:");
       await s.type("Checked against the ledger");
       await s.keys("enter");

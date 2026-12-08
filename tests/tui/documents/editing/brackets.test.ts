@@ -12,12 +12,12 @@ describe("brackets in the editor (25.3)", () => {
     const root = makeVault();
     for (const [rel, text] of Object.entries(files)) writeFileSync(join(root, rel), text);
     const h = await harness({ root, open: file, ...(config ? { config } : {}) });
-    if (!h.app.view!.source) await h.keys("ctrl+k");
+    if (!h.app.view!.source) await h.keys("ctrl+k", "k");
     await h.app.run(`cursor.goto_line ${line}`);
     return h;
   };
 
-  test("% to the matching bracket and back; from before one on the line, to that one's match; d% takes both", async () => {
+  test("% to the matching bracket and back; from before one on the line, to that one's match; v % selects both", async () => {
     const h = await open({ "a.ts": "if (a(b)) {\n  c();\n}\n" }, "a.ts", 1);
     const char = () => {
       const v = h.app.view!;
@@ -33,11 +33,11 @@ describe("brackets in the editor (25.3)", () => {
     await h.keys("$", "%");
     expect([h.app.view!.cur.row, char()]).toEqual([2, "}"]);
     await h.app.run("cursor.goto_line 1");
-    await h.keys("f", "(", "d", "%");
-    expect(h.app.view!.buf.source).toBe("if  {\n  c();\n}\n");
+    await h.keys("f", "(", "v", "%");
+    expect(h.app.views.selectionText(h.app.view!)).toBe("(a(b))");
   });
 
-  test("a count before %: one jump to the match, in normal mode, visual mode and after an operator", async () => {
+  test("a count before %: one jump to the match, in READ and in visual mode", async () => {
     const h = await open({ "a.ts": "if (a(b)) {\n  c();\n}\n" }, "a.ts", 1);
     const v = h.app.view!;
     // Two jumps would come back to the opening bracket at column 3.
@@ -45,10 +45,6 @@ describe("brackets in the editor (25.3)", () => {
     expect([v.cur.col, h.app.vim.count]).toEqual([8, ""]);
     await h.keys("0", "v", "2", "%");
     expect([v.cur.col, h.app.views.selectionText(v), h.app.vim.count]).toEqual([8, "if (a(b))", ""]);
-    await h.keys("escape", "f", "(", "d", "2", "%");
-    expect(v.buf.source).toBe("if  {\n  c();\n}\n");
-    await h.keys("u", "0", "f", "(", "2", "d", "%");
-    expect(v.buf.source).toBe("if  {\n  c();\n}\n");
   });
 
   test("the bracket at the cursor and its match marked, typing too the one before it; none elsewhere, none in the render", async () => {
@@ -81,7 +77,7 @@ describe("brackets in the editor (25.3)", () => {
         ],
       ],
     ]);
-    await h.keys("escape", "ctrl+k");
+    await h.keys("escape", "ctrl+k", "k");
     expect(h.app.views.bracketMarks(h.app.view!)).toBeNull();
   });
 

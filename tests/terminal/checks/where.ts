@@ -71,7 +71,7 @@ export const WHERE: Check[] = [
       await s.see("Background work");
       await s.keys("escape");
       // Something said, counted; the list opened by a click, the count back to 0.
-      await leader(s, "s", "y");
+      await s.keys("ctrl+l", "y", "s");
       await s.until(() => !/✉ 0\b/.test(s.topBar()), undefined, "a message counted");
       await onTopBar(s, "✉");
       await s.see("Messages");
@@ -141,12 +141,12 @@ export const WHERE: Check[] = [
   },
   {
     area: "navigating",
-    name: "where you are: no note open still shows the folder workspace and NORMAL chip",
+    name: "where you are: no note open still shows the folder workspace and the READ chip",
     covers: { cases: ["vault", "ui", "status"] },
     options: { home: true, startAt: "home/Downloads" },
     run: async (s) => {
       await s.where("Downloads");
-      await s.status("NORMAL");
+      await s.status(/^ READ\b/);
       s.expect(s.topBar().includes("slipbox"), "the bar is permanent");
     },
   },

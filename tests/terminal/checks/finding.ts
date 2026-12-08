@@ -1,8 +1,78 @@
-import { type Check, HANDBOOK, leader, moveTo, pos } from "../check.ts";
+import { CHIP, type Check, find, HANDBOOK, moveTo, pos } from "../check.ts";
 import { findRow } from "../support/navigation.ts";
 
 export const FINDING: Check[] = [
   // --- find and replace -----------------------------------------------------------------------
+  {
+    area: "navigating",
+    name: "find and go: ctrl+f's panel — a count before n and l, the line through the window in turn",
+    covers: {
+      cases: ["find", "cursor"],
+      commands: ["panel.find", "find.open", "find.next", "cursor.goto_line", "scroll.cycle"],
+    },
+    options: { open: HANDBOOK },
+    run: async (s) => {
+      await s.keys("ctrl+f");
+      await s.status(/^ RENDER [│|] FIND /);
+      await s.see("C-f › find and go");
+      await s.keys("f"); // find's prompt: the panel left
+      await s.type("Aster");
+      await s.keys("enter");
+      await s.status(CHIP.read);
+      const at = pos(s);
+      // A count before n: that many matches on; two back comes to the same place.
+      await s.keys("ctrl+f", "2", "n");
+      await s.until(() => pos(s).line !== at.line || pos(s).col !== at.col, 3000, "ctrl+f 2 n, on");
+      await s.keys("escape");
+      await s.status(CHIP.read);
+      await moveTo(s, ["shift+n", "shift+n"], (l, c) => l === at.line && c === at.col, "two back: the count was two");
+      // A count before l: the line of that number; the panel stays.
+      await s.keys("ctrl+f", "1", "2", "0", "l");
+      await s.until(() => pos(s).line === 120, 3000, "ctrl+f 120 l: line 120");
+      await s.status(/ FIND /);
+      // The line through the window (space, which stays): to the middle, the top, the bottom — where M, H and L land.
+      for (const [z, key, what] of [
+        ["z", "shift+m", "the middle"],
+        ["z", "shift+h", "the top"],
+        ["z", "shift+l", "the bottom"],
+      ] as const) {
+        await s.keys(...(what === "the middle" ? ["space", z] : [z]), key);
+        s.expect(pos(s).line === 120, `space z to ${what}: ${key} lands on its line`);
+      }
+      await s.keys("escape");
+      await s.status(CHIP.read);
+    },
+  },
+  {
+    area: "navigating",
+    name: "find and go: ctrl+f i finds inside the selection; home goes to the first non-blank, then the line's start",
+    covers: { cases: ["find", "cursor"], commands: ["find.in_selection", "cursor.home", "view.source"] },
+    options: { open: HANDBOOK },
+    run: async (s) => {
+      await s.keys("ctrl+k", "k");
+      await s.status(CHIP.sourceRead);
+      // Lines 118 to 126 selected: "hardware" counted there alone, not in the whole note.
+      const lines = s.read(HANDBOOK).split("\n");
+      const count = (t: string) => t.split("hardware").length - 1;
+      const inside = count(lines.slice(117, 126).join("\n"));
+      s.expect(inside > 0 && inside < count(lines.join("\n")), "the lines hold some of the note's hardware, not all");
+      await s.ex("118");
+      await moveTo(s, ["shift+v", ..."jjjjjjjj"], (l) => l === 126, "V to line 126");
+      await find(s, "i");
+      await s.type("hardware");
+      await s.keys("enter");
+      await s.until(() => new RegExp(`\\b1/${inside}\\b`).test(findRow(s)), 3000, `1/${inside}: the selection's alone`);
+      s.expect(pos(s).line === 118, "on the selection's first");
+      await s.keys("escape");
+      // home: an indented line's first non-blank, then its start, then the first non-blank again.
+      const row = lines.findIndex((l) => /^ {2}\S/.test(l)) + 1;
+      await s.ex(String(row));
+      await moveTo(s, ["end"], (l, c) => l === row && c > 3, "end of the indented line");
+      await moveTo(s, ["home"], (l, c) => l === row && c === 3, "home: its first non-blank");
+      await moveTo(s, ["home"], (l, c) => l === row && c === 1, "home again: its start");
+      await moveTo(s, ["home"], (l, c) => l === row && c === 3, "and back");
+    },
+  },
   {
     area: "navigating",
     name: "find: / n N * #, :noh and esc clear the highlights; the find row",
@@ -83,7 +153,7 @@ export const FINDING: Check[] = [
       await s.keys("escape", "escape");
       await s.keys("ctrl+s");
       await s.file(HANDBOOK, (t) => t.includes("BRILL") && !t.includes("Brill"), "every Brill replaced and saved");
-      await leader(s, "/", "r");
+      await find(s, "r");
       await s.see("⇄");
       await s.keys("escape");
     },
@@ -109,10 +179,10 @@ export const FINDING: Check[] = [
   },
   {
     area: "navigating",
-    name: "search: space / s ranks the vault's notes as you type; enter opens at the match; :search takes words",
+    name: "search: ctrl+f s ranks the vault's notes as you type; enter opens at the match; :search takes words",
     covers: { cases: ["search"], commands: ["search.open"] },
     run: async (s) => {
-      await leader(s, "/", "s");
+      await find(s, "s");
       await s.see("search here — words");
       await s.type("dome shutter");
       await s.see(/"dome shutter" — \d+ files/, 5000);

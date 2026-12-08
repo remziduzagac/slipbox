@@ -17,9 +17,11 @@ const MOVES: [id: string, keys: string[], extendKeys: string[]][] = [
   // cmd+↓ to the top and bottom, where a terminal reports cmd, and ctrl+↑ / ctrl+↓ beside them.
   [
     "cursor.line_start",
-    ["0", "home", "cmd+left", "ctrl+a", "ctrl+left"],
-    ["shift+home", "shift+cmd+left", "shift+ctrl+a", "shift+ctrl+left"],
+    ["0", "cmd+left", "ctrl+a", "ctrl+left"],
+    ["shift+cmd+left", "shift+ctrl+a", "shift+ctrl+left"],
   ],
+  // home: the row's first non-blank character, then its start, as VS Code's (PNL-D8).
+  ["cursor.home", ["home"], ["shift+home"]],
   [
     "cursor.line_end",
     ["$", "end", "cmd+right", "ctrl+e", "ctrl+right"],
@@ -69,18 +71,21 @@ export const DEFAULT_KEYS: Record<string, string> = {
   // selection and copy
   v: "visual.char",
   "shift+v": "visual.line",
-  // Growing the selection by the text's structure, from the cursor's word (EG-D7, KEY-D5); `alt+i` back, in visual mode.
+  // Growing the selection by the text's structure, from the cursor's word (EG-D7, KEY-D5); `alt+i` back, `ctrl+l g` and
+  // `ctrl+l shift+g` beside them (PNL-D9).
   "alt+o": "visual.grow",
+  "alt+i": "visual.shrink",
   escape: "app.escape",
   "y y": "copy.smart",
-  // ctrl+c copies the selection, or with none the row (the line while editing), as while typing (KEY-D6); ctrl+l
-  // selects the row, then the next too.
+  // ctrl+c copies the selection, or with none the row (the line while editing), as while typing (KEY-D6); ctrl+l opens
+  // SELECT, where `l` selects the row, then the next too (PNL-D9).
   "ctrl+c": "copy.selection",
-  "ctrl+l": "visual.select_line",
-  // Cut and paste, as every editor has them beside ctrl+c (vim's ctrl+v and ctrl+x, block selection and a number less,
-  // slipbox hasn't).
+  "ctrl+l": "panel.select",
+  // Cut, paste and delete, as every editor has them beside ctrl+c (vim's ctrl+v and ctrl+x, block selection and a
+  // number less, slipbox hasn't): SELECT's `x`, `v` and `d` (PNL-D9). While typing they're typing's own.
   "ctrl+x": "edit.cut",
   "ctrl+v": "edit.paste",
+  delete: "edit.delete",
   "y p": "copy.path",
   "y r": "copy.ref",
   "y l": "copy.link",
@@ -105,21 +110,8 @@ export const DEFAULT_KEYS: Record<string, string> = {
   enter: "link.follow",
   "g f": "link.follow",
   "g x": "link.follow",
-  "leader l n": "link.next",
-  "leader l p": "link.prev",
-  "leader l f": "link.follow",
-  "leader l s": "link.follow_split",
-  "leader l t": "link.follow_tab",
-  "leader l y": "copy.link",
-  "leader l i": "link.insert",
-  "leader l l": "links.open",
-  "leader l b": "backlinks.open",
-  "leader l r": "link.relink",
-  // history
-  "ctrl+o": "history.back",
-  "leader h p": "history.back",
-  "leader h n": "history.forward",
-  "leader h h": "history.list",
+  // Links, history, finding, files and folders: the find-and-go panel's (`ctrl+f`, PNL-D8), their `space` chords gone
+  // with it (PNL-D19); `ctrl+o` and `ctrl+shift+n` free (PNL-D2).
   // windows (focus and move are added below, for letters and arrows)
   "ctrl+w v": "window.split_side",
   "ctrl+w s": "window.split_stacked",
@@ -127,7 +119,6 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "ctrl+w x": "window.swap",
   "ctrl+w q": "window.close",
   "ctrl+w f": "link.follow_split",
-  "leader w f": "link.follow_split",
   q: "window.close",
   "ctrl+w o": "window.only",
   "leader w v": "window.split_side",
@@ -175,17 +166,15 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "leader t shift+q": "tab.close_all",
   // explorer and outline
   "leader e": "explorer.cycle",
-  "leader shift+e": "explorer.reveal",
   "leader o": "outline.cycle",
-  // find
-  "ctrl+f": "find.open",
+  // find: the find-and-go panel (PNL-D8), finding its `f`
+  "ctrl+f": "panel.find",
   "/": "find.open",
   n: "find.next",
   "shift+n": "find.prev",
   // F3 and shift+F3, as a desktop editor's (KEY-D6).
   f3: "find.next",
   "shift+f3": "find.prev",
-  "leader n t": "task.toggle",
   // scrolling the cursor's line to the middle, top or bottom (vim's z commands)
   "z z": "scroll.center",
   "z t": "scroll.top",
@@ -195,8 +184,7 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "z h": "picture.scroll_left",
   "z l": "picture.scroll_right",
   "ctrl+g": "cursor.goto_line",
-  "leader / l": "cursor.goto_line",
-  // Jump labels (EG-D3): `s` while reading, where it's free; `g w` there and in SOURCE view, where `s` substitutes.
+  // Jump labels (EG-D3): `s` and `g w` in READ, in either view; while typing, the palette's.
   s: "cursor.jump",
   "g w": "cursor.jump",
   // the change list (vim's)
@@ -209,11 +197,8 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "g y": "lsp.type_definition",
   "g shift+i": "lsp.implementation",
   "g r": "lsp.references",
-  // What the code's language server changes (19.15), as LazyVim has them.
-  "leader c r": "lsp.rename",
-  "leader c a": "lsp.code_action",
-  "leader c f": "lsp.format",
-  // The same as a desktop editor has them (KEY-D6): F12, shift+F12, F2, ctrl+. and alt+., alt+shift+f.
+  // What the code's language server changes (19.15): ctrl+k r, a and shift+f (PNL-D10), and as a desktop editor has
+  // them (KEY-D6): F12, shift+F12, F2, ctrl+. and alt+., alt+shift+f.
   f12: "lsp.definition",
   "shift+f12": "lsp.references",
   f2: "lsp.rename",
@@ -225,11 +210,6 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "[ d": "problem.prev",
   f8: "problem.next",
   "shift+f8": "problem.prev",
-  "leader c d": "problem.show",
-  // the lens's size, by hand
-  "+": "lens.grow",
-  "-": "lens.shrink",
-  "=": "lens.reset",
   // editing (source mode; from the render they switch the window to source first)
   i: "edit.insert",
   a: "edit.append",
@@ -252,26 +232,13 @@ export const DEFAULT_KEYS: Record<string, string> = {
   ";": "cursor.find_repeat",
   ",": "cursor.find_repeat back",
   "#": "find.word_prev",
-  // Find (D274): `space /`, as `/` finds in the note; ctrl+r replaces, as while typing (KEY-D6).
-  "leader / /": "find.open",
+  // ctrl+r replaces, as while typing (KEY-D6); the keys a VS Code user expects stay beside the panel (PNL-D2).
   "ctrl+r": "find.replace",
   "ctrl+shift+f": "find.vault",
-  "leader / g": "find.vault",
-  "leader / s": "search.open",
-  "leader / r": "find.replace",
   "ctrl+shift+h": "find.replace_vault",
-  "leader / shift+r": "find.replace_vault",
   "ctrl+p": "switcher.open",
-  "leader f f": "switcher.open",
-  // A file by its path (`e` as in `:e`): asked for, completed as it's typed.
-  "leader f e": "file.open_path",
-  // Lists of places (EG-D2): the last one again; in one, alt+enter asks where its pick opens.
-  "leader '": "list.resume",
+  // Lists of places (EG-D2): in one, alt+enter asks where its pick opens.
   "alt+enter": "list.open_where",
-  "leader / o": "outline.pick",
-  "leader / t": "tag.list",
-  "leader / d": "type.list",
-  "leader / b": "breadcrumb.path",
   // The palette: `:`, and `ctrl+shift+p` and F1 as VS Code has it; no leader key, since it finds nothing (D274).
   ":": "palette.open",
   "ctrl+shift+p": "palette.open",
@@ -288,31 +255,18 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "leader u z": "ui.zen",
   "leader u l": "ui.cursorline",
   "leader u n": "ui.line_numbers",
-  "leader u s": "ui.spell",
   "leader u w": "ui.wrap",
   "alt+z": "ui.wrap",
-  "leader u r": "ui.urls",
   "leader u m": "ui.mouse",
   "leader u d": "ui.problems_bar",
   "leader u shift+d": "ui.problem_marks",
-  "leader u c": "ui.code_cells",
-  // The code view's cell at the cursor (24.13), as its header's buttons; `z a` folds it, as vim folds.
-  "leader k f": "cell.fold",
+  // The code view's cell at the cursor folded, as vim folds (24.13); its other actions are ctrl+k c's (PNL-D10).
   "z a": "cell.fold",
-  "leader k e": "cell.edit",
-  "leader k y": "cell.copy",
-  "leader k r": "cell.references",
-  "leader k p": "cell.problems",
-  "leader k s": "cell.scratch",
-  "leader k d": "cell.fold_unchanged",
   // scratch
   "leader s s": "scratch.open",
   "leader s r": "scratch.open_right",
   "leader s a": "scratch.add",
-  "leader s y": "scratch.copy",
-  "leader s e": "scratch.copy_entry",
   "leader s x": "scratch.delete_entry",
-  "leader s c": "context.copy",
   "leader s d": "scratch.clear",
   // The git panel (GIT-D12): open, focus, close, as space e the explorer; its own keys act there ([keys.git]).
   // `space g`, a group (EG-D15): the panel; the note's change and file; the branch's commits; the line's web link.
@@ -322,60 +276,26 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "leader g d": "git.change_undo",
   "leader g enter": "git.change_preview",
   "leader g l": "git.log",
-  "leader g y": "git.web_copy",
   "leader g w": "git.web_open",
-  // The note (D274): what only a note has — its tasks, headings, footnotes and properties, its views, a conflict
-  // resolved, an export, the editor it's handed to.
-  "leader n e": "note.edit",
-  "leader n v": "view.source",
-  "ctrl+k": "view.source",
+  // ctrl+k: the content panel (PNL-D10), the note's parts among its entries; its k, or ctrl+k again, switches the view.
+  "ctrl+k": "panel.content",
+  // The note (D274): the lens and the footnotes pane, until their panels (PNL-D13).
   "leader n l": "view.live",
-  "leader n c": "note.resolve",
-  "leader n o": "note.export",
-  "leader n shift+o": "note.export_many",
-  "leader n h": "heading.rename",
   "leader n f": "footnotes.cycle",
-  "leader n shift+f": "footnote.add",
-  "leader n shift+p": "note.properties",
-  // Any file (D274): each key the letter it had under `space n`; the explorer's selected file when it has focus.
-  "leader f n": "file.create",
-  "leader f m": "file.rename",
-  "leader f shift+m": "file.move",
-  "leader f d": "file.delete",
-  "leader f y": "file.yank",
-  "leader f x": "file.cut",
-  "leader f shift+y": "file.copy",
+  // Any file (D274): saving, and its problems.
   "leader f w": "file.save",
   "leader f shift+w": "file.save_all",
   "ctrl+shift+s": "file.save_all",
-  "leader f r": "file.reload",
-  "leader f i": "file.info",
-  "leader f s": "file.send",
-  "leader f p": "file.send_pick",
   "leader f q": "problems.file",
-  "leader f shift+e": "explorer.reveal",
-  "ctrl+shift+n": "folder.create",
   "leader v r": "vault.reindex",
   "leader v l": "vault.links",
   "leader v i": "vault.info",
   "leader v c": "config.reload",
-  "leader v v": "vault.open",
   "leader v n": "vault.name",
   "leader v shift+v": "vault.default",
   "leader v m": "vault.init",
-  "leader v t": "trash.open",
   "leader v p": "problems.open",
-  // Folders (18.13): the explorer's selected one when it has focus, else this note's.
-  "leader d n": "folder.create",
-  "leader d r": "folder.rename",
-  "leader d m": "folder.move",
-  "leader d d": "folder.delete",
-  "leader d y": "folder.yank",
-  "leader d x": "folder.cut",
-  "leader d p": "folder.paste",
   "leader v shift+m": "vault.unmake",
-  "leader v u": "trash.restore",
-  "leader v shift+u": "rename.undo",
   "leader m": "messages.open",
   "leader r": "help.report",
   "?": "help.open",

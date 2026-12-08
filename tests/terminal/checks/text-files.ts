@@ -2,7 +2,7 @@
 
 import { lstatSync, readlinkSync } from "node:fs";
 import { UNSAFE } from "../../../src/core/foundation/text/sanitize.ts";
-import { type Check, downloadsVault, leader, moveTo, opened, pos } from "../check.ts";
+import { type Check, downloadsVault, leader, moveTo, opened, pos, find } from "../check.ts";
 import type { Session } from "../session.ts";
 import { edit, ex, line, tablesAligned } from "../support/reading.ts";
 
@@ -37,10 +37,10 @@ export const TEXT_FILES: Check[] = [
       await s.see("A title in the name");
       clean(s, "the note");
       s.expect(!s.title().includes("PWNED") && s.title().startsWith("slipbox"), `the title: ${s.title()}`);
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "stray-note.md");
       // Two of them link to the stray note: its backlinks name them, cleaned.
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see("Linking to");
       await s.until(
         () => {
@@ -94,7 +94,7 @@ export const TEXT_FILES: Check[] = [
       await s.see(/research\/gps-traces\.md — larger than walk\.max_file_size/);
       await s.keys("escape");
       // A coordinate only it has finds nothing.
-      await leader(s, "/", "s");
+      await find(s, "s");
       await s.type("47.37706");
       await s.until(() => /"47\.37706"/.test(s.text()), 5000, "the search to answer");
       s.expect(!s.text().includes("gps-traces.md:"), "search never reads the file over the cap");
@@ -220,11 +220,11 @@ export const TEXT_FILES: Check[] = [
 
   {
     area: "reading",
-    name: "unicode: Japanese in source mode — w, b and e a character each, ciw the whole run, typed and saved",
+    name: "unicode: Japanese in SOURCE view — w, b and e a character each, v i w the whole run; typed over and saved",
     covers: { cases: ["unicode"], commands: ["view.source"] },
     options: { home: true, startAt: "home/hobbies/photography/trips/京都/2026-08-24-伏見稲荷.md" },
     run: async (s) => {
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await line(s, 10);
       // 千本鳥居は、… — each character is a word for w, b and e: two columns a step.
@@ -232,16 +232,18 @@ export const TEXT_FILES: Check[] = [
       await moveTo(s, ["w"], (_, c) => c === 3, "w to the next character");
       await moveTo(s, ["e"], (_, c) => c === 5, "e to the next character's end");
       await moveTo(s, ["b"], (_, c) => c === 3, "b back a character");
-      // iw takes the whole run: 千本鳥居は, up to the comma, replaced by what's typed.
+      // iw takes the whole run: 千本鳥居は, up to the comma, selected by v i w and copied by y.
       await moveTo(s, ["0"], (_, c) => c === 1, "0 again");
-      await s.keys("c", "i", "w");
-      await s.status("INSERT");
+      await s.keys("v", "i", "w", "y");
+      await s.until(() => s.clipboard() === "千本鳥居は", 3000, "v i w y copying the run");
+      // Typing, the run selected a character at a time and typed over.
+      await s.keys("i", ..."千本鳥居は".split("").map(() => "shift+right"));
       await s.type("鳥居の道");
       await s.keys("escape", "ctrl+s");
       await s.file(
         "~/hobbies/photography/trips/京都/2026-08-24-伏見稲荷.md",
         (t) => t.split("\n")[9]!.startsWith("鳥居の道、本当は千本もない。"),
-        "ciw replaced the run, saved",
+        "the run typed over, saved",
       );
       await s.see("鳥居の道、本当は千本もない。");
     },
@@ -287,10 +289,10 @@ export const TEXT_FILES: Check[] = [
     covers: { cases: ["text-files"], commands: ["view.source", "file.save"] },
     options: { home: true, startAt: "home/notes/projects/kestrel-current.md" },
     run: async (s) => {
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await s.keys("G", "o");
-      await s.status("INSERT");
+      await s.status("EDIT");
       await s.type("Checked through the symlink.");
       await s.keys("escape", "ctrl+s");
       await s.file(
@@ -315,14 +317,14 @@ export const TEXT_FILES: Check[] = [
       // A BOM before the frontmatter: the properties still read, nothing drawn for the BOM.
       await s.see(/date\s+2026-09-16/);
       s.expect(!s.text().includes("\uFEFF"), "no BOM drawn");
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await s.keys("G", "o");
       await s.type("BOM kept.");
       await s.keys("escape", "ctrl+s");
       await s.file("~/notes/daily/2026-09-16.md", (t) => t.includes("BOM kept."), "the edit saved");
       s.expect(s.read("~/notes/daily/2026-09-16.md").startsWith("\uFEFF---"), "the BOM kept by the save");
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       // CRLF: a CR never reaches the terminal (it would send the cursor to the row's start and write over the
       // explorer); a save keeps every line's CRLF.
       await edit(s, "daily/2026-09-15.md");
@@ -333,7 +335,7 @@ export const TEXT_FILES: Check[] = [
         "the CRLF note's row drawn in its place, the explorer beside it",
       );
       s.expect(Bun.stringWidth(row) <= s.cols, "the CRLF note's row no wider than the terminal");
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await s.keys("G", "o");
       await s.type("CRLF kept.");
