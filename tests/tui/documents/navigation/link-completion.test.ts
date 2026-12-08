@@ -209,9 +209,9 @@ describe("vaults in the TUI (17.x)", () => {
     expect(h.app.completion).not.toBe(next);
     expect(h.app.completion!.from).toBeLessThan(next!.from);
     // Another target on the same line too, the cursor gone there at a jump (end).
-    await h.keys("escape", "o");
+    await h.keys("escape", "escape", "o"); // the list, then READ (KEY-D19)
     for (const k of "[[to") await h.keys(k);
-    await h.keys("home");
+    await h.keys("home", "home"); // the first non-blank, then the line's start (PNL-D8)
     expect(h.app.completion).toBeNull();
     for (const k of "[[z~") await h.keys(k);
     const first = h.app.completion;
@@ -221,7 +221,7 @@ describe("vaults in the TUI (17.x)", () => {
     expect(h.app.completion).not.toBe(first);
     expect(h.app.completion?.shown.map((i) => i.detail)).toEqual(["todo.md"]);
     // A paste that leaves the cursor in another target on the line, then a key there: its own list too.
-    await h.keys("escape", "o");
+    await h.keys("escape", "escape", "o"); // the list, then READ (KEY-D19)
     for (const k of "[[z~") await h.keys(k);
     const kept = h.app.completion;
     expect(kept?.shown).toEqual([]);
@@ -231,7 +231,7 @@ describe("vaults in the TUI (17.x)", () => {
     expect(h.app.completion?.links).toBe("wiki");
     expect(h.app.completion).not.toBe(kept);
     // What's before a target changed where it stands, its start unmoved (an edit from outside, a reload): its own list.
-    await h.keys("escape", "o");
+    await h.keys("escape", "escape", "o"); // the list, then READ (KEY-D19)
     for (const k of ["a", "space", ..."[[z~"]) await h.keys(k);
     const here = h.app.completion;
     expect(here?.shown).toEqual([]);
@@ -274,7 +274,7 @@ describe("vaults in the TUI (17.x)", () => {
     expect(h.app.completion).toBeNull();
     await h.keys("tab");
     expect(h.app.view!.buf.source).toContain("[[to]] [[qqq");
-    await h.keys("escape", "o");
+    await h.keys("escape", "escape", "o"); // the list, then READ (KEY-D19)
     for (const k of "[x](to") await h.keys(k);
     expect(h.app.completion?.shown.length).toBeGreaterThan(0);
     await h.app.input.paste(") and more");
@@ -282,7 +282,7 @@ describe("vaults in the TUI (17.x)", () => {
     await h.keys("tab");
     expect(h.app.view!.buf.source).toContain("[x](to) and more");
     // Pasted into a target whose list was closed: none opened, and enter is a new line.
-    await h.keys("escape", "o");
+    await h.keys("escape", "escape", "o"); // the list, then READ (KEY-D19)
     for (const k of "[x](") await h.keys(k);
     await h.keys("ctrl+e");
     await h.app.input.paste("diagram");
@@ -293,21 +293,6 @@ describe("vaults in the TUI (17.x)", () => {
     for (const k of "[x](diagra") await h.keys(k);
     expect(h.app.completion?.shown.length).toBeGreaterThan(0);
     await h.keys("escape");
-  });
-
-  test("`.` after a link completed and more typed repeats it as typed: the item, then a new line and the rest (20.13)", async () => {
-    const root = makeVault();
-    const h = await harness({ root, open: "index.md" });
-    await h.app.run("view.source");
-    await h.keys("shift+g", "o");
-    for (const k of "[[to") await h.keys(k);
-    expect(h.app.completion?.shown.length).toBeGreaterThan(0);
-    await h.keys("tab", "enter", "x", "escape");
-    const src = h.app.view!.buf.source;
-    const change = src.slice(src.lastIndexOf("\n[[") + 1);
-    expect(change).toMatch(/^\[\[[^\n]+\nx\n$/);
-    await h.keys(".");
-    expect(h.app.view!.buf.source).toEndWith(change + change);
   });
 
   test("a pointer completed to a name two folders share asks first (D74, D83): written as it is, or one folder renamed first, previewed, then written; a private name, said", async () => {

@@ -136,7 +136,7 @@ describe("commit (26.3)", () => {
     expect(h.app.floating?.kind).toBe("commit");
     expect(h.app.floating!.view.buf.source.split("\n")[0]).toBe("start");
     // Emptied: refused, the editor kept.
-    await h.keys("d", "d", "ctrl+s");
+    await h.keys("i", "ctrl+x", "escape", "ctrl+s");
     expect(await until(() => h.app.messages.at(-1)?.text === "git: the message is empty: nothing committed")).toBe(
       true,
     );

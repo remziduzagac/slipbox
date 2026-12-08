@@ -16,7 +16,6 @@ export interface Glyphs {
   /** The top bar's messages segment (#104). */
   messages: string;
   changed: string;
-  lensJoin: string;
   heading: [string, string, string, string, string, string];
   bullets: string[];
   checkDone: string;
@@ -190,7 +189,6 @@ const unicode: Glyphs = {
   upgrade: "⇡",
   messages: "✉",
   changed: "●",
-  lensJoin: "·",
   heading: ["▌", "▌", "▌", "▌", "▌", "▌"],
   bullets: ["•", "◦", "▪", "▫"],
   checkDone: "☑",
@@ -373,7 +371,6 @@ const ascii: Glyphs = {
   upgrade: "^",
   messages: "m",
   changed: "*",
-  lensJoin: "-",
   heading: ["#", "##", "###", "####", "#####", "######"],
   bullets: ["*", "-", "+", "-"],
   checkDone: "[x]",

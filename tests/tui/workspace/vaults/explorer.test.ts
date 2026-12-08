@@ -326,7 +326,7 @@ describe("vaults in the TUI (17.x)", () => {
     expect(existsSync(join(loose, ".slipbox", "config.toml"))).toBe(true);
   });
 
-  test("opened on a loose folder, no list of named folders over it (VV-D5); space v v lists them, seen last first (21.10)", async () => {
+  test("opened on a loose folder, no list of named folders over it (VV-D5); ctrl+f p shift+v lists them, seen last first (21.10)", async () => {
     const { base, notes, app, n } = await twoVaults();
     await onlyRootsUnder(base, async () => {
       const dir = mkdtempSync(join(sandbox, "launch-"));
@@ -340,11 +340,11 @@ describe("vaults in the TUI (17.x)", () => {
       expect(vaultChoices().length).toBeGreaterThan(0); // there are named folders to list
       expect(started.overlay).toBeNull();
       started.quit();
-      // space v v: the named folders, from anywhere; enter goes into one.
+      // ctrl+f p shift+v: the named folders, from anywhere; enter goes into one.
       const { elsewhereAt } = await import("../../../../src/core/workspace/vaults/vault.ts");
       const h = await harness({ loc: elsewhereAt(dir), open: null });
       expect(h.app.overlay).toBeNull();
-      await h.keys("space", "v", "v");
+      await h.find("p", "shift+v");
       const f = h.frame();
       expect(f).toContain(`tnotes${n}`);
       expect(f).toContain(`tapp${n}`);
@@ -353,7 +353,7 @@ describe("vaults in the TUI (17.x)", () => {
       await h.keys("enter");
       await answerSwitch(h);
       expect(h.app.loc.root).toBe(notes);
-      await h.keys("space", "v", "v");
+      await h.find("p", "shift+v");
       expect(h.frame()).toContain(`tapp${n}`);
       expect((h.app.overlay as ListOverlay).items.some((it) => it.detail === app)).toBe(true);
     });

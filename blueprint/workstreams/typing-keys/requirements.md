@@ -2,24 +2,29 @@
 
 ## Goals
 
-- **Typing without a mode** (KEY-D2, KEY-D7): in the lens and SOURCE view every key types or does what typing's keys do;
-  `escape` closes what opened while typing, then the lens; SOURCE view is never left by `escape`; every command the
-  editing view reaches today is still reached from it.
+- **Two views, two modes** (KEY-D17 to KEY-D21): RENDER and SOURCE, each in READ, the default, or EDIT; every file opens
+  in READ, a new note in EDIT; `i`, `a`, `o` and `shift+o` go into EDIT in one press, `escape` back to READ; switching
+  the view keeps the mode; the status chips show the view and the mode.
+- **Typing without a mode inside it** (KEY-D2, KEY-D7): in EDIT, in the lens or SOURCE view, every key types or does
+  what typing's keys do; `escape` closes what opened while typing, then goes back to READ; SOURCE view is never left by
+  `escape`; every command the editing view reaches today is still reached from it.
 - **The keys VS Code's users know while typing** (KEY-D6, KEY-D11, KEY-D12): the typing keys agreed row by row, their
   `cmd` versions, select all.
 - **One key, one meaning** (KEY-D6): a key the typing keys use means the same in the read view, `ctrl+d` / `ctrl+u`
   aside until the second phase; every action they displace keeps another way.
-- **Reading as it reads, with more** (KEY-D3, KEY-D5): the read view keeps vim's keys and its modes, and gains counts,
-  `%`, growing and shrinking the selection and text objects; an editing key opens the lens and types at once.
+- **Reading as it reads, with more** (KEY-D3, KEY-D5, KEY-D22): READ keeps the read view's vim keys and Visual mode, in
+  both views, and gains counts, `%`, growing and shrinking the selection and text objects; an editing key goes into
+  EDIT and types at once.
 - **The cursor on the file's characters** (KEY-D4): the read view's cursor and selection carry exact source offsets;
   where nothing maps, the cursor behaves as today.
 
 ## Non-goals
 
-- The which-key panels, the `ctrl+k` chords, the read view without vim keys (KEY-D1): the second phase.
+- The which-key panels, `ctrl+k` opening one, READ without vim keys (KEY-D1): the second phase,
+  [PNL](../key-panels/README.md).
 - Each side pane's keys; `q` and `escape` everywhere.
 - Typing into the rendered text, or the row under the cursor un-rendering (D97, KEY-D4).
-- Multiple cursors, folding while editing (KEY-D10).
+- Multiple cursors, folding while editing (KEY-D10): the second phase has them (PNL-T4, `ctrl+k f`).
 - `.`, registers, `r`, `s`, counts and operators while editing (KEY-D10): they go with Normal mode.
 - Keys for joining, reflowing, toggling case, the surrounding marks, moving lines, the lens's size (KEY-D10): palette
   commands for now.
@@ -70,11 +75,15 @@
 - **The read view's keys** (KEY-T6): counts before the read view's moves; `%`, `ctrl+\` and `ctrl+shift+\` in the read
   view; `alt+o` / `alt+i`; text objects after `v`; a text object on a picture, a diagram or a table selects the block,
   and `%` there does nothing; what is copied is still the text as you see it. Unit tests; a terminal check.
-- **Normal mode out** (KEY-T7): the lens and SOURCE view open typing; no Normal or Visual mode in them; `escape` closes
-  the popups, then the lens, and never leaves SOURCE view; the read view's editing keys open the lens and type at once;
-  `.`, registers, operators and counts are gone from the editing view; the status chip shows the view alone while
-  typing. The terminal checks of editing updated; every unit test of Normal mode in the editing view moved to the read
-  view or removed with its feature, each removal named in the pull request.
+- **Normal mode out, the modes in** (KEY-T7): every file opens in READ, SOURCE view included, a new note in EDIT; READ
+  in SOURCE view types nothing and has the read view's keys; EDIT has no Normal or Visual mode; READ's editing keys go
+  into EDIT and type at once, in both views; `escape` closes the popups, then the selection, then goes back to READ, and
+  never leaves SOURCE view; `ctrl+k` keeps the mode; `.`, registers, operators and counts are gone from EDIT; the lens
+  has one look and no counters; a drag only selects in EDIT and copies in READ, in either view; the header's buttons
+  switch the view as `ctrl+k` does; the floating editors open in EDIT, a note reached from the lens in READ; a palette
+  command run while typing is its own undo step; the chips show the view and the mode, `RENDER` where `READ` named the
+  view, and shorten to letters short of room. The terminal checks of editing updated; every unit test of Normal mode in
+  the editing view moved to READ or removed with its feature, each removal named in the pull request.
 - **Docs and consolidation** (KEY-T8): the keys manual, the editing and reading chapters, the getting-started tour and
   its screenshots say the new keys; the root's design, requirements and decisions take this workstream's text, each
   reopened decision with a dated note; the CHANGELOG says what changed, and what a vim user does instead of each key
@@ -91,8 +100,11 @@ At consolidation (KEY-T8):
   the second phase (KEY-D6, KEY-D7). Every `ctrl+`
   chord's other route may be the palette. The `ctrl` keys have `cmd` versions (KEY-D11); select all's `ctrl+a` follows a
   keyboard setting (KEY-D12).
-- § Editing: "The editor is vim-shaped and consistent with the other modes" becomes: typing in the lens and SOURCE view
-  has no modes, its keys a desktop editor's (KEY-D2); the read view keeps vim's keys and modes (KEY-D3).
-- The status chip shows the vim mode in the read view, the view alone while typing (VB-D1, KEY-T7).
+- § Editing: "The editor is vim-shaped and consistent with the other modes" becomes: each view, RENDER and SOURCE, has
+  two modes, READ, the default, and EDIT, which types; EDIT has no mode inside it, its keys a desktop editor's (KEY-D2,
+  KEY-D17); READ keeps the read view's vim keys and Visual mode, in both views, until the second phase (KEY-D3,
+  KEY-D22). Every file opens in READ, a new note in EDIT (KEY-D18).
+- The status chips show the view and the mode, `RENDER` or `SOURCE` beside `READ` or `EDIT` (VB-D1, KEY-D20); the view
+  the read view was is called RENDER wherever users see it, its commands' ids kept (KEY-D17).
 - § Reading gains: the read view's cursor and selection are on the file's characters, for counts, `%`, growing and
   shrinking and text objects; copying gives what you see (KEY-D4, KEY-D5).

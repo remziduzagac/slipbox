@@ -194,6 +194,12 @@ drops.
 
 ## EG-D14: Several selections at once, Helix's way (2026-11-08)
 
+> **Amended by PNL-D22 (2026-12-06,
+> [the which-key panels' workstream](../key-panels/decisions.md#pnl-d22-where-the-panels-meet-eg-2026-12-06)):** the
+> panels build several cursors (PNL-T4); EG-T17 keeps splitting, keeping or dropping and aligning, as SELECT entries,
+> not keys in Visual mode. The keys EG's open tasks propose (EG-T7, EG-T8, EG-T9, EG-T12, EG-T13, EG-T15) are settled
+> in the which-key panels when each is built, since the read view gets no new vim-only key.
+
 **Decision:** Helix's model: a cursor added below or above, the matches of a regex inside the selection selected, a
 selection split on a regex or on its lines, those that match kept or dropped, the primary kept alone, their starts
 aligned; an edit acts at each, as one undo step. Helix's keys clash with vim's here (`shift+c`, `s`, `shift+k`, `,`),

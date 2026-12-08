@@ -105,7 +105,7 @@ export function linkActions(): Record<string, Run> {
           })),
           places: "links",
           accept: (item) => {
-            // Opened again (`space '`) over another note: where the link leads, its note no longer here to follow it.
+            // Opened again (`ctrl+f v '`) over another note: where the link leads, its note no longer here to follow it.
             if (v.buf !== buf || !a.allViews().includes(v)) return item.place && openPlace(a, item.place, "here");
             const l = layout.links[item.data as number]!;
             if (l.line >= 0) a.moveCursor(v, { row: l.line, col: l.col });
@@ -407,7 +407,7 @@ function followLink(a: App, link: LayoutLink, into: Into, goOut = false): void |
       }
       return a.message(
         "warn",
-        to ? `broken link: ${link.target} — moved to ${to}: space l r relinks it` : `broken link: ${link.target}`,
+        to ? `broken link: ${link.target} — moved to ${to}: ctrl+f k r relinks it` : `broken link: ${link.target}`,
       );
     }
   }

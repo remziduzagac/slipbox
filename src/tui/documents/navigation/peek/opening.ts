@@ -35,7 +35,7 @@ export function peekInstead(app: App, path: string, anchor?: Anchor, go = false,
 }
 
 /**
- * Read `abs` in the peek, at `anchor`: opened, or — a peek open already — moved there, where it was kept for `ctrl+o`.
+ * Read `abs` in the peek, at `anchor`: opened, or — a peek open already — moved there, where it was kept for `b`.
  * A note shows its backlinks after its text when its vault has an index; else it says how to see them. `shown`, once
  * its text is there: read on a disk thread, later, the keys not waiting for it.
  */
@@ -172,7 +172,7 @@ export function show(app: App, p: Omit<Peek, "label">, text: string, anchor?: An
   // A note's backlinks, from its vault's index; one without, built for the peek — but home's, built in slices while
   // nobody works (VV-D2).
   const ask = markdown && graph && rel !== null && (indexed || graph.loc.mode !== "home") ? { graph, rel } : null;
-  // Back at a place (`ctrl+o`), the list it showed there, until its thread's comes: the cursor there finds its row.
+  // Back at a place (`b`), the list it showed there, until its thread's comes: the cursor there finds its row.
   buf.loadText(
     ask
       ? withBacklinks(text, p.abs, label, p.rows ?? (indexed ? "reading" : "building"))
@@ -220,7 +220,7 @@ async function readBacklinks(app: App, peek: Peek, graph: Graph, text: string, r
     const f = app.floating;
     // The same peek (a rename may have given this TUI another reach since: its rows stand).
     if (!app.quitting && f?.kind === "peek" && f.peek === peek) {
-      // The list it shows now, kept with its place for `ctrl+o`: none, when it says why there's none.
+      // The list it shows now, kept with its place for `b`: none, when it says why there's none.
       peek.rows = Array.isArray(state) ? state : undefined;
       f.view.buf.loadText(withBacklinks(text, peek.abs, peek.label, state));
       f.view.layoutKey = "";

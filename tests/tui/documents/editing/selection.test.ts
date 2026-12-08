@@ -31,7 +31,7 @@ describe("selection", () => {
     await h.keys("escape", "0", "shift+ctrl+right", "ctrl+c");
     expect(h.copied.at(-1)).toBe("Back to index and on to beta.");
   });
-  test("Normal mode in SOURCE view: alt+shift+end / home go to the note's ends selecting, as ctrl+shift+end / home", async () => {
+  test("SOURCE · READ: alt+shift+end / home go to the note's ends selecting, as ctrl+shift+end / home", async () => {
     const root = makeVault();
     writeFileSync(join(root, "s.md"), "# Top\n\nalpha beta gamma\n\nlast line\n");
     const h = await harness({ root, open: "s.md" });
@@ -53,30 +53,30 @@ describe("selection", () => {
       await h.keys("escape");
     }
   });
-  test("a shift selection in source mode or the lens: backspace and delete delete it, as a desktop editor's", async () => {
+  test("a shift selection while typing, in SOURCE view or the lens: backspace and delete delete it, as a desktop editor's", async () => {
     const root = makeVault();
     writeFileSync(join(root, "s.md"), "alpha beta gamma\n");
     const h = await harness({ root, open: "s.md", config: (c) => (c.editor.edit_in = "live") });
     const v = h.app.view!;
-    await h.keys("space", "n", "v", "w", "shift+right", "shift+right"); // on "beta": b, e and t
+    await h.keys("space", "n", "v", "w", "i", "shift+right", "shift+right", "shift+right"); // "bet"
     await h.keys("delete");
     expect(v.buf.source).toBe("alpha a gamma\n");
-    expect([v.visual, v.sel]).toEqual([null, null]);
-    await h.keys("shift+left", "backspace"); // the space and "a"
+    expect([v.visual ?? null, v.sel]).toEqual([null, null]);
+    await h.keys("shift+left", "shift+left", "backspace"); // "a " before the cursor
     expect(v.buf.source).toBe("alpha gamma\n");
-    // The lens: its first i opens it, and a shift selection there is a visual one too.
-    await h.keys("ctrl+k", "0", "i");
-    expect(v.live).toBe(true);
-    await h.keys("shift+right", "delete"); // "al"
+    // The lens: RENDER while typing opens it (KEY-D23), and a shift selection there deletes the same way.
+    await h.keys("ctrl+k", "home");
+    expect([v.live, v.insert]).toEqual([true, true]);
+    await h.keys("shift+right", "shift+right", "delete"); // "al"
     expect(v.buf.source).toBe("pha gamma\n");
-    await h.keys("shift+right", "backspace"); // "ph"
+    await h.keys("shift+right", "shift+right", "backspace"); // "ph"
     expect(v.buf.source).toBe("a gamma\n");
     expect(v.live).toBe(true);
-    // Reading, a selection is a plain one: nothing to delete, and the note unchanged.
-    await h.keys("escape", "escape", "shift+right", "delete");
+    // In READ, a selection is a plain one: nothing to delete, and the note unchanged (KEY-D17).
+    await h.keys("escape", "shift+right", "delete", "backspace");
     expect(v.buf.source).toBe("a gamma\n");
   });
-  test("in source mode a shift selection is a visual one, as a drag's: d, x and c act on it, esc leaves it (DF-D15)", async () => {
+  test("in SOURCE · READ a shift selection is a visual one, as a drag's: y copies it, editing keys type nothing, esc leaves it", async () => {
     const root = makeVault();
     writeFileSync(join(root, "s.md"), "alpha beta gamma delta\n");
     const h = await harness({ root, open: "s.md" });
@@ -84,19 +84,14 @@ describe("selection", () => {
     await h.keys("space", "n", "v", "w", "shift+right", "shift+right"); // on "beta": b, e and t
     expect(v.visual).toBe("char");
     expect(statusRow(h.frame())).toContain("VISUAL");
-    await h.keys("d");
-    expect(v.buf.source).toBe("alpha a gamma delta\n");
-    await h.keys("shift+alt+right", "x"); // "a g", its last character included
-    expect(v.buf.source).toBe("alpha amma delta\n");
-    await h.keys("shift+right", "c", "Z", "escape");
-    expect(v.buf.source).toBe("alpha Zma delta\n");
-    await h.keys("shift+left", "escape"); // the cursor on the space before Z
+    await h.keys("d", "x", "c", "delete"); // READ types nothing (KEY-D17)
+    expect(v.buf.source).toBe("alpha beta gamma delta\n");
+    expect(v.visual).toBe("char");
+    await h.keys("y");
+    expect(h.app.vim.register?.text).toBe("bet");
+    await h.keys("shift+right", "escape");
     expect([v.visual, v.sel]).toEqual([null, null]);
-    // A shifted motion after an operator moves no selection in: d shift+right deletes, and nothing stays selected.
-    await h.keys("d", "shift+right");
-    expect(v.buf.source).toBe("alphaZma delta\n");
-    expect([v.visual, v.sel]).toEqual([null, null]);
-    // Reading, a shift selection stays a plain one: a move without shift clears it.
+    // Reading in RENDER, a shift selection stays a plain one: a move without shift clears it.
     await h.keys("ctrl+k", "shift+right");
     expect(v.visual).toBeNull();
   });
@@ -200,7 +195,7 @@ describe("review cycle 1 (TUI)", () => {
     const { h, v, ex } = await source("x1\nx2\nx3\nx4\nx5\nx6\n");
     await h.keys("3", "j", "shift+v", "j", ":", "escape", "escape");
     expect(v.buf.visualMarks).toEqual([9, 12]);
-    await h.keys("g", "g", "j", "d", "3", "j");
+    await h.keys("g", "g", "j", "i", "shift+down", "shift+down", "shift+down", "shift+down", "delete", "escape");
     expect(v.buf.source).toBe("x1\nx6\n");
     await ex("'<,'>s/x/y/");
     expect(v.buf.source).toBe("x1\ny6\n");
@@ -211,7 +206,7 @@ describe("review cycle 1 (TUI)", () => {
     await h.keys("g", "g", "shift+o", "n", "e", "w", "escape");
     await ex("'<,'>s/foo/BAR/");
     expect(v.buf.source).toBe("new\none\ntwo\nBAR a\nBAR b\nfoo c\n");
-    await h.keys("g", "g", "d", "d", "u");
+    await h.keys("g", "g", "i", "ctrl+x", "escape", "u");
     await ex("'<,'>s/BAR/X/");
     expect(v.buf.source).toBe("new\none\ntwo\nX a\nX b\nfoo c\n");
     await h.keys("g", "g", "3", "j", "shift+o", "X", "escape"); // a line opened above the first marked
@@ -221,7 +216,7 @@ describe("review cycle 1 (TUI)", () => {
 });
 
 describe("review cycle 5 (TUI journeys: a drag in source)", () => {
-  test("a drag in source mode is a visual selection: x deletes it, esc leaves it", async () => {
+  test("a drag in SOURCE · READ is a visual selection, copied: y and its keys act on it, esc leaves it", async () => {
     const root = makeVault();
     writeFileSync(join(root, "d.md"), "alpha beta gamma\n");
     const h = await harness({ root, open: "d.md" });
@@ -232,8 +227,10 @@ describe("review cycle 5 (TUI journeys: a drag in source)", () => {
     h.app.mouse.handle({ type: "drag", x: pane.textX + 9, y, button: 0 }); // "beta", its last letter included
     h.app.mouse.handle({ type: "up", x: pane.textX + 9, y, button: 0 });
     expect(h.app.view!.visual).toBe("char");
-    await h.keys("x");
-    expect(h.app.view!.buf.source).toBe("alpha  gamma\n");
+    expect(h.copied.at(-1)).toBe("beta");
+    await h.keys("x"); // READ types nothing
+    expect(h.app.view!.buf.source).toBe("alpha beta gamma\n");
+    await h.keys("escape");
     expect(h.app.view!.sel).toBeNull();
   });
 });
@@ -257,11 +254,11 @@ describe("review (tui): vim and editing edges", () => {
   };
   test("f and t in visual mode take their character; esc cancels it, and a later key isn't taken", async () => {
     const a = await setup("abc.def x\n");
-    await a.keys("v", "f", ".", "d");
-    expect(a.text()).toBe("def x\n");
+    await a.keys("v", "f", ".", "y");
+    expect(a.h.app.vim.register?.text).toBe("abc.");
     const b = await setup("abc.def x\n");
-    await b.keys("v", "f", "escape", "x");
-    expect(b.text()).toBe("bc.def x\n"); // one character, never a find of x
+    await b.keys("v", "f", "escape", "y");
+    expect(b.h.app.vim.register?.text).toBe("a"); // one character, never a find of y
   });
 });
 

@@ -139,8 +139,8 @@ Elsewhere's.
 
 Elsewhere has no index, so what needs one isn't there. slipbox says so, rather than showing an empty list:
 
-- no backlinks (`space l b`, the Info view and `slipbox backlinks` say why)
-- no search across it (`space / s`, `slipbox search`)
+- no backlinks (`ctrl+f k b`, the Info view and `slipbox backlinks` say why)
+- no search across it (`ctrl+f s`, `slipbox search`)
 - no tags across its notes, and no check of their links (`slipbox tags`, `slipbox problems`)
 - no git
 
@@ -196,7 +196,7 @@ link that leads out is refused.
 A write never lands in a hidden folder of your home folder, or of a vault, through a link: slipbox refuses it there as
 it refuses it named directly.
 
-A peek, and `t` and `ctrl+o` in one, read another vault's note only as that vault would. If a link there on the way
+A peek, and `t` and `b` in one, read another vault's note only as that vault would. If a link there on the way
 isn't followed, the peek says so instead of reading it, and `o` goes there, where opening it asks. A link of the vault
 you're in asks first, as opening it would. In the explorer, a link in a folder outside the vault you're in says whether
 it's followed where it is, and unfolding one that isn't asks.
@@ -259,14 +259,14 @@ Elsewhere, by any of these:
 - `ctrl+click` on a link into it
 - a vault, or a file of one, picked in the explorer
 - a repository or a worktree in the git panel, `o` on it, or a branch's `[Open]` ([Git](git.md))
-- a named folder picked from `space v v`, or from the list the top bar's vault opens when clicked
+- a named folder picked from `ctrl+f p shift+v`, or from the list the top bar's vault opens when clicked
 - `:e` with the path of one of its notes, or a pointer
-- a file of it opened by its path: `space f e`, or a path typed in the switcher
+- a file of it opened by its path: `ctrl+f p e`, or a path typed in the switcher
 
 Following a link, a pointer, a backlink or a search hit into another vault only peeks at the note. Nothing switches
 until you choose to go.
 
-Every way in asks first, `ctrl+o` back to the vault before too: **Go into kestrel? Your tabs there replace these.**
+Every way in asks first, `ctrl+f b` back to the vault before too: **Go into kestrel? Your tabs there replace these.**
 
 - **Go** (`g`) goes into it.
 - **Peek at** the note (`p`), when you were opening one, reads it where you are, read-only, as a link into another
@@ -285,14 +285,14 @@ slipbox becomes that vault's, as if you had started it there. You get:
 
 A message names the vault you are now in.
 
-- **Back returns.** `ctrl+o` from the first place you visited in a vault takes you back to the vault before. You are
+- **Back returns.** `ctrl+f b` from the first place you visited in a vault takes you back to the vault before. You are
   at the note and place you left. A chain of switches unwinds one at a time.
 - **Unsaved notes ask before a switch,** in place of the question above. Choose **Save all and go**, **Discard and
   go**, or **Stay**. A failed save keeps you in the current vault. Properties edits are resolved first.
   Save it (`:wa` saves them all) or revert it first.
 - **The explorer shows where you went.** It's one tree: going into a vault outside its view zooms the view out to the
   folder holding both, the two unfolded and the vault you are in now highlighted ([Files](files.md#the-zoom)).
-- **Every known vault** is a key away: `space v v` lists them, named or not, and `enter` goes into one.
+- **Every known vault** is a key away: `ctrl+f p shift+v` lists them, named or not, and `enter` goes into one.
 
 ![Unsaved notes before changing vault](../images/vaults-unsaved-switch.png)
 
@@ -427,9 +427,9 @@ the same `id` in `.slipbox/`.
 - **Different `.slipbox/` folders** with one name stay ambiguous until one is renamed. Following a pointer by that name
   asks which, and offers the renaming.
 
-`space v v` (`:folders`), or a click on the top bar's workspace, opens **Vaults**. Every known vault appears,
+`ctrl+f p shift+v` (`:folders`), or a click on the top bar's workspace, opens **Vaults**. Every known vault appears,
 named or not, most recent first. Worktrees appear under their repository. Folders of home opened by name appear
-marked as home's workspaces. `/` filters; `enter` goes into the selected vault or folder of home; `ctrl+o` comes back.
+marked as home's workspaces. `/` filters; `enter` goes into the selected vault or folder of home; `ctrl+f b` comes back.
 ![The vault list, with worktrees grouped under their repository](../images/vaults-list.png)
 
 The outgoing workspace is saved on disk; its notes, parses and index are released from memory. Returning loads its

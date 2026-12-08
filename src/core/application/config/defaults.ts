@@ -41,7 +41,6 @@ export const DEFAULT_CONFIG: Config = {
     restore_session: true,
     cursorline: true,
     line_numbers: true,
-    relative_numbers: "lens",
     wrap: true,
     readable_width: false,
     readable_max: 100,

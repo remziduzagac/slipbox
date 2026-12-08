@@ -1,4 +1,4 @@
-// A file opened by its path: the prompt (`space f e`, `file.open_path`) and the switcher given a path (one starting
+// A file opened by its path: the prompt (`ctrl+f p e`, `file.open_path`) and the switcher given a path (one starting
 // `/`, `~/`, `./` or `../`). What's typed is read as `:e` reads it — `~` home, a relative path from the vault's top —
 // and its folder listed as it's typed: the entries whose names hold what's begun after its last `/`. `tab` completes
 // the selected entry into the path, `enter` goes into a folder or opens a file through `:e` (`file.open`: into another
@@ -255,7 +255,7 @@ export class PathCompletion {
   }
 }
 
-/** `space f e` (`file.open_path`): a path asked for, completed as it's typed, the file opened as `:e` opens it. */
+/** `ctrl+f p e` (`file.open_path`): a path asked for, completed as it's typed, the file opened as `:e` opens it. */
 export function openPathPrompt(a: App): void {
   const paths = new PathCompletion(a);
   a.overlays.openList({

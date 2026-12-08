@@ -139,7 +139,7 @@ export class Keymap {
   private readonly bindings = new Map<string, string>();
 
   /**
-   * @param defaults sequence → command spec, in config notation (`leader l n`)
+   * @param defaults sequence → command spec, in config notation (`leader n t`)
    * @param overrides the same, from config; `""` unbinds a default
    * @param leader the leader key, substituted for `leader`
    */

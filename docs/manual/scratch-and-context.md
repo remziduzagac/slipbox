@@ -16,11 +16,11 @@ Each vault has its own scratch, kept in slipbox's own state folder. It is outsid
 | `space s a` | Adds the selection with its lines (`ideas/coffee.md:12-18`), or the cursor row's `path:line` |
 | `space s s` | Opens the scratch. It updates as things are added |
 | `space s r` | Opens the scratch in the window on the right |
-| `space s y` | Copies the whole scratch |
-| `space s e` | In the scratch: copies the entry under the cursor |
+| `ctrl+l y s` | Copies the whole scratch |
+| `ctrl+l y shift+s` | In the scratch: copies the entry under the cursor |
 | `space s x` | In the scratch: deletes the entry under the cursor (`u` brings it back) |
 | `space s d` | Clears the scratch, after asking |
-| `space s c` | Copies the note's context for an agent: the note, what it links to, what links to it |
+| `ctrl+l y a` | Copies the note's context for an agent: the note, what it links to, what links to it |
 
 The scratch opens in a window floating in the middle of the screen. Use it to jot something down, or to read what
 you have gathered.
@@ -103,7 +103,7 @@ A note's context is one Markdown document that holds:
 - the notes and files it links to
 - the notes linking to it
 
-1. On a note, press `space s c`. slipbox copies its context. A message says what went in:
+1. On a note, press `ctrl+l y a`. slipbox copies its context. A message says what went in:
    `copied the context of ideas/coffee.md: 2 files (0 linked, 1 linking to it), …`.
 2. Paste it into the agent's prompt.
 

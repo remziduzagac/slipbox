@@ -7,14 +7,18 @@ export const MOUSE_HELP: [string, string[], string][] = [
   [
     "Select and copy",
     ["drag"],
-    "Selects the text you drag over and copies it on release; in source mode or the lens, a selection d, c and x act on",
+    "Selects the text you drag over, and in READ copies it on release; while you type, ctrl+c copies it and typing replaces it",
   ],
   [
     "Peek, or go there",
     ["click", "ctrl+click"],
     "On a link out of the vault: a click peeks at the file, ctrl+click goes there at once",
   ],
-  ["Select a word / a row", ["double-click", "triple-click"], "Selects the word or the whole row, and copies it"],
+  [
+    "Select a word / a row",
+    ["double-click", "triple-click"],
+    "Selects the word or the whole row, and in READ copies it",
+  ],
   ["Tick a task", ["click"], "On its box (☐ / ☑): ticks or unticks it"],
   [
     "A picture at its own size",
@@ -41,7 +45,7 @@ export const MOUSE_HELP: [string, string[], string][] = [
   [
     "Switch a window's mode",
     ["click"],
-    "On a window's header: Read, Lens or Source shows it rendered, in the lens or as written, and focuses it; one in italics says why it can't",
+    "On a window's header: Render, Lens or Source shows it rendered, in the lens typing, or as written, and focuses it; one in italics says why it can't",
   ],
   [
     "Jump to a heading",

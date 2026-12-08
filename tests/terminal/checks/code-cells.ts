@@ -1,6 +1,6 @@
 // Additional language outlines and code cell actions.
 
-import { type Check, type LeftOut, leader, pos, SCRATCH_FLOATING, signed, TSC } from "../check.ts";
+import { CHIP, type Check, type LeftOut, leader, pos, SCRATCH_FLOATING, signed, TSC, find } from "../check.ts";
 import { line, outlinePicker } from "../support/reading.ts";
 
 export const CODE_CELLS: Check[] = [
@@ -12,7 +12,7 @@ export const CODE_CELLS: Check[] = [
     run: async (s) => {
       await s.status("SOURCE");
       await s.see("public class GpxParser {");
-      await leader(s, "/", "o");
+      await find(s, "h");
       await s.see(/no headings/);
       await s.restart({ startAt: "home/work/kestrel/Dockerfile" });
       await s.see("FROM rust:latest AS engine");
@@ -72,11 +72,11 @@ export const CODE_CELLS: Check[] = [
       await s.see(signed(`{error} ${badge + 2}:`));
       await s.keys("q");
       await s.until(() => !s.statusLine().includes("PROBLEMS"), 3000, "the Problems panel closed");
-      // The lens on its lines whole.
+      // The lens on its lines whole, typing.
       await line(s, badge);
       await leader(s, "k", "e");
-      await s.status(/^ READ·LENS │ NORMAL /);
-      await s.see(`source · lines ${badge}–${end}`);
+      await s.status(CHIP.lens);
+      await s.see(`editing · lines ${badge}–${end}`);
     },
   },
 

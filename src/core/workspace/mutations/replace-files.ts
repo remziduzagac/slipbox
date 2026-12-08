@@ -1,7 +1,7 @@
 // Replace across files (plan 25.4): every match of a find, in the files named — a root's notes, and the text files the
 // explorer shows (the TUI) or `--files` adds (the CLI) — replaced as a plan, the way a rename's is (7.2): each line it
 // changes previewed before and after, carried out by `applyPlan` (nothing written when a file changed since), and
-// logged, so `slipbox undo` and the TUI's `space v shift+u` take it back (7.4). The matching is find's (`replace.ts`).
+// logged, so `slipbox undo` and the TUI's `ctrl+f p shift+u` take it back (7.4). The matching is find's (`replace.ts`).
 
 import { readText } from "../../foundation/platform/fsutil.ts";
 import type { Graph } from "../graph/graph.ts";

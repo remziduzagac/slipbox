@@ -169,7 +169,7 @@ export const GIT_KEYS: Check[] = [
   },
   {
     area: "outside-and-code",
-    name: "git keys: space g y copies the line's web link at the commit checked out, said before a push; space g w opens it once pushed, in the browser, and copies one not pushed",
+    name: "git keys: ctrl+l y w copies the line's web link at the commit checked out, said before a push; space g w opens it once pushed, in the browser, and copies one not pushed",
     covers: { cases: ["git"], commands: ["git.web_copy", "git.web_open"] },
     options: repoAt(
       (s) => {
@@ -185,7 +185,7 @@ export const GIT_KEYS: Check[] = [
       await s.where(/ │ main$/);
       // The guide's paragraph, its third line.
       await moveTo(s, ["G"], (l) => l === 3, "G: the paragraph");
-      await leader(s, "g", "y");
+      await s.keys("ctrl+l", "y", "w");
       await s.until(() => s.clipboard() === linkAt(first), 8000, "the line's web link copied");
       await s.message(`${first.slice(0, 7)} isn't on origin yet`);
       // Pushed (origin's main, as a fetch would have it): opened.

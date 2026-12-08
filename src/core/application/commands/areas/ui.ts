@@ -39,7 +39,7 @@ export const UI_SPECS: CommandSpec[] = [
     id: "ui.window_header",
     title: "Window header",
     cli: I,
-    desc: "Shows or hides the row atop each window: its name in a split, the breadcrumb, the Read, Lens and Source buttons",
+    desc: "Shows or hides the row atop each window: its name in a split, the breadcrumb, the Render, Lens and Source buttons",
   },
   {
     id: "ui.breadcrumb",
