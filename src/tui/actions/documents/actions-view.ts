@@ -161,7 +161,8 @@ export function viewActions(): Record<string, Run> {
         const { anchor, inward } = v.sel;
         a.views.select(v, { ...v.cur }, v.sel.line);
         if (inward) v.sel!.inward = true;
-        a.moveCursor(v, anchor);
+        // Extending: a selection made while typing goes with a move that doesn't (PNL-T3).
+        a.moveCursor(v, anchor, { extend: true });
       }),
     // SELECT's text objects (PNL-D9): `ctrl+l i w`, `ctrl+l o (`; a count after the mark, as the panel gives it. From
     // the palette, the next key is the mark.

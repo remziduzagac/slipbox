@@ -28,8 +28,10 @@ import {
   selectTyped,
   startInsert,
   stopInsert,
+  typedSelection,
   typingOwns,
 } from "../../documents/editing/editing.ts";
+import { selectInRead } from "../../documents/editing/objects.ts";
 import { keyChar } from "./keys/decoding.ts";
 
 /** Floating windows that only show something: a panel closes one and acts on the note beneath (PNL-D7). */
@@ -190,8 +192,12 @@ export class KeyPanel {
     Object.assign(this, { def: null, level: [], count: "", shown: true, under: null });
     const v = this.app.region === "content" ? this.app.view : null;
     if (!escape || !v) return;
-    if (from === "read" && v.insert) stopInsert(this.app, v);
-    else if (from === "edit" && !v.insert) startInsert(this.app, v, (w) => offsetOf(this.app, w));
+    if (from === "read" && v.insert) {
+      // An edit carried the selection into EDIT (PNL-D21): back in READ, it stays selected until the next escape.
+      const r = typedSelection(this.app, v);
+      stopInsert(this.app, v);
+      if (r && r[1] > r[0]) selectInRead(this.app, v, r[0], r[1], false);
+    } else if (from === "edit" && !v.insert) startInsert(this.app, v, (w) => offsetOf(this.app, w));
   }
 
   /** The popup's list: the level you're in (the levels above work too, as its hint says). */

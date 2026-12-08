@@ -9,10 +9,24 @@ import * as E from "./editing.ts";
 import { offsetOfCell, readsByPlace, selectBlock, selectText } from "./reading-text.ts";
 import { STRUCTURE_OBJECTS } from "./structure.ts";
 
-/** Whether `view` selects text objects: by its text, in SOURCE view and the lens, or where the read view's cells have
- *  their places. */
+/** Whether `view` selects text objects: by its text, in SOURCE view, the lens and the code view, whose rows are its
+ *  lines, or where the read view's cells have their places. */
 export function selectsObjects(app: App, view: View): boolean {
-  return !!(view.source || view.live || readsByPlace(app, view));
+  return !!(view.source || view.live || app.isCodeDocument(view.buf) || readsByPlace(app, view));
+}
+
+/**
+ * `from` to `to` selected as READ selects: in a rendered note, the cells drawing it (KEY-D14), false when none does;
+ * elsewhere a visual selection, from its first character to its last, a line-wise one by whole lines (EG-D6).
+ */
+export function selectInRead(app: App, view: View, from: number, to: number, linewise: boolean): boolean {
+  if (readsByPlace(app, view)) return selectText(app, view, from, to, linewise);
+  view.visual = linewise ? "line" : "char";
+  E.placeAt(app, view, from);
+  app.views.select(view, { ...view.cur }, linewise);
+  E.placeAt(app, view, Math.max(from, E.prevBoundary(view.buf.source, to)));
+  app.moveCursor(view, view.cur);
+  return true;
 }
 
 /**
@@ -21,8 +35,8 @@ export function selectsObjects(app: App, view: View): boolean {
  */
 export async function selectObject(app: App, view: View, kind: "i" | "a", ch: string, count = 1): Promise<void> {
   if (!selectsObjects(app, view)) return app.message("info", `${kind}${ch} goes by the text: in SOURCE view (ctrl+k)`);
-  // RENDER: from the character the cursor's cell draws; on a cell that maps to nothing, its block (KEY-D5).
-  const read = !view.source && !view.live;
+  // A rendered note: from the character the cursor's cell draws; on a cell that maps to nothing, its block (KEY-D5).
+  const read = readsByPlace(app, view);
   const at = read ? offsetOfCell(app, view) : E.offsetOf(app, view);
   if (at === null) {
     if (!selectBlock(app, view)) app.message("info", `no ${kind}${ch} here`);
@@ -32,18 +46,9 @@ export async function selectObject(app: App, view: View, kind: "i" | "a", ch: st
   const r = structure ? await app.structure.object(view, at, kind, ch, count) : textObject(view, at, kind, ch, count);
   if (!r) return app.message("info", `no ${kind}${ch} here`);
   const linewise = view.visual === "line" || (structure && r.linewise);
-  // Its ends onto the cells drawing them, snapped inward from what the read view doesn't draw (KEY-D14).
-  if (read) {
-    if (!selectText(app, view, r.from, r.to, linewise))
-      app.message("info", `${kind}${ch} here draws nothing to select`);
-    return;
-  }
   // While typing: from its first character to after its last, a section's or a block's lines whole as they're taken.
   if (view.insert) return E.selectTyped(app, view, r.from, r.to);
-  // A section, a fenced block's lines, a list item's: by whole lines, as they're taken (EG-D6).
-  view.visual = linewise ? "line" : "char";
-  E.placeAt(app, view, r.from);
-  app.views.select(view, { ...view.cur }, linewise);
-  E.placeAt(app, view, Math.max(r.from, E.prevBoundary(view.buf.source, r.to)));
-  app.moveCursor(view, view.cur);
+  // In a rendered note, its ends onto the cells drawing them, snapped inward from what isn't drawn (KEY-D14).
+  if (!selectInRead(app, view, r.from, r.to, linewise) && read)
+    app.message("info", `${kind}${ch} here draws nothing to select`);
 }

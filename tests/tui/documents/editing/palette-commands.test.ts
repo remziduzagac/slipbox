@@ -562,7 +562,8 @@ describe.each(MODES)("from the palette on a selection in the read view, %s", (mo
     await r.h.keys("ctrl+l", "l", "l", "escape");
     await r.pick("move line down");
     expect(r.v.buf.source).toBe("# Title\n\n- three\n- one\n- two\n- four\n");
-    expect(r.typingOn()).toBe("one\n- two");
+    // Rows carried as their lines whole, bullets and break too (PNL-D30).
+    expect(r.typingOn()).toBe("- one\n- two\n");
   });
 
   // typos: off

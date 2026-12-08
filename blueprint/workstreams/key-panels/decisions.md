@@ -410,6 +410,10 @@ free, and none takes `ctrl+f`.
 - The popup names each text object under `ctrl+l i` and `ctrl+l o` ("a word", "parentheses"), a row's own label, since
   their command's title is the same for all of them.
 - `space k y` stays until PNL-T5, with the `space k` group; `ctrl+l y c` copies the cell meanwhile too.
+- A selection by whole rows made in RENDER (`ctrl+l l`) goes into EDIT as its lines whole, a bullet, a quote's `>` and
+  the break after them with it, as one made in SOURCE view does: `ctrl+l l x` on a list item cuts the item.
+- The code view's text objects go by its characters, its rows being the file's lines: `ctrl+l i w`, `ctrl+l o (` and
+  visual mode's `v i w` work there, where they said to switch to SOURCE view.
 - A message naming the scratch's copy (a review's end, the problems or a conflict sent to the scratch) names the key
   that copies it, as configured (`C-l y s`), as PNL-D28 has it for the others.
 

@@ -71,7 +71,8 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 - **Breaking:** `ctrl+l` opens the select keys, a which-key panel: while it's open, every move selects. On plain keys
   after it: `l` selects the row, again the next one too (so does `ctrl+l` again); `a` everything; `g` and `shift+g` grow
   and shrink the selection; `i` and `o` then a mark or a letter select inside or around a text object, `ctrl+l i w`
-  or `ctrl+l o (`, in the rendered note too; `c`, `x`, `v` and `d` copy, cut, paste and delete, and leave. `y` copies
+  or `ctrl+l o (`, in the rendered note and the code view too, where visual mode's `v i w` works now as well; `c`,
+  `x`, `v` and `d` copy, cut, paste and delete, and leave. `y` copies
   something else: the path, `path:line`, the link, the problem, the line's web link, the code cell, a picture, the
   scratch, the note's context for an agent. `t` changes the selected text: join, case, reflow, the marks around it,
   move lines, a shell filter. From READ, an edit goes into EDIT with the selection first. It stays open after a key,
