@@ -50,10 +50,11 @@ putting (paste), and repeating the last change, which has no counterpart.
 - `q` to close and `escape` to change mode, everywhere: postponed by the maintainer, for a thorough analysis first;
   READ's `q` alone is settled, going with the other vim keys (PNL-D20).
 - Copying as Markdown (`ctrl+l y m`): not in slipbox yet, and this workstream doesn't build it.
-- Open after PNL-T6, for the maintainer: whether the palette shows a command's path in a panel when it has no key of
-  its own (PNL-D28 kept it to direct keys; READ's vim keys gone, many commands have only a path now); a peek's key
-  for the next and previous link (`] l` went, and a panel closes a peek, PNL-D7); and finding inside a peek, which
-  `/` did.
+- Open after PNL-T6, settled by the maintainer on 2026-12-09 (PNL-D35): the palette shows a command's path in a panel
+  when it has no key of its own; a peek's `k` and `shift+k` go to the next and previous link, and its `f` finds in it;
+  READ's `ctrl+end` goes to the note's last character.
+- Left open by the maintainer: a text object after a kept whole-row selection is taken by whole rows
+  (`src/tui/documents/editing/objects.ts:49`), and CONTENT's `f` on a CSS file says "no rendered view".
 
 ## Where it meets other work
 

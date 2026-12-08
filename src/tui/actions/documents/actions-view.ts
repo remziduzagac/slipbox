@@ -235,17 +235,30 @@ function extendOrMove(a: App, v: View, to: C.Pos, extend: boolean, keepGoal?: bo
 }
 
 /**
- * The note's top and bottom (`ctrl+home`, `ctrl+end`…): the first row's first non-blank, the last line's in editable
- * text or the last row's (KEY-D6); selecting (`extend`, their `shift` forms) in the read view, `edgeCell`.
+ * The note's top and bottom (`ctrl+home`, `ctrl+end`…): the first row's first non-blank (KEY-D6); the bottom READ's
+ * as typing's `ctrl+end` is the note's end, its last character (PNL-D35), and the last line's first non-blank while
+ * typing. Selecting (`extend`, their `shift` forms) in the read view, `edgeCell`.
  */
 function toEdge(a: App, v: View, edge: "top" | "bottom", extend: boolean): void {
   const layout = lay(a, v);
-  const cell = extend && !editable(v) && readsByPlace(a, v) ? edgeCell(layout, edge) : null;
+  const byPlace = !editable(v) && readsByPlace(a, v);
+  const cell = byPlace && (extend || (edge === "bottom" && !v.insert)) ? edgeCell(layout, edge) : null;
   // Anchored where the cursor is before the last line's place is found, which moves it.
   if (extend && !v.sel) a.views.select(v, { ...v.cur }, v.visual === "line");
-  const to = cell ?? (edge === "top" ? C.top(layout) : editable(v) ? lastLine(a, v) : C.bottom(layout));
+  const to =
+    cell ??
+    (edge === "top" ? C.top(layout) : !editable(v) ? C.bottom(layout) : v.insert ? lastLine(a, v) : lastChar(a, v));
   extendOrMove(a, v, to, extend);
   if (cell && v.sel) v.sel.inward = true;
+}
+
+/** The note's last character in editable text, read (PNL-D35): its last line's, or that line's start when it's empty. */
+function lastChar(a: App, v: View): C.Pos {
+  const n = lines(v);
+  const text = E.lineText(v, n);
+  const last = [...text].at(-1) ?? "";
+  E.placeAt(a, v, (v.buf.lineStarts()[n - 1] ?? 0) + text.length - last.length);
+  return { ...v.cur };
 }
 
 /**

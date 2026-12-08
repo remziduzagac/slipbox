@@ -30,7 +30,7 @@ describe("review cycle 5 (editing against nvim)", () => {
       "lensGi",
       "# T\n\n- a\n- b\n- c\n\nx\nlast\n",
       ["G", "i", "Z", "<Esc>"],
-      ["ctrl+end", "i", "Z", "<Esc>"],
+      ["ctrl+end", "home", "i", "Z", "<Esc>"], // G: the last line's first non-blank; ctrl+end, its last character
       "# T\n\n- a\n- b\n- c\n\nx\nZlast\n",
     ],
   ];

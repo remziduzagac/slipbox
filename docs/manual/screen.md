@@ -510,7 +510,8 @@ To open the command palette, press `:` or `ctrl+shift+p`, or select it in About 
 With nothing typed, the palette lists the last five commands you ran from it or from help. Then it lists every
 command, in groups. Type part of a command's name and press `enter` to run it.
 
-Each command shows its first key and its alias. So the palette is also where you learn them.
+Each command shows its first key and its alias. A command with no key of its own shows its path in a which-key
+panel instead, as a message names it: **Next link** shows `C-f g k`. So the palette is also where you learn them.
 
 The palette is a command line too:
 

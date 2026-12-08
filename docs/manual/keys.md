@@ -349,11 +349,13 @@ vault you are in left as it was ([A peek at another vault](links-and-vaults.md#a
 | `o` | go there: into its vault, or into Elsewhere, with its own tabs |
 | `t` | keep it as a tab here, read-only, marked with its vault's name |
 | `z` | fill the screen, or most of it again |
+| `k`, `shift+k` | the next and previous link |
+| `f` | find in it |
 | `b`, `shift+b` | back and forward through the files its links moved it to |
 | `esc` | close it: you are where you were |
 
-`ctrl+f f` finds in it, and selecting and copying work as in any note. Its links work too: one to the vault you are in
-closes the peek and opens there.
+A which-key panel closes the peek, so these are FIND's letters without `ctrl+f`. Selecting and copying work as in any
+note. Its links work too: one to the vault you are in closes the peek and opens there.
 
 ### What's under the cursor
 

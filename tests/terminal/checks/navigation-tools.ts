@@ -43,8 +43,9 @@ export const NAVIGATION_TOOLS: Check[] = [
       await s.see("projects/variable-star-survey.md");
       await s.keys("enter");
       await s.status("dome-refit.md");
-      // The tags on its last line, one link after the other; the second followed, its notes.
-      await s.keys("ctrl+end", "ctrl+f", "g", "k", "escape");
+      // The tags on its last line, one link after the other; the second followed, its notes. From the last row's
+      // start: ctrl+end is past them, on the note's last character.
+      await s.keys("ctrl+end", "home", "ctrl+f", "g", "k", "escape");
       await s.status("→ #dome/shutter");
       await s.keys("ctrl+f", "g", "k", "escape");
       await s.status("→ #budget/2026");

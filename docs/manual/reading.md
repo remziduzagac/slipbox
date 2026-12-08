@@ -44,7 +44,7 @@ bullet, a table's border, a picture or a diagram, these keys do nothing.
 | to a word's end, with a Mac's keyboard | `alt+right` |
 | to the row's start or end | `ctrl+left` and `ctrl+right`, `end` |
 | to the row's first non-blank, then its start | `home` |
-| to the top or bottom of the note | `ctrl+home` and `ctrl+end`, `ctrl+up` and `ctrl+down` |
+| to the note's top, or its last character | `ctrl+home` and `ctrl+end`, `ctrl+up` and `ctrl+down` |
 | to the next or previous heading | `ctrl+f g h` and `ctrl+f g shift+h` |
 | to the next or previous paragraph | `alt+down` and `alt+up` |
 | to the next or previous fenced block | `ctrl+f g o` and `ctrl+f g shift+o` |

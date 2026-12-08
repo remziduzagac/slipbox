@@ -9,6 +9,7 @@ import { rootTypes } from "../../../core/documents/diagnostics/diagnostics.ts";
 import { COMMAND_SPECS, commandGroup, COMMAND_GROUPS } from "../../../core/application/commands/catalog.ts";
 import {
   spellKey,
+  prettyKey,
   EXPLORER_ACTION_INFO,
   HISTORY_ACTION_INFO,
   GIT_ACTION_INFO,
@@ -173,7 +174,9 @@ export function openPalette(a: App, typed = ""): void {
     aliasOf.set(spec, list);
   }
   const commandItems: ListItem[] = commands.map((c) => {
-    const keys = [...new Set(a.keymap.keysFor(c.id))].map(spellKey);
+    // Its own keys; with none, its path in a which-key panel, as a message names it (`C-f g k`, PNL-D35).
+    const own = [...new Set(a.keymap.keysFor(c.id))].map(spellKey);
+    const keys = own.length ? own : [...new Set(a.input.panel.keysFor(c.id))].map((k) => prettyKey(k, a.leader));
     const aliases = aliasOf.get(c.id) ?? [];
     // Two fixed columns, the first key and the first alias (empty when there is none); the rest
     // in the footer.

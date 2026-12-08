@@ -212,6 +212,9 @@ matches the Markdown.
 
 There is no backward-search key, as `?` is help. Find with `ctrl+f f`, then press `shift+f3`.
 
+In a peek at another vault's note, `f` finds: `ctrl+f` would close the peek
+([A peek at another vault](links-and-vaults.md#a-peek-at-another-vault)).
+
 To jump to a place you can see, press `ctrl+f j` and the label on it ([Reading](reading.md#moving-through-a-note)).
 
 To go to a line by its number, press `ctrl+g` (or `ctrl+f l`), or type `:42`.
