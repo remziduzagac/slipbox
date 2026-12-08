@@ -5,7 +5,7 @@
 // a change), `x` reverts it (its lines put back as staged, in the file, saved at once, one undo step there — a file with
 // unsaved typing skipped, and said; one changed since the review read it left as it is, and said), `c` writes a note
 // for the agent into the scratch with the file and its lines, `n` and `p` move, `enter` goes to it in its file, `esc`
-// ends. The end says what was kept, reverted and noted, and that `space s y` copies the notes. Nothing is committed.
+// ends. The end says what was kept, reverted and noted, and that `ctrl+l y s` copies the notes. Nothing is committed.
 
 import { beginGitRead } from "../../gitquery.ts";
 import { lstatSync, readFileSync, statSync } from "node:fs";
@@ -454,5 +454,5 @@ export function reviewEnded(app: App, r: Review): void {
     else if (it.state === "skipped") t.skipped++;
     else if (!it.noted) t.left++;
   }
-  app.message("info", tallyText(t));
+  app.message("info", tallyText(t, app.scratch.copyKey()));
 }

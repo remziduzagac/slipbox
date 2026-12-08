@@ -51,7 +51,7 @@ async function rendered() {
   p.app.host.osc52 = (text) => (copied.push(text), true);
   const copy = async (...keys: string[]) => {
     const before = copied.length;
-    await p.keys(...keys, "space", "g", "y");
+    await p.keys(...keys, "ctrl+l", "y", "w");
     expect(await until(() => copied.length > before, 3000)).toBe(true);
     return copied.at(-1);
   };

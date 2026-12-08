@@ -1,5 +1,5 @@
 ---
-status: todo
+status: review
 assignee: ""
 blocked_by: [PNL-T1]
 created: "2026-12-06"
@@ -7,15 +7,15 @@ created: "2026-12-06"
 
 # PNL-T3: `ctrl+l`, SELECT
 
-PNL-D9, PNL-D11, PNL-D16, PNL-D18, PNL-D19, PNL-D21.
+PNL-D9, PNL-D11, PNL-D16, PNL-D18, PNL-D19, PNL-D21, PNL-D30, PNL-D31.
 
 ## Description
 
 - The rows of design.md § `ctrl+l`'s tree but `m` (PNL-T4), in RENDER and SOURCE, in READ and EDIT: selecting the row,
   all, growing and shrinking, swapping the ends, copy, cut, paste and delete, the text objects inside and around, the
   copies of `y`, the changes of `t`.
-- Moves extending the selection from its anchor; entering selecting nothing new; `escape`'s two steps; the find box's
-  `ctrl+l`, and `ctrl+l` from the `ctrl+f` panel taking the match you're on.
+- Moves extending the selection from its anchor; entering selecting nothing new; `escape`'s two steps; `ctrl+l` from
+  the `ctrl+f` panel taking the match you're on. The find box's `ctrl+l` comes with several cursors (PNL-T4, PNL-D31).
 - `ctrl+l` opens the panel (`src/tui/shell/input/keys/bindings.ts:79`), selecting the row moving to `ctrl+l l`, and
   `ctrl+l` again doing the same.
 - In RENDER, copies giving the text as you see it, as today (KEY-D14); the text objects on the file's characters

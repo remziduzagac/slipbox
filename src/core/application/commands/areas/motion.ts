@@ -174,6 +174,19 @@ export const MOTION_SPECS: CommandSpec[] = [
     desc: "Selects the cursor's row (its line in SOURCE view, the lens and while typing); again, the next one too",
   },
   { id: "visual.swap", title: "Swap selection ends", cli: I, desc: "Jumps to the other end of the selection" },
+  // SELECT's text objects (PNL-D9): what's inside, or around, the cursor, by its letter or mark.
+  {
+    id: "select.inside",
+    title: "Select inside",
+    cli: I,
+    desc: "Then a letter or a mark: what's inside it, around the cursor: w a word, ( a bracket's, p a paragraph, h a section",
+  },
+  {
+    id: "select.around",
+    title: "Select around",
+    cli: I,
+    desc: "Then a letter or a mark: it whole, around the cursor: w a word and its space, ( with the brackets, h with its heading",
+  },
   // Growing the selection by syntax (EG-D7): a note's Markdown tree, code's grammar.
   {
     id: "visual.grow",

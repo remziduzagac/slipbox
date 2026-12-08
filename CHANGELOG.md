@@ -68,6 +68,16 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   `ctrl+f shift+b`, and `ctrl+o` does nothing; inside a peek, `b` and `shift+b`. `ctrl+shift+n` no longer makes a
   folder: `ctrl+f p f n`. `home` goes to the row's first character that isn't a space, then to its start, as in VS Code.
   `[keys]` in your configuration binds an old key back.
+- **Breaking:** `ctrl+l` opens the select keys, a which-key panel: while it's open, every move selects. On plain keys
+  after it: `l` selects the row, again the next one too (so does `ctrl+l` again); `a` everything; `g` and `shift+g` grow
+  and shrink the selection; `i` and `o` then a mark or a letter select inside or around a text object, `ctrl+l i w`
+  or `ctrl+l o (`, in the rendered note too; `c`, `x`, `v` and `d` copy, cut, paste and delete, and leave. `y` copies
+  something else: the path, `path:line`, the link, the problem, the line's web link, the code cell, a picture, the
+  scratch, the note's context for an agent. `t` changes the selected text: join, case, reflow, the marks around it,
+  move lines, a shell filter. From READ, an edit goes into EDIT with the selection first. It stays open after a key,
+  `esc` leaves and keeps the selection. `space s y`, `space s e`, `space s c` and `space g y` are gone: `ctrl+l y s`,
+  `ctrl+l y shift+s`, `ctrl+l y a` and `ctrl+l y w`. `delete` deletes the selection while you type, and `alt+i` shrinks
+  it, while you read too. `[keys]` in your configuration binds an old key back.
 - **Breaking:** off macOS, `ctrl+a` selects everything, in the rendered note and while you type; it went to the row's
   start, and `ctrl+shift+a` no longer selects to it. To keep both, set `input.keyboard = "mac"`. Over SSH, `ctrl+a`
   stays the row's start, as the host can't tell the keyboard: from a PC, set `input.keyboard = "pc"`. The row's start is
@@ -86,8 +96,8 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
     down** are in the palette.
   - `tab` / `shift+tab` no longer go to the next and previous link: `] l` / `[ l`, or `ctrl+f g k` / `ctrl+f g shift+k`.
   - `ctrl+enter` no longer opens a link in a new tab: `ctrl+f k t`.
-  - `ctrl+l` selects the row, and again the next one too, and no longer ticks a task: `space n t`, or a click on its
-    box.
+  - `ctrl+l` opens the select keys, and no longer ticks a task: `space n t`, or a click on its box. `ctrl+l l` selects
+    the row, and again the next one too.
   - `ctrl+n` no longer makes a note: `ctrl+f p n`, or `:new`.
   - `ctrl+r` finds and replaces; redo is `shift+u` or `ctrl+y`.
   - `ctrl+h` and `ctrl+backspace` no longer find and replace: `ctrl+r`, or `ctrl+f r`.
@@ -101,7 +111,7 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   While you type: `ctrl+w` starts the window keys and `alt+backspace` deletes the word before the cursor;
   `ctrl+backspace` deletes to the line's start, as `ctrl+u` does, `ctrl+d` and `ctrl+delete` to its end, `alt+delete`
   the word after; `ctrl+enter` / `ctrl+shift+enter` open a line below and above; with nothing selected, `ctrl+c` /
-  `ctrl+x` copy and cut the line and `ctrl+v` puts it back above the cursor's line; `ctrl+l` selects the line; `tab`,
+  `ctrl+x` copy and cut the line and `ctrl+v` puts it back above the cursor's line; `ctrl+l l` selects the line; `tab`,
   `shift+tab` and `ctrl+/` act on the selected lines; `ctrl+n` and `alt+/` open the completions, the open files' words
   where a language server has none or takes over a second; `ctrl+p` opens the switcher, and the previous completion is
   `up`; `ctrl+c` no longer stops typing, `esc` does. A key typing doesn't use does what it does while you read, and you

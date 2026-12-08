@@ -57,7 +57,7 @@ A click puts the cursor where you click. The wheel scrolls.
 | --- | --- |
 | Select | `shift` with a key that moves, or a drag |
 | Select a word / a row | A double-click / a triple-click |
-| Select the row, then the next row too | `ctrl+l` |
+| Select the row, then the next row too | `ctrl+l l l`, or `ctrl+l` again |
 | Copy / cut / paste | `ctrl+c` / `ctrl+x` / `ctrl+v` |
 | Copy / cut the row, with nothing selected | `ctrl+c` / `ctrl+x` |
 | Delete the selection | `backspace` or `delete`, in the lens or SOURCE view |

@@ -230,7 +230,11 @@ const KEY_TABLES = {
 
 /** The default keys, every mode's, that the keys chapter doesn't show in backticks. */
 function keysLeftOut(chapter: string): string[] {
-  const shown = new Set([...chapter.matchAll(/`([^`\n]+)`/g)].map((m) => m[1]!));
+  // A key with a backtick in it is written in double backticks, with a space inside each end: ``ctrl+l i ` ``.
+  const shown = new Set([
+    ...[...chapter.matchAll(/`([^`\n]+)`/g)].map((m) => m[1]!),
+    ...[...chapter.matchAll(/`` ?([^\n]*?) ?``/g)].map((m) => m[1]!),
+  ]);
   const out: string[] = [];
   for (const [name, table] of Object.entries(KEY_TABLES))
     for (const key of Object.keys(table)) if (!shown.has(asWritten(key))) out.push(`${name}: ${asWritten(key)}`);

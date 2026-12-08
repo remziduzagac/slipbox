@@ -78,6 +78,8 @@ export function editActions(): Record<string, Run> {
     // READ types nothing (KEY-D17): there they do nothing to the text, and say how to type.
     "edit.cut": (a) => withView(a, (v) => (v.insert ? E.insertKey(a, v, "ctrl+x") : readTypesNothing(a))),
     "edit.paste": (a) => withView(a, (v) => (v.insert ? E.insertKey(a, v, "ctrl+v") : readTypesNothing(a))),
+    // SELECT's `d` (PNL-D9): the selection taken out, as delete takes it while typing; with none, the character after.
+    "edit.delete": (a) => withView(a, (v) => (v.insert ? E.insertKey(a, v, "delete") : readTypesNothing(a))),
     // Picked while typing (KEY-D10): the selection whole, kept; else the character after the cursor, typing on past it.
     "edit.toggle_case": (a) =>
       selectionEdit(a, (v) => {

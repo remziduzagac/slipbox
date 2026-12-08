@@ -547,19 +547,19 @@ describe.each(MODES)("from the palette on a selection in the read view, %s", (mo
     expect(r.typingOn()).toBe("GAMMA");
   });
 
-  test("join lines on ctrl+l's rows: the lines they show, the selection gone once joined", async () => {
+  test("join lines on ctrl+l l's rows: the lines they show, the selection gone once joined", async () => {
     const r = await reading(LIST);
     r.onText("one");
-    await r.h.keys("ctrl+l", "ctrl+l", "ctrl+l");
+    await r.h.keys("ctrl+l", "l", "l", "l", "escape");
     await r.pick("join lines");
     expect(r.v.buf.source).toBe("# Title\n\n- one - two - three\n- four\n");
     expect(r.typingOn()).toBeNull();
   });
 
-  test("move line down on ctrl+l's rows: their lines past the next, the selection going with them", async () => {
+  test("move line down on ctrl+l l's rows: their lines past the next, the selection going with them", async () => {
     const r = await reading(LIST);
     r.onText("one");
-    await r.h.keys("ctrl+l", "ctrl+l");
+    await r.h.keys("ctrl+l", "l", "l", "escape");
     await r.pick("move line down");
     expect(r.v.buf.source).toBe("# Title\n\n- three\n- one\n- two\n- four\n");
     expect(r.typingOn()).toBe("one\n- two");
@@ -568,16 +568,16 @@ describe.each(MODES)("from the palette on a selection in the read view, %s", (mo
   // typos: off
   test("the selection's last character drawn from several (an entity): carried whole, so typing over it leaves none", async () => {
     const text = "caf&Eacute; au lait &amp;\n";
-    // By its range (v over "café"), and by its row (ctrl+l, ending on the drawn "&").
+    // By its range (v over "café"), and by its row (ctrl+l l, ending on the drawn "&").
     for (const [keys, left] of [
       [["v", "l", "l", "l"], "x au lait &amp;\n"],
-      [["ctrl+l"], "x\n"],
+      [["ctrl+l", "l", "escape"], "x\n"],
     ] as const) {
       const r = await reading(text);
       r.onText("caf");
       await r.h.keys(...keys);
       await r.pick("toggle case");
-      expect(r.typingOn()).toBe(keys.length > 1 ? "CAF&eACUTE;" : "CAF&eACUTE; AU LAIT &AMP;");
+      expect(r.typingOn()).toBe(keys[0] === "v" ? "CAF&eACUTE;" : "CAF&eACUTE; AU LAIT &AMP;");
       await r.h.keys("x");
       expect(r.v.buf.source).toBe(left);
     }

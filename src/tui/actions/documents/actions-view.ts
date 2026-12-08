@@ -10,6 +10,7 @@ import { bracketFrom, matchBracket } from "../../../core/documents/editing/brack
 import * as E from "../../documents/editing/editing.ts";
 import * as V from "../../shell/input/vim.ts";
 import { cellOfOffset, offsetOfCell, readsByPlace, selectText } from "../../documents/editing/reading-text.ts";
+import { selectObject } from "../../documents/editing/objects.ts";
 import type { ViewMode } from "../../documents/editing/lens.ts";
 import type { Layout } from "../../../core/rendering/layout/ir.ts";
 import { rowPlaces } from "../../../core/rendering/layout/places.ts";
@@ -162,6 +163,10 @@ export function viewActions(): Record<string, Run> {
         if (inward) v.sel!.inward = true;
         a.moveCursor(v, anchor);
       }),
+    // SELECT's text objects (PNL-D9): `ctrl+l i w`, `ctrl+l o (`; a count after the mark, as the panel gives it. From
+    // the palette, the next key is the mark.
+    "select.inside": (a, arg) => withView(a, (v) => selectBy(a, v, "i", arg)),
+    "select.around": (a, arg) => withView(a, (v) => selectBy(a, v, "a", arg)),
     // Growing the selection by syntax and back (EG-D7; structure.ts).
     "visual.grow": (a) => withView(a, (v) => a.structure.grow(v)),
     "visual.shrink": (a) => withView(a, (v) => a.structure.shrink(v)),
@@ -245,6 +250,13 @@ function rendered(v: View): ViewMode {
 function goalAt(a: App, v: View): (row: number, col: number) => number {
   const layout = lay(a, v);
   return (row, col) => a.code.layoutCol(v, layout, row, col);
+}
+
+/** A text object selected: `arg` its letter or mark, then a count (`w 2`); none, the next key typed is the mark. */
+function selectBy(a: App, v: View, kind: "i" | "a", arg?: string): Promise<void> | void {
+  const m = /^(\S)(?:\s+(\d+))?\s*$/.exec(arg ?? "");
+  if (m) return selectObject(a, v, kind, m[1]!, Math.max(1, Number(m[2] ?? 1)));
+  a.vim.awaitChar = (ch) => void selectObject(a, v, kind, ch);
 }
 
 /** A cursor command: compute the target from the layout, then move (extending when asked). */

@@ -71,18 +71,21 @@ export const DEFAULT_KEYS: Record<string, string> = {
   // selection and copy
   v: "visual.char",
   "shift+v": "visual.line",
-  // Growing the selection by the text's structure, from the cursor's word (EG-D7, KEY-D5); `alt+i` back, in visual mode.
+  // Growing the selection by the text's structure, from the cursor's word (EG-D7, KEY-D5); `alt+i` back, `ctrl+l g` and
+  // `ctrl+l shift+g` beside them (PNL-D9).
   "alt+o": "visual.grow",
+  "alt+i": "visual.shrink",
   escape: "app.escape",
   "y y": "copy.smart",
-  // ctrl+c copies the selection, or with none the row (the line while editing), as while typing (KEY-D6); ctrl+l
-  // selects the row, then the next too.
+  // ctrl+c copies the selection, or with none the row (the line while editing), as while typing (KEY-D6); ctrl+l opens
+  // SELECT, where `l` selects the row, then the next too (PNL-D9).
   "ctrl+c": "copy.selection",
-  "ctrl+l": "visual.select_line",
-  // Cut and paste, as every editor has them beside ctrl+c (vim's ctrl+v and ctrl+x, block selection and a number less,
-  // slipbox hasn't).
+  "ctrl+l": "panel.select",
+  // Cut, paste and delete, as every editor has them beside ctrl+c (vim's ctrl+v and ctrl+x, block selection and a
+  // number less, slipbox hasn't): SELECT's `x`, `v` and `d` (PNL-D9). While typing they're typing's own.
   "ctrl+x": "edit.cut",
   "ctrl+v": "edit.paste",
+  delete: "edit.delete",
   "y p": "copy.path",
   "y r": "copy.ref",
   "y l": "copy.link",
@@ -277,10 +280,7 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "leader s s": "scratch.open",
   "leader s r": "scratch.open_right",
   "leader s a": "scratch.add",
-  "leader s y": "scratch.copy",
-  "leader s e": "scratch.copy_entry",
   "leader s x": "scratch.delete_entry",
-  "leader s c": "context.copy",
   "leader s d": "scratch.clear",
   // The git panel (GIT-D12): open, focus, close, as space e the explorer; its own keys act there ([keys.git]).
   // `space g`, a group (EG-D15): the panel; the note's change and file; the branch's commits; the line's web link.
@@ -290,7 +290,6 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "leader g d": "git.change_undo",
   "leader g enter": "git.change_preview",
   "leader g l": "git.log",
-  "leader g y": "git.web_copy",
   "leader g w": "git.web_open",
   // The note (D274): what only a note has — its tasks, headings, footnotes and properties, its views.
   "leader n v": "view.source",

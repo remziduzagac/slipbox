@@ -386,7 +386,7 @@ export function mergeAgent(app: App): void {
     if (app.scratch.add(entry) !== null)
       app.message(
         "info",
-        `conflict ${k + 1} in the scratch${app.scratch.notIndexed()} for the agent — space s y copies it`,
+        `conflict ${k + 1} in the scratch${app.scratch.notIndexed()} for the agent — ${app.scratch.copyKey()} copies it`,
       );
   });
 }

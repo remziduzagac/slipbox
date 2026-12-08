@@ -71,7 +71,7 @@ export const WHERE: Check[] = [
       await s.see("Background work");
       await s.keys("escape");
       // Something said, counted; the list opened by a click, the count back to 0.
-      await leader(s, "s", "y");
+      await s.keys("ctrl+l", "y", "s");
       await s.until(() => !/✉ 0\b/.test(s.topBar()), undefined, "a message counted");
       await onTopBar(s, "✉");
       await s.see("Messages");

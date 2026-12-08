@@ -18,6 +18,7 @@ import {
 } from "../../../core/workspace/mutations/capture.ts";
 import type { NoteBuffer } from "../../documents/buffers/buffer.ts";
 import type { App, UiState, View } from "../runtime/app.ts";
+import { prettyKey } from "../../shell/input/keys/decoding.ts";
 import { andThen } from "../runtime/key-reads.ts";
 
 /** The most of a file read to check a place in it. */
@@ -71,6 +72,12 @@ export class Scratch {
 
   location() {
     return scratchLocation(this.app.loc, this.app.config);
+  }
+
+  /** The key that copies the scratch, as configured, for a message saying it: `C-l y s` (PNL-D19), or else its command. */
+  copyKey(): string {
+    const key = this.app.input.keysFor("scratch.copy")[0];
+    return key ? prettyKey(key, this.app.leader) : "scratch.copy";
   }
 
   /** What a message about an entry added adds when the scratch is in the vault where it's never indexed (D246). */

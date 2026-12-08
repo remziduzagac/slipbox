@@ -158,17 +158,17 @@ describe("the read view's keys that changed (KEY-D6), and the other way each old
     expect(h.app.tabs.length).toBe(tabs + 1);
   });
 
-  test("ctrl+l selects the row, then the next too, no longer ticking a task: space n t does", async () => {
+  test("ctrl+l l selects the row, then the next too, no longer ticking a task: space n t does", async () => {
     const { h, v, onRow, ran } = await reading();
     await onRow("a task");
     const row = v.cur.row;
-    await h.keys("ctrl+l");
+    await h.keys("ctrl+l", "l");
     expect(v.visual).toBe("line");
     expect(h.app.views.selectionText(v)).toContain("a task");
     expect(v.buf.source).toBe(NOTE);
-    await h.keys("ctrl+l");
+    await h.keys("l");
     expect(v.cur.row).toBe(row + 1);
-    await h.keys("escape", "escape");
+    await h.keys("escape", "escape", "escape");
     await onRow("a task");
     await h.keys("space", "n", "t");
     expect(ran.at(-1)).toBe("task.toggle");
@@ -326,9 +326,9 @@ describe("the editing view's Normal mode gives the changed keys typing's meaning
     await h.keys("ctrl+c");
     expect(h.copied.at(-1)).toBe("third para (a [b] c)\n");
     expect(h.app.vim.register).toEqual({ text: "third para (a [b] c)\n", linewise: true });
-    await h.keys("k", "k", "ctrl+l");
+    await h.keys("k", "k", "ctrl+l", "l");
     expect(v.visual).toBe("line");
-    await h.keys("ctrl+l", "y");
+    await h.keys("l", "escape", "y");
     expect(h.app.vim.register?.text).toBe("- [ ] a task\n\n");
   });
 });

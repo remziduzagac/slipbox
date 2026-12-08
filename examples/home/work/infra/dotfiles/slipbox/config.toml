@@ -420,7 +420,7 @@ sidebar_vault = { bold = true, underline = true }
 # surround: a pair of marks taken out or changed
 "leader ; 6 b" = "edit.surround_delete"
 "leader ; 6 c" = "edit.surround_change"
-# the row selected, as a desktop editor's ctrl+l
+# the row selected, as ctrl+l l and a desktop editor's ctrl+l
 "leader ; 7 a" = "visual.select_line"
 "leader ; a z" = "edit.undo"
 "leader ; a A" = "edit.redo"
