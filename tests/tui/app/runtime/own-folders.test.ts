@@ -82,7 +82,7 @@ async function until(cond: () => boolean, what: string): Promise<void> {
 
 /** A key handled and its frame drawn: the leader's keys shown, and closed. */
 async function keyMeanwhile(h: Harness): Promise<void> {
-  expect(await h.keys("space")).toContain("+find");
+  expect(await h.keys("space")).toContain("+vault");
   await h.keys("escape");
 }
 

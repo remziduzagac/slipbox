@@ -67,8 +67,9 @@ They do what those keys do in any Mac app. On a PC's keyboard, `ctrl+a` selects 
 **Every `ctrl` key has a `cmd` version**, for a Mac's keyboard: `cmd+s` saves, `cmd+z` undoes, `shift+cmd+p` opens the
 palette ([Platform notes](#platform-notes)).
 
-**Every `ctrl` chord has another way**, usually under the leader. Terminals and multiplexers keep some `ctrl` keys for
-themselves. For example, zellij takes `ctrl+t`, `ctrl+p` and `ctrl+q`. Nothing takes `space`.
+**Every `ctrl` chord has another way**, under the leader or in the find-and-go which-key panel: `ctrl+p`'s is
+`ctrl+f o`. Terminals and multiplexers keep some `ctrl` keys for themselves. For example, zellij takes `ctrl+t`,
+`ctrl+p` and `ctrl+q`. Nothing takes `space` or `ctrl+f`.
 
 Moving the cursor is the exception. Its chords have plain keys beside them: the arrows, the page keys, `home` and
 `end`. `ctrl+c`'s other way is `y y`.
