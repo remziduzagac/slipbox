@@ -55,7 +55,8 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 
   `s` and `g w` put jump labels in SOURCE view's READ too. The lens has one look, green, and no column counting rows
   from the cursor. In the lens, an arrow past its top or bottom rule moves the lens on, as `j` and `k` did, and you keep
-  typing. A shell filter (`:%!sort`) run on a rendered note leaves it rendered, where `u` undoes it; it opened the lens.
+  typing. A shell filter (`:%!sort`) or a substitute (`:%s/a/b/`) run on a rendered note leaves it rendered, where `u`
+  undoes it; each opened the lens. A substitute with `c` still does, to show each match it asks about.
   The merge screen's `e` starts typing at the conflict, in SOURCE view too. `[keys.source]` and `ui.relative_numbers`
   are gone: each is named and ignored, with a warning, and `[keys]` binds a key for both views.
 - **Breaking:** off macOS, `ctrl+a` selects everything, in the rendered note and while you type; it went to the row's

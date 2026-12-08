@@ -493,3 +493,11 @@ types (KEY-D19), so a `u` right after it typed "u".
 
 **Changes:** none of the root's design, which doesn't say where a filter runs (design/tui.md § Commands run by your
 shell).
+
+> **Note (2026-12-08):** The maintainer's answer to the point this left open: vim's substitute (`:s`) acts in the view
+> and the mode it's run from too, so from RENDER · READ the note shows the result rendered and `u` undoes it. Only `:s`
+> with `c` still switches a rendered note to the editing view by `edit_in`, the lens typing by default: asking at each
+> match needs the match on screen, and the rendered view can't show it, its markup hidden (a match in a link's address
+> has no place there) and its cursor on a row, not a character. Not chosen: `:s` switching by `edit_in`, with or
+> without `c`, as KEY-T7 built it. Of the root's design it changes the paragraph on vim's `:s` (design/tui.md § Screen
+> layout), which follows replacing's switch to editing.

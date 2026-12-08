@@ -828,7 +828,8 @@ output only: an error it prints isn't put in the note):
 | `:'<,'>!column -t` | The selected lines (`!` in visual mode types it for you) |
 
 The note stays in the view and the mode you ran it from. On a rendered note you see the result rendered, and `u`
-undoes it. While you type, you go on typing after it.
+undoes it. While you type, you go on typing after it. A substitute (`:s`) does the same, unless it asks at each match
+([Finding things](finding.md)).
 
 If the command fails, the lines stay as they were, and you see what it printed. The lines also stay as they were if
 the text changed while the command ran.
