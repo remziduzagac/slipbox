@@ -375,6 +375,8 @@ always had.
 - A message naming a command's key says its own key, else its path in a panel (`Input.keysFor`); the palette still shows
   a command's direct key alone.
 - The panel's command is `panel.find`, in help's Find group.
+- An entry whose list waits for the notes to be read is waited for, and leaves once its list opens; the panel staying
+  open meanwhile let the `escape` that would close it give the read up.
 
 **Why:** Each was the recommended answer while the task was built.
 
