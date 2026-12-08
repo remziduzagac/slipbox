@@ -1,5 +1,5 @@
 ---
-status: todo
+status: review
 assignee: ""
 blocked_by: [PNL-T3]
 created: "2026-12-06"
@@ -7,7 +7,7 @@ created: "2026-12-06"
 
 # PNL-T4: Several cursors
 
-PNL-D9, PNL-D21, PNL-D22, PNL-D31.
+PNL-D9, PNL-D21, PNL-D22, PNL-D31, PNL-D32.
 
 ## Description
 

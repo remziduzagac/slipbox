@@ -307,6 +307,22 @@ Then:
 
 What a selection replaces or deletes isn't copied. So `ctrl+v` over it puts what you copied before.
 
+### Several cursors
+
+`ctrl+l m` adds cursors in the source view: `ctrl+l m n n n` puts one on each of the next three matches of the word
+under the cursor, `ctrl+l m down` one on the row below, `ctrl+l l l l m r` one at the end of each of three rows. In the
+find box, `ctrl+l` puts one on every match. Then what you type, `enter`, `backspace`, the moves and their `shift` forms
+act at each, and so does `ctrl+l` while it's open. `esc` closes `ctrl+l` with the matches still selected, so typing
+replaces each:
+
+1. `ctrl+f f`, type `draft`, then `enter`.
+2. `ctrl+l m f`: a cursor on every `draft`.
+3. Type the new word. One `ctrl+z` takes all of it back.
+
+`ctrl+c` copies each cursor's text on its own line; `ctrl+v` puts one line at each cursor when the counts match, else
+the whole clipboard at each. Cursors that meet become one. `esc` leaves the first, where you started; a jump to one
+place, such as the note's top or a click, leaves one too. All the keys are in [Keys](keys.md#several-cursors-ctrll-m).
+
 ## Undo, redo and the clipboard
 
 | To | In READ | While you type |

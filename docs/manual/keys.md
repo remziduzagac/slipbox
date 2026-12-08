@@ -195,8 +195,8 @@ plain keys. The status line's chip says `SELECT`.
 | paste over it, or at the cursor, then leave | `ctrl+l v` | `ctrl+v` |
 | delete it, copying nothing, then leave | `ctrl+l d` | `delete` |
 
-Its next keys follow: inside and around, `ctrl+l i` and `ctrl+l o`; copying, `ctrl+l y`; changing the text, `ctrl+l t`.
-Several cursors come later.
+Its next keys follow: inside and around, `ctrl+l i` and `ctrl+l o`; copying, `ctrl+l y`; changing the text, `ctrl+l t`;
+several cursors, `ctrl+l m`.
 
 ### Inside and around: `ctrl+l i`, `ctrl+l o`
 
@@ -251,6 +251,34 @@ joins three lines.
 | delete the marks around it, then type the mark | `ctrl+l t shift+b` | |
 | move its lines up / down | `ctrl+l t alt+up` / `ctrl+l t alt+down` | `alt+up` / `alt+down` while you type |
 | filter its lines through a shell command (types `:'<,'>!`) | `ctrl+l t !` | `!` in visual mode |
+
+### Several cursors: `ctrl+l m`
+
+Cursors added in the source view, as many as you need: what you type, the moves, and the keys under `ctrl+l` that
+select or change text act at each. In the rendered view, `ctrl+l m` switches to the source view first. The chip says
+`SELECT · 3 cursors` while the which-key panel is open, and `3 cursors` after it, in EDIT too.
+
+| What | Keys |
+| --- | --- |
+| add a cursor on the selection's next match; nothing selected, the cursor's word is selected first | `ctrl+l m n` |
+| add one on the previous match | `ctrl+l m shift+n` |
+| skip: drop the match added last and add the next one | `ctrl+l m j` |
+| remove the cursor added last | `ctrl+l m u` |
+| add a cursor on the row above the top one / below the bottom one, at its column | `ctrl+l m up` / `ctrl+l m down` |
+| a cursor at the end of every selected row, then leave, typing there | `ctrl+l m r` |
+| a cursor on every match of the selection (or the cursor's word) in the note, then leave, typing there | `ctrl+l m *` |
+| a cursor on every match of the last search, then leave, typing there | `ctrl+l m f` |
+
+`ctrl+l m` stays open as you add cursors: `ctrl+l m n n n` puts one on each of three matches. `esc` leaves it, the
+matches selected, so what you type next replaces each: `ctrl+l m n n n`, `esc`, then typing changes three matches.
+
+- **In the find box**, `ctrl+l` puts a cursor on every match and closes the box, so typing replaces them all.
+- **Copy** puts each cursor's text on its own line. **Paste** puts one line at each cursor when the clipboard has as
+  many lines as there are cursors, else the whole clipboard at each.
+- **One undo** takes back what you typed at all of them.
+- **Back to one.** Cursors that meet become one. A move to one place leaves one: the note's top or bottom, a line by
+  its number, a search, a link, a click, undo. `esc` with several cursors leaves the first, where you started, its
+  selection kept; the next `esc` lets the selection go.
 
 ### Selecting
 
