@@ -94,7 +94,7 @@ export class Overlays {
     input?: string;
     fold?: (item: ListItem, open: boolean) => boolean;
     widen?: () => void;
-    /** A list of places (EG-D2), of this kind: its rows' places previewed, `space '` opens it again. */
+    /** A list of places (EG-D2), of this kind: its rows' places previewed, `ctrl+f v '` opens it again. */
     places?: string;
   }): void {
     const o: ListOverlay = {
@@ -148,7 +148,7 @@ export class Overlays {
     if (app.region === "content" && app.floating) return "window";
     if (app.region === "content" && app.view?.insert) return "note";
     const vim = app.vim;
-    if (app.region === "content" && (vim.op || vim.count || vim.awaitChar)) return "command";
+    if (app.region === "content" && (vim.count || vim.awaitChar)) return "command";
     if (app.panels.resizeMode) return "resize";
     if (app.region === "content" && app.view?.visual) return "visual";
     return "";

@@ -15,6 +15,7 @@ import { shellFilter, shellRun, shellStop } from "../documents/editing/shellrun.
 import { parseBang } from "../../core/foundation/platform/shell.ts";
 import { editable } from "../documents/editing/editable.ts";
 import { openPalette, openHelp } from "../shell/overlays/palette.ts";
+import { FIND_PANEL } from "../../core/application/commands/panels.ts";
 import { viewActions } from "./documents/actions-view.ts";
 import { editActions } from "./documents/actions-edit.ts";
 import { linkActions, linkTarget } from "./documents/actions-links.ts";
@@ -135,13 +136,10 @@ export function registerActions(app: App): void {
       if (!v) return;
       const floating = a.floating && v === a.floating.view;
       if (v.sel || v.visual) Object.assign(v, { visual: null, sel: null });
-      // The floating scratch is a window like any (#43): esc leaves its lens, and never closes it — `q` does, so a press
-      // too many doesn't shut what you're writing in.
-      else if (floating && a.floating?.kind === "scratch" && v.live) a.lens.setViewMode(v, "rendered");
+      // The floating scratch is a window like any (#43): esc in READ never closes it — `q` does, so a press too many
+      // doesn't shut what you're writing in.
       else if (floating && a.floating?.kind !== "scratch" && !v.find)
         return a.overlays.leaveFloating(); // the floating editor: closed, written back (3.20); a diff's, back where it was opened
-      else if (v.live)
-        a.lens.setViewMode(v, "rendered"); // esc in normal mode closes the lens
       else if (v.find) v.find = null;
       else if (a.region !== "content") a.region = "content";
     },
@@ -193,6 +191,8 @@ export function registerActions(app: App): void {
     },
     "app.upgrade": (a) => void a.updates.check(),
     "palette.open": (a) => openPalette(a),
+    // The which-key panels (PNL-T1): `ctrl+f` opens find-and-go (PNL-D8).
+    "panel.find": (a) => a.input.panel.open(FIND_PANEL),
     // Your shell (25.7): what you type, run; lines filtered through it. Without the command, the `:` line asks it.
     "shell.run": (a, arg) => (arg?.trim() ? shellRun(a, arg) : openPalette(a, "!")),
     "shell.filter": (a, arg) =>

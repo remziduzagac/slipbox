@@ -77,7 +77,7 @@ export function drawFloating(app: App, c: Canvas, mainY: number, mainH: number, 
             : f.kind === "scratch"
               ? " q closes, saved "
               : f.kind === "peek"
-                ? ` o go there · t keep as a tab · z ${f.peek.full ? "smaller" : "fill"}${f.peek.back.length ? " · ctrl+o back" : ""} · esc closes `
+                ? ` o go there · t keep as a tab · z ${f.peek.full ? "smaller" : "fill"}${f.peek.back.length ? " · b back" : ""} · esc closes `
                 : f.kind === "review"
                   ? " esc ends the review "
                   : f.kind === "merge"

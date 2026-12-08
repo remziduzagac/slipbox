@@ -79,7 +79,7 @@ describe("vaults in the TUI (17.x)", () => {
     expect(h.app.floating).not.toBeNull();
     expect((h.app.overlay as { confirm?: boolean } | null)?.confirm).toBe(true);
     await h.keys("n");
-    await h.keys("d", "d", "i");
+    await h.keys("i", "ctrl+x"); // the line cut, typing on
     await type("a: 1");
     await h.keys("escape");
     // Parses: written into index.md, the editor closed, then the switch.

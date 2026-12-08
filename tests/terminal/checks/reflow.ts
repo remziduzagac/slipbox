@@ -1,5 +1,6 @@
-// Reflow: `g q` and `g shift+q` on the reference set's unwrapped retro, to the product repository's markdownlint
-// width (`MD013`'s `line_length`, 120); a selection's lines; `:reflow [width]` and `:unwrap`, a range typed or not.
+// Reflow: the palette's Reflow paragraphs and Unwrap paragraphs on the reference set's unwrapped retro, to the product
+// repository's markdownlint width (`MD013`'s `line_length`, 120); a selection's lines; `:reflow [width]` and
+// `:unwrap`, a range typed or not.
 
 import type { Check } from "../check.ts";
 import type { Session } from "../session.ts";
@@ -60,22 +61,32 @@ async function saved(s: Session, want: string, what: string): Promise<void> {
   await s.file(RETRO, (t) => t === want, what);
 }
 
+/** From SOURCE · READ, a command of the palette's (f1) on the cursor's paragraph or the selection's lines: it types
+ *  after (KEY-D10), and escape goes back to READ. */
+async function palette(s: Session, name: string): Promise<void> {
+  await s.keys("f1");
+  await s.type(name);
+  await s.keys("enter");
+  await s.status("SOURCE │ EDIT");
+  await s.keys("escape");
+  await s.status("SOURCE │ READ");
+}
+
+/** `:reflow` or `:unwrap` from READ: it types after, as a filter does; escape back to READ. */
+async function ex(s: Session, command: string): Promise<void> {
+  await s.ex(command);
+  await s.status("SOURCE │ EDIT");
+  await s.keys("escape");
+  await s.status("SOURCE │ READ");
+}
+
 export const REFLOW: Check[] = [
   {
     area: "editing",
-    name: "reflow: g q i p wraps an item, a quote and a paragraph to markdownlint's width; g shift+q i p joins each back",
+    name: "reflow: Reflow paragraphs wraps an item, a quote and a paragraph to markdownlint's width; Unwrap paragraphs joins each back",
     covers: {
       cases: ["editing"],
-      commands: [
-        "edit.op_reflow",
-        "edit.op_unwrap",
-        "visual.line",
-        "visual.reflow",
-        "visual.unwrap",
-        "edit.reflow",
-        "edit.unwrap",
-        "file.save",
-      ],
+      commands: ["palette.open", "visual.line", "edit.reflow", "edit.unwrap", "file.save"],
     },
     options: { home: true, startAt: "home/work/product/drafts/2.3-retro.md", size: { cols: 160, rows: 40 } },
     run: async (s) => {
@@ -87,43 +98,46 @@ export const REFLOW: Check[] = [
       await source(s);
       // Each to 120 columns, the width said with where it's from; the link that would cross it goes down whole.
       await findText(s, "What went well");
-      await s.keys("g", "q", "i", "p");
+      await palette(s, "Reflow paragraphs");
       await s.message("120 columns");
       await s.message("MD013 in");
       for (const at of ["Write up the retry", "Malik: next time"]) {
         await findText(s, at);
-        await s.keys("g", "q", "i", "p");
+        await palette(s, "Reflow paragraphs");
       }
       await saved(s, at120, "the paragraph, the item and the quote wrapped at 120");
-      // g shift+q i p: each back to one line, from the quote, where g q left the cursor.
-      await s.keys("g", "shift+q", "i", "p");
+      // Unwrap paragraphs: each back to one line, from the quote, where the reflow left the cursor.
+      await palette(s, "Unwrap paragraphs");
       await s.message("unwrapped 1 paragraph");
       for (const at of ["Write up the retry", "What went well"]) {
         await s.keys("g", "g");
         await findText(s, at);
-        await s.keys("g", "shift+q", "i", "p");
+        await palette(s, "Unwrap paragraphs");
       }
       await saved(s, before, "each joined back to one line");
-      // A selection's lines: from the paragraph to the end wrapped together, then the whole note's joined back.
+      // A selection's lines: from the paragraph to the end wrapped together, then the whole note's joined back; the
+      // palette has '<,'> typed, the command's name after it.
       await s.keys("g", "g");
       await findText(s, "What went well");
-      await s.keys("shift+v", "shift+g", "g", "q");
+      await s.keys("shift+v", "shift+g");
+      await palette(s, "Reflow paragraphs");
       await s.message("wrapped 4 paragraphs");
       await saved(s, at120, "the selection's paragraphs wrapped at 120");
-      await s.keys("g", "g", "shift+v", "shift+g", "g", "shift+q");
+      await s.keys("g", "g", "shift+v", "shift+g");
+      await palette(s, "Unwrap paragraphs");
       await s.message("unwrapped 5 paragraphs");
       await saved(s, before, "the selection's paragraphs joined back");
       // :reflow 40 at the cursor; from a selection, its lines typed for you; :%unwrap, the whole note.
       await s.keys("g", "g");
       await findText(s, "What went well");
-      await s.ex("reflow 40");
+      await ex(s, "reflow 40");
       await s.message("40 columns");
       await s.keys("g", "g");
       await findText(s, "Malik: next time");
       await s.keys("shift+v");
-      await s.ex("reflow 40");
+      await ex(s, "reflow 40");
       await saved(s, wrapped(before, [PARAGRAPH_AT_40, QUOTE_AT_40]), "the paragraph and the quote wrapped at 40");
-      await s.ex("%unwrap");
+      await ex(s, "%unwrap");
       await s.message("unwrapped 5 paragraphs");
       await saved(s, before, "the note joined back by :%unwrap");
     },

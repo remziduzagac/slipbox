@@ -237,24 +237,23 @@ describe("jump labels: s and g w", () => {
     expect(a.cur).toEqual(left);
   });
 
-  test("in SOURCE view s stays substitute and g w labels; after an operator g w is no motion", async () => {
+  test("in SOURCE · READ s and g w both label, no substitute left; while typing s is text", async () => {
     const { h, b } = await split();
     await h.keys("ctrl+k");
     expect(b.source).toBe(true);
-    await h.keys("g", "w");
-    expect(h.app.labels.shown).not.toBeNull();
-    await h.keys("escape");
+    for (const keys of [["g", "w"], ["s"]]) {
+      await h.keys(...keys);
+      expect([keys, h.app.labels.shown !== null]).toEqual([keys, true]);
+      await h.keys("escape");
+    }
     const text = b.buf.source;
-    await h.keys("d", "g", "w");
-    expect(h.app.labels.shown).toBeNull();
-    expect(b.buf.source).toBe(text);
-    expect(h.app.messages.at(-1)?.text).toBe("d doesn't take g w");
-    await h.keys("s");
+    await h.keys("i", "s");
     expect(h.app.labels.shown).toBeNull();
     expect(b.insert).toBe(true);
+    expect(b.buf.source).not.toBe(text);
   });
 
-  test("in the lens, whose keys are SOURCE view's: g w labels its rows and the rendered ones around it; s substitutes", async () => {
+  test("in the lens, from the palette while typing: labels on its rows and the rendered ones around it, a label no text", async () => {
     const root = makeVault();
     writeFileSync(
       join(root, "jump-lens.md"),
@@ -264,21 +263,20 @@ describe("jump labels: s and g w", () => {
     await h.app.run("view.live");
     await h.keys();
     const v = h.app.view!;
-    expect(v.live).toBe(true);
-    await h.keys("g", "w");
+    expect([v.live, v.insert]).toEqual([true, true]);
+    const text = v.buf.source;
+    await h.app.run("cursor.jump");
     const lines = h.app.currentLayout(v).lines;
     const targets = h.app.labels.shown!.targets;
     expect(targets.some((t) => lines[t.pos.row]!.lens === "source")).toBe(true);
     expect(targets.some((t) => lines[t.pos.row]!.lens === undefined)).toBe(true);
     // Never its rules: they're no text of the note.
     expect(targets.filter((t) => lines[t.pos.row]!.decor)).toEqual([]);
-    // A rendered row outside the lens: the cursor there, the lens with it.
+    // A rendered row outside the lens: the cursor there, the lens with it, typing on.
     await h.keys(...labelOf(h, v, "Third"));
-    expect(v.live).toBe(true);
+    expect([v.live, v.insert]).toEqual([true, true]);
+    expect(v.buf.source).toBe(text);
     expect(rowText(h)).toContain("Third paragraph");
-    await h.keys("s");
-    expect(h.app.labels.shown).toBeNull();
-    expect(v.insert).toBe(true);
   });
 
   test("on a link, enter then follows it", async () => {
@@ -297,7 +295,7 @@ describe("jump labels: s and g w", () => {
     const start = { ...b.cur };
     await h.keys("v", "s");
     expect(h.app.labels.shown!.targets.every((t) => t.view === b)).toBe(true);
-    // The status line says so, beside VISUAL, as it does beside NORMAL.
+    // The status line says so, beside VISUAL, as it does beside READ.
     const status = h.frame().split("\n").at(-1)!;
     expect(status).toContain("VISUAL");
     expect(status).toContain("JUMP");

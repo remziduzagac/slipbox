@@ -284,9 +284,9 @@ describe("front matter's lines", () => {
     const a = l.lines.findIndex((_, i) => /^ a\s+3/.test(rowText(l, i)));
     const b = l.lines.findIndex((_, i) => /^ b\s+2/.test(rowText(l, i)));
     expect([l.lines[a]!.src, l.lines[b]!.src]).toEqual([2, 3]);
-    // A line's row found as the anchors and `space n e` find it: b's line is b's row.
+    // A line's row found as the anchors and `ctrl+f p shift+e` find it: b's line is b's row.
     expect(rowForSource(l, 3)).toBe(b);
-    // On the key and its value, the line handed to an editor (`space n e`) is the pair drawn.
+    // On the key and its value, the line handed to an editor (`ctrl+f p shift+e`) is the pair drawn.
     expect([srcAt(l.lines[a]!, 1), srcAt(l.lines[a]!, rowText(l, a).indexOf("3"))]).toEqual([4, 4]);
     expect(placesOf(l, "3")).toEqual(written(s, 4, "3"));
     expect(placesOf(l, " a").slice(1)).toEqual(written(s, 4, "a"));

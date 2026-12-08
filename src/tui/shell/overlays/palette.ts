@@ -173,9 +173,7 @@ export function openPalette(a: App, typed = ""): void {
     aliasOf.set(spec, list);
   }
   const commandItems: ListItem[] = commands.map((c) => {
-    const keys = [
-      ...new Set([...a.keymap.keysFor(c.id), ...a.sourceKeys.keysFor(c.id), ...a.visualKeys.keysFor(c.id)]),
-    ].map(spellKey);
+    const keys = [...new Set([...a.keymap.keysFor(c.id), ...a.visualKeys.keysFor(c.id)])].map(spellKey);
     const aliases = aliasOf.get(c.id) ?? [];
     // Two fixed columns, the first key and the first alias (empty when there is none); the rest
     // in the footer.
@@ -353,11 +351,11 @@ export function openPalette(a: App, typed = ""): void {
  */
 export function openHelp(a: App): void {
   const commands: ListItem[] = inSpecOrder(a.registry.list()).map((c) => {
-    // Every keymap's keys: the reading ones, source mode's own ([keys.source]), visual mode's, a peek's, a review's,
-    // the merge screen's, a diff's and the problem window's.
+    // Every keymap's keys: the normal one, visual mode's, a peek's, a review's, the merge screen's, a diff's and the
+    // problem window's; and the which-key panels' (`ctrl+f g h`, PNL-T1).
     const plain = [
       ...a.keymap.keysFor(c.id),
-      ...a.sourceKeys.keysFor(c.id),
+      ...a.input.panel.keysFor(c.id),
       ...a.visualKeys.keysFor(c.id),
       ...a.peekKeys.keysFor(c.id),
       ...a.reviewKeys.keysFor(c.id),

@@ -1,4 +1,4 @@
-import { type Check, leader, MEETING, opened } from "../check.ts";
+import { CHIP, type Check, leader, MEETING, opened } from "../check.ts";
 import { KENJI, typedAtEnd } from "../support/outside-and-code.ts";
 
 export const SHELL_AND_CONTEXT: Check[] = [
@@ -72,7 +72,8 @@ export const SHELL_AND_CONTEXT: Check[] = [
       await s.message("4 lines through sort -r", 5000);
       await s.until(() => above("Lena: update", "Tomasz: book"), 3000, "the lines sorted");
       s.expect(!s.read(MEETING).includes("- [x] Lena: update the visitor leaflet\n- [ ] Tomasz"), "nothing written");
-      // One undo step brings them back.
+      // One undo step brings them back: the filter left the note in READ, where u undoes (KEY-D28).
+      await s.status(CHIP.read);
       await s.keys("u");
       await s.until(() => above("Tomasz: book", "Lena: update"), 3000, "the order back with one u");
       // Two lines picked in visual mode, ! asks the command for them.

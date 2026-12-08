@@ -84,23 +84,10 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     expect(o().replace!.text).toBe("X");
     expect(h.app.view!.buf.source).toBe("cat dog cat\n");
   });
-  test("an operator with a jump in the lens acts from the cursor: dG, yG, >G", async () => {
-    const { h, v, goto } = await setup((c) => (c.editor.edit_in = "live"));
-    goto("Para 5 with");
-    await h.keys("space", "n", "l");
-    await h.keys("d", "G");
-    expect(v.buf.source).toContain("Para 4 with"); // above the cursor: kept
-    expect(v.buf.source).not.toContain("Para 5 with"); // from the cursor down: gone
-    expect(v.buf.source).not.toContain("Para 20 with");
-    await h.keys("u");
-    goto("Para 5 with");
-    await h.keys(">", "G");
-    expect(v.buf.source).toContain("\nPara 4 with"); // not indented
-    expect(v.buf.source).toContain("  Para 5 with");
-  });
   test("replace in the lens: enter replaces the match at the cursor and moves one on", async () => {
     const { h, v } = await setup((c) => (c.editor.edit_in = "live"));
-    await h.keys("space", "/", "r", ...[..."para"], "tab", ...[..."P"]);
+    await h.find("r");
+    await h.keys(...[..."para"], "tab", ...[..."P"]);
     const o = h.app.overlay as { replace?: { current: number; total: number } };
     expect(v.live).toBe(true);
     expect(o.replace!.total).toBe(20);
@@ -125,11 +112,11 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     goto("Para 5 with");
     await h.keys("space", "n", "l");
     expect(v.live).toBe(true);
-    expect(statusRow(h.frame())).toContain("LENS");
+    expect(statusRow(h.frame())).toContain(" RENDER │ EDIT ");
     const l = lens();
     expect(l.top).toBeGreaterThan(0);
-    expect(rows()[l.top]).toContain("source · lines");
-    expect(rows()[l.top]).toMatch(/^━━ source/); // heavy, even with light frame lines
+    expect(rows()[l.top]).toContain("editing · lines");
+    expect(rows()[l.top]).toMatch(/^━━ editing/); // heavy, even with light frame lines
     expect(rows()[l.bottom]).toMatch(/^━+$/);
     // One blank row of air outside each rule, never two: above, the render's own gap; below, one
     // added (a frame row the cursor never takes).
@@ -139,15 +126,15 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     expect(rows()[l.bottom + 1]).toBe("");
     expect(lines[l.bottom + 1]!.lens).toBe("pad");
     expect(rows()[l.bottom + 2]).not.toBe("");
-    // Drawn in the lens role: the accent, bold.
+    // Drawn in the editing role: its colour, bold.
     const c = h.canvas();
     const pane = h.app.geometry!.panes[0]!;
     const cell = c.styles[pane.y + l.top - v.top]![pane.textX]!;
-    expect(cell.fg).toBe(h.app.theme.roles.lens.fg!);
+    expect(cell.fg).toBe(h.app.theme.roles.lens_edit.fg!);
     expect(cell.bold).toBe(true);
     // Its rows of markdown are tinted (off the cursor's row, which has its own band).
     const tinted = [...Array(l.bottom - l.top - 1).keys()].map((k) => l.top + 1 + k).find((r) => r !== v.cur.row)!;
-    expect(c.styles[pane.y + tinted - v.top]![pane.textX]!.bg).toBe(h.app.theme.roles.lens_band.bg!);
+    expect(c.styles[pane.y + tinted - v.top]![pane.textX]!.bg).toBe(h.app.theme.roles.lens_band_edit.bg!);
     expect(l.source).toContain("Para 5 with **bold**."); // the markdown
     expect(l.source.length).toBeGreaterThanOrEqual(6); // neighbours pulled in
     expect(rows().some((t) => t.includes("Para 15 with bold."))).toBe(true); // rendered further off
@@ -156,103 +143,111 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     expect(v.cur.row).toBeLessThan(l.bottom);
     // Walking through, the cursor never lands on a rule or the air around it.
     for (let k = 0; k < 20; k++) {
-      await h.keys("j");
+      await h.keys("down");
       expect(h.app.currentLayout(v).lines[v.cur.row]!.decor).toBeFalsy();
     }
   });
-  test("moving past its edge brings the next block in; the lens keeps its place on screen", async () => {
+  test("typing's arrows past its rules slide it on, a line a press, typing on; the lens keeping its place on screen", async () => {
     const { h, v, goto, lens } = await setup();
     goto("Para 3 with");
-    await h.keys("space", "n", "l");
+    await h.keys("space", "n", "l", "right", "right", "right", "right");
     h.frame();
     const screen = lens().top - v.top;
-    const before = lens().source.length;
-    for (let k = 0; k < 12; k++) await h.keys("j");
+    const before = lens();
+    for (let k = 0; k < 12; k++) await h.keys("down");
     h.frame();
     const l = lens();
+    // Past its last line, a line a press: the blocks it reaches come in (KEY-D27), still typing.
+    expect([h.app.cursorLine(v), v.live, v.insert]).toEqual([19, true, true]);
+    expect(l.source).toContain("Para 9 with **bold**.");
     expect(v.cur.row).toBeGreaterThan(l.top);
     expect(v.cur.row).toBeLessThan(l.bottom);
     expect(l.top - v.top).toBe(screen); // the page moved under it
-    expect(l.source.length).toBeGreaterThanOrEqual(before);
+    expect(l.source.length).toBeGreaterThanOrEqual(before.source.length);
     expect(l.source.length).toBeLessThanOrEqual(Math.floor(v.height * 0.5) + 2); // the maximum
+    await h.keys("x");
+    expect(v.buf.lines()[18]).toBe("Parax 9 with **bold**."); // at the column it kept
+    // And back up past its first line.
+    for (let k = 0; k < 12; k++) await h.keys("up");
+    h.frame();
+    expect([h.app.cursorLine(v), v.insert]).toEqual([7, true]);
+    expect(lens().source).toContain("Para 3 with **bold**.");
     // A jump: the lens goes to where the cursor lands.
-    await h.keys("shift+g");
+    await h.keys("ctrl+end");
     h.frame();
     expect(lens().source.join("\n")).toContain("Para 20 with **bold**.");
   });
-  test("i from the render (edit_in = live) opens it, as written; i again types — esc esc leaves as it came: typing, then it", async () => {
+  test("shift with an arrow past its rule: the lens takes the selection's lines whole, its start keeping its column", async () => {
+    const { h, v, goto } = await setup();
+    goto("Para 1 with");
+    await h.keys("space", "n", "l", "right", "right", "right", "right");
+    for (let k = 0; k < 20; k++) await h.keys("shift+down");
+    expect(h.app.cursorLine(v)).toBe(23);
+    await h.keys("Z");
+    expect(v.buf.lines().slice(0, 4)).toEqual(["# Title", "", "ParaZ 11 with **bold**.", ""]);
+  });
+  test("a page key stops at its rules, however few rows a page is (KEY-D27)", async () => {
+    const root = makeVault();
+    writeFileSync(join(root, "l.md"), note);
+    const h = await harness({ root, open: "l.md", width: 80, height: 9 });
+    const v = h.app.view!;
+    h.app.placeAtLine(v, 7);
+    await h.keys("space", "n", "l");
+    // Its lines, as its rows of markdown hold them (the label is off a window this short).
+    const span = () => {
+      const rows = h.app.currentLayout(v).lines.filter((l) => l.lens === "source");
+      return [rows[0]?.src, rows.at(-1)?.src];
+    };
+    const before = span();
+    const last = before[1]!;
+    h.app.placeAtLine(v, last); // its last line
+    for (const key of ["pagedown", "alt+pagedown"]) {
+      await h.keys(key);
+      expect([key, span(), h.app.cursorLine(v)]).toEqual([key, before, last]);
+    }
+  });
+  test("i from the render (edit_in = live) opens it typing at once; esc goes back to the render, closing it", async () => {
     const { h, v, goto, lens, rows } = await setup((c) => (c.editor.edit_in = "live"));
     goto("Para 7 with");
     await h.keys("i");
-    expect(v.live).toBe(true);
-    expect(v.insert).toBeFalsy();
+    expect([v.live, v.insert]).toEqual([true, true]);
     expect(h.app.messages.some((m) => m.text.startsWith("the lens:"))).toBe(false);
-    expect(rows()[lens().top]).toContain("source · lines");
-    await h.keys("i");
-    expect(v.insert).toBe(true);
     expect(rows()[lens().top]).toContain("editing · lines");
+    expect(statusRow(h.frame())).toContain(" RENDER │ EDIT ");
     await h.keys("escape");
-    expect(v.live).toBe(true); // normal mode, still open
-    expect(statusRow(h.frame())).toContain("LENS");
-    await h.keys("escape");
-    expect(v.live).toBe(false);
+    expect([v.live, v.insert]).toEqual([false, false]);
     expect(lens().top).toBe(-1);
   });
-  test("by default i, a and o open it, never source mode; the key again edits, and esc esc leaves the render as it was", async () => {
+  test("by default i, a and o open it typing at once, never SOURCE view; esc leaves the render as it was", async () => {
     for (const key of ["i", "a", "o"]) {
       const { h, v, goto, lens } = await setup((c) => (c.editor.edit_in = DEFAULT_CONFIG.editor.edit_in));
       goto("Para 7 with");
       await h.keys(key);
-      expect(v.live).toBe(true);
-      expect(v.source).toBeFalsy();
-      expect(v.insert).toBeFalsy();
+      expect([v.live, !!v.source, v.insert]).toEqual([true, false, true]);
       expect(lens().source.join("\n")).toContain("Para 7 with **bold**.");
-      await h.keys(key);
-      expect(v.insert).toBe(true);
-      expect(v.source).toBeFalsy();
-      await h.keys("escape", "escape");
-      expect(v.live).toBe(false);
-      expect(v.source).toBeFalsy();
+      await h.keys("escape");
+      expect([v.live, !!v.source]).toEqual([false, false]);
     }
   });
-  test("its counters: each row's distance from the cursor's (0) in a column of its own, the lens's accent; the gutter its lines' numbers; relative_numbers = off: none", async () => {
-    for (const relative of ["lens", "both", "off"] as const) {
-      const { h, v, goto, lens } = await setup((c) => ((c.ui.line_numbers = true), (c.ui.relative_numbers = relative)));
-      goto("Para 7 with");
-      await h.keys("space", "n", "l", "j");
-      const c = h.canvas();
-      const pane = h.app.geometry!.panes[0]!;
-      const screen = (row: number) => c.line(pane.y + row - v.top);
-      const gutter = (row: number) => screen(row).slice(pane.x, pane.textX).trim();
-      const counter = (row: number) => screen(row).slice(pane.textX, pane.textX + 4);
-      const l = lens();
-      const inside = [...Array(l.bottom - l.top - 1).keys()].map((k) => l.top + 1 + k);
-      const layout = h.app.currentLayout(v);
-      const para = inside.find((r) => lineText(layout.lines[r]!).startsWith("Para 7"))!;
-      // The gutter: the lines' own numbers, in the lens too.
-      expect(gutter(para)).toBe(String(layout.lines[para]!.src));
-      if (relative === "lens" || relative === "both") {
-        expect(inside.map(counter)).toEqual(inside.map((r) => `${String(Math.abs(r - v.cur.row)).padStart(3)} `));
-        expect(screen(para).slice(pane.textX + 4)).toMatch(/^Para 7 with \*\*bold\*\*\./); // its text after them
-        const near = inside.find((r) => r !== v.cur.row)!;
-        expect(c.styles[pane.y + near - v.top]![pane.textX + 2]!).toMatchObject({
-          fg: h.app.theme.roles.lens.fg,
-          bold: false,
-        });
-        expect(c.styles[pane.y + v.cur.row - v.top]![pane.textX + 2]!.fg).toBe(
-          h.app.theme.roles.line_number_current.fg!,
-        );
-        // The cursor never on them: to the row's start, and it lands on its text.
-        h.app.moveCursor(v, { row: para, col: 0 });
-        expect([v.cur.row, v.cur.col]).toEqual([para, 4]);
-        // An empty line's row: one stop, where its text would be.
-        const empty = inside.find((r) => !lineText(layout.lines[r]!).trim())!;
-        h.app.moveCursor(v, { row: empty, col: 0 });
-        expect([v.cur.row, v.cur.col]).toEqual([empty, 4]);
-      } else expect(screen(para).slice(pane.textX)).toMatch(/^Para 7 with \*\*bold\*\*\./); // no column for them
-    }
-    // An indented line keeps its first space a stop of its own (the counters map to no offset); a drag from the counters'
-    // column selects from the line's start.
+  test("one look, typing's: its rules and label in lens_edit, its rows lens_band_edit; no counters, the gutter its lines' numbers (KEY-D15, KEY-D19)", async () => {
+    const { h, v, goto, lens } = await setup((c) => (c.ui.line_numbers = true));
+    goto("Para 7 with");
+    await h.keys("space", "n", "l", "down");
+    const c = h.canvas();
+    const pane = h.app.geometry!.panes[0]!;
+    const screen = (row: number) => c.line(pane.y + row - v.top);
+    const l = lens();
+    const inside = [...Array(l.bottom - l.top - 1).keys()].map((k) => l.top + 1 + k);
+    const layout = h.app.currentLayout(v);
+    const para = inside.find((r) => lineText(layout.lines[r]!).startsWith("Para 7"))!;
+    // The gutter: the lines' own numbers, in the lens too; its text from the window's edge, no column before it.
+    expect(screen(para).slice(pane.x, pane.textX).trim()).toBe(String(layout.lines[para]!.src));
+    expect(screen(para).slice(pane.textX)).toMatch(/^Para 7 with \*\*bold\*\*\./);
+    expect(screen(l.top).slice(pane.textX)).toContain(" editing · lines ");
+    expect(c.styles[pane.y + l.top - v.top]![pane.textX]!.fg).toBe(h.app.theme.roles.lens_edit.fg!);
+    expect(inside.every((r) => layout.lines[r]!.fill === "lens_band_edit")).toBe(true);
+  });
+  test("an indented line keeps its first space a stop of its own; a drag from the line's start selects from there", async () => {
     const root = makeVault();
     writeFileSync(join(root, "i.md"), "# I\n\n- one\n  - nested item\n");
     const h = await harness({ root, open: "i.md", width: 100, height: 30 });
@@ -261,14 +256,16 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     const layout = h.app.currentLayout(v);
     const nested = layout.lines.findIndex((l) => lineText(l).startsWith("  - nested"));
     h.app.moveCursor(v, { row: nested, col: 0 });
-    expect([v.cur.col, h.app.view!.buf.source.slice(offsetOf(h.app, v), offsetOf(h.app, v) + 4)]).toEqual([4, "  - "]);
+    expect([v.cur.col, h.app.view!.buf.source.slice(offsetOf(h.app, v), offsetOf(h.app, v) + 4)]).toEqual([0, "  - "]);
     h.frame();
     const pane = h.app.geometry!.panes[0]!;
     const y = pane.y + nested - v.top;
     h.app.mouse.handle({ type: "down", x: pane.textX, y, button: 0 });
-    h.app.mouse.handle({ type: "drag", x: pane.textX + 8, y, button: 0 });
-    h.app.mouse.handle({ type: "up", x: pane.textX + 8, y, button: 0 });
-    expect(h.copied.at(-1)).toBe("  - n");
+    h.app.mouse.handle({ type: "drag", x: pane.textX + 4, y, button: 0 });
+    h.app.mouse.handle({ type: "up", x: pane.textX + 4, y, button: 0 });
+    expect(h.copied.at(-1)).toBeUndefined(); // in EDIT a drag only selects (KEY-D16)
+    await h.keys("ctrl+c");
+    expect(h.copied.at(-1)).toBe("  - "); // as typing selects: to the cursor, between characters
   });
   test("it opens on the cursor's innermost section whole when it fits, and moves to the next whole; one too tall, its blocks", async () => {
     const beta = Array.from({ length: 20 }, (_, i) => `Beta ${i + 1}.`).join("\n\n");
@@ -277,7 +274,7 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     writeFileSync(join(root, "s.md"), text);
     const h = await harness({ root, open: "s.md", width: 100, height: 40 });
     const v = h.app.view!;
-    const lens = () => /source · lines? (\d+(?:–\d+)?)/.exec(h.frame())?.[1] ?? "none";
+    const lens = () => /editing · lines? (\d+(?:–\d+)?)/.exec(h.frame())?.[1] ?? "none";
     const open = async (line: number) => {
       await h.keys("escape", "escape");
       h.app.placeAtLine(v, line);
@@ -286,46 +283,42 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     };
     expect(await open(11)).toBe("9–14"); // in a subsection: it, heading to its end
     expect(await open(7)).toBe("5–18"); // in a section's own text: the section, its subsections with it
-    // Past its edge: the next section, whole.
+    // Past its edge: the next section, whole, an arrow past its rule sliding it on (KEY-D27); and back.
     await open(13);
-    await h.keys("j", "j");
-    expect(lens()).toBe("15–18");
+    await h.keys("down", "down");
+    expect([lens(), h.app.cursorLine(v), v.insert]).toEqual(["15–18", 15, true]);
+    await h.keys("up");
+    expect([lens(), h.app.cursorLine(v), v.insert]).toEqual(["9–14", 14, true]);
     // A section too tall for the lens's most (lens_max): its blocks, as before — the cursor's and its neighbours.
     const tall = await open(25);
     const [from, to] = tall.split("–").map(Number);
     expect(from! > 19 && from! <= 25 && to! >= 25 && to! < 60).toBe(true);
     // A size set by hand is the lens's: + takes a block more, whatever the section; past its edge it slides at that size.
     await open(11);
-    await h.keys("+");
+    await h.app.run("lens.grow");
     expect(lens()).toBe("9–16");
-    for (let k = 0; k < 6; k++) await h.keys("j");
+    h.app.placeAtLine(v, 17);
     expect(lens()).toBe("11–18");
-    // …and opened again by a change from elsewhere: at that size, around the cursor, not its section.
+    // …and a change from elsewhere while it's typed in (always, KEY-D19): its lines kept.
     v.buf.edit(v.buf.source.length - 1, 0, " end");
-    expect(lens()).toBe("15–22"); // its eight rows round the cursor's block, not the section's 15–18
+    expect(lens()).toBe("11–18");
   });
-  test("an edit that doesn't type (a line moved, x from the palette) opens it first too; its second press edits", async () => {
+  test("an edit from the palette in RENDER · READ (a line moved) opens the lens and acts at once; escape closes it", async () => {
     const { h, v, goto } = await setup((c) => (c.editor.edit_in = "live"));
-    for (const edit of [() => h.app.run("edit.move_line_down"), () => h.app.run("edit.delete_char")]) {
-      goto("Para 7 with");
-      const before = v.buf.source;
-      await edit();
-      expect(v.live).toBe(true);
-      expect(v.buf.source).toBe(before); // opened, nothing edited
-      await edit();
-      expect(v.buf.source).not.toBe(before);
-      await h.keys("u", "escape");
-      expect(v.live).toBe(false);
-    }
-    // A yank isn't an edit: it goes on at once, waiting for its motion.
     goto("Para 7 with");
-    await h.app.run("edit.op_yank");
-    expect([v.live, h.app.vim.op?.op]).toEqual([true, "y"]);
+    const before = v.buf.source;
+    await h.app.run("edit.move_line_down");
+    expect([v.live, v.insert]).toEqual([true, true]);
+    expect(v.buf.source).not.toBe(before); // one press: opened, and the line moved
+    await h.keys("ctrl+z");
+    expect(v.buf.source).toBe(before); // the move alone, a step of its own
+    await h.keys("escape");
+    expect(v.live).toBe(false);
   });
   test("typing in it doesn't re-parse; what's after shifts; closing renders the edit", async () => {
     const { h, v, goto, rows } = await setup();
     goto("Para 2 with");
-    await h.keys("space", "n", "l", "shift+a", "enter");
+    await h.keys("space", "n", "l", "end", "enter");
     const rendered = v.liveBase!.renderedVersion;
     for (const ch of "New *line*.") await h.keys(ch === " " ? "space" : ch);
     expect(v.liveBase!.renderedVersion).toBe(rendered); // the render around it reused
@@ -374,7 +367,7 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     expect(frame.join("\n")).toContain("Intro paragraph before."); // the prose above is still there
     expect(frame.join("\n")).toMatch(/↓ \d+ lines/); // what's below the window, counted on the rule
     // Moving down inside: the lens scrolls; the cursor stays in sight; the rule counts both ways.
-    for (let k = 0; k < 30; k++) await h.keys("j");
+    for (let k = 0; k < 30; k++) await h.keys("down");
     frame = f();
     expect(text(v.cur.row)).toContain("of code");
     expect(h.app.lens.screenRows(v, h.app.currentLayout(v))).toContain(v.cur.row);
@@ -398,7 +391,7 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
       scroll: { direction: "down", delta: 1 },
     });
     expect(v.lensInner ?? 0).toBeGreaterThan(before ?? 0);
-    // …and the cursor comes along: never on a row the lens now hides, so dd deletes what's seen.
+    // …and the cursor comes along: never on a row the lens now hides, so ctrl+x cuts what's seen.
     for (let k = 0; k < 6; k++)
       h.app.mouse.handle({
         type: "scroll",
@@ -409,7 +402,7 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
       });
     expect(h.app.lens.screenRows(v, h.app.currentLayout(v))).toContain(v.cur.row);
     const seen = text(v.cur.row);
-    await h.keys("d", "d");
+    await h.keys("ctrl+x");
     expect(v.buf.source).not.toContain(`${seen.trim()}\n`);
   });
   test("growing to its minimum never swallows a neighbour too big for it", async () => {
@@ -423,7 +416,7 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     const v = h.app.view!;
     await h.keys("g", "g", "space", "n", "l");
     expect(v.liveBase!.active).toEqual([1, 4]); // the heading and the prose, not the 83-line block
-    for (let k = 0; k < 30; k++) await h.keys("j");
+    h.app.placeAtLine(v, 31);
     h.frame();
     expect(v.liveBase!.active).toEqual([5, 87]); // into the block: the lens is that block, scrolled
     expect(h.app.lens.hidden(v, h.app.currentLayout(v)).length).toBeGreaterThan(0);
@@ -480,7 +473,7 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     expect(lens().source.join("\n")).toContain(`Para ${which} with **bold**.`);
     expect(h.app.cursorLine(v)).toBe(1 + 2 * Number(which));
   });
-  test("a link followed from the lens opens the lens on the new note, and typing lands where it's drawn", async () => {
+  test("a link followed from the lens opens the new note in READ, the lens closed; back too (KEY-D25)", async () => {
     const root = makeVault();
     writeFileSync(join(root, "a.md"), "# Alpha\n\nSee [b](b.md) here.\n\nAAAA text of alpha.\n");
     writeFileSync(join(root, "b.md"), "# Beta\n\nBBBB beta.\n\nMore beta.\n");
@@ -489,25 +482,28 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     const rows = () => h.app.currentLayout(v).lines.map((l) => lineText(l).trimEnd());
     await h.keys("space", "n", "l");
     const see = rows().findIndex((t) => t.includes("See [b]"));
-    h.app.moveCursor(v, { row: see, col: (h.app.currentLayout(v).lines[see]!.text?.[0] ?? 0) + 6 }); // on the link, past the counters
+    h.app.moveCursor(v, { row: see, col: (h.app.currentLayout(v).lines[see]!.text?.[0] ?? 0) + 6 }); // on the link
     h.frame();
-    await h.keys("enter");
+    await h.app.run("link.follow");
     expect(v.buf.rel).toBe("b.md");
-    expect(v.live).toBe(true);
+    expect([v.live, !!v.insert, !!v.source]).toEqual([false, false, false]);
     expect(rows().join("\n")).not.toContain("AAAA");
     expect(rows().join("\n")).toContain("More beta.");
-    // Typing on the row drawn as "More beta." changes that line of b.md.
+    // i on the row drawn as "More beta." types into that line of b.md.
     h.app.moveCursor(v, { row: rows().findIndex((t) => t.includes("More beta.")), col: 0 });
     h.frame();
     await h.keys("i", "Z", "escape");
     expect(v.buf.source).toBe("# Beta\n\nBBBB beta.\n\nZMore beta.\n");
-    // Back to a.md (ctrl+o): its own text, not b's.
-    await h.keys("ctrl+o");
+    // Back to a.md (ctrl+f b) from the lens: its own text, not b's, in READ.
+    await h.keys("i", "ctrl+f", "b");
     expect(v.buf.rel).toBe("a.md");
+    expect([v.live, !!v.insert]).toEqual([false, false]);
     expect(rows().join("\n")).not.toContain("beta");
     expect(rows().join("\n")).toContain("AAAA text of alpha.");
+    await h.keys("escape"); // out of the panel, to the mode it was opened from (PNL-D18): a.md's, not b's
+    expect(v.buf.rel).toBe("a.md");
   });
-  test("a in the render, edit_in = live from a config file: the lens, a again types after the cursor, esc esc back to the render; space n l; the status line's column the text's, not counting the counters (#26)", async () => {
+  test("a in the render, edit_in = live from a config file: the lens, typing after the cursor at once, esc back to the render; space n l; the status line's column the text's, not counting the counters (#26)", async () => {
     const { loadConfig } = await import("../../../../src/core/application/config/config.ts");
     const root = makeVault();
     writeFileSync(join(root, "a.md"), "# Alpha\n\nSee [b](b.md) here.\n\nAAAA text of alpha.\n");
@@ -523,30 +519,26 @@ describe("the lens (live preview: space n l, i/a/o with edit_in = live)", () => 
     const status = () => statusRow(h.frame());
     h.app.moveCursor(v, { row: rows().findIndex((t) => t.startsWith("See b here.")), col: 0 });
     expect(status()).toMatch(/ READ .* L3:1 /);
-    // a: the lens on the cursor's block, not source mode; the cursor on the same character, the column the text's.
+    // a: the lens on the cursor's block, not SOURCE view, typing at once after the cursor's character; the column the
+    // text's.
     await h.keys("a");
-    expect([v.live, v.source, !!v.insert]).toEqual([true, false, false]);
-    expect(status()).toMatch(/ READ·LENS .* L3:1 /);
-    await h.keys("f", "b");
-    expect(status()).toMatch(/ L3:6 /); // the b of [b]: its sixth column, the counters' four not counted
-    // a again types after the cursor, in the note.
-    await h.keys("a", "X");
-    expect(v.insert).toBe(true);
-    expect(status()).toMatch(/ INSERT .* L3:8 /); // after the X typed after the b
+    expect([v.live, v.source, !!v.insert]).toEqual([true, false, true]);
+    expect(status()).toMatch(/ RENDER │ EDIT .* L3:2 /);
+    for (let k = 0; k < 5; k++) await h.keys("right");
+    expect(status()).toMatch(/ L3:7 /); // after the b of [b]: its seventh column
+    await h.keys("X");
+    expect(status()).toMatch(/ EDIT .* L3:8 /); // after the X typed after the b
     expect(v.buf.source).toBe("# Alpha\n\nSee [bX](b.md) here.\n\nAAAA text of alpha.\n");
     expect(rows()).toContain("See [bX](b.md) here."); // drawn as typed, in the lens
-    // esc leaves typing, the lens still open; esc again: the render.
+    // esc: the render, the lens closed.
     await h.keys("escape");
-    expect([v.live, !!v.insert]).toEqual([true, false]);
-    expect(status()).toMatch(/ READ·LENS .* L3:7 /); // back onto the X
-    await h.keys("escape");
-    expect([v.live, v.source]).toEqual([false, false]);
+    expect([v.live, v.source, !!v.insert]).toEqual([false, false, false]);
     expect(status()).toContain(" READ ");
     expect(rows()).toContain("See bX here.");
     // space n l opens it too, on the same line.
     await h.keys("space", "n", "l");
     expect(v.live).toBe(true);
-    expect(status()).toMatch(/ READ·LENS .* L3:\d+ /);
+    expect(status()).toMatch(/ RENDER │ EDIT .* L3:\d+ /);
     // Without the setting, the default ("source", as the manual says): a switches to source mode and types at once.
     const d = await open();
     const dv = d.app.view!;

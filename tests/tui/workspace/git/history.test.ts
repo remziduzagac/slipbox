@@ -116,8 +116,8 @@ describe("blame and a file's history (26.4, 22.1)", () => {
     await h.keys("down", "down", "enter", "enter");
     const fv = h.app.floating!.view;
     expect(fv.buf.source).toBe("one\n\ntwo\n");
-    // Each refused, so what would be typed after never lands: insert's keys, rendered; then in source mode (ctrl+k)
-    // a delete, a line's delete, a paste too.
+    // Each refused, so what would be typed after never lands: the keys that start typing, rendered, then in SOURCE
+    // view (ctrl+k).
     const refused = async (keys: string[]) => {
       await h.keys(...keys);
       expect(h.app.floating?.view).toBe(fv);
@@ -127,6 +127,6 @@ describe("blame and a file's history (26.4, 22.1)", () => {
     for (const keys of [["A"], ["i"], ["o"]]) await refused(keys);
     await h.keys("ctrl+k");
     expect(fv.source).toBe(true);
-    for (const keys of [["A"], ["i"], ["o"], ["x"], ["d", "d"], ["p"]]) await refused(keys);
+    for (const keys of [["A"], ["i"], ["o"]]) await refused(keys);
   });
 });

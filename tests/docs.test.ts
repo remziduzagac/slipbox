@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { fromCells, parseAnsi, toSvg } from "../scripts/screenshot.ts";
 import { CLI_COMMANDS, FLAGS } from "../src/cli/cli.ts";
 import { canonSeq } from "../src/core/application/commands/registry.ts";
+import { PANELS } from "../src/core/application/commands/panels.ts";
 import { extractText } from "../src/core/workspace/graph/graph.ts";
 import { githubSlugs } from "../src/core/workspace/links/landing.ts";
 import { type Grammar, grammar } from "../src/core/documents/syntax/syntax.ts";
@@ -24,7 +25,6 @@ import {
   DEFAULT_DIFF_KEYS,
   DEFAULT_RESIZE_KEYS,
   DEFAULT_REVIEW_KEYS,
-  DEFAULT_SOURCE_KEYS,
   DEFAULT_VISUAL_KEYS,
 } from "../src/tui/shell/input/keys.ts";
 import { MOUSE_HELP } from "../src/tui/shell/input/mouse-help.ts";
@@ -207,10 +207,10 @@ const asWritten = (key: string) =>
     .map((k) => k.replace(/(^|\+)escape$/, "$1esc"))
     .join(" ");
 
-/** Every mode's default keys, by the table's name. */
+/** Every mode's default keys, by the table's name; the which-key panels' entries as their chord and path (`ctrl+f g h`,
+ *  PNL-T1). */
 const KEY_TABLES = {
   DEFAULT_KEYS,
-  DEFAULT_SOURCE_KEYS,
   DEFAULT_VISUAL_KEYS,
   DEFAULT_EXPLORER_KEYS,
   DEFAULT_GIT_KEYS,
@@ -223,6 +223,9 @@ const KEY_TABLES = {
   DEFAULT_REVIEW_KEYS,
   DEFAULT_MERGE_KEYS,
   DEFAULT_DIFF_KEYS,
+  ...Object.fromEntries(
+    PANELS.map((p) => [`[keys.${p.id}]`, Object.fromEntries(p.rows.map((r) => [`${p.chord} ${r.path}`, r.run ?? ""]))]),
+  ),
 };
 
 /** The default keys, every mode's, that the keys chapter doesn't show in backticks. */
@@ -538,10 +541,10 @@ describe("the user documentation (DOC)", () => {
       "plans `0",
     ]);
     expect(blueprintIds("Bun 1.4.2, git 2.42, `ctrl+d`, a 3D chart.\n")).toEqual([]);
-    expect(keysLeftOut("")).toContain("DEFAULT_KEYS: space l n");
+    expect(keysLeftOut("")).toContain("DEFAULT_KEYS: space n t");
     expect(
       keysUnbound(
-        '`ctrl+shift+k` `ctrl+f` `space f f` `backspace` `INSERT` `editor.edit_in = "x"` `alt+backspace` `alt+x`',
+        '`ctrl+shift+k` `ctrl+f` `ctrl+f o` `backspace` `INSERT` `editor.edit_in = "x"` `alt+backspace` `alt+x`',
       ),
     ).toEqual(["ctrl+shift+k", "alt+x"]);
     expect(commandsLeftOut("`render`")).toContain("render --width");

@@ -9,13 +9,15 @@ import { untimed, WHEN } from "../../../support/scratch-entries.ts";
 // The model harness applies the file-local timeout and sandbox policy.
 makeSandbox();
 
-/** A scratch written as given, then opened floating, its cursor on the row whose line is `src`. */
+/** A scratch written as given, then opened floating and read rendered, its cursor on the row whose line is `src`. */
 async function scratchWith(h: Harness, text: string, src = 1): Promise<void> {
   const path = h.app.scratch.location().path;
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, text);
-  await h.keys("space", "s", "s");
+  // Typing as it opens (KEY-D25), in SOURCE · EDIT by the harness's `edit_in`: escape, READ; ctrl+k, rendered.
+  await h.keys("space", "s", "s", "escape", "ctrl+k");
   const v = h.app.view!;
+  expect([v.source ?? false, v.insert ?? false]).toEqual([false, false]);
   h.app.moveCursor(v, { row: h.app.currentLayout(v).lines.findIndex((l) => l.src === src), col: 0 });
 }
 

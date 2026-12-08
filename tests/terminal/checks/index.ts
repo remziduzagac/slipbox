@@ -24,6 +24,7 @@ import { GIT_KEYS } from "./git-keys.ts";
 import { GIT_STEADY } from "./git-steady.ts";
 import { GIT } from "./git.ts";
 import { HELP } from "./help.ts";
+import { KEY_PANELS } from "./key-panels.ts";
 import { UNWALKED_HOME } from "./home-watching.ts";
 import { HOME } from "./home.ts";
 import { HTML } from "./html.ts";
@@ -121,7 +122,7 @@ export const CHECK_FILES: Record<string, Check[]> = {
   "syntax-structure": SYNTAX_STRUCTURE,
   finding: FINDING,
   palette: PALETTE,
-  // A file opened by its path (#104): `space f e`, and the switcher given a path; a file of its own.
+  // A file opened by its path (#104): `ctrl+f p e`, and the switcher given a path; a file of its own.
   "open-by-path": OPEN_BY_PATH,
   "ui-settings": UI_SETTINGS,
   "terminal-state": TERMINAL_STATE,
@@ -133,6 +134,8 @@ export const CHECK_FILES: Record<string, Check[]> = {
   help: HELP,
   "index-settings": INDEX_SETTINGS,
   "which-key": WHICH_KEY,
+  // The which-key panels' layer (PNL-T1), on the test panel: the navigating area's, in a file of its own.
+  "key-panels": KEY_PANELS,
   quitting: QUITTING,
   links: LINKS,
   roots: ROOTS,

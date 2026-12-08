@@ -143,7 +143,7 @@ describe("medium", () => {
     await app.run("file.open a.md");
     rmSync(join(dir, "b.md"));
     app.watch.applyChanges({ changes: [{ rel: "b.md", kind: "deleted", isNote: true }], rescan: false });
-    await app.input.handleKey("ctrl+o");
+    await app.run("history.back");
     expect(app.view!.buf.key).toBe("b.md");
     expect(app.view!.buf.source).toBe("# B\n");
     await app.run("history.forward");
@@ -164,7 +164,7 @@ describe("medium", () => {
       watch: false,
     });
     app.view!.back.push({ key: "gone.md", anchor: { heading: null, headingIndex: 0, offset: 0, line: 1 } });
-    await app.input.handleKey("ctrl+o");
+    await app.run("history.back");
     expect(app.view!.buf.key).toBe("a.md");
     expect(app.view!.fwd).toHaveLength(0);
   });

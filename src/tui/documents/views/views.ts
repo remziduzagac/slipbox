@@ -157,6 +157,7 @@ export class Views {
           view.find.regex,
           false,
           view,
+          view.find.within,
         );
       // (While typing, its end may be past a row's last character, as the cursor may.)
       if (view.sel)

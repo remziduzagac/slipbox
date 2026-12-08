@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { type Check, leader, opened, problemListed, signed, TSC } from "../check.ts";
+import { type Check, leader, opened, problemListed, signed, TSC, find } from "../check.ts";
 import { numberStyle } from "../support/diagnostics.ts";
 import { onto } from "../support/outside-and-code.ts";
 
@@ -60,7 +60,8 @@ export const LANGUAGE_SERVERS: Check[] = [
       );
       // Fixed and typed in: gone once the server says so again.
       await s.ex("35");
-      await s.keys("f", '"', "d", "a", '"', "i");
+      // READ changes no text (KEY-D17): from the quote, typing, its seven characters ("3600" and a space) deleted.
+      await s.keys("f", '"', "i", ...Array(7).fill("delete"));
       await s.type("3600 ");
       await s.keys("escape");
       await s.see("ttlSeconds: 3600 }");
@@ -83,7 +84,7 @@ export const LANGUAGE_SERVERS: Check[] = [
       await s.keys("g", "d");
       await opened(s, "src/routes/sign.ts");
       await s.status(/L6:17\b/, 10000);
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "src/routes/share.ts");
       // formatKm's uses, to pick from: here, and in format.mts beside its definition.
       await onto(s, "formatKm(km");

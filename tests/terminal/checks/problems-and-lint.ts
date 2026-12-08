@@ -315,8 +315,8 @@ export const PROBLEMS_AND_LINT: Check[] = [
       await s.until(() => !counted(), 3000, "the finding hidden while unsaved");
       await s.keys("ctrl+s");
       await s.until(counted, 5000, "the finding back once saved");
-      // Fixed and saved: gone.
-      await s.keys("d", "d", "ctrl+s");
+      // Fixed and saved: gone. The line cut while typing (READ changes no text, KEY-D17).
+      await s.keys("i", "ctrl+x", "escape", "ctrl+s");
       await s.until(
         () => !signed("{warning} (MD|[1-9])").test(s.statusLine()),
         5000,

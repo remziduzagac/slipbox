@@ -1,6 +1,6 @@
 // Vault switch choices with unsaved notes, the question going into another vault asks, and the destination list.
 
-import { type Check, leader } from "../check.ts";
+import { type Check, find } from "../check.ts";
 import { PEEK_HINT } from "../support/links.ts";
 
 export const VAULTS: Check[] = [
@@ -30,7 +30,7 @@ export const VAULTS: Check[] = [
       await s.see("Unsaved notes — change vault?");
       await s.keys("d");
       await s.status("README.md");
-      await leader(s, "v", "v");
+      await find(s, "p", "shift+v");
       await s.see("Vaults — enter goes into one; / filters");
       await s.keys("escape", "ctrl+k", "i");
       await s.type("saved ");

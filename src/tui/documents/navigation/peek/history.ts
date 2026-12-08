@@ -8,7 +8,7 @@ import { here, peekOf } from "./state.ts";
 import { goThere, unfollowed } from "./paths.ts";
 import { readPeek, said, show } from "./opening.ts";
 
-/** `ctrl+o` (back) and forward inside the peek: the file a link moved it from, where it was read. */
+/** `b` (back) and `shift+b` (forward) inside the peek: the file a link moved it from, where it was read. */
 export function peekStep(app: App, dir: "back" | "forward"): void {
   const p = peekOf(app);
   if (!p) return;

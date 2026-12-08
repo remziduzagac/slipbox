@@ -1,4 +1,4 @@
-// A file opened by its path (#104): `space f e` asks for one, completing its folders and files as it's typed, and the
+// A file opened by its path (#104): `ctrl+f p e` asks for one, completing its folders and files as it's typed, and the
 // switcher takes one (`/`, `~/`, `./`); either opens the file as `:e` does, another vault's asked first (D270).
 
 import { afterEach, describe, expect, test } from "bun:test";
@@ -97,13 +97,13 @@ describe("a path, typed", () => {
   });
 });
 
-describe("space f e: a file by its path", () => {
+describe("ctrl+f p e: a file by its path", () => {
   test("a completed path preserves spaces and non-ASCII names through file.open", async () => {
     const { h, notes } = await opened();
     const rel = "draft notes/会議 plan.md";
     mkdirSync(join(notes, "draft notes"));
     writeFileSync(join(notes, rel), "# A meeting plan\n");
-    await h.keys("space", "f", "e");
+    await h.find("p", "e");
     await type(h, "draft n");
     expect(rows(h)).toEqual(["draft notes/"]);
     await h.keys("tab");
@@ -137,7 +137,7 @@ describe("space f e: a file by its path", () => {
 
   test("its folder's entries as typed: tab completes, enter goes into a folder, ctrl+w back; a file opens", async () => {
     const { h } = await opened();
-    await h.keys("space", "f", "e");
+    await h.find("p", "e");
     expect(list(h).title).toBe("Open by path — tab completes, ~ is home");
     // Nothing typed: the vault's top, its folders first, the hidden names too (as the explorer lists them).
     expect(rows(h)).toEqual([".slipbox/", "sub/", ".secret.md", "index.md", "todo.md"]);
@@ -158,7 +158,7 @@ describe("space f e: a file by its path", () => {
 
   test("~ is home: another vault's file, chosen, asks first (D270), then goes", async () => {
     const { h, app, n } = await opened();
-    await h.keys("space", "f", "e");
+    await h.find("p", "e");
     await type(h, "~");
     expect(rows(h)).toEqual(["~/"]);
     await h.keys("tab");
@@ -181,7 +181,7 @@ describe("space f e: a file by its path", () => {
   test("hidden names not listed (files.hidden off), a dot typed lists them; a folder not there says so", async () => {
     const { h } = await opened();
     h.app.ui.hidden_files = false;
-    await h.keys("space", "f", "e");
+    await h.find("p", "e");
     expect(rows(h)).toEqual(["sub/", "index.md", "todo.md"]);
     await type(h, ".s");
     expect(rows(h)).toEqual([".slipbox/", ".secret.md"]);
@@ -202,7 +202,7 @@ describe("space f e: a file by its path", () => {
     await answerSwitch(h, "c");
     expect(h.app.view!.buf.rel).toBe("index.md");
     // Typed whole, enter while its folder is still read (off the main thread, in the TUI): opened as typed.
-    await h.keys("space", "f", "e");
+    await h.find("p", "e");
     await type(h, `${base}/notes/todo.md`);
     list(h).filtered = [{ item: { label: "reading…", header: true, informational: true, data: null }, positions: [] }];
     await h.keys("enter");
@@ -211,7 +211,7 @@ describe("space f e: a file by its path", () => {
 });
 
 describe("the switcher, given a path", () => {
-  test("./ lists the vault's top, completed and opened as space f e does; a name is matched as ever", async () => {
+  test("./ lists the vault's top, completed and opened as ctrl+f p e does; a name is matched as ever", async () => {
     const { h } = await opened();
     await h.keys("ctrl+p");
     await type(h, "./su");
@@ -274,7 +274,8 @@ describe("a folder a link not followed leads to (VV-D6)", () => {
     expect(list(h).filtered[0]!.item.hint).toBe("enter asks");
     await h.keys("tab");
     expect(list(h).input).toBe("./data/");
-    await h.keys("escape", "space", "f", "e");
+    await h.keys("escape");
+    await h.find("p", "e");
     await type(h, "data/");
     expect(rows(h)).toEqual(gate);
     // Asked; no: not listed, the next time either.
@@ -282,7 +283,7 @@ describe("a folder a link not followed leads to (VV-D6)", () => {
     expect(list(h).title).toContain("leads out of");
     await h.keys("n");
     expect(h.app.overlay).toBeNull();
-    await h.keys("space", "f", "e");
+    await h.find("p", "e");
     await type(h, "data/");
     expect(rows(h)).toEqual(gate);
     // Asked again; just look: the list back, the folder listed.
@@ -296,7 +297,7 @@ describe("a folder a link not followed leads to (VV-D6)", () => {
 
   test("home's own link is asked about too", async () => {
     const { h } = await linked();
-    await h.keys("space", "f", "e");
+    await h.find("p", "e");
     await type(h, "~/link/");
     expect(rows(h)).toEqual(["→ ~/out  not followed"]);
     await h.keys("enter");
@@ -309,7 +310,7 @@ describe("folders read on the listing threads (T12)", () => {
     const top = await besideStuck();
     const { h } = await opened();
     h.app.explorer.listings = new Listings(h.app, true);
-    await h.keys("space", "f", "e");
+    await h.find("p", "e");
     await type(h, `${top}/stuck/`);
     await until(h, [`[reading ${top}/stuck…]`], STUCK_MS / 3);
     // A folder below it, typed before it answers: asked for once it does, not now.
@@ -334,7 +335,7 @@ describe("folders read on the listing threads (T12)", () => {
     const top = await besideStuck(STUCK_MS / 3);
     const { h } = await opened();
     h.app.explorer.listings = new Listings(h.app, true);
-    await h.keys("space", "f", "e");
+    await h.find("p", "e");
     await type(h, `${top}/stuck/`);
     await until(h, [`[${top}/stuck: no answer in time]`]);
   });

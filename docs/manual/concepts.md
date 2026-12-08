@@ -63,8 +63,8 @@ A cache of names, links and searchable words. It can be rebuilt; the files remai
 
 ## Modes
 
-Status labels such as READ, LENS, SOURCE and INSERT show what presentation or interaction is active. INSERT means keys
-type text; other panels have their own labels.
+The status line names the view, RENDER or SOURCE, and the mode, READ or EDIT. Every file opens in READ, where keys
+are commands; in EDIT they type text. The lens is RENDER in EDIT. Other panels have their own labels.
 
 [Details](screen.md#the-status-line)
 

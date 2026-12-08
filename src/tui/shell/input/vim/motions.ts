@@ -1,110 +1,10 @@
-// Motion and text-object ranges; speculative movement restores the original view state.
-import type { App, View } from "../../../app/runtime/app.ts";
+// Text-object ranges, for visual mode in READ (KEY-D5); the moves a count doesn't repeat.
+import type { View } from "../../../app/runtime/app.ts";
 import * as E from "../../../documents/editing/editing.ts";
-import type { Op, Range } from "./state.ts";
-/** Motions that take whole lines under an operator, and those that include the character they
- *  land on. */
-const LINEWISE = new Set([
-  "cursor.up",
-  "cursor.down",
-  "cursor.top",
-  "cursor.bottom",
-  "cursor.half_down",
-  "cursor.half_up",
-  "cursor.page_down",
-  "cursor.page_up",
-]);
+import type { Range } from "./state.ts";
 
-const INCLUSIVE = new Set(["cursor.word_end", "cursor.line_end", "cursor.match_bracket"]);
-
-/** Moves a count doesn't repeat (KEY-D5): the matching bracket, one jump whatever the number (`3 %`, `d 3 %`). */
+/** Moves a count doesn't repeat (KEY-D5): the matching bracket, one jump whatever the number (`3 %`). */
 export const ONCE = new Set(["cursor.match_bracket"]);
-
-/** Where a motion goes (run `count` times, then the cursor put back), as a text range. */
-export async function motionRange(app: App, view: View, spec: string, count: number, op: Op): Promise<Range | null> {
-  // (A shifted motion, `d shift+right`, selects as it goes: the selection, none, put back too.)
-  const saved = {
-    cur: view.cur,
-    goal: view.goal,
-    top: view.top,
-    left: view.left,
-    topAnchor: view.topAnchor,
-    topSub: view.topSub,
-    curAnchor: view.curAnchor,
-    sel: view.sel,
-    visual: view.visual,
-  };
-  const from = E.offsetOf(app, view);
-  const motion = spec;
-  // cw on a word changes to its end (as vim does), not to the next word's start — and on a word's
-  // last character (or a one-letter word) just that character, never through the next word.
-  const text = view.buf.source;
-  const kind = (ch: string) => (/[\p{L}\p{N}_]/u.test(ch) ? 1 : /\s/.test(ch) ? 0 : 2);
-  /** The end of the word run starting at `at` (letters, or punctuation). */
-  const runEnd = (at: number) => {
-    let end = at;
-    const k = kind(text[at] ?? " ");
-    while (end < text.length && k !== 0 && kind(text[end]!) === k) end++;
-    return end;
-  };
-  if (op === "c" && spec === "cursor.word_next" && !/\s/.test(text[from] ?? " ")) {
-    // cw: this word to its end — from its last letter, just that — then each further word counted,
-    // across lines if need be; never through a word more than asked.
-    let end = runEnd(from);
-    for (let k = 1; k < count; k++) {
-      while (end < text.length && kind(text[end]!) === 0) end++;
-      if (end >= text.length) break;
-      end = runEnd(end);
-    }
-    return { from, to: end, linewise: false };
-  }
-  // dw / yw on the note's last word: there's no next word for w to reach, so the rest of the line.
-  if (spec === "cursor.word_next" && count === 1 && !/\S/.test(text.slice(runEnd(from)))) {
-    const to = E.lineEnd(view, from);
-    return to > from ? { from, to, linewise: false } : null;
-  }
-  // l under an operator counts characters, the last one included (d3l on "abc" takes all three).
-  if (motion === "cursor.right") {
-    const end = E.lineEnd(view, from);
-    let b = from;
-    for (let k = 0; k < count && b < end; k++) b = E.nextBoundary(text, b);
-    return b > from ? { from, to: Math.min(b, end), linewise: false } : null;
-  }
-  // } in the note's last paragraph: to the end of its last line (vim's rule), nothing after.
-  if (motion === "cursor.paragraph_next" && !/\n[ \t]*\n/.test(text.slice(from))) {
-    const to = text.replace(/\s+$/, "").length;
-    return to > from ? { from, to, linewise: false } : null;
-  }
-  for (let k = 0; k < (ONCE.has(motion) ? 1 : count); k++) await app.run(motion);
-  const to = E.offsetOf(app, view);
-  Object.assign(view, saved);
-  // dj on the last line, dk on the first: nowhere to go, so nothing (vim fails, it deletes nothing).
-  if ((motion === "cursor.down" || motion === "cursor.up") && E.lineOf(view, to) === E.lineOf(view, from)) return null;
-  if (LINEWISE.has(motion))
-    return linesRange(view, E.lineOf(view, Math.min(from, to)), E.lineOf(view, Math.max(from, to)));
-  const a = Math.min(from, to);
-  let b = Math.max(from, to);
-  if (INCLUSIVE.has(motion)) b = Math.min(E.nextBoundary(view.buf.source, b), Math.max(b, E.lineEnd(view, b)));
-  // dw at a line's last word stops at the line's end, not the next line's first word: when the
-  // motion ends at the very start of a later line (vim's rule; d3w reaching into a line's words
-  // takes them).
-  // } that ran into the note's last paragraph (c2} from the one before) ends at its last
-  // character, taken (vim's rule), not at its last line's start.
-  // (} otherwise lands on a blank line: landing on text means there was no blank line left.)
-  if (motion === "cursor.paragraph_next" && b > a && E.lineText(view, E.lineOf(view, b)).trim())
-    b = text.replace(/\s+$/, "").length;
-  const bLine = E.lineOf(view, b);
-  const aLine = E.lineOf(view, a);
-  if (!INCLUSIVE.has(motion) && bLine > aLine && b === (view.buf.lineStarts()[bLine - 1] ?? -1)) {
-    // vim's rule for an exclusive motion ending at a line's start (d}, db, dw): it ends at the end
-    // of the line before instead — and, from at or before the first non-blank, takes whole lines
-    // (so d} keeps the blank line, c} changes the paragraph's lines). Not for w, which only stops.
-    b = Math.max(a, E.lineEnd(view, b - 1));
-    if (motion !== "cursor.word_next" && a <= firstNonBlank(view, aLine)) return linesRange(view, aLine, bLine - 1);
-  }
-  if (a === b) return null;
-  return { from: a, to: b, linewise: false };
-}
 
 /** Whole source lines `first`..`last` (1-based), with their line break. */
 export function linesRange(view: View, first: number, last: number): Range {
@@ -115,10 +15,6 @@ export function linesRange(view: View, first: number, last: number): Range {
   const from = starts[first - 1] ?? len;
   const to = starts[last] ?? len;
   return { from, to, linewise: true };
-}
-
-export function firstNonBlank(view: View, src: number): number {
-  return (view.buf.lineStarts()[src - 1] ?? 0) + /^\s*/.exec(E.lineText(view, src))![0].length;
 }
 
 /**

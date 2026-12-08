@@ -6,11 +6,11 @@ import { makeSandbox, harness } from "../../../tui-harness.ts";
 makeSandbox();
 
 describe("review cycle 1 (TUI)", () => {
-  test("help and the palette list source mode's keys", async () => {
+  test("help and the palette list the keys that go into EDIT", async () => {
     const h = await harness();
     await h.keys("space", "?");
-    const del = (h.app.overlay as ListOverlay).items.find((i) => i.data === "edit.op_delete")!;
-    expect(del.keys).toContain("d");
+    const insert = (h.app.overlay as ListOverlay).items.find((i) => i.data === "edit.insert")!;
+    expect(insert.keys).toContain("i");
   });
 });
 

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { newParseCache } from "../../../src/core/documents/markdown/parse.ts";
 import { parseNoteFile } from "../../../src/core/documents/model/readers.ts";
 import { loadTheme } from "../../../src/core/rendering/theme/index.ts";
-import { type Check, leader } from "../check.ts";
+import { type Check, leader, find } from "../check.ts";
 import { type Session, sleep } from "../session.ts";
 
 /** A built-in theme's colour for a role's foreground (the user's theme folder never asked). */
@@ -97,7 +97,7 @@ export const CONFIGURATION: Check[] = [
         /kestrel\/\.slipbox\/config\.toml sets editor\.command, which only your own/.test(s.clipboard()),
         s.clipboard(),
       );
-      await leader(s, "n", "e");
+      await find(s, "p", "shift+e");
       const ran = join(s.dir, "ran-yours");
       await s.until(() => existsSync(ran), 5000, "your editor to run");
       s.expect(readFileSync(ran, "utf8").trim().endsWith("work/kestrel/README.md"), "yours ran, on the note");

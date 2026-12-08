@@ -141,12 +141,12 @@ export const WHERE: Check[] = [
   },
   {
     area: "navigating",
-    name: "where you are: no note open still shows the folder workspace and NORMAL chip",
+    name: "where you are: no note open still shows the folder workspace and the READ chip",
     covers: { cases: ["vault", "ui", "status"] },
     options: { home: true, startAt: "home/Downloads" },
     run: async (s) => {
       await s.where("Downloads");
-      await s.status("NORMAL");
+      await s.status(/^ READ\b/);
       s.expect(s.topBar().includes("slipbox"), "the bar is permanent");
     },
   },
