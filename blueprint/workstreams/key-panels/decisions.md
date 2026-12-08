@@ -478,9 +478,10 @@ window's cursor; `m j` skipping in the way the last cursor was added.
 - In the lens, folding leaves the cursor on its line: the lens shows that line as text, folded or not.
 - Pictures in the lens are the lens's: `v` acts on the picture whose source line the cursor is on, in what it holds.
 - A popup a top-level entry opens (`h`) leaves the panel; one opened inside `e`, `s` or `v` (`e d`) keeps it, waiting
-  at that subgroup, as a list does. The next entry closes it, as PNL-D7 has.
-- A language server's edit that reaches a file it can't change is refused whole, in every file, with the first reason:
-  half an edit across files is worse than none.
+  at that subgroup, as a list does. The next entry closes it, as PNL-D7 has. An entry that opens a floating window to
+  type in leaves, as a box does: `c s` shows the scratch, a note to add.
+- A language server's edit that reaches a file it can't change, or one it can't read (gone before the edit came), is
+  refused whole, in every file, with the first reason: half an edit across files is worse than none.
 - From SOURCE view, `c` switches to RENDER only in a code file's code view, and `v` only in a note, the views those
   keys act in; elsewhere they say what they say today.
 - HTML details keep their state by where they start in the text: an edit before them moves it, and text typed exactly

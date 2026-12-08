@@ -1,7 +1,7 @@
 // Problems where they are (EG-D5): `] d` / `[ d` through the problems the file shows, the cursor's problem (the status
-// line says it), and the problem window, `space c d`: each problem at the cursor in full, who found it and its place —
-// there `y` copies them and `s` adds them to the scratch. They read the file's problems as the Problems panel's This
-// file lists them (`Problems.ofView`: `[diagnostics] severity` and up, the lint filters applied).
+// line says it), and the problem window, `ctrl+k e d`: each problem at the cursor in full, who found it and its
+// place — there `y` copies them and `s` adds them to the scratch. They read the file's problems as the Problems
+// panel's This file lists them (`Problems.ofView`: `[diagnostics] severity` and up, the lint filters applied).
 
 import type { App, View } from "../../../app/runtime/app.ts";
 import { Keymap } from "../../../../core/application/commands/registry.ts";
@@ -146,8 +146,8 @@ const shownMessage = (p: Problem): string =>
     .join("\\\n") || "(no message)";
 
 /**
- * `space c d` (EG-D5): the problems at the cursor in full, in a floating window read-only as the hover's — each its
- * severity, its whole message, who found it and its place. Its own keys: `y`, `s`; `esc` and `q` close it.
+ * `ctrl+k e d` (EG-D5, PNL-D10): the problems at the cursor in full, in a floating window read-only as the hover's —
+ * each its severity, its whole message, who found it and its place. Its own keys: `y`, `s`; `esc` and `q` close it.
  */
 export function showProblems(app: App, view: View): void {
   const here = problemsAt(app, view);

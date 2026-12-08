@@ -23,10 +23,10 @@ export const WHICH_KEY: Check[] = [
       for (const gone of ["+find", "+directory", "+links", "+history"]) s.expect(s.rowOf(gone) < 0, `${gone} gone`);
       // Into the note's group, `n`: its entries; backspace back up to the groups; esc closes.
       await s.keys("n");
-      await s.see("Toggle task");
-      await s.see("Source / rendered");
+      await s.see("Lens / rendered");
+      await s.see("Footnotes: open, focus, close");
       await s.keys("backspace");
-      await s.until(() => s.rowOf("+tabs") >= 0 && s.rowOf("Toggle task") < 0, 3000, "backspace up to the groups");
+      await s.until(() => s.rowOf("+tabs") >= 0 && s.rowOf("Lens / rendered") < 0, 3000, "backspace up to the groups");
       await s.keys("escape");
       await s.until(() => s.rowOf("+tabs") < 0, 3000, "esc closing the popup");
       // g, another prefix: nothing until its delay (1.5 s here), then its entries.

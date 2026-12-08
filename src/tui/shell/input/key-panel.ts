@@ -347,9 +347,11 @@ export class KeyPanel {
     }
     // A popup it opened (what's under the cursor, the problem in full): from a subgroup that stays, the panel waits at
     // it, the next key closing the popup (PNL-D6); else it leaves, as for a box.
-    const popup = app.floating !== floating && !!app.floating && READ_ONLY_POPUPS.has(app.floating.kind);
+    // A floating window it opened to type in (the scratch, after adding to it): it leaves, as for a box.
+    const opened = app.floating !== floating && !!app.floating;
+    const popup = opened && READ_ONLY_POPUPS.has(app.floating!.kind);
     const stays = !!rowAt(this.rows(this.def), this.level.join(" "))?.stays;
-    if (row.leaves || app.region !== "content" || (popup && !stays)) return this.leave(false);
+    if (row.leaves || app.region !== "content" || (opened && !popup) || (popup && !stays)) return this.leave(false);
     while (this.level.length && !rowAt(this.rows(this.def), this.level.join(" "))?.stays) this.level.pop();
   }
 }

@@ -34,6 +34,13 @@ export function switchKeeping(app: App, view: View, mode: ViewMode): void {
   const kept = keptSelection(app, view);
   app.lens.setViewMode(view, mode);
   if (!kept || viewMode(view) !== mode) return;
+  // The cursor as the switch kept it, by its place: a selection of rows has its ends at the rows' ends, not there.
+  const cursor = { ...view.cur };
+  restore(app, view, kept);
+  if (kept.line && view.sel) app.moveCursor(view, cursor, { extend: true });
+}
+
+function restore(app: App, view: View, kept: Kept): void {
   if (!readsByPlace(app, view)) return toView(app, view, { ...kept });
   const [from, to] = kept.at > kept.anchor ? [kept.anchor, kept.at] : [kept.at, kept.anchor];
   if (!selectInRead(app, view, from, to, kept.line) || kept.at > kept.anchor || !view.sel) return;
@@ -92,7 +99,9 @@ function folds(app: App, view: View, layout: Layout): Fold[] {
     const d = l.details;
     if (!d || seen.has(d.from)) continue;
     seen.add(d.from);
-    out.push({ from: d.from, to: d.to, open: d.open, set: (open) => app.html.setOpen(buf, d.from, open) });
+    // As opened or closed by hand now: the lens's rows were laid out when it opened.
+    const open = app.html.openedByHand(buf, d.from) ?? d.open;
+    out.push({ from: d.from, to: d.to, open, set: (open) => app.html.setOpen(buf, d.from, open) });
   }
   return out;
 }

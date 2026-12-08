@@ -318,7 +318,7 @@ describe("HTML in the TUI", () => {
       h.app.outlineView.action("jump");
       expect(content(h)).toContain("Body text");
       expect(h.app.currentLayout(h.app.view!).lines[h.app.view!.cur.row]!.src).toBe(7);
-      h.app.html.options(h.app.view!.buf).htmlDetails.set(5, false);
+      h.app.html.setOpen(h.app.view!.buf, 5, false);
       expect(content(h)).not.toContain("Body text");
       await h.app.run("outline.pick");
       expect(h.app.overlay?.kind).toBe("list");

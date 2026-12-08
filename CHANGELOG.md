@@ -116,7 +116,7 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
     down** are in the palette.
   - `tab` / `shift+tab` no longer go to the next and previous link: `] l` / `[ l`, or `ctrl+f g k` / `ctrl+f g shift+k`.
   - `ctrl+enter` no longer opens a link in a new tab: `ctrl+f k t`.
-  - `ctrl+l` opens the select keys, and no longer ticks a task: `space n t`, or a click on its box. `ctrl+l l` selects
+  - `ctrl+l` opens the select keys, and no longer ticks a task: `ctrl+k t`, or a click on its box. `ctrl+l l` selects
     the row, and again the next one too.
   - `ctrl+n` no longer makes a note: `ctrl+f p n`, or `:new`.
   - `ctrl+r` finds and replaces; redo is `shift+u` or `ctrl+y`.

@@ -205,7 +205,7 @@ export class MouseRouting {
       }
       case "cell": {
         const [action, line] = arg.split(":");
-        return this.app.code.cellAction(action!, Number(line));
+        return void this.app.code.cellAction(action!, Number(line));
       }
       // The Problems panel's tabs and close button; the status line's problems open it on this file's.
       case "ptab":

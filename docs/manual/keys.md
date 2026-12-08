@@ -1041,7 +1041,7 @@ nest. When what the cursor was on folds away, it goes to the header. Opened or c
 ### Code cells: `ctrl+k c`
 
 The code view draws a code file as a notebook ([Code](code.md)). Each definition is a cell, with buttons on its header.
-Each key acts on the cell at the cursor, then leaves.
+Each key acts on the cell at the cursor. `c b` goes back to the panel's top, still open; the others leave it.
 
 | What | Keys | Button |
 | --- | --- | --- |

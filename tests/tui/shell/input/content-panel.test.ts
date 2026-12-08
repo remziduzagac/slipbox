@@ -1,7 +1,7 @@
 // `ctrl+k`, CONTENT (PNL-T5, design.md § `ctrl+k`: CONTENT): its tree reaching its commands, from the data, in both
 // views and modes; `k` keeping the mode and the selection; `r` saving first; `f` folding by source lines; `h` finding a
-// link from the text; `v` on the picture whose rows hold the cursor; a list or popup in a subgroup that stays coming back
-// to it; counts for stepping only; the first cursor; the keys it frees.
+// link from the text; `v` on the picture whose rows hold the cursor; a list or popup in a subgroup that stays coming
+// back to it; counts for stepping only; the first cursor; the keys it frees.
 
 import { describe, expect, test } from "bun:test";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -214,6 +214,18 @@ describe("k: the views' switch", () => {
     await h.keys("ctrl+k", "k");
     expect([!!v.source, !!v.insert, h.app.views.selectionText(v)]).toEqual([true, true, typed]);
   });
+
+  test("a row selected keeps the cursor where it is on it, there and back (regression)", async () => {
+    const h = await open("# N\n\n- abc def\n- other\n");
+    const v = h.app.view!;
+    onText(h, "abc");
+    const col = v.cur.col;
+    await h.keys("ctrl+l", "l", "escape");
+    await h.keys("ctrl+k", "k");
+    expect([!!v.source, !!v.sel?.line, h.app.cursorLine(v)]).toEqual([false, true, 3]);
+    await h.keys("ctrl+k", "k");
+    expect([!!v.source, !!v.sel?.line, v.cur.col]).toEqual([true, true, col]);
+  });
 });
 
 describe("r: renaming", () => {
@@ -274,6 +286,34 @@ describe("f: folding here", () => {
     expect(rows.some((l) => l.spans.some((s) => s.text.includes("the body")))).toBe(false);
   });
 
+  test("in the lens, twice: closed, then open again, as it began (regression)", async () => {
+    const h = await open(DETAILS, { source: false });
+    const v = h.app.view!;
+    onText(h, "more body");
+    await h.keys("i");
+    expect(v.live).toBe(true);
+    await h.keys("ctrl+k", "f");
+    expect(h.app.html.openedByHand(v.buf, 5)).toBe(false);
+    await h.keys("ctrl+k", "f");
+    expect(h.app.html.openedByHand(v.buf, 5)).toBe(true);
+    await h.keys("escape");
+    expect(h.app.currentLayout(v).lines.some((l) => l.spans.some((s) => s.text.includes("more body")))).toBe(true);
+  });
+
+  test("details whose start is deleted take their state with them: the next ones keep theirs (regression)", async () => {
+    const two =
+      "<details open>\n<summary>One</summary>\n\nfirst body\n\n</details>\n\n<details open>\n<summary>Two</summary>\n\nsecond body\n\n</details>\n";
+    const h = await open(two, { source: false });
+    const v = h.app.view!;
+    onText(h, "One");
+    await h.keys("ctrl+k", "f");
+    expect(h.app.html.openedByHand(v.buf, 1)).toBe(false);
+    v.buf.edit(0, v.buf.source.indexOf("<details open>\n<summary>Two"), "");
+    v.layoutKey = "";
+    expect(h.app.html.openedByHand(v.buf, 1)).toBe(undefined);
+    expect(h.app.currentLayout(v).lines.some((l) => l.spans.some((s) => s.text.includes("second body")))).toBe(true);
+  });
+
   test("on a cell from the lens: what the lens holds, the cell folded", async () => {
     const code = "export function one(): number {\n  return 1;\n}\n\nexport function two(): number {\n  return 2;\n}\n";
     const h = await open(code, { source: false, file: "c.ts" });
@@ -320,9 +360,17 @@ describe("e and s: a list or popup comes back to the subgroup", () => {
   });
 
   test("e d's popup keeps the panel at e, the next key closing it; h from the top leaves", async () => {
-    const h = await open();
-    await h.keys("ctrl+k", "e", "d");
-    expect([panelId(h), panel(h).level]).toEqual(["content", ["e"]]);
+    const h = await open("# Home\n\nfiller\n\nSee [[Pie]] now.\n\n[[other]]\n", {
+      file: "Home.md",
+      files: { "Recipes/Baking/Pie.md": "# P\n", "Archive/Old/Older/Pie.md": "# P2\n", ".obsidian/app.json": "{}" },
+      config: (c) => void (c.diagnostics.severity = "info"),
+    });
+    h.app.graph.removeFile("Pie.md");
+    await h.keys("ctrl+k", "e", "e", "d");
+    expect([h.app.floating?.kind, panelId(h), panel(h).level]).toEqual(["problem", "content", ["e"]]);
+    // The next key closes it, and acts: the panel still at e.
+    await h.keys("e");
+    expect([h.app.floating?.kind, panelId(h), panel(h).level]).toEqual([undefined, "content", ["e"]]);
     await h.keys("escape");
     onText(h, "other");
     await h.keys("ctrl+k", "h");
@@ -404,5 +452,74 @@ describe("refusals", () => {
       changes: { [url("n.md")]: [{ range: at, newText: "X" }], [url("other.md")]: [{ range: at, newText: "Y" }] },
     });
     expect([r, said(h), text(h).startsWith("X")]).toEqual([{ files: 0, edits: 0 }, "other.md is read-only", false]);
+  });
+
+  test("one touching a file that's gone before it came changes none either (regression)", async () => {
+    const h = await open();
+    const at = { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } };
+    const url = (rel: string) => `file://${join(h.app.loc.root, rel)}`;
+    const r = h.app.languages.applyWorkspaceEdit({
+      changes: { [url("n.md")]: [{ range: at, newText: "X" }], [url("gone.md")]: [{ range: at, newText: "Y" }] },
+    });
+    expect([r, said(h), text(h).startsWith("X")]).toEqual([
+      { files: 0, edits: 0 },
+      "gone.md can't be read, so the change isn't made",
+      false,
+    ]);
+  });
+});
+
+describe("c: code cells", () => {
+  test("c u leaves once the server's list is open, however late it comes (regression)", async () => {
+    const code =
+      "export function one(): number {\n  return 1;\n}\n\nexport function two(): number {\n  return one();\n}\n";
+    const h = await open(code, { source: false, file: "c.ts" });
+    if (!h.app.isCodeDocument(h.app.view!.buf)) throw new Error("c.ts isn't shown as the code view");
+    const run = h.app.run.bind(h.app);
+    h.app.run = async (spec: string) => {
+      if (spec !== "lsp.references") return run(spec);
+      await Bun.sleep(50);
+      h.app.overlays.openList({
+        title: "where one is used",
+        items: [{ label: "c.ts:6", data: null }],
+        accept: () => {},
+      });
+    };
+    // The cells named once the code is parsed.
+    const v = h.app.view!;
+    for (const t = Date.now(); Date.now() - t < 10_000; await Bun.sleep(20)) {
+      h.frame();
+      if (h.app.currentLayout(v).cells?.some((c) => c.name)) break;
+    }
+    onText(h, "return 1");
+    await h.keys("ctrl+k", "c", "u");
+    expect([h.app.overlay?.kind, panelId(h)]).toEqual(["list", null]);
+    await h.keys("escape");
+    expect([h.app.overlay, panelId(h)]).toEqual([null, null]);
+  });
+
+  test("c s leaves for the scratch it opens, so the note typed there is the scratch's (regression)", async () => {
+    const code = "export function one(): number {\n  return 1;\n}\n";
+    const h = await open(code, { source: false, file: "c.ts" });
+    if (!h.app.isCodeDocument(h.app.view!.buf)) throw new Error("c.ts isn't shown as the code view");
+    onText(h, "return 1");
+    await h.keys("ctrl+k", "c", "s");
+    expect([h.app.floating?.kind, panelId(h)]).toEqual(["scratch", null]);
+  });
+
+  test("e s adds the problem to the scratch without opening it: the panel stays at e", async () => {
+    const h = await open("# Home\n\nSee [[Pie]] now.\n", {
+      file: "Home.md",
+      files: { "Recipes/Baking/Pie.md": "# P\n", "Archive/Old/Older/Pie.md": "# P2\n", ".obsidian/app.json": "{}" },
+      config: (c) => void (c.diagnostics.severity = "info"),
+    });
+    h.app.graph.removeFile("Pie.md");
+    await h.keys("ctrl+k", "e", "e", "s");
+    expect([h.app.floating?.kind, panelId(h), panel(h).level, said(h)]).toEqual([
+      undefined,
+      "content",
+      ["e"],
+      "the problem added to the scratch — C-l y s copies it",
+    ]);
   });
 });

@@ -169,7 +169,7 @@ export const PICTURES: Check[] = [
       await drawn(s, (p) => p.rows.length === rows && left(p) === 0 && width(p) === width(fitted), "fitted again");
       // From its ▣ line, where the click left the cursor: z p, both ways; z l, fitted, says how.
       await s.keys("z", "l");
-      await s.message(/z p shows/);
+      await s.message(/ctrl\+k v s shows/);
       await s.keys("z", "p");
       await drawn(s, (p) => p.rows.length > rows, "z p: at its own size");
       await s.keys("z", "p");
@@ -332,7 +332,7 @@ export const PICTURES: Check[] = [
       await s.keys("f1");
       await s.type("Picture at its own size");
       await s.keys("enter");
-      await s.message(/lens open/);
+      await s.message(/no picture here/);
       const shown = await drawn(s, (p) => p.rows.length > 0, "the picture still drawn above the lens");
       // A notch at a time: the window may go on past it (the lens's own rows can be wider).
       let edge = false;

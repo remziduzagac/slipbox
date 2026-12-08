@@ -88,7 +88,8 @@ export function viewActions(): Record<string, Run> {
         cycled.set(v, { i, top: v.top, row: v.cur.row });
       }),
     // The picture on the cursor's ▣ line (PIC-D3): at its own size or fitted to the window; scrolled sideways.
-    // A picture's (PNL-T5): from SOURCE view, in RENDER; the picture whose rows hold the cursor; a caption button's row.
+    // A picture's (PNL-T5): from SOURCE view, in RENDER; the picture whose rows hold the cursor; a caption button's
+    // row.
     "picture.copy_path": (a, arg) => withPicture(a, arg, (v, at) => a.pictures.copy(v, at.row, "path", at.layout)),
     "picture.copy_caption": (a, arg) =>
       withPicture(a, arg, (v, at) => a.pictures.copy(v, at.row, "caption", at.layout)),
