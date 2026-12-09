@@ -55,7 +55,7 @@ export function selectText(app: App, view: View, from: number, to: number, linew
   if (!ends) return false;
   view.visual = linewise ? "line" : "char";
   app.views.select(view, ends[0], linewise);
-  app.moveCursor(view, ends[1]);
+  app.moveCursor(view, ends[1], { extend: true });
   return true;
 }
 
@@ -136,6 +136,6 @@ export function selectBlock(app: App, view: View): boolean {
   if (!rows) return false;
   view.visual = "line";
   app.views.select(view, { row: rows[0], col: 0 }, true);
-  app.moveCursor(view, { row: rows[1], col: 0 });
+  app.moveCursor(view, { row: rows[1], col: 0 }, { extend: true });
   return true;
 }

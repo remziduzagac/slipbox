@@ -12,7 +12,7 @@ export const SHOTS: Shot[] = [
       await s.see("properties");
       await s.keys(":");
       await s.type("18");
-      await s.keys("enter", "ctrl+d");
+      await s.keys("enter", "alt+pagedown");
       await s.see("⧉p");
     },
   },

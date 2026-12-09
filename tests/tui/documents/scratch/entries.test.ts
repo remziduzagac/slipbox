@@ -9,13 +9,15 @@ import { untimed, WHEN } from "../../../support/scratch-entries.ts";
 // The model harness applies the file-local timeout and sandbox policy.
 makeSandbox();
 
-/** A scratch written as given, then opened floating, its cursor on the row whose line is `src`. */
+/** A scratch written as given, then opened floating and read rendered, its cursor on the row whose line is `src`. */
 async function scratchWith(h: Harness, text: string, src = 1): Promise<void> {
   const path = h.app.scratch.location().path;
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, text);
-  await h.keys("space", "s", "s");
+  // Typing as it opens (KEY-D25), in SOURCE · EDIT by the harness's `edit_in`: escape, READ; ctrl+k, rendered.
+  await h.keys("space", "s", "s", "escape", "ctrl+k", "k");
   const v = h.app.view!;
+  expect([v.source ?? false, v.insert ?? false]).toEqual([false, false]);
   h.app.moveCursor(v, { row: h.app.currentLayout(v).lines.findIndex((l) => l.src === src), col: 0 });
 }
 
@@ -29,7 +31,7 @@ describe("the scratch's entries (D268)", () => {
     const h = await harness({ root, open: "l.md" });
     const v = h.app.view!;
     h.app.moveCursor(v, { row: h.app.currentLayout(v).lines.findIndex((l) => l.src === 3), col: 0 });
-    await h.keys("shift+v", "j", "space", "s", "a");
+    await h.keys("ctrl+l", "l", "down", "escape", "space", "s", "a");
     const text = readFileSync(h.app.scratch.location().path, "utf8");
     expect(text.search(WHEN)).toBe(0);
     expect(untimed(text)).toBe("**At:** `l.md:3-4`\n\n```\n- one\n- two\n```\n\n**Note:** \n");
@@ -39,43 +41,43 @@ describe("the scratch's entries (D268)", () => {
     const root = makeVault();
     writeFileSync(join(root, "x.py"), "def f():\n    return 1\n");
     const h = await harness({ root, open: "x.py" });
-    await h.keys("shift+v", "j", "space", "s", "a");
+    await h.keys("ctrl+l", "l", "down", "escape", "space", "s", "a");
     expect(untimed(readFileSync(h.app.scratch.location().path, "utf8"))).toContain("```python\ndef f():");
   });
 
   test("a line's capture: when, where and the note on consecutive lines", async () => {
     const h = await harness({ open: "notes/alpha.md" });
-    await h.keys("space", "s", "a", "o", "k", "escape", "q");
+    await h.keys("space", "s", "a", "o", "k", "escape", "ctrl+w", "q");
     const text = readFileSync(h.app.scratch.location().path, "utf8");
     expect(text.search(WHEN)).toBe(0);
     expect(untimed(text)).toBe("**At:** `notes/alpha.md:1`\\\n**Note:** ok\n");
   });
 
-  test("esc never closes the floating scratch: q does", async () => {
+  test("esc never closes the floating scratch: ctrl+w q does", async () => {
     const h = await harness({ open: "notes/alpha.md", width: 120, height: 40 });
     await h.keys("space", "s", "s", "escape", "escape", "escape");
     expect(h.app.floating?.kind).toBe("scratch");
-    expect(h.frame()).toContain("─ q closes, saved ");
-    await h.keys("q");
+    expect(h.frame()).toContain("─ ctrl+w q closes, saved ");
+    await h.keys("ctrl+w", "q");
     expect(h.app.floating).toBeNull();
   });
 
-  test("space s e copies the entry under the cursor; space s x deletes it with its rule, u brings it back", async () => {
+  test("ctrl+l y shift+s copies the entry under the cursor; space s x deletes it with its rule, ctrl+z brings it back", async () => {
     const h = await harness({ open: "notes/alpha.md", width: 120, height: 40 });
     const path = h.app.scratch.location().path;
     await scratchWith(h, ENTRIES, 6);
-    await h.keys("space", "s", "e");
+    await h.keys("ctrl+l", "y", "shift+s");
     expect(h.copied.at(-1)).toBe("**At:** `notes/alpha.md:13`\\\n**Note:** two\n");
     await h.keys("space", "s", "x");
     expect(readFileSync(path, "utf8")).toBe("**At:** `notes/alpha.md:9`\\\n**Note:** one\n\n---\n\nthree\n");
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect(h.app.view!.buf.source).toBe(ENTRIES);
     // The first: it and the rule after it.
     h.app.moveCursor(h.app.view!, { row: 0, col: 0 });
     await h.keys("space", "s", "x");
     expect(readFileSync(path, "utf8")).toBe("**At:** `notes/alpha.md:13`\\\n**Note:** two\n\n---\n\nthree\n");
     // Not in the scratch: said, nothing done.
-    await h.keys("q", "space", "s", "e");
+    await h.keys("ctrl+w", "q", "ctrl+l", "y", "shift+s");
     expect(h.app.messages.at(-1)!.text).toContain("in the scratch");
   });
 
@@ -89,7 +91,7 @@ describe("the scratch's entries (D268)", () => {
     expect([h.app.floating, v.buf.key, lineOf(v, offsetOf(h.app, v))]).toEqual([null, "notes/alpha.md", 9]);
   });
 
-  test("a place whose lines moved: a warning on its At:, followed to them, space c a points it there", async () => {
+  test("a place whose lines moved: a warning on its At:, followed to them, ctrl+k a points it there", async () => {
     const root = makeVault();
     writeFileSync(join(root, "m.md"), "- new first\n- one\n- two\n");
     const h = await harness({ root, open: "index.md", width: 120, height: 40 });
@@ -98,7 +100,7 @@ describe("the scratch's entries (D268)", () => {
     expect(problems.map((p) => [p.start.line, p.code, p.message])).toEqual([
       [1, "place-moved", "lines 1–2 moved: now lines 2–3"],
     ]);
-    await h.keys("space", "c", "a");
+    await h.keys("ctrl+k", "a");
     expect(h.app.overlay?.kind).toBe("list");
     await h.keys("enter");
     expect(h.app.view!.buf.source).toStartWith("**At:** `m.md:2-3`\n");
@@ -107,7 +109,7 @@ describe("the scratch's entries (D268)", () => {
     writeFileSync(h.app.scratch.location().path, "**At:** `m.md:1-2`\n\n```\n- one\n- two\n```\n");
     h.app.view!.buf.load();
     h.app.problems.ofView(h.app.view!);
-    await h.keys("g", "g", "enter");
+    await h.keys("ctrl+home", "enter");
     const v = h.app.view!;
     expect([v.buf.key, lineOf(v, offsetOf(h.app, v))]).toEqual(["m.md", 2]);
   });

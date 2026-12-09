@@ -29,9 +29,9 @@ don't count. A folder of your notes with such a name, notes at its top, is index
 To follow a link:
 
 1. Open a note that links to others.
-2. Press `] l` to put the cursor on its first link.
+2. Press `ctrl+f g k`, then `esc`, to put the cursor on its next link.
 3. Press `enter` to follow it, wikilink or not.
-4. Press `ctrl+o` to come back.
+4. Press `ctrl+f b` to come back.
 
 To see how slipbox reads the folder, run `slipbox info` there. The `links` line says how it will write links, and what
 told it:
@@ -51,7 +51,7 @@ In a zk notebook, it says `markdown links, relative, without .md — zk's .zk/co
 - **Embeds**: `![[note]]`, `![[note#Heading]]` and `![[note#^block]]`. Alone in a paragraph, each is drawn in place,
   behind a bar. `![[photo.png|300]]` is a picture, drawn that wide where your terminal draws pictures. slipbox finds
   it by its name anywhere in the vault.
-- **Tags**: `#tag` and `#nested/tag` in the text, and `tags:` in the front matter. `space / t` lists them, then a
+- **Tags**: `#tag` and `#nested/tag` in the text, and `tags:` in the front matter. `ctrl+f t` lists them, then a
   tag's notes.
 - **Front matter** (Obsidian's properties) is a table at the top of the note. `aliases:` gives a note more names. A
   wikilink in it, such as `related: "[[coffee]]"`, is a link like any other.
@@ -70,7 +70,7 @@ The rest is Markdown: tables, code, maths and diagrams. [Reading](../manual/read
 slipbox writes some links for you:
 
 - after `[[` or `](`, when it completes one
-- from the link picker, `space l i`
+- from the link picker, `ctrl+f k i`
 - for an agent's `slipbox link`
 
 These links come out the way the folder writes them:
@@ -80,7 +80,7 @@ These links come out the way the folder writes them:
 - In a zk notebook, they follow `link-format` and `link-drop-extension` in `.zk/config.toml`. By default, a link is a
   Markdown link from the note, without `.md`.
 
-To rename or move a note in slipbox, press `space f m`, or `r` and `m` in the explorer. slipbox fixes every link to
+To rename or move a note in slipbox, press `ctrl+f p r`, or `r` and `m` in the explorer. slipbox fixes every link to
 it, each in the form it was written. A wikilink stays a wikilink, and a name stays a name.
 
 ## What it doesn't do
@@ -93,7 +93,7 @@ it, each in the form it was written. A wikilink stays a wikilink, and a name sta
   are read as Obsidian reads them. A highlight is drawn highlighted, and a comment is hidden while you read
   ([Reading](../manual/reading.md#emphasis-code-and-links)).
 - **Writing into the folder** of its own accord. slipbox keeps its own state in its own folders: where you were, the
-  scratch and its trash. A note deleted in slipbox goes to slipbox's trash (`space v t`), not Obsidian's `.trash/`.
+  scratch and its trash. A note deleted in slipbox goes to slipbox's trash (`ctrl+f p t`), not Obsidian's `.trash/`.
 
 ## A vault ends where another begins
 
@@ -104,7 +104,7 @@ its own is a vault of its own: a git repository you cloned there (`.git`), a zk 
 - Search in your vault doesn't find them, until you widen it with `ctrl+a`.
 - A wikilink by name doesn't reach them. Write a path, `[[clone/README]]`, and following it opens a peek: the note read
   in a floating window, your vault left as it was. `o` goes into the inner vault.
-- The explorer marks its folder `◈`. `enter` on it asks, then goes into it, with its own tabs, and `ctrl+o` comes
+- The explorer marks its folder `◈`. `enter` on it asks, then goes into it, with its own tabs, and `ctrl+f b` comes
   back.
 
 [Working across folders and vaults](vaults.md) explains vaults, the peek and the rest with examples.

@@ -169,7 +169,7 @@ export async function opened(s: Session, path: string | RegExp): Promise<void> {
 
 /** Follow the link whose text shows `text`: found, the find row closed, enter. */
 export async function follow(s: Session, text: string): Promise<void> {
-  await s.keys("/");
+  await s.keys("ctrl+f", "f");
   await s.type(text);
   await s.keys("enter", "escape", "enter");
 }
@@ -223,28 +223,48 @@ export function downloadsVault(s: Session): void {
 /** Leader sequences: space, then the keys. */
 export const leader = (s: Session, ...keys: string[]) => s.keys("space", ...keys);
 
-/** The floating scratch's bottom border, how it closes (#43, D268: q alone): on screen while it's open. */
-export const SCRATCH_FLOATING = " q closes, saved ";
+/**
+ * The find-and-go panel's entry at a path (`ctrl+f`, PNL-D8), then out of the panel while it still has the keys (its
+ * chip on: not when it waits under a list it opened), as the `space` chords it took over left nothing open.
+ */
+export async function find(s: Session, ...path: string[]): Promise<void> {
+  await s.keys("ctrl+f", ...path);
+  if (/^ (?:(?:RENDER|SOURCE) [│|] )?FIND\b/.test(s.statusLine())) await s.keys("escape");
+}
 
-/** The modes the status line's chip names (draw-status.ts, a test holding the two the same): a note's, a panel's. */
-export const MODES = new Set(
-  "READ SOURCE LENS INSERT VISUAL V-LINE RESIZE FILES GIT PROBLEMS OUTLINE FOOTNOTES INFO".split(" "),
-);
+/** The floating scratch's bottom border, how it closes (`ctrl+w q`, READ's `q` gone with its vim keys, PNL-T6): on
+ *  screen while it's open. */
+export const SCRATCH_FLOATING = " ctrl+w q closes, saved ";
+
+/** What the status line's chip names (draw-status.ts): a window's mode, or what has the keys besides (a panel's). */
+export const MODES = new Set("READ EDIT RESIZE JUMP FILES GIT PROBLEMS OUTLINE FOOTNOTES INFO".split(" "));
+
+/** The status line's chip in RENDER or SOURCE view: ` RENDER │ READ `, ` SOURCE │ EDIT ` (KEY-D20). */
+export const CHIP = {
+  /** RENDER in READ: the rendered note, read. */
+  read: /^ RENDER [│|] READ /,
+  /** The lens: RENDER in EDIT. */
+  lens: /^ RENDER [│|] EDIT /,
+  /** SOURCE view in READ. */
+  sourceRead: /^ SOURCE [│|] READ /,
+  /** SOURCE view, typing. */
+  sourceEdit: /^ SOURCE [│|] EDIT /,
+  /** Typing, in either view. */
+  edit: /^ (?:RENDER|SOURCE) [│|] EDIT /,
+};
 
 /**
- * The mode a status line shows: its chip, at its start (` FILES `), or null while the chip is something else — the keys
- * pending (` ␣ `, ` SPC ` in ASCII, as the leader's which-key popup is up; ` F ` waiting for its character), an
- * operator's, a prompt over the line.
+ * The mode a status line shows (KEY-D20): after the view (` RENDER │ `, ` SOURCE │ `; none without a window), the mode
+ * (` READ `, ` EDIT `; a selection keeps READ's, PNL-D34), or what has the keys when a third segment names it
+ * (` FILES `, ` RESIZE `); null while that third is something else — the keys pending (` ␣ `, ` SPC ` in ASCII, as the
+ * leader's which-key popup is up), a count — or a prompt (or a which-key panel, ` FIND `) is over the line.
  */
 export function modeOf(statusLine: string): string | null {
-  const pair = /^ (READ(?:[·-]LENS)?|SOURCE) [│|] (NORMAL|INSERT|VISUAL|V-LINE) (.*)$/.exec(statusLine);
-  if (pair) {
-    const context = /^ (\S+) /.exec(pair[3]!)?.[1];
-    if (context && context !== "‹" && context !== "<") return MODES.has(context) ? context : null;
-    return pair[2] !== "NORMAL" ? pair[2]! : pair[1]!.includes("LENS") ? "LENS" : pair[1]!;
-  }
-  const chip = /^ (\S+) /.exec(statusLine)?.[1];
-  return chip && MODES.has(chip) ? chip : null;
+  const chip = /^ (?:(?:RENDER|SOURCE) [│|] )?(READ|EDIT)(?: +(\S+))?/.exec(statusLine);
+  if (!chip) return null;
+  const third = chip[2];
+  if (third && third !== "‹" && third !== "<") return MODES.has(third) ? third : null;
+  return chip[1]!;
 }
 
 /** The mode on the status line now (`modeOf`). */

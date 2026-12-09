@@ -42,26 +42,26 @@ export const FILE_SPECS: CommandSpec[] = [
     id: "view.live",
     title: "Lens / rendered",
     cli: I,
-    desc: "Shows the note rendered, except the block the cursor is in: the lens, its markdown to edit in place",
+    desc: "Opens the lens on the cursor's block, its markdown typed in place; in the lens, closes it to RENDER · READ",
   },
   // The window header's buttons (HDR-D2): each sets a mode; in that mode already, nothing.
   {
     id: "view.mode_read",
-    title: "Read view",
+    title: "Render view",
     cli: I,
-    desc: "Shows this window's file rendered (code as a document), as the header's Read does; the cursor stays on its line",
+    desc: "Shows this window's file rendered (code as a document), as the header's Render does, keeping READ or EDIT",
   },
   {
     id: "view.mode_lens",
-    title: "Toggle lens",
+    title: "Open the lens",
     cli: I,
-    desc: "Toggles the lens in READ, from SOURCE too, as the header's Lens does: the block the cursor is in as its markdown",
+    desc: "Opens the lens from either view, typing at the cursor, as the header's Lens does: its block as its markdown",
   },
   {
     id: "view.mode_source",
     title: "Source view",
     cli: I,
-    desc: "Shows this window's file as written, as the header's Source does; the cursor stays on its line",
+    desc: "Shows this window's file as written, as the header's Source does, keeping READ or EDIT",
   },
   {
     id: "lens.grow",
@@ -75,7 +75,12 @@ export const FILE_SPECS: CommandSpec[] = [
     cli: I,
     desc: "Drops the lens's block farthest from the cursor; the lens keeps the size",
   },
-  { id: "lens.reset", title: "Lens to its own size", cli: I, desc: "Lets the lens size itself again, after + or -" },
+  {
+    id: "lens.reset",
+    title: "Lens to its own size",
+    cli: I,
+    desc: "Lets the lens size itself again, after it was grown or shrunk",
+  },
   {
     id: "file.send",
     title: "Send to your running editor",
@@ -87,7 +92,7 @@ export const FILE_SPECS: CommandSpec[] = [
     id: "file.send_pick",
     title: "Choose the editor to send to",
     cli: "slipbox send <note> --server <socket>",
-    desc: "Lists the running nvims to pick the one space f s sends to, then sends the file there",
+    desc: "Lists the running nvims to pick the one ctrl+f p s sends to, then sends the file there",
     formerly: ["note.send_pick"],
   },
   {
@@ -119,7 +124,7 @@ export const FILE_SPECS: CommandSpec[] = [
     id: "note.properties",
     title: "Edit the properties",
     cli: "slipbox write <note> --stdin",
-    desc: "The note's frontmatter (YAML or TOML) in a floating editor; closed (esc, q) or saved (ctrl+s), written back as one undo step",
+    desc: "The note's frontmatter (YAML or TOML) in a floating editor; closed (esc) or saved (ctrl+s), written back as one undo step",
   },
   {
     id: "info.toggle",
@@ -164,14 +169,14 @@ export const FILE_SPECS: CommandSpec[] = [
     id: "file.yank",
     title: "Copy the file, to paste",
     cli: "slipbox cp <note> <new-path>",
-    desc: "space d p (p in the explorer) pastes a copy of it (the explorer's selected file, when it has focus) in a folder",
+    desc: "ctrl+f p f p (p in the explorer) pastes a copy of it (the explorer's selected file, when it has focus) in a folder",
     formerly: ["note.yank"],
   },
   {
     id: "file.cut",
     title: "Cut the file, to paste",
     cli: "slipbox mv <note> <new-path>",
-    desc: "space d p (p in the explorer) moves it (the explorer's selected file, when it has focus) to a folder, links fixed",
+    desc: "ctrl+f p f p (p in the explorer) moves it (the explorer's selected file, when it has focus) to a folder, links fixed",
     formerly: ["note.cut"],
   },
   {
@@ -196,13 +201,13 @@ export const FILE_SPECS: CommandSpec[] = [
     id: "folder.yank",
     title: "Copy the folder, to paste",
     cli: "slipbox cp <folder> <new-path>",
-    desc: "The explorer's selected folder (or this note's): space d p pastes a copy of it",
+    desc: "The explorer's selected folder (or this note's): ctrl+f p f p pastes a copy of it",
   },
   {
     id: "folder.cut",
     title: "Cut the folder, to paste",
     cli: "slipbox mv <folder> <new-path>",
-    desc: "The explorer's selected folder (or this note's): space d p moves it there, links fixed",
+    desc: "The explorer's selected folder (or this note's): ctrl+f p f p moves it there, links fixed",
   },
   {
     id: "folder.paste",
@@ -214,7 +219,7 @@ export const FILE_SPECS: CommandSpec[] = [
     id: "trash.restore",
     title: "Restore the last deleted",
     cli: "slipbox trash restore <item>",
-    desc: "Puts back what was deleted last (the trash, space v t, has the rest)",
+    desc: "Puts back what was deleted last (the trash, ctrl+f p t, has the rest)",
   },
   {
     id: "vault.unmake",

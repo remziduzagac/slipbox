@@ -26,7 +26,7 @@ describe("review round 1", () => {
       0,
     );
     h.app.moveCursor(v, { row, col: 10_000 });
-    await h.keys("$");
+    await h.keys("end");
     h.frame();
     expect(v.left).toBeGreaterThan(0);
     const wide = h.app.draw.bind(h.app);
@@ -36,7 +36,7 @@ describe("review round 1", () => {
   }); // 29 harnesses
 });
 
-describe("wrap (space u s, ui.wrap)", () => {
+describe("wrap (space u w, ui.wrap)", () => {
   test("off: natural width, one row per paragraph, the view follows the cursor sideways", async () => {
     const h = await harness({
       open: "samples/equipment/telescope-comparison.md",
@@ -58,7 +58,7 @@ describe("wrap (space u s, ui.wrap)", () => {
     );
     h.app.moveCursor(h.app.view!, { row, col: 0 });
     expect(h.app.view!.left).toBe(0);
-    await h.keys("$");
+    await h.keys("end");
     const v = h.app.view!;
     expect(v.left).toBeGreaterThan(0);
     expect(v.cur.col).toBeGreaterThanOrEqual(v.left);

@@ -23,9 +23,9 @@ describe("document types (22.2, 22.3)", () => {
     return { root, h: await harness({ root, open }) };
   };
 
-  test("space / d lists the types with their notes; a type's notes in order, each its status; one opens", async () => {
+  test("ctrl+f d lists the types with their notes; a type's notes in order, each its status; one opens", async () => {
     const { h } = await setup();
-    await h.keys("space", "/", "d");
+    await h.find("d");
     const list = h.app.overlay as ListOverlay;
     expect(list.title).toBe("Document types (2)");
     expect(list.items.map((i) => [i.label, i.hint])).toEqual([
@@ -54,20 +54,20 @@ describe("document types (22.2, 22.3)", () => {
 
   test("] t / [ t: the next and previous of this note's type, in its order; said at the ends, and off a type", async () => {
     const { h } = await setup();
-    await h.keys("]", "t");
+    await h.keys("ctrl+f", "g", "t", "escape");
     expect(h.app.view!.buf.rel).toBe("docs/adr/0002-use-json.md");
     expect(h.app.messages.at(-1)?.text).toBe("adr 2 of 3 — Superseded by [0003](0003-node-sqlite.md)");
-    await h.keys("]", "t");
+    await h.keys("ctrl+f", "g", "t", "escape");
     expect(h.app.view!.buf.rel).toBe("docs/adr/0003-node-sqlite.md");
-    await h.keys("]", "t");
+    await h.keys("ctrl+f", "g", "t", "escape");
     expect(h.app.view!.buf.rel).toBe("docs/adr/0003-node-sqlite.md");
     expect(h.app.messages.at(-1)?.text).toBe("the last adr (3)");
-    await h.keys("[", "t");
+    await h.keys("ctrl+f", "g", "shift+t", "escape");
     expect(h.app.view!.buf.rel).toBe("docs/adr/0002-use-json.md");
     h.app.open("index.md");
-    await h.keys("]", "t");
+    await h.keys("ctrl+f", "g", "t", "escape");
     expect(h.app.view!.buf.rel).toBe("index.md");
-    expect(h.app.messages.at(-1)?.text).toBe("index.md is of no document type: space / d lists them");
+    expect(h.app.messages.at(-1)?.text).toBe("index.md is of no document type: ctrl+f d lists them");
   });
 
   test("frontmatter breaking its type's rules (22.2): in the note's problems, and the panel's All under Frontmatter — opened at its line", async () => {

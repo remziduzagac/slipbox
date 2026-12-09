@@ -53,11 +53,15 @@ export function changeAtCursor(app: App, view: View): GitChange | null {
   return null;
 }
 
-/** The change on the cursor's line, or why there's none (said). */
+/** The change on the cursor's line, or why there's none (said, with the key to the next: its panel path). */
 function changeHere(app: App, view: View): GitChange | null {
   if (!changesHere(app, view)) return null;
   const c = changeAtCursor(app, view);
-  if (!c) app.message("info", "no change on this line — ] c goes to the next");
+  if (!c)
+    app.message(
+      "info",
+      `no change on this line — ${app.input.keyFor("git.change_next", "ctrl+f g g")} goes to the next`,
+    );
   return c;
 }
 
@@ -94,11 +98,14 @@ export function gitReset(app: App, view: View): void {
   if (!c) return;
   const why = cannotEdit(view);
   if (why) return app.message("warn", `${why} — not editing`);
-  app.overlays.confirm(`Undo the change at ${changeWhere(c)}? Its lines go back as staged; u brings them back.`, () => {
-    const now = app.git.changesOf(view)?.find((x) => sameChange(x, c));
-    if (!now) return app.message("info", "the change moved since — nothing undone");
-    revertChange(app, view, now);
-  });
+  app.overlays.confirm(
+    `Undo the change at ${changeWhere(c)}? Its lines go back as staged; ${app.input.keyFor("edit.undo", "undo")} brings them back.`,
+    () => {
+      const now = app.git.changesOf(view)?.find((x) => sameChange(x, c));
+      if (!now) return app.message("info", "the change moved since — nothing undone");
+      revertChange(app, view, now);
+    },
+  );
 }
 
 /** A change undone: its lines as staged put back — one undo step, left unsaved (its sign clicked: Revert, GIT-D12). */

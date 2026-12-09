@@ -65,7 +65,7 @@ export function readDelimited(source: string, sep: string): ParsedData {
     if (body.length > CSV_ROWS)
       out.push({
         type: "dataComment",
-        text: `… ${body.length - CSV_ROWS} more rows — source mode (space n v) shows them all`,
+        text: `… ${body.length - CSV_ROWS} more rows — SOURCE view (ctrl+k k) shows them all`,
         position: pos(shown[shown.length - 1]!.line + 1),
       } as unknown as RootContent);
   }

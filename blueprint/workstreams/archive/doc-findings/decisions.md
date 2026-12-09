@@ -123,6 +123,9 @@ and an item older than 30 days is removed by itself.
 
 ## DF-D15: Desktop keys while typing (2026-10-11)
 
+> **Amended by KEY-D6 and KEY-D7 (2026-12-01):** typing's keys are a desktop editor's: `ctrl+w` no longer deletes,
+> `ctrl+c` no longer leaves typing, `ctrl+p` no longer steps back through suggestions.
+
 **Decision:** While typing, `ctrl+z` and `ctrl+y` undo and redo, `shift`+arrows select, the page keys scroll, and
 typing, `backspace` or `delete` replace a selection, as in a desktop editor; vim's keys stay as they are.
 
@@ -246,6 +249,9 @@ default`), and named as the repository is (`init`, `name`).
 **Why:** It is a copy (A8, design/roots.md § Named folders); both refusals said otherwise. The user's answer (F11).
 
 ## DF-D31: The `z`, `[` and `]` popups say what they hold (2026-10-12)
+
+> **Amended by PNL-D12 (2026-12-06):** the `z`, `[` and `]` prefixes go with READ's vim keys. A prefix of one key, as
+> `ctrl+w` or one of your own, still has its explanation in the popup's title.
 
 **Decision:** The which-key popup of a top-level prefix (`z`, `[`, `]`, and any like them) carries its group's
 explanation in its title: "z › scroll, fold and spelling".

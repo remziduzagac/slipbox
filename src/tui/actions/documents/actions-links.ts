@@ -47,8 +47,9 @@ export function linkActions(): Record<string, Run> {
         const i = a.linking.linkForFollow(v);
         const link = i >= 0 ? lay(a, v).links[i]! : sourceLinkAt(a, v);
         if (!link) {
-          // The keys bound to the next link, as configured: one of its own, and the leader's.
-          const keys = a.keymap.keysFor("link.next");
+          // The keys bound to the next link, as configured: one of its own (else its path in a panel, `ctrl+f g k`), and
+          // the leader's.
+          const keys = a.input.keysFor("link.next");
           const lead = canonKey(a.leader);
           const said = [keys.find((k) => k.split(" ")[0] !== lead), keys.find((k) => k.split(" ")[0] === lead)]
             .filter((k) => k !== undefined)
@@ -105,7 +106,7 @@ export function linkActions(): Record<string, Run> {
           })),
           places: "links",
           accept: (item) => {
-            // Opened again (`space '`) over another note: where the link leads, its note no longer here to follow it.
+            // Opened again (`ctrl+f v '`) over another note: where the link leads, its note no longer here to follow it.
             if (v.buf !== buf || !a.allViews().includes(v)) return item.place && openPlace(a, item.place, "here");
             const l = layout.links[item.data as number]!;
             if (l.line >= 0) a.moveCursor(v, { row: l.line, col: l.col });
@@ -182,7 +183,7 @@ export function linkActions(): Record<string, Run> {
  * `[[wikilink]]`, an `![[embed]]` or a `[text](url)` around the cursor. Rendered rows carry their
  * links; source rows are the text itself.
  */
-function sourceLinkAt(a: App, v: View): LayoutLink | null {
+export function sourceLinkAt(a: App, v: View): LayoutLink | null {
   const row = lay(a, v).lines[v.cur.row];
   if (!row?.srcMap) return null;
   const at = E.offsetOf(a, v);
@@ -407,7 +408,7 @@ function followLink(a: App, link: LayoutLink, into: Into, goOut = false): void |
       }
       return a.message(
         "warn",
-        to ? `broken link: ${link.target} — moved to ${to}: space l r relinks it` : `broken link: ${link.target}`,
+        to ? `broken link: ${link.target} — moved to ${to}: ctrl+f k r relinks it` : `broken link: ${link.target}`,
       );
     }
   }

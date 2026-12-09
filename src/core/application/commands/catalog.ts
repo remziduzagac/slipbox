@@ -25,6 +25,30 @@ export const COMMAND_SPECS: CommandSpec[] = [
   ...FILE_SPECS,
 ];
 
+/**
+ * Commands that went with READ's vim keys (PNL-T6), each with where its work is now: a binding or an alias naming one is
+ * reported with it, not as an unknown command.
+ */
+export const GONE_COMMANDS: ReadonlyMap<string, string> = new Map([
+  ["visual.char", "ctrl+l selects (SELECT), and shift with a move"],
+  ["visual.line", "ctrl+l l selects the row"],
+  ["visual.exit", "esc drops the selection"],
+  ["visual.yank", "ctrl+c copies the selection"],
+  ["copy.smart", "ctrl+c copies the selection, or the row"],
+  ["cursor.find_char", "ctrl+f j jumps to a place on the screen; ctrl+f f finds"],
+  ["cursor.find_repeat", "ctrl+f n finds the next match, as f3 does"],
+  ["edit.insert_line_start", "i, then home"],
+  ["edit.append_line_end", "i, then end"],
+  ["edit.insert_last", "ctrl+f v c steps back to the last change; then a"],
+]);
+
+/** What a config says of a binding or an alias naming no command (`spec`, as written): where its work is, for one
+ *  gone with READ's vim keys; else that it's unknown. */
+export function unknownCommand(id: string, spec = id): string {
+  const now = GONE_COMMANDS.get(id);
+  return now ? `"${id}", which went with READ's vim keys: ${now}` : `unknown command "${spec}"`;
+}
+
 /** A command's former id → its id now (D274): `note.rename` → `file.rename`. */
 export const FORMER_IDS: ReadonlyMap<string, string> = new Map(
   COMMAND_SPECS.flatMap((c) => (c.formerly ?? []).map((old): [string, string] => [old, c.id])),
@@ -47,7 +71,7 @@ export const COMMAND_GROUPS: { title: string; ids: RegExp }[] = [
   { title: "Cursor", ids: /^(cursor|scroll|picture)\./ },
   {
     title: "Selection & copy",
-    ids: /^(visual\.(char|line|select_line|swap|yank|exit|grow|shrink)$|copy\.|app\.escape$)/,
+    ids: /^(visual\.(char|line|select_line|swap|yank|exit|grow|shrink)$|select\.|panel\.select$|copy\.|app\.escape$)/,
   },
   { title: "Links & history", ids: /^(link\.|links\.|backlinks\.|peek\.|history\.|change\.|lsp\.)/ },
   { title: "Windows", ids: /^window\./ },
@@ -56,15 +80,17 @@ export const COMMAND_GROUPS: { title: string; ids: RegExp }[] = [
   { title: "Outline", ids: /^(outline\.(cycle|toggle)$|footnotes?\.)/ },
   {
     title: "Find",
-    ids: /^(find\.|list\.|search\.|tag\.list$|type\.|outline\.pick$|breadcrumb\.path$)/,
+    ids: /^(find\.|list\.|search\.|tag\.list$|type\.|outline\.pick$|breadcrumb\.path$|panel\.find$)/,
   },
   {
     title: "Editing",
     ids: /^(task\.|edit\.|spell\.|shell\.|visual\.(delete|change|indent|outdent|comment|reflow|unwrap|surround)$|view\.(source|live|mode_read|mode_lens|mode_source)$|lens\.|file\.(save|save_all|save_force|revert)$|note\.resolve$|app\.(save_quit|quit_force)$)/,
   },
+  // `ctrl+k`'s (PNL-T5), its code cells after it, as the keys chapter has them.
+  { title: "Content", ids: /^(panel\.content|fold\.here)$/ },
+  { title: "Code cells", ids: /^cell\./ },
   { title: "UI", ids: /^(ui\.|theme\.|glyphs\.|background\.|html\.)/ },
   { title: "Scratch", ids: /^(scratch\.|context\.copy$)/ },
-  { title: "Code cells", ids: /^cell\./ },
   { title: "Git", ids: /^git\./ },
   {
     title: "Note, file, folder, app",

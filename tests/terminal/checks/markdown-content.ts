@@ -45,23 +45,23 @@ export const MARKDOWN_CONTENT: Check[] = [
       const END = "park_on_conflict";
       await s.status("sync-rewrite.md");
       // Found past the block's right edge: the block scrolls to it, the window doesn't.
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type(END);
       await s.keys("enter", "escape");
       await s.see(END);
       await s.notSee(START);
       await s.see("Where Bramble lives"); // the paragraph above it, where it was
       // 0: the line's start, the block back; each line of it on one row, › where more is to the right.
-      await s.keys("0");
+      await s.keys("ctrl+left");
       await s.see(START);
       await s.notSee(END);
       const row = s.rowOf(START);
       s.expect(/›/.test(s.screen()[row]!), `a › at the block's edge\n${s.screen()[row]}`);
       s.expect(s.rowOf("├── src/sync/retry.ts") === row - 2, "the tree's lines a row each, none wrapped");
       // $: its end.
-      await s.keys("$");
+      await s.keys("end");
       await s.see(END);
-      await s.keys("0");
+      await s.keys("ctrl+left");
       await s.see(START);
       // The wheel over it, sideways (SGR's 67, right) and shift with it (68, shift and up): the block moves.
       const x = Bun.stringWidth(s.screen()[row]!.slice(0, s.screen()[row]!.indexOf("config"))) + 1;
@@ -119,7 +119,7 @@ export const MARKDOWN_CONTENT: Check[] = [
 
   {
     area: "reading",
-    name: "footnotes: space n f opens the right panel's second view, its button under ▤; enter jumps to a reference; space n shift+f adds one; :footnotes toggles",
+    name: "footnotes: space n f opens the right panel's second view, its button under ▤; enter jumps to a reference; ctrl+k n adds one; :footnotes toggles",
     covers: { cases: ["footnotes"], commands: ["footnotes.cycle", "footnote.add", "footnotes.toggle"] },
     run: async (s) => {
       await open(s, "partners-and-names");
@@ -138,7 +138,7 @@ export const MARKDOWN_CONTENT: Check[] = [
       await s.keys("j", "enter");
       await s.status("→ 1 (resolved)");
       // Adding one (3.18): its text asked; [^2] after the cursor's word, its definition at the end.
-      await leader(s, "n", "shift+f");
+      await s.keys("ctrl+k", "n");
       await s.see("Add a footnote — its text:");
       await s.type("Checked against the ledger");
       await s.keys("enter");

@@ -373,7 +373,7 @@ With `--json`, the data is `{path, abs, sha, bom, crlf, invalidUtf8, content}`:
 
 ### `stat`
 
-Gives a note's facts in one call, as the screen's Info view (`space f i`) shows them:
+Gives a note's facts in one call, as the screen's Info view (`ctrl+f p i`) shows them:
 
 - its path and vault
 - its size and last change
@@ -706,7 +706,7 @@ replacement.
 
 ### `task`
 
-Lists a note's tasks, or ticks one by its line, as `space n t` does in the screen. A task is a `- [ ]` or `- [x]` item,
+Lists a note's tasks, or ticks one by its line, as `ctrl+k t` does in the screen. A task is a `- [ ]` or `- [x]` item,
 never one inside code.
 
 ```bash
@@ -764,7 +764,7 @@ slipbox spell --add Aeropress
 
 - `--lang <a,b>`: these languages instead.
 - `--suggest`: each word's suggestions too.
-- `--add <word>`: put a word in your own list, as `z g` does in the screen. It takes the word alone, no note.
+- `--add <word>`: put a word in your own list, as `ctrl+k s a` does in the screen. It takes the word alone, no note.
 
 With `--json`, the data is `{path, languages[], missing[], words[{line, column, word, suggestions[]?}]}`. `missing`
 lists the languages with no dictionary. With `--add`, the data is `{added, file}`.
@@ -1627,8 +1627,8 @@ from, reason}], chars, text}`:
 
 ### `send`
 
-Opens a note at a line, in an editor that's already running, as `space f s` does in the screen. By default the editor is
-a running nvim (0.9 or later). It's the first of these:
+Opens a note at a line, in an editor that's already running, as `ctrl+f p s` does in the screen. By default the editor
+is a running nvim (0.9 or later). It's the first of these:
 
 - the one you last picked in the screen, while it answers
 - the only one running

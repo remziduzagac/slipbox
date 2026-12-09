@@ -157,6 +157,7 @@ export class Views {
           view.find.regex,
           false,
           view,
+          view.find.within,
         );
       // (While typing, its end may be past a row's last character, as the cursor may.)
       if (view.sel)
@@ -322,10 +323,18 @@ export class Views {
   /** The selection's first and last lines as the buffer's `'<` `'>` marks, which move with the text. */
   markSelection(view: View, layout: Layout = this.app.currentLayout(view)): void {
     if (!view.sel) return;
-    const x = layout.lines[view.sel.anchor.row]?.src ?? 1;
-    const y = layout.lines[view.cur.row]?.src ?? 1;
+    const { anchor } = view.sel;
+    const [lo, hi] =
+      anchor.row < view.cur.row || (anchor.row === view.cur.row && anchor.col <= view.cur.col)
+        ? [anchor, view.cur]
+        : [view.cur, anchor];
+    const first = layout.lines[lo.row]?.src ?? 1;
+    let last = layout.lines[hi.row]?.src ?? 1;
+    // While typing, a last line only reached at its start isn't one (`selectedLines`): rows selected in READ and
+    // carried into EDIT end at the next line's start (PNL-D21), and `'<,'>` is their lines alone.
+    if (view.insert && hi.col === 0 && last > first && layout.lines[hi.row - 1]?.src !== last) last--;
     const starts = view.buf.lineStarts();
-    view.buf.visualMarks = [starts[Math.min(x, y) - 1] ?? 0, starts[Math.max(x, y) - 1] ?? 0];
+    view.buf.visualMarks = [starts[first - 1] ?? 0, starts[last - 1] ?? 0];
   }
 
   /** Scroll by rows; the cursor moves with the view (ctrl+d/u, pages) or only as needed (wheel). */
@@ -403,11 +412,11 @@ export class Views {
     return null;
   }
 
-  /** Toggle a task's checkbox (plan 4.11): `space n t`, or a click on it. */
+  /** Toggle a task's checkbox (plan 4.11): `ctrl+k t`, or a click on it. */
   toggleTaskAt(view: View, task = this.taskAt(view)): void {
     if (!task) {
-      // The key bound to it, as configured (`space n t`; ctrl+l selects the row now, KEY-D6).
-      const key = this.app.keymap.keysFor("task.toggle")[0];
+      // The keys bound to it, as configured: `ctrl+k t` (PNL-D10), or a key of a user's.
+      const key = this.app.input.keysFor("task.toggle")[0];
       const how = key ? ` — ${prettyKey(key, this.app.leader)} toggles a list item's [ ]` : "";
       return this.app.message("info", `no task here${how}`);
     }

@@ -73,11 +73,11 @@ describe("replace in every note (25.4)", () => {
     const root = vault({ "q1.md": "k=1 and kk=2\n" });
     const h = await harness({ root, open: "q1.md", width: 160, height: 40 });
     h.app.graph.build(true);
-    if (!h.app.view!.source) await h.keys("ctrl+k");
-    await h.keys("/", ...[..."and"], "enter");
+    if (!h.app.view!.source) await h.keys("ctrl+k", "k");
+    await h.keys("ctrl+f", "f", ...[..."and"], "enter");
     await h.app.run("find.replace_vault");
     expect(typed(h)).toBe("and");
-    await h.keys("escape", "0", "v", "l", "l");
+    await h.keys("escape", "ctrl+left", "shift+right", "shift+right", "shift+right");
     await h.app.run("find.replace_vault");
     expect(typed(h)).toBe("k=1");
     await h.keys("alt+r");

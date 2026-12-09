@@ -215,6 +215,13 @@ export const CHECKS_FOR: [RegExp, string[]][] = [
   [/^src\/tui\/workspace\/explorer\/renaming\.ts$/, ["rename", "naming", "files"]],
   // Features of a window or a command of their own.
   [/^src\/tui\/shell\/overlays\/palette\.ts$/, ["palette", "help", "which-key"]],
+  // The which-key panels (PNL-T1): their layer, their trees, their popup.
+  [
+    /^src\/(core\/application\/commands\/panels|tui\/shell\/(input\/key-panel|overlays\/drawing\/which-key))\.ts$/,
+    ["key-panels", "which-key"],
+  ],
+  // CONTENT (PNL-T5): its own work on the window, the switch keeping the selection and folding here.
+  [/^src\/tui\/documents\/editing\/content\.ts$/, ["content"]],
   // Text objects, syntax jumps and growing the selection by the structure (EG-D6, EG-D7).
   [
     /^src\/(core\/documents\/(editing\/structure|syntax\/(tree\/structure|grammar\/textobjects))|tui\/documents\/editing\/structure)\.ts$/,

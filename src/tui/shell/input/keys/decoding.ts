@@ -112,7 +112,7 @@ export function keyChar(key: string): string | null {
   return SHIFTED[m[1]!] ?? m[1]!.toUpperCase();
 }
 
-/** A key sequence spelled out for reading (help, the palette): `ctrl+d`, `space l y`, `esc`. */
+/** A key sequence spelled out for reading (help, the palette): `ctrl+d`, `ctrl+f k y`, `esc`. */
 export function spellKey(seq: string): string {
   return seq
     .split(" ")

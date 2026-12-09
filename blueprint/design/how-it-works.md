@@ -311,7 +311,7 @@ Theme vocabulary and compatibility aliases live in `rendering/theme/roles.ts` be
 | `core/documents/external-editors/editor.ts` | 4.1, 4.2, 4.12 | hand-off templates to argv, never through a shell |
 | [indent.ts][o68] | 25.1 | a file's indentation: `.editorconfig`, else its lines, else its language; save rules |
 | [comments.ts][o69] | 25.2 | each language's comment markers; lines commented or uncommented, as vim-commentary does |
-| [brackets.ts][o70] | 25.3 | the bracket matching one (`%`, the marks); pairs closed as typed, stepped over, deleted |
+| [brackets.ts][o70] | 25.3 | the matching bracket (`ctrl+\`, the marks); pairs closed as typed, stepped over, deleted |
 | `core/documents/external-editors/nvim.ts` | 4.12 | finding and asking the running nvims |
 | [replace.ts][o71] | 4.16 | find's patterns (plain, regex, whole words), replacements, vim's `:s` parsed |
 | [replace-files.ts][o64] | 25.4 | a find replaced across files, as a rename's plan: previewed, undone |
@@ -403,8 +403,8 @@ Theme vocabulary and compatibility aliases live in `rendering/theme/roles.ts` be
 | `tui/actions/` | 0.8 | command registration and document, workspace and shell area implementations |
 | [draw.ts][o139], feature drawing | 3.1, 3.2 | frame composition, document views, panels, bars and overlays |
 | `tui/documents/buffers/buffer.ts` | 4.5–4.8 | a note's text, its undo steps, unsaved state, BOM and line endings |
-| `tui/documents/editing/editing.ts` | 4.3 | the cursor as a text offset; insert mode |
-| `tui/shell/input/vim.ts` | 4.4 | counts, operators and text objects, the register, `.` |
+| `tui/documents/editing/editing.ts` | 4.3 | the cursor as a text offset; typing |
+| `tui/shell/input/vim.ts` | 4.4 | a key awaiting its character, the register, SELECT's text objects (PNL-D9) |
 | `tui/documents/search/replacing.ts` | 4.16 | the replace row, `:s` and its confirm, `gn`'s matches |
 | [githistory.ts][o147] | 26.4, 22.1 | blame and a file's history: a version read, its diff to now |
 | [gitquery.ts][o148] | — | the one foreground git read: a newer one cancels it, a stale view never takes it |
@@ -424,10 +424,10 @@ Theme vocabulary and compatibility aliases live in `rendering/theme/roles.ts` be
 | [marks.ts][o143] | VV-D9, D244 | a row's marks: the index's state, what describes the row; why it isn't indexed |
 | [peek.ts][o133] | VV-D7, D259 | the peek: another vault's file read in place; `o`, `t`, `z`; its backlinks, asked |
 | [following.ts][o134] | VV-D6 | the question a link not followed asks; follow, just look, no; the probe |
-| [gitchanges.ts][o158] | 26.1 | `] c`, `[ c` to a change against what's staged; its preview; one undone |
+| [gitchanges.ts][o158] | 26.1 | `ctrl+f g g` / `g shift+g` to a change against what's staged; its preview; one undone |
 | [shellrun.ts][o135] | 25.7 | `:!cmd`'s output window, `:{range}!cmd`'s lines replaced, one command at a time |
 | [snippets.ts][o136] | 25.8 | a snippet's stops while typing: `tab` through them, placeholders replaced, mirrors |
-| [spelling.ts][o159] | 25.6 | misspelt words where a window shows them: the marks, `] s`, `z =`, `z g` |
+| [spelling.ts][o159] | 25.6 | misspelt words a window shows: the marks, `ctrl+f g s`, `ctrl+k s c`, `ctrl+k s a` |
 | [completion.ts][o137] | 19.16, 20.13, 25.5 | completion as typed: a server's items, links' targets, open files' words |
 | [saveas.ts][o138] | 10.14 | the Save As window an export opens: places, the folder's entries, the name; its keys |
 | [where.ts][o144] | WSP-D4, WSP-D5 | where you are, on the top bar or the status line: vault, workspace, branch, cut |
@@ -808,10 +808,10 @@ Measured with `bun scripts/bench.ts` (median, this machine, 2026-10-01):
 | --- | --- | --- |
 | open: the first frame | 50 ms | 30 ms (`reading…`; was 790, the whole parse) |
 | open: the note drawn | 50 ms | 380 ms (was 790) |
-| move the cursor (`j`) | 1 ms | 1 ms |
+| move the cursor (`down`) | 1 ms | 1 ms |
 | type a key in SOURCE view | 1.3 ms | 13–18 ms |
 | type a key in the lens | 2 ms | 18 ms |
-| leave insert mode in the lens | 5–10 ms | 40 ms (was 80; 1,453 before the chunks) |
+| leave EDIT in the lens | 5–10 ms | 40 ms (was 80; 1,453 before the chunks) |
 | a reload after an agent's write | 5 ms | 45–50 ms (was 70; 1,418 before the chunks) |
 | a width change (resize, a pane) | 4 ms | 70 ms (was 200) |
 | CLI `task <note> <line>` on 20,000 tasks | — | 135 ms (it parses the line's chunk) |

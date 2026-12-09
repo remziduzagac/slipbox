@@ -15,7 +15,6 @@ import {
 } from "../../../core/foundation/platform/shell.ts";
 import type { App, View } from "../../app/runtime/app.ts";
 import { andThen } from "../../app/runtime/key-reads.ts";
-import { editable } from "./editable.ts";
 import { cannotEdit, placeAt } from "./editing.ts";
 import { exLines } from "../search/replacing.ts";
 
@@ -127,7 +126,8 @@ export function shellFilter(app: App, text: string): void {
   view.visual = null;
   const cmd = prepared(app, bang.command);
   if (cmd === null) return;
-  if (!editable(view)) app.lens.setViewMode(view, app.lens.editMode(view));
+  // In the view and the mode it was run from (KEY-D28): from READ, rendered or not, the result shows there and ctrl+z
+  // undoes it; from EDIT typing goes on.
   filter(app, view, span, bang.command, cmd);
 }
 

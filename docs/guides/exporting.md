@@ -13,7 +13,7 @@ slipbox writes every format itself. Nothing needs installing, and nothing is fet
 ## Export a note
 
 1. Open the note, say `ideas/coffee.md`.
-2. Press `space n o`, or type `:export`. A list of formats opens: Word (.docx), PDF (.pdf), Web page (.html), E-book
+2. Press `ctrl+f p w`, or type `:export`. A list of formats opens: Word (.docx), PDF (.pdf), Web page (.html), E-book
    (.epub), Markdown (.md).
 3. Press `enter` to take Word, the first. For another format, type to narrow the list (`pdf`), or move with `down`
    and `up`, then press `enter`. A Save As window opens:
@@ -43,7 +43,7 @@ An export reads the notes from disk, so unsaved changes are saved first.
 
 ## Several notes as one document
 
-1. Press `space n shift+o`, or type `:export-notes`. The vault's notes are listed. The one on screen is already picked,
+1. Press `ctrl+f p shift+w`, or type `:export-notes`. The vault's notes are listed. The one on screen is already picked,
    numbered `1`.
 2. Type to find a note, and press `enter` to add it. Its number says its place. What you typed stays, and `backspace`
    clears it for the next. `enter` on a picked note takes it out.

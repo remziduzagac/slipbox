@@ -30,11 +30,11 @@ describe("embeds in the TUI (1.11)", () => {
     expect(h.frame()).toContain("▎ See the sibling, and Deep.");
     await follow(h, linkAt(h, "the sibling"));
     expect(h.app.view!.buf.rel).toBe("sub/sibling.md"); // beside the embedded note, not the host
-    await h.keys("ctrl+o");
+    await h.find("b");
     await follow(h, linkAt(h, "Deep"));
     expect(h.app.view!.buf.rel).toBe("sub/inner.md"); // #deep is the embedded note's heading
     expect(statusRow(h.frame())).toMatch(/ L5:/);
-    await h.keys("ctrl+o");
+    await h.find("b");
     await follow(h, linkAt(h, "inner"));
     expect(h.app.view!.buf.rel).toBe("sub/inner.md");
   });
@@ -70,7 +70,7 @@ describe("embeds in the TUI (1.11)", () => {
       "space",
       "n",
       "v",
-      "shift+g",
+      "ctrl+end",
       "o",
       ...[..."and a line"].map((c) => (c === " " ? "space" : c)),
       "escape",

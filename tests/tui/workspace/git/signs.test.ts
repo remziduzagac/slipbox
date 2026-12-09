@@ -47,11 +47,11 @@ describe("changes against what's staged, in the gutter (26.1)", () => {
     return { ch: c.rows[y]![x], fg: c.styles[y]![x]!.fg };
   };
 
-  test("unsaved edits signed — changed, added, deleted below; ] c and [ c go to them; a preview; one undone", async () => {
+  test("unsaved edits signed — changed, added, deleted below; ctrl+f g g and g shift+g go to them; a preview; one undone", async () => {
     const root = repo({ "g1.md": "one\ntwo\nthree\nfour\nfive\n" });
     if (!root) return;
     const h = await harness({ root, open: "g1.md", width: 100, height: 30 });
-    if (!h.app.view!.source) await h.keys("ctrl+k");
+    if (!h.app.view!.source) await h.keys("ctrl+k", "k");
     expect(await changes(h)).toEqual([]);
     const buf = h.app.view!.buf;
     buf.edit(0, buf.source.length, "one\nTWO\nthree\nnew\nfour\n");
@@ -61,16 +61,20 @@ describe("changes against what's staged, in the gutter (26.1)", () => {
     expect(signAt(h, "new")).toEqual({ ch: "▎", fg: roles.git_sign_add.fg! });
     expect(signAt(h, "four")).toEqual({ ch: "▁", fg: roles.git_sign_delete.fg! });
     expect(signAt(h, "three").ch).toBe(" ");
+    // On a line with no change, the key it names is the one that goes to the next: READ's ] c went (PNL-T6).
+    await h.keys("ctrl+home");
+    await h.app.run("git.change_preview");
+    expect(h.app.messages.at(-1)?.text).toBe("no change on this line — ctrl+f g g goes to the next");
     const line = () => lineOf(h.app.view!, offsetOf(h.app, h.app.view!));
-    await h.keys("g", "g", "]", "c");
+    await h.keys("ctrl+home", "ctrl+f", "g", "g", "escape");
     expect(line()).toBe(2);
-    await h.keys("]", "c");
+    await h.keys("ctrl+f", "g", "g", "escape");
     expect(line()).toBe(4);
-    await h.keys("]", "c");
+    await h.keys("ctrl+f", "g", "g", "escape");
     expect(line()).toBe(5);
-    await h.keys("]", "c");
+    await h.keys("ctrl+f", "g", "g", "escape");
     expect(line()).toBe(2); // around the end
-    await h.keys("[", "c");
+    await h.keys("ctrl+f", "g", "shift+g", "escape");
     expect(line()).toBe(5);
     // The deletion's diff, in the floating window.
     await h.app.run("git.change_preview");
@@ -82,10 +86,10 @@ describe("changes against what's staged, in the gutter (26.1)", () => {
     await undoAsked(h);
     expect(buf.source).toBe("one\nTWO\nthree\nnew\nfour\nfive\n");
     expect(h.app.messages.at(-1)?.text).toBe("the change at line 5 undone, as staged (unsaved)");
-    await h.keys("g", "g", "]", "c");
+    await h.keys("ctrl+home", "ctrl+f", "g", "g", "escape");
     await undoAsked(h);
     expect(buf.source).toBe("one\ntwo\nthree\nnew\nfour\nfive\n");
-    await h.keys("]", "c");
+    await h.keys("ctrl+f", "g", "g", "escape");
     await undoAsked(h);
     expect(buf.source).toBe("one\ntwo\nthree\nfour\nfive\n");
     expect(await changes(h)).toEqual([]);
@@ -104,13 +108,13 @@ describe("changes against what's staged, in the gutter (26.1)", () => {
     writeFileSync(join(root, "g5.md"), "new\na\nB\n");
     writeFileSync(join(root, "g6.md"), Buffer.from([0x61, 0xff, 0x0a, 0x42, 0x0a]));
     const h = await harness({ root, open: "g3.md", width: 100, height: 30 });
-    if (!h.app.view!.source) await h.keys("ctrl+k");
+    if (!h.app.view!.source) await h.keys("ctrl+k", "k");
     const undo = async (rel: string, edit?: string) => {
       h.app.open(rel, { heading: null, headingIndex: 0, offset: 0, line: 1 });
-      if (!h.app.view!.source) await h.keys("ctrl+k");
+      if (!h.app.view!.source) await h.keys("ctrl+k", "k");
       if (edit !== undefined) h.app.view!.buf.edit(0, h.app.view!.buf.source.length, edit);
       expect((await changes(h)).length).toBe(1);
-      await h.keys("g", "g", "]", "c");
+      await h.keys("ctrl+home", "ctrl+f", "g", "g", "escape");
       await undoAsked(h);
       return h.app.view!.buf.source;
     };
@@ -120,7 +124,7 @@ describe("changes against what's staged, in the gutter (26.1)", () => {
     expect(h.app.messages.at(-1)?.text).toContain("isn't valid UTF-8");
     // Rendered, a paragraph's row joining an added line and a changed one: changed.
     h.app.open("g5.md", { heading: null, headingIndex: 0, offset: 0, line: 1 });
-    if (h.app.view!.source) await h.keys("ctrl+k");
+    if (h.app.view!.source) await h.keys("ctrl+k", "k");
     expect((await changes(h)).map((c) => c.kind)).toEqual(["add", "change"]);
     expect(signAt(h, "new a B")).toEqual({ ch: "▎", fg: h.app.theme.roles.git_sign_change.fg! });
   });
@@ -135,7 +139,7 @@ describe("changes against what's staged, in the gutter (26.1)", () => {
       height: 30,
       config: (c) => ((c.ui.line_numbers = false), (c.diagnostics.bar = "off")),
     });
-    if (!h.app.view!.source) await h.keys("ctrl+k");
+    if (!h.app.view!.source) await h.keys("ctrl+k", "k");
     const v = h.app.view!;
     expect(await changes(h)).toEqual([]);
     expect(h.app.views.gutterWidth(v)).toBe(0);
@@ -262,7 +266,7 @@ describe("changes against what's staged, in the gutter (26.1)", () => {
     expect(c.styles[at("aaa") + 1]![x]!.fg).toBe(h.app.theme.roles.git_sign_add.fg!);
   });
 
-  test("space k d folds the code view's cells that didn't change, those that did open, the cursor on the first; again, all open (GIT-D7)", async () => {
+  test("ctrl+k c d folds the code view's cells that didn't change, those that did open, the cursor on the first; again, all open (GIT-D7)", async () => {
     const fn = (name: string, n: number) => `export function ${name}(): number {\n  return ${n};\n}\n`;
     const src = [fn("alpha", 1), fn("beta", 2), fn("gamma", 3), fn("delta", 4)].join("\n");
     const root = repo({ "k.ts": src });
@@ -279,7 +283,7 @@ describe("changes against what's staged, in the gutter (26.1)", () => {
     v.buf.edit(src.indexOf("return 2"), "return 2".length, "return 22");
     v.buf.edit(v.buf.source.indexOf("return 4"), "return 4".length, "return 44");
     expect((await changes(h)).map((c) => c.from)).toEqual([6, 14]);
-    await h.keys("space", "k", "d");
+    await h.keys("ctrl+k", "c", "d");
     expect([...v.buf.codeFolded].sort((a, b) => a - b)).toEqual([1, 9]);
     expect(h.app.messages.at(-1)?.text).toBe("2 unchanged cells folded, 2 changed ones open; again, all open");
     // Folded to their headers: their code gone, the changed ones' shown; the cursor in the first changed.
@@ -291,12 +295,12 @@ describe("changes against what's staged, in the gutter (26.1)", () => {
     ]);
     expect(h.app.cursorLine(v)).toBeGreaterThanOrEqual(5);
     expect(h.app.cursorLine(v)).toBeLessThanOrEqual(7);
-    await h.keys("space", "k", "d");
+    await h.keys("ctrl+k", "c", "d");
     expect([v.buf.codeFolded.size, h.app.messages.at(-1)?.text]).toEqual([0, "every cell open"]);
     // Nothing changed: nothing to fold around, said.
     v.buf.edit(0, v.buf.source.length, src);
     expect(await changes(h)).toEqual([]);
-    await h.keys("space", "k", "d");
+    await h.keys("ctrl+k", "c", "d");
     expect(h.app.messages.at(-1)?.text).toBe("nothing changed against what's staged: nothing to fold");
   });
 });

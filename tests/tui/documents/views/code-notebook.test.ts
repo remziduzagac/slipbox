@@ -274,11 +274,11 @@ describe("code as a notebook (24.x, 24.13)", () => {
     expect(r[x + 2]).toBe("  │ x = 1");
   });
 
-  test("a cell folds to its header — z a, space k f, its ▾ — and opens again; the imports fold on enter", async () => {
+  test("a cell folds to its header — z a, ctrl+k f, its ▾ — and opens again; the imports fold on enter", async () => {
     const h = await open();
     const v = h.app.view!;
     h.app.placeAtLine(v, 13);
-    await h.keys("z", "a");
+    await h.keys("ctrl+k", "f");
     let r = rows(h);
     expect(r[rowIndex(h, "function: resolve")]).toMatch(/ 4–15 ⇢ ⧉ ✎ ◎ ▸ ──$/);
     expect(r.slice(rowIndex(h, "function: resolve") + 1, rowIndex(h, "function: resolve") + 3)).toEqual([
@@ -292,11 +292,11 @@ describe("code as a notebook (24.x, 24.13)", () => {
     expect(rowIndex(h, "if (!target)")).toBeGreaterThan(0);
     // A member folded: the tree's line meets its box at its top.
     h.app.placeAtLine(v, 19);
-    await h.keys("z", "a");
+    await h.keys("ctrl+k", "f");
     expect(rows(h)[rowIndex(h, "method: textOf")]).toMatch(/^├─┬─ method: textOf ─+ 18–21 ⇢ ⧉ ✎ ◎ ▸ ──$/);
     // A class folded: its methods with it.
     h.app.placeAtLine(v, 16);
-    await h.keys("space", "k", "f");
+    await h.keys("ctrl+k", "f");
     expect(rowIndex(h, "method: textOf")).toBe(-1);
     // The imports: enter on their row.
     h.app.moveCursor(v, { row: 0, col: 0 });
@@ -314,17 +314,17 @@ describe("code as a notebook (24.x, 24.13)", () => {
         .lines[v.cur.row]!.spans.map((s) => s.text)
         .join("");
     h.app.placeAtLine(v, 13);
-    await h.keys("z", "a");
+    await h.keys("ctrl+k", "f");
     expect(rowIndex(h, "if (!target)")).toBe(-1);
     expect(onRow()).toContain("function: resolve"); // on its header, the cell's one row
-    await h.keys("z", "a");
+    await h.keys("ctrl+k", "f");
     expect(rowIndex(h, "if (!target)")).toBeGreaterThan(0);
     expect(rowIndex(h, "class: Graph")).toBeGreaterThan(0); // the next cell as it was
     // Folded again: j leaves its header, k comes back to it, as to a line.
-    await h.keys("z", "a");
-    await h.keys("j");
+    await h.keys("ctrl+k", "f");
+    await h.keys("down");
     expect(onRow()).not.toContain("function: resolve");
-    await h.keys("k");
+    await h.keys("up");
     expect(onRow()).toContain("function: resolve");
   });
 
@@ -349,7 +349,7 @@ describe("code as a notebook (24.x, 24.13)", () => {
     // ◎: the scratch, with its path and lines.
     click(h, hot(h, "cell:scratch:4")!);
     expect(h.app.messages.at(-1)!.text).toBe(
-      "resolve — lines 4–15 added to the scratch; add a note, esc then q closes it",
+      "resolve — lines 4–15 added to the scratch; add a note, esc then ctrl+w q closes it",
     );
     expect(readFileSync(h.app.scratch.location().path, "utf8")).toContain("sample.ts:4-15");
     // Shown in the scratch, floating, typing its note (#43, D229); esc then q, back at the cell.
@@ -358,7 +358,7 @@ describe("code as a notebook (24.x, 24.13)", () => {
       h.app.view!.insert,
       h.app.view!.buf.source.split("\n")[lineOf(h.app.view!, offsetOf(h.app, h.app.view!)) - 1],
     ]).toEqual(["scratch", true, "**Note:** "]);
-    await h.keys("escape", "q");
+    await h.keys("escape", "ctrl+w", "q");
     expect(h.app.floating).toBeNull();
     // ⚠: a problem in it — counted on its header, the panel on it.
     const warning = (line: number, message: string) => ({
@@ -528,9 +528,9 @@ describe("code as a notebook (24.x, 24.13)", () => {
     expect(hot(h, "cell:problems:1")).toBeUndefined();
   });
 
-  test("boxes or bands: space u c; a band's header and code on a tint, no borders", async () => {
+  test("boxes or bands: ctrl+k c b; a band's header and code on a tint, no borders", async () => {
     const h = await open();
-    await h.keys("space", "u", "c");
+    await h.keys("ctrl+k", "c", "b", "escape");
     expect(h.app.messages.at(-1)!.text).toBe("Code cells: bands");
     h.app.dismissToasts(); // the messages' boxes off the header
     const r = rows(h);
@@ -556,7 +556,7 @@ describe("code as a notebook (24.x, 24.13)", () => {
     ]).toEqual(["code_block", " }"]);
     expect(layout.lines[layout.lines.indexOf(brace) - 1]!.srcMap).toBeDefined(); // right under the last member's band
     expect(r.some((x) => x.includes("┌"))).toBe(false);
-    await h.keys("space", "u", "c");
+    await h.keys("ctrl+k", "c", "b", "escape");
     expect(h.app.messages.at(-1)!.text).toBe("Code cells: boxes");
   });
 
@@ -585,7 +585,7 @@ describe("code as a notebook (24.x, 24.13)", () => {
     // ]]: from one definition to the next.
     v.sel = null;
     h.app.moveCursor(v, { row: 0, col: 0 });
-    await h.keys("]", "]");
+    await h.keys("ctrl+f", "g", "h", "escape");
     expect(h.app.currentLayout(v).lines[v.cur.row]!.src).toBe(11);
     // Wrapping off: the line runs on, one row.
     await h.keys("space", "u", "w");
@@ -611,8 +611,10 @@ describe("code as a notebook (24.x, 24.13)", () => {
     h.app.placeAtLine(v, 16);
     await h.keys("space", "n", "l");
     expect(lens()).toEqual([16, 17]);
-    // Past its edge: the next cell, whole — the lens moves to it rather than gathering it.
-    await h.keys("j", "j");
+    // Past its edge by a jump (typing's arrows stop at its rules): the next cell, whole — the lens moves to it rather
+    // than gathering it.
+    h.app.placeAtLine(v, 18);
+    h.frame();
     expect(lens()).toEqual([18, 22]); // a method with its doc comment, and the blank line after it
     await h.keys("escape");
     // Too tall for the lens's most (lens_max of the window): its lines, as before — the cursor's and its neighbours.
@@ -627,7 +629,7 @@ describe("code as a notebook (24.x, 24.13)", () => {
     expect(rows[0]).toBeGreaterThan(4);
   });
 
-  test("the lens: the cursor's line as written, highlighted as code; esc esc back to the notebook", async () => {
+  test("the lens: the cursor's line as written, highlighted as code, typing at once; esc back to the notebook", async () => {
     const h = await open({ config: (c) => (c.editor.edit_in = "live") });
     const v = h.app.view!;
     h.app.placeAtLine(v, 19, 3);
@@ -638,7 +640,8 @@ describe("code as a notebook (24.x, 24.13)", () => {
     expect(lens.map(lineText)).toContain("    return this.notes.get(rel);");
     expect(lens.find((l) => l.src === 20)!.spans.find((sp) => sp.text.includes("return"))!.role).toBe("syn_keyword");
     expect(rows(h).some((x) => /^┌─ class: Graph ─/.test(x))).toBe(true); // around it, the notebook
-    await h.keys("i", "x", "escape", "escape");
+    expect(v.insert).toBe(true);
+    await h.keys("x", "escape");
     expect(v.live).toBeFalsy();
     for (let k = 0; k < 200 && v.buf.syntax?.version !== v.buf.version; k++) {
       h.frame();
@@ -647,14 +650,14 @@ describe("code as a notebook (24.x, 24.13)", () => {
     expect(rows(h)[rowIndex(h, "method: xtextOf")]).toMatch(/^│ ┌─ method: xtextOf ─/);
   });
 
-  test("space n v: source and back; edit_in = source: editing goes to source; [render] code = source; Go in source", async () => {
+  test("ctrl+k k: source and back; edit_in = source: editing goes to source; [render] code = source; Go in source", async () => {
     const h = await open();
     const v = h.app.view!;
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     expect(v.source).toBe(true);
     expect(h.app.messages.some((m) => m.text.startsWith("source —"))).toBe(false);
     expect(h.app.currentLayout(v).cells).toBeUndefined();
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     expect(v.source).toBeFalsy();
     expect(h.app.messages.some((m) => m.text === "the code as a document")).toBe(false);
     await h.keys("i");
@@ -668,9 +671,9 @@ describe("code as a notebook (24.x, 24.13)", () => {
     expect(go.app.view!.source).toBeFalsy();
     const css = await open({}, "site.css", "a {\n  color: red;\n}\n");
     expect(css.app.view!.source).toBe(true);
-    // A cell's key outside a cell, or in source mode: said.
-    await css.keys("z", "a");
-    expect(css.app.messages.at(-1)!.text).toStartWith("a cell is the code view's");
+    // Folding in a file with no code view: said.
+    await css.keys("ctrl+k", "f");
+    expect(css.app.messages.at(-1)!.text).toStartWith("site.css has no rendered view");
   });
 
   test("a header says what it is in its language's word, in every glyph set: `function: resolve`, `class: Graph`", async () => {

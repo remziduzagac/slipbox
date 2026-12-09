@@ -1,6 +1,6 @@
 // Note and vault information, properties and messages.
 
-import { type Check, leader, open } from "../check.ts";
+import { type Check, leader, open, find } from "../check.ts";
 
 export const INFO: Check[] = [
   {
@@ -10,7 +10,7 @@ export const INFO: Check[] = [
     run: async (s) => {
       // The Info view (3.19): the file on screen, in the right panel — its vault, properties, links.
       await open(s, "kenji-mori");
-      await leader(s, "f", "i");
+      await find(s, "p", "i");
       await s.status("INFO");
       await s.see(/vault +halden/);
       await s.see("Properties");
@@ -34,13 +34,14 @@ export const INFO: Check[] = [
 
   {
     area: "reading",
-    name: "properties: space n shift+p edits the frontmatter's YAML in a floating editor, written back, the Info view updated",
+    name: "properties: ctrl+k p edits the frontmatter's YAML in a floating editor, written back, the Info view updated",
     covers: { cases: ["properties", "yaml-frontmatter"], commands: ["note.properties", "file.info"] },
     run: async (s) => {
       await open(s, "kenji-mori");
-      await leader(s, "n", "shift+p");
+      await s.keys("ctrl+k", "p");
       await s.see("Properties — people/kenji-mori.md (YAML)");
-      await s.keys("shift+g", "o");
+      // It opens typing (KEY-D25): escape to READ, then G o under the last line.
+      await s.keys("escape", "ctrl+end", "o");
       await s.type("status: visiting");
       await s.keys("escape", "escape");
       await s.message("properties written");
@@ -49,7 +50,7 @@ export const INFO: Check[] = [
         (t) => t.includes("status: visiting\n---"),
         "the property in the frontmatter",
       );
-      await leader(s, "f", "i");
+      await find(s, "p", "i");
       await s.see(/status +visiting/);
     },
   },

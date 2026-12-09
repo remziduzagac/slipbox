@@ -2,7 +2,7 @@
 
 import { lstatSync, readlinkSync } from "node:fs";
 import { UNSAFE } from "../../../src/core/foundation/text/sanitize.ts";
-import { type Check, downloadsVault, leader, moveTo, opened, pos } from "../check.ts";
+import { type Check, downloadsVault, leader, moveTo, opened, pos, find } from "../check.ts";
 import type { Session } from "../session.ts";
 import { edit, ex, line, tablesAligned } from "../support/reading.ts";
 
@@ -37,10 +37,10 @@ export const TEXT_FILES: Check[] = [
       await s.see("A title in the name");
       clean(s, "the note");
       s.expect(!s.title().includes("PWNED") && s.title().startsWith("slipbox"), `the title: ${s.title()}`);
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "stray-note.md");
       // Two of them link to the stray note: its backlinks name them, cleaned.
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see("Linking to");
       await s.until(
         () => {
@@ -66,11 +66,11 @@ export const TEXT_FILES: Check[] = [
       // Rendered, not shown as its source: its list's bullets drawn, no `#` before its heading.
       await s.see("• action: Tomás to share the sharing mock-ups");
       s.expect(!s.text().includes("# All-hands archive"), "the 2 MB note rendered, not shown as its source");
-      await s.keys("G");
-      await s.until(() => pos(s).line >= lines - 3, 10_000, `G to the 2 MB note's end (line ${lines})`);
+      await s.keys("ctrl+end");
+      await s.until(() => pos(s).line >= lines - 3, 10_000, `ctrl+end to the 2 MB note's end (line ${lines})`);
       const end = pos(s).line;
-      await moveTo(s, ["k"], (l) => l < end, "k answers at the end of a 2 MB note");
-      await moveTo(s, ["G"], (l) => l === end, "G again");
+      await moveTo(s, ["up"], (l) => l < end, "up answers at the end of a 2 MB note");
+      await moveTo(s, ["ctrl+end"], (l) => l === end, "ctrl+end again");
       // The explorer focused, then closed: the whole note re-wrapped at the window's new width, the cursor still at
       // its end.
       await leader(s, "e");
@@ -79,7 +79,7 @@ export const TEXT_FILES: Check[] = [
       await s.until(() => !s.text().includes("Explorer"), 3000, "the explorer closed");
       await s.until(() => pos(s).line === end, 10_000, "still at the end after the width changed");
       await s.see("Aiko to write up the retry numbers");
-      await moveTo(s, ["g", "g"], (l) => l === 1, "gg back to the top");
+      await moveTo(s, ["ctrl+home"], (l) => l === 1, "ctrl+home back to the top");
       await s.see("All-hands archive");
     },
   },
@@ -94,7 +94,7 @@ export const TEXT_FILES: Check[] = [
       await s.see(/research\/gps-traces\.md — larger than walk\.max_file_size/);
       await s.keys("escape");
       // A coordinate only it has finds nothing.
-      await leader(s, "/", "s");
+      await find(s, "s");
       await s.type("47.37706");
       await s.until(() => /"47\.37706"/.test(s.text()), 5000, "the search to answer");
       s.expect(!s.text().includes("gps-traces.md:"), "search never reads the file over the cap");
@@ -114,12 +114,12 @@ export const TEXT_FILES: Check[] = [
         await s.keys("pagedown");
       }
       s.expect(tables >= 3, `the torture note's tables checked (saw ${tables})`);
-      await moveTo(s, ["G"], (l) => l >= 390, "G to the torture note's end");
+      await moveTo(s, ["ctrl+end"], (l) => l >= 390, "ctrl+end to the torture note's end");
       // The cycling notebook's training log: a long table, its end reached, its rows aligned.
       await s.restart({ startAt: "home/hobbies/cycling/202601010900-training-log-2026.md" });
       s.expect(tablesAligned(s, "the training log") >= 1, "the training log's table checked");
       const last = s.read("~/hobbies/cycling/202601010900-training-log-2026.md").trimEnd().split("\n").length;
-      await moveTo(s, ["G"], (l) => l >= last - 2, "G to the training log's end");
+      await moveTo(s, ["ctrl+end"], (l) => l >= last - 2, "ctrl+end to the training log's end");
       tablesAligned(s, "the training log's end");
     },
   },
@@ -137,7 +137,7 @@ export const TEXT_FILES: Check[] = [
         await s.status(name, 5000);
         // Where it opened: the top (a data file's first stop may be its second line).
         const top = pos(s).line;
-        for (const keys of [[], ["G"], ["g", "g"]]) {
+        for (const keys of [[], ["ctrl+end"], ["ctrl+home"]]) {
           await s.keys(...keys);
           const t = s.text();
           s.expect(!UNSAFE.test(t.replace(/\n/g, "")), `${name}: a control or bidi character on screen`);
@@ -151,10 +151,10 @@ export const TEXT_FILES: Check[] = [
             `${name}: the frame drawn whole`,
           );
         }
-        // It still answers: j moves the cursor (from the top, once g g has taken it back there).
-        await s.until(() => pos(s).line === top, undefined, `${name}: g g back to line ${top}, where it opened`);
+        // It still answers: down moves the cursor (from the top, once ctrl+home has taken it back there).
+        await s.until(() => pos(s).line === top, undefined, `${name}: ctrl+home back to line ${top}, where it opened`);
         const at = pos(s).line;
-        await moveTo(s, ["j"], (l) => l > at, `${name}: j to move after the escapes`);
+        await moveTo(s, ["down"], (l) => l > at, `${name}: down to move after the escapes`);
       };
       await intact("terminal-escapes-in-logs.md");
       // A log with raw ANSI colours (a text file: its source).
@@ -191,12 +191,12 @@ export const TEXT_FILES: Check[] = [
       await s.restart({ startAt: "home/hobbies/cooking/Recipes/Family/مقلوبة.md" });
       await s.see("Short-grain rice");
       s.expect(tablesAligned(s, "مقلوبة.md") >= 1, "the ingredients' table checked");
-      // In Japanese prose, l moves one character at a time — two columns each (the status line's column counts
+      // In Japanese prose, right moves one character at a time — two columns each (the status line's column counts
       // cells) — and the cursor's cell, drawn in its own colour, is that character.
       await s.restart({ startAt: "home/hobbies/photography/trips/京都/2026-08-24-伏見稲荷.md" });
       await line(s, 10);
-      await moveTo(s, ["0"], (_, c) => c === 1, "0 to the line's start");
-      await moveTo(s, ["l", "l", "l"], (_, c) => c === 7, "l three times: three wide characters on");
+      await moveTo(s, ["ctrl+left"], (_, c) => c === 1, "ctrl+left to the line's start");
+      await moveTo(s, ["right", "right", "right"], (_, c) => c === 7, "right three times: three wide characters on");
       const cursor = () => {
         const row = s.runs().find((r) =>
           r
@@ -213,35 +213,39 @@ export const TEXT_FILES: Check[] = [
         3000,
         `the cursor on 居, the fourth character (on ${JSON.stringify(cursor())})`,
       );
-      await moveTo(s, ["h"], (_, c) => c === 5, "h one wide character back");
+      await moveTo(s, ["left"], (_, c) => c === 5, "left one wide character back");
       await s.until(() => cursor() === "鳥", 3000, `the cursor on 鳥 (on ${JSON.stringify(cursor())})`);
     },
   },
 
   {
     area: "reading",
-    name: "unicode: Japanese in source mode — w, b and e a character each, ciw the whole run, typed and saved",
+    name: "unicode: Japanese in SOURCE view — alt+right and alt+left a character each, SELECT's i w the whole run; typed over and saved",
     covers: { cases: ["unicode"], commands: ["view.source"] },
     options: { home: true, startAt: "home/hobbies/photography/trips/京都/2026-08-24-伏見稲荷.md" },
     run: async (s) => {
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await line(s, 10);
-      // 千本鳥居は、… — each character is a word for w, b and e: two columns a step.
-      await moveTo(s, ["0"], (_, c) => c === 1, "0 to the line's start");
-      await moveTo(s, ["w"], (_, c) => c === 3, "w to the next character");
-      await moveTo(s, ["e"], (_, c) => c === 5, "e to the next character's end");
-      await moveTo(s, ["b"], (_, c) => c === 3, "b back a character");
-      // iw takes the whole run: 千本鳥居は, up to the comma, replaced by what's typed.
-      await moveTo(s, ["0"], (_, c) => c === 1, "0 again");
-      await s.keys("c", "i", "w");
-      await s.status("INSERT");
+      // 千本鳥居は、… — each character is a word for alt+right and alt+left: two columns a step.
+      await moveTo(s, ["ctrl+left"], (_, c) => c === 1, "ctrl+left to the line's start");
+      await moveTo(s, ["alt+right"], (_, c) => c === 3, "alt+right to the next character");
+      await moveTo(s, ["alt+right"], (_, c) => c === 5, "alt+right to the one after");
+      await moveTo(s, ["alt+left"], (_, c) => c === 3, "alt+left back a character");
+      // i w takes the whole run: 千本鳥居は, up to the comma, selected by SELECT's i w and copied by its c.
+      await moveTo(s, ["ctrl+left"], (_, c) => c === 1, "ctrl+left again");
+      await s.keys("ctrl+l", "i", "w", "c", "escape");
+      await s.until(() => s.clipboard() === "千本鳥居は", 3000, "ctrl+l i w c copying the run");
+      // Typing, the run selected a character at a time and typed over, from its start: SELECT's c left the cursor at the
+      // run's end, as ctrl+c does (Visual mode's y went back to its start).
+      await moveTo(s, ["ctrl+left"], (_, c) => c === 1, "ctrl+left back to the run's start");
+      await s.keys("i", ..."千本鳥居は".split("").map(() => "shift+right"));
       await s.type("鳥居の道");
       await s.keys("escape", "ctrl+s");
       await s.file(
         "~/hobbies/photography/trips/京都/2026-08-24-伏見稲荷.md",
         (t) => t.split("\n")[9]!.startsWith("鳥居の道、本当は千本もない。"),
-        "ciw replaced the run, saved",
+        "the run typed over, saved",
       );
       await s.see("鳥居の道、本当は千本もない。");
     },
@@ -263,7 +267,7 @@ export const TEXT_FILES: Check[] = [
       await s.status("index.md");
       // Still answering.
       const at = pos(s).line;
-      await moveTo(s, ["j"], (l) => l > at, "j after the odd files");
+      await moveTo(s, ["down"], (l) => l > at, "down after the odd files");
       // The vault's info says why each was left out of the walk.
       await leader(s, "v", "i");
       await s.see(/research\/zero\.md — symlink to something that isn't a file/);
@@ -287,10 +291,10 @@ export const TEXT_FILES: Check[] = [
     covers: { cases: ["text-files"], commands: ["view.source", "file.save"] },
     options: { home: true, startAt: "home/notes/projects/kestrel-current.md" },
     run: async (s) => {
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
-      await s.keys("G", "o");
-      await s.status("INSERT");
+      await s.keys("ctrl+end", "o");
+      await s.status("EDIT");
       await s.type("Checked through the symlink.");
       await s.keys("escape", "ctrl+s");
       await s.file(
@@ -315,14 +319,14 @@ export const TEXT_FILES: Check[] = [
       // A BOM before the frontmatter: the properties still read, nothing drawn for the BOM.
       await s.see(/date\s+2026-09-16/);
       s.expect(!s.text().includes("\uFEFF"), "no BOM drawn");
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
-      await s.keys("G", "o");
+      await s.keys("ctrl+end", "o");
       await s.type("BOM kept.");
       await s.keys("escape", "ctrl+s");
       await s.file("~/notes/daily/2026-09-16.md", (t) => t.includes("BOM kept."), "the edit saved");
       s.expect(s.read("~/notes/daily/2026-09-16.md").startsWith("\uFEFF---"), "the BOM kept by the save");
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       // CRLF: a CR never reaches the terminal (it would send the cursor to the row's start and write over the
       // explorer); a save keeps every line's CRLF.
       await edit(s, "daily/2026-09-15.md");
@@ -333,9 +337,9 @@ export const TEXT_FILES: Check[] = [
         "the CRLF note's row drawn in its place, the explorer beside it",
       );
       s.expect(Bun.stringWidth(row) <= s.cols, "the CRLF note's row no wider than the terminal");
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
-      await s.keys("G", "o");
+      await s.keys("ctrl+end", "o");
       await s.type("CRLF kept.");
       await s.keys("escape", "ctrl+s");
       await s.file("~/notes/daily/2026-09-15.md", (t) => t.includes("CRLF kept."), "the CRLF note's edit saved");

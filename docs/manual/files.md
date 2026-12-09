@@ -28,7 +28,7 @@ The explorer is the file tree on the left.
 
 - `space e` opens it, then puts the keys in it, then closes it.
 - `≡`, at the top of the left edge, shows or hides it.
-- `space shift+e` selects the note you are reading in it, unfolding its folders.
+- `ctrl+f p v` selects the note you are reading in it, unfolding its folders.
 
 On a terminal narrower than 90 columns (`ui.narrow_width`), it opens over the note instead of beside it
 ([The screen](screen.md)).
@@ -191,7 +191,7 @@ The reasons are:
 | `over walk.max_file_size` | a note too big to read |
 | `past home's limit of 5,000 folders` | a folder of your home folder past where its index stopped |
 
-The Info view (`space f i`) says it too, of the file on screen: `index: not indexed: walk.exclude`, for the file's own
+The Info view (`ctrl+f p i`) says it too, of the file on screen: `index: not indexed: walk.exclude`, for the file's own
 `⊘` or its folder's.
 
 The column before it is git's: `M`, `+`, `R` or `!` for a changed file, and `•` for a folder with a change in it, `o` in
@@ -314,12 +314,12 @@ You can start with a new path in your shell: `slipbox ideas/coffee.md`, or `slip
 empty, with the path and `[new]` in its tab. Nothing is made until you save; that save makes missing folders too.
 Quitting without typing leaves nothing on disk and asks nothing. With unsaved text, the usual unsaved-changes
 message asks you to save or discard it. If another program makes the file before your first save, the conflict
-prompt asks which version to keep. `space n c` brings that prompt back if you dismiss it, even before typing.
+prompt asks which version to keep. `ctrl+f p c` brings that prompt back if you dismiss it, even before typing.
 The naming and refusal rules below apply to these new paths too.
 
 ![An empty new note, its path and new mark in the tab, before its first save](../images/files-new-file.png)
 
-Press `space f n`, or type `:new`. In the explorer, press `n`. slipbox asks for the note's name.
+Press `ctrl+f p n`, or type `:new`. In the explorer, press `n`. slipbox asks for the note's name.
 
 It makes the note in the folder of the note you are reading. When the explorer has the keys, it makes it in the
 explorer's selected folder instead, or beside the selected file. The question says where: `new note in ideas/`.
@@ -344,7 +344,7 @@ folder can be made through a link you follow, as a note's text is written throug
 
 ### A new folder
 
-Press `ctrl+shift+n` or `space d n`, or type `:mkdir`. In the explorer, press `shift+n`.
+Press `ctrl+f p f n`, or type `:mkdir`. In the explorer, press `shift+n`.
 
 The folder is made in the same place a new note would be, and its parents too. It is selected in the explorer.
 
@@ -352,13 +352,13 @@ The folder is made in the same place a new note would be, and its parents too. I
 
 | To | In the explorer | Anywhere |
 | --- | --- | --- |
-| rename a note, file or folder in its folder | `r` | `space d r` (the folder) |
-| move it to a folder picked from a tree | `m` | `space f shift+m` (the file), `space d m` (the folder) |
-| rename or move a file by typing its new path | | `space f m`, `:rename`, `:mv` |
-| move it by cutting and pasting | `x`, then `p` on the folder | `space f x` / `space d x`, then `space d p` |
+| rename a note, file or folder in its folder | `r` | `ctrl+f p f r` (the folder) |
+| move it to a folder picked from a tree | `m` | `ctrl+f p m` (the file), `ctrl+f p f m` (the folder) |
+| rename or move a file by typing its new path | | `ctrl+f p r`, `:rename`, `:mv` |
+| move it by cutting and pasting | `x`, then `p` on the folder | `ctrl+f p x` / `ctrl+f p f x`, then `ctrl+f p f p` |
 
-`space f` acts on the file you are reading, and `space d` on its folder. When the explorer has the keys, `space d` and
-`space f`'s renaming, moving, deleting, copying and cutting act on its selected row.
+`ctrl+f p` acts on the file you are reading, and `ctrl+f p f` on its folder. When the explorer has the keys, its own
+keys act on its selected row; `ctrl+f` moves the focus to the note first.
 
 - **`r`** asks for the new name, with the old one typed already. A note's `.md` is kept for you. Type `espresso`, and
   `coffee.md` becomes `espresso.md`. A name with a `/` is refused, because `m` is what moves.
@@ -367,7 +367,7 @@ The folder is made in the same place a new note would be, and its parents too. I
   - `left` and `right` fold and unfold.
   - Typing filters to the folders that match, under their parents. `enter` takes the first.
   - A folder can't move into itself, so it isn't offered.
-- **`space f m`** asks for the file's new path from the vault's top, with its old one typed already (`ideas/coffee`).
+- **`ctrl+f p r`** asks for the file's new path from the vault's top, with its old one typed already (`ideas/coffee`).
   Change the name, the folders, or both.
   - A folder that's there, or a path ending in `/`, moves the note into it, keeping its name. `archive/` makes
     `archive/coffee.md`, and the folder is made if need be. `archive` does the same when there is such a folder.
@@ -432,10 +432,10 @@ From anywhere:
 
 | Key | What it does |
 | --- | --- |
-| `space f y` | Copies the file you are reading |
-| `space d y` | Copies its folder |
-| `space d p` | Pastes into the folder of the note you are reading. With the explorer's keys, into the selected one |
-| `space f shift+y` | Makes a copy of the file beside it, and opens it |
+| `ctrl+f p y` | Copies the file you are reading |
+| `ctrl+f p f y` | Copies its folder |
+| `ctrl+f p f p` | Pastes into the folder of the note you are reading. With the explorer's keys, into the selected one |
+| `ctrl+f p shift+y` | Makes a copy of the file beside it, and opens it |
 
 A copy is the file as it is, links and all. Nothing links to it yet, and nothing is rewritten. So a relative link in a
 copy pasted into another folder may no longer reach its note.
@@ -444,9 +444,9 @@ What you copied or cut is forgotten when you go into another vault.
 
 ## Deleting and the trash
 
-1. Press `d` in the explorer, `space f d` for the file, or `space d d` for the folder. Or type `:delete`. slipbox asks
-   first, and says what it costs:
-   `Delete ideas/coffee.md? 3 links to it will break. It goes to the trash: u restores it.`
+1. Press `d` in the explorer, `ctrl+f p d` for the file, or `ctrl+f p f d` for the folder. Or type `:delete`. slipbox
+   asks first, and says what it costs: `Delete ideas/coffee.md? 3 links to it will break. It goes to the trash: u
+   restores it.`
 2. Press `y` to delete. `n` or `esc` doesn't.
 
 A folder goes with everything in it.
@@ -460,9 +460,9 @@ Deleting is refused while a note it would take has unsaved changes.
 
 ### Getting it back
 
-- `u` in the explorer, or `space v u`, restores what you deleted last. If nothing was deleted since slipbox started,
+- `u` in the explorer, or `ctrl+f p u`, restores what you deleted last. If nothing was deleted since slipbox started,
   or it was put back already, it opens the trash.
-- `space v t` (or `:trash`) lists the trash, newest first. `enter` puts the selected item back where it was.
+- `ctrl+f p t` (or `:trash`) lists the trash, newest first. `enter` puts the selected item back where it was.
 
 A restore is refused when something else is at that place now. Move it away first.
 
@@ -484,7 +484,7 @@ What goes from the trash can't be restored. It is gone from your disk, not moved
 
 ## Undoing a rename
 
-Press `space v shift+u`, or `shift+u` in the explorer, or type `:undo-rename`. It takes back the vault's last rename or
+Press `ctrl+f p shift+u`, or `shift+u` in the explorer, or type `:undo-rename`. It takes back the vault's last rename or
 move, after the same kind of preview:
 
 - Every file it rewrote gets back its text as it was.
@@ -504,8 +504,8 @@ An undo is refused when a file it wrote has changed since. Put the file back as 
 
 In a git repository, a rename is undone only on the branch it was made on.
 
-A delete is undone from the trash (above), and a copy by deleting the copy. `u` in a note undoes changes to its text,
-never to files.
+A delete is undone from the trash (above), and a copy by deleting the copy. `ctrl+z` in a note undoes changes to its
+text, never to files.
 
 ## A folder of its own
 
@@ -539,9 +539,9 @@ starts with `./` or `../` is from the folder you are in instead.
 | `slipbox trash` | Lists the trash, newest first, each item with its id |
 | `slipbox trash restore ideas/coffee.md` | Puts an item back, by its path or its id |
 | `slipbox trash empty --yes` | Empties the trash for good. Without `--yes`, lists what would go |
-| `slipbox undo` | Takes back the last rename or move, as `space v shift+u` does |
+| `slipbox undo` | Takes back the last rename or move, as `ctrl+f p shift+u` does |
 
-`mv` takes the new path as `space f m` does:
+`mv` takes the new path as `ctrl+f p r` does:
 
 - A folder that's there, or a path ending in `/`, is moved into. So `slipbox mv inbox.md archive/` makes
   `archive/inbox.md`, and `slipbox mv drafts archive/` makes `archive/drafts`.
@@ -570,17 +570,17 @@ out is refused if a file changed in between.
 
 | Keys | What they do |
 | --- | --- |
-| `space e` / `space shift+e`, `space f shift+e` | The explorer: open, focus, close / show the file on screen in it |
-| `space f n` / `ctrl+shift+n`, `space d n` | A new note / folder |
-| `space f m` | Rename or move the file by its path |
-| `space f shift+m` / `space d m` | Move the file / the folder to a folder picked from a tree |
-| `space d r` | Rename the folder |
-| `space f y`, `space f x` / `space d y`, `space d x` | Copy, cut the file / the folder |
-| `space d p` | Paste into the folder |
-| `space f shift+y` | A copy of the file beside it, opened |
-| `space f d` / `space d d` | Delete the file / the folder, to the trash |
-| `space v u` / `space v t` | Restore what was deleted last / the trash, its last row emptying it |
-| `space v shift+u` | Undo the last rename or move |
+| `space e` / `ctrl+f p v` | The explorer: open, focus, close / show the file on screen in it |
+| `ctrl+f p n` / `ctrl+f p f n` | A new note / folder |
+| `ctrl+f p r` | Rename or move the file by its path |
+| `ctrl+f p m` / `ctrl+f p f m` | Move the file / the folder to a folder picked from a tree |
+| `ctrl+f p f r` | Rename the folder |
+| `ctrl+f p y`, `ctrl+f p x` / `ctrl+f p f y`, `ctrl+f p f x` | Copy, cut the file / the folder |
+| `ctrl+f p f p` | Paste into the folder |
+| `ctrl+f p shift+y` | A copy of the file beside it, opened |
+| `ctrl+f p d` / `ctrl+f p f d` | Delete the file / the folder, to the trash |
+| `ctrl+f p u` / `ctrl+f p t` | Restore what was deleted last / the trash, its last row emptying it |
+| `ctrl+f p shift+u` | Undo the last rename or move |
 
 In the explorer:
 

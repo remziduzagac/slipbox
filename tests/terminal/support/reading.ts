@@ -1,4 +1,4 @@
-import { leader, pos } from "../check.ts";
+import { pos, find } from "../check.ts";
 import type { Session } from "../session.ts";
 
 export const KESTREL = "home/work/kestrel/README.md";
@@ -36,7 +36,7 @@ export async function line(s: Session, n: number): Promise<void> {
 export async function outlinePicker(s: Session, name: string): Promise<void> {
   const title = `Headings — ${name}`;
   for (let i = 0; i < 20 && s.rowOf(title) < 0; i++) {
-    await leader(s, "/", "o");
+    await find(s, "h");
     await s.until(() => s.rowOf(title) >= 0 || s.rowOf("no headings") >= 0, 3000, "the picker, or no headings yet");
     if (s.rowOf(title) < 0) await s.notSee("no headings", 6000); // the message gone, asked again
   }
@@ -117,7 +117,7 @@ export function tablesAligned(s: Session, where: string): number {
  */
 export async function followLink(s: Session, text: string): Promise<void> {
   const before = s.statusLine().match(/L\d+:\d+/)?.[0];
-  await s.keys("/");
+  await s.keys("ctrl+f", "f");
   await s.type(text);
   await s.keys("enter");
   await s.until(

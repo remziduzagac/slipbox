@@ -305,7 +305,7 @@ describe("the explorer's view (VV-D5)", () => {
       expect(h.app.messages.some((m) => m.text === "a.md is read-only: you may not write it (no permission)")).toBe(
         true,
       );
-      await h.keys("shift+g", "shift+a", "!");
+      await h.keys("ctrl+end", "end", "a", "!");
       expect(h.app.view!.buf.dirty).toBe(false);
       expect(readFileSync(join(P, "notes", "a.md"), "utf8")).toBe("# A\n");
       // Zoomed out to it: unfolded, then zoomed into, it says why — and stays as it was.

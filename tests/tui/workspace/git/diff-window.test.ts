@@ -52,12 +52,12 @@ describe("the diff window (GIT-D2)", () => {
     expect(screen(h).find((r) => r.includes("const line1 = 1"))).toMatch(/│ {3}const line1 = 1;/);
     // The unchanged lines after: a row saying how many. enter opens it, the cursor staying on its row.
     expect(screen(h).some((r) => r.includes("▸ 15 unchanged lines"))).toBe(true);
-    await h.keys("j", "j", "j", "j", "j", "j", "j", "enter");
+    await h.keys("down", "down", "down", "down", "down", "down", "down", "enter");
     expect(screen(h).some((r) => r.includes("unchanged lines"))).toBe(false);
     expect(screen(h).some((r) => r.includes("  const line20 = 20;"))).toBe(true);
     expect(statusRow(h.frame())).toMatch(/ L8:1 /);
     // enter on a line: the window closes, and the file opens at it.
-    await h.keys("k", "k", "k", "k", "enter");
+    await h.keys("up", "up", "up", "up", "enter");
     expect(h.app.floating).toBeNull();
     expect(h.app.view!.buf.rel).toBe("x.ts");
     expect(statusRow(h.frame())).toMatch(/ L2:\d+ /);
@@ -71,11 +71,11 @@ describe("the diff window (GIT-D2)", () => {
     expect(screen(h)[y]).not.toContain("to its end");
     expect(screen(h)[y]).toMatch(/›\s*│/); // more to the right
     // The cursor on it, to its end: the rows scroll to it; to its start, back.
-    await h.keys("j", "j", "j", "j", "j", "j", "$");
+    await h.keys("down", "down", "down", "down", "down", "down", "end");
     expect(screen(h)[y]).toMatch(/to its end\s*│/);
     expect(screen(h)[y]).toMatch(/│ \+‹/);
     expect(screen(h).find((r) => r.includes("@@ line 18"))).toBeDefined(); // the head stays
-    await h.keys("0");
+    await h.keys("ctrl+left");
     expect(screen(h)[y]).toContain("+ const line18 = 18;");
     // The wheel: sideways, or shift with it, over the rows.
     const pane = h.app.geometry!.panes.find((p) => p.view === h.app.floating!.view)!;
@@ -135,7 +135,7 @@ describe("the diff window (GIT-D2)", () => {
       config: (c) => (c.ui.line_numbers = true),
     });
     h.app.git.showLineDiff(before, before.replace(/^a/gm, "A"), "x.txt", "x.txt: every line");
-    await h.keys("shift+g");
+    await h.keys("ctrl+end");
     const rows = screen(h);
     const y = rows.findIndex((r) => r.includes("+ A104"));
     // Between the window's borders, less the scrollbar's column.
@@ -196,7 +196,7 @@ describe("the diff window (GIT-D2)", () => {
     const text = f.buf.source;
     await h.keys("i");
     expect(h.app.messages.at(-1)?.text).toStartWith("the floating window is read-only");
-    await h.keys("ctrl+k");
+    await h.keys("ctrl+k", "k");
     expect([f.source ?? false, f.buf.source, h.app.messages.at(-1)?.text]).toEqual([
       false,
       text,
@@ -225,7 +225,7 @@ describe("the diff window (GIT-D2)", () => {
     const plain = styleAt(h, "a 409 parks the op", "parks");
     expect([roles.diff_add_word.bg, roles.diff_add.bg]).not.toContain(plain.bg ?? undefined);
     // tab: its lines, as source; the cursor on the row of the line it was on.
-    await h.keys("j", "j", "j", "j"); // the after frame's first row: line 3
+    await h.keys("down", "down", "down", "down"); // the after frame's first row: line 3
     await h.keys("tab");
     expect([has("┌ before"), has("+ parks the op, and the loop goes on.")]).toEqual([false, true]);
     expect(h.app.messages.at(-1)?.text).toBe("the diff's lines — tab: its blocks, before and after");
@@ -280,12 +280,12 @@ describe("the diff window (GIT-D2)", () => {
     // The long line, on both sides: its end out of sight on each; `$` on it scrolls both, one offset.
     expect(row("const line17")).not.toContain("its very end");
     expect(row("const line17").match(/const line17/g)?.length).toBe(2);
-    await h.keys("j", "j", "j", "j"); // on line 17
-    await h.keys("$");
+    await h.keys("down", "down", "down", "down"); // on line 17
+    await h.keys("end");
     const scrolled = row("its very end");
     expect(scrolled.match(/its very end/g)?.length).toBe(2);
     expect(scrolled.match(/‹/g)?.length).toBe(2);
-    await h.keys("0");
+    await h.keys("ctrl+left");
     expect(row("const line17").match(/const line17/g)?.length).toBe(2);
     await h.keys("escape");
     // [git] diff_layout: unified however wide; side by side however narrow.

@@ -8,7 +8,7 @@ import { type StalePlace, stalePlaces } from "../../../core/workspace/mutations/
 import { parseMarkdown } from "../../../core/documents/markdown/parse.ts";
 import { ruleParts } from "../../../core/rendering/layout/markdown/live.ts";
 import { climbsOut } from "../../../core/foundation/platform/fsutil.ts";
-import { placeAt, startInsert } from "../../documents/editing/editing.ts";
+import { offsetOf, placeAt, startInsert } from "../../documents/editing/editing.ts";
 import {
   appendScratch,
   dropEmptyAsks,
@@ -18,8 +18,8 @@ import {
 } from "../../../core/workspace/mutations/capture.ts";
 import type { NoteBuffer } from "../../documents/buffers/buffer.ts";
 import type { App, UiState, View } from "../runtime/app.ts";
+import { prettyKey } from "../../shell/input/keys/decoding.ts";
 import { andThen } from "../runtime/key-reads.ts";
-import { editable } from "../../documents/editing/editable.ts";
 
 /** The most of a file read to check a place in it. */
 const PLACE_FILE = 16 << 20;
@@ -74,6 +74,12 @@ export class Scratch {
     return scratchLocation(this.app.loc, this.app.config);
   }
 
+  /** The key that copies the scratch, as configured, for a message saying it: `C-l y s` (PNL-D19), or else its command. */
+  copyKey(): string {
+    const key = this.app.input.keysFor("scratch.copy")[0];
+    return key ? prettyKey(key, this.app.leader) : "scratch.copy";
+  }
+
   /** What a message about an entry added adds when the scratch is in the vault where it's never indexed (D246). */
   notIndexed(): string {
     return this.app.files.notIndexed(this.location().path);
@@ -108,9 +114,10 @@ export class Scratch {
     void andThen(this.open(undefined, at), () => {
       const v = this.app.floating?.kind === "scratch" ? this.app.floating.view : this.app.tabView;
       if (v?.buf.abs !== loc.path) return;
-      if (!editable(v)) this.app.lens.setViewMode(v, this.app.lens.editMode(v)); // the lens opened on the entry, or the source
-      startInsert(this.app, v, () => at);
-      this.app.message("info", `added to the scratch${this.notIndexed()}; add a note, esc then q closes it`);
+      // The lens opened on the entry, or the source (`edit_in`); floating, it was typed into as it opened (KEY-D25).
+      if (v.insert) placeAt(this.app, v, at, true);
+      else startInsert(this.app, v, () => at);
+      this.app.message("info", `added to the scratch${this.notIndexed()}; add a note, esc then ctrl+w q closes it`);
     });
   }
 
@@ -166,7 +173,11 @@ export class Scratch {
     const starts = e.view.buf.lineStarts();
     const at = starts[e.cut[0] - 1] ?? 0;
     const end = starts[e.cut[1]] ?? e.view.buf.source.length;
-    this.app.views.applyNoteEdits([{ at, length: end - at, text: "" }], "entry deleted · u brings it back", at);
+    this.app.views.applyNoteEdits(
+      [{ at, length: end - at, text: "" }],
+      `entry deleted · ${this.app.input.keyFor("edit.undo", "undo")} brings it back`,
+      at,
+    );
   }
 
   /** The scratch's empty notes dropped as it closes (D229): a capture with nothing said about it is its reference. */
@@ -178,8 +189,9 @@ export class Scratch {
   /**
    * The scratch (#43): floating over the windows, or in the window on the right (in a split already, its other
    * window), as `[capture] open_in` or the UI settings say, or `where` — either way a window like any, the note
-   * rendered, the lens to edit it. The cursor goes to `at` (a capture's entry), else where it was left. Empty, it opens
-   * too, to be typed in; closed, what was typed is saved.
+   * rendered, the lens to edit it. Floating, it opens typing (KEY-D25); in the window on the right, in READ as any file
+   * opens. The cursor goes to `at` (a capture's entry), else where it was left. Empty, it opens too, to be typed in;
+   * closed, what was typed is saved.
    */
   open(where: UiState["scratch_in"] = this.app.ui.scratch_in, at?: number): void | Promise<void> {
     const f = this.app.floating;
@@ -218,10 +230,12 @@ export class Scratch {
     }
     const buf = this.app.buffer(loc.path);
     if (!buf) return;
-    // Shown as any note is, rendered, the lens to edit it; ctrl+k, its markdown.
+    // A note as any is, typed into as it floats (KEY-D25): the lens on the cursor's block, or SOURCE · EDIT by
+    // `edit_in`; escape, READ; ctrl+k, its markdown.
     const fv = this.app.makeView(buf);
     this.app.floating = { kind: "scratch", view: fv, title: "Scratch" };
     this.app.region = "content";
     if (at !== undefined) placeAt(this.app, fv, at);
+    startInsert(this.app, fv, (v) => at ?? offsetOf(this.app, v));
   }
 }

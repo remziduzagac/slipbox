@@ -296,9 +296,10 @@ describe("HTML in the TUI", () => {
           .lines.map((l) => l.spans.map((s) => s.text).join(""))
           .join("\n"),
       ).toContain('<h2 id="inside">');
-      await h.app.run("view.mode_source");
+      await h.app.run("view.mode_source"); // typing goes on (KEY-D23)
+      expect(v.insert).toBe(true);
       h.app.placeAtLine(v, 8, 4);
-      await h.keys("i", "X", "escape");
+      await h.keys("X", "escape");
       const expected = source.split("\n");
       expected[7] = "<p>XBody text</p>";
       expect(v.buf.source).toBe(expected.join("\n"));
@@ -317,7 +318,7 @@ describe("HTML in the TUI", () => {
       h.app.outlineView.action("jump");
       expect(content(h)).toContain("Body text");
       expect(h.app.currentLayout(h.app.view!).lines[h.app.view!.cur.row]!.src).toBe(7);
-      h.app.html.options(h.app.view!.buf).htmlDetails.set(5, false);
+      h.app.html.setOpen(h.app.view!.buf, 5, false);
       expect(content(h)).not.toContain("Body text");
       await h.app.run("outline.pick");
       expect(h.app.overlay?.kind).toBe("list");

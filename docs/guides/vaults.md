@@ -45,7 +45,7 @@ which part of the filesystem you are viewing. Seeing a sibling repository does n
 1. Zoom out until two repositories or notes folders are visible.
 2. Expand a sibling to look at its files, or press `enter` on its vault row to go there.
 3. Check that the top bar changed to the new vault.
-4. Press `ctrl+o` to return. Your earlier vault's tabs are restored.
+4. Press `ctrl+f b` to return. Your earlier vault's tabs are restored.
 
 ![The explorer zoomed out to ~/work, its breadcrumb reading ~ › work › ◈ kestrel. Two repositories, infra and kestrel,
 are marked ◈ with their branch, main. kestrel, the vault open, is unfolded: its folders marked ● as indexed, build,
@@ -55,11 +55,11 @@ changes](../images/vaults-explorer.png)
 ## Read a linked note in a peek
 
 Follow a link that crosses into another vault. It opens a read-only peek, leaving your current place behind it.
-Try `esc` to close it, then follow it again and use `o` to go into that vault. `ctrl+o` comes back.
+Try `esc` to close it, then follow it again and use `o` to go into that vault. `ctrl+f b` comes back.
 
 ![A peek over notes' index: kestrel's docs/architecture.md drawn in a large floating window titled kestrel ›
-docs/architecture.md, its bottom border reading o go there · t keep as a tab · z fill · esc closes, the top bar still
-in notes](../images/vaults-peek.png)
+docs/architecture.md, its bottom border reading o go there · t keep as a tab · z fill · k / S-k links · esc closes, the
+top bar still in notes](../images/vaults-peek.png)
 
 Some links lead through symlinks or outside known places. Read the question before allowing one: consent changes
 which files slipbox can follow. The [symlink rules](../manual/vaults.md#links-that-lead-out) explain the scope.
@@ -101,7 +101,7 @@ its branch dimmed at its end:
 - `l` on `product` unfolds it in place, to look in.
 - `enter` on it goes into product, with your workspace there. The top bar says `◈ product │ ⎇ feature/okrs`, and the
   zoom stays at `~/work`.
-- `ctrl+o` comes back into kestrel, its tabs as you left them.
+- `ctrl+f b` comes back into kestrel, its tabs as you left them.
 - The git panel (`space g g`) in kestrel is kestrel's, the other two folded under it, in Other repositories.
 
 Started on the folder itself, `slipbox ~/work`, you're in home, with the explorer zoomed to `~/work`. The rows are the
@@ -153,7 +153,7 @@ unfolded, and the breadcrumb leads on to where you went:
 ~ › worktrees › kestrel › ◈ agent-sync-retry
 ```
 
-The worktree's row ends with `⎇ agent/sync-retry`, and the main checkout's with `main`. `ctrl+o` takes you back into
+The worktree's row ends with `⎇ agent/sync-retry`, and the main checkout's with `main`. `ctrl+f b` takes you back into
 kestrel, where you were.
 
 What a worktree's links mean:
@@ -241,7 +241,7 @@ You're in Elsewhere. The top bar says `Elsewhere`, and the status line `‹ /etc
 - **The symlink** in `sites-enabled` says where it leads, `→ /etc/nginx/sites-available/default  not followed`.
   Opening it asks first, as every symlink in Elsewhere does, with a line saying the target is outside your home folder.
   `l` just looks, read-only.
-- **No index:** `space / s` and `space l b` say Elsewhere has none.
+- **No index:** `ctrl+f s` and `ctrl+f k b` say Elsewhere has none.
 
 From a vault, a file in `/etc` is a choice away:
 
@@ -250,7 +250,7 @@ From a vault, a file in `/etc` is a choice away:
 - `:e /etc/hosts` asks first, `Go into Elsewhere? Your tabs there replace these`: Go goes in, Peek reads the file
   here, read-only, and Stay keeps you where you are.
 
-Once you've gone in, `ctrl+o` brings back your vault, its tabs as you left them. Elsewhere keeps its own tabs for the
+Once you've gone in, `ctrl+f b` brings back your vault, its tabs as you left them. Elsewhere keeps its own tabs for the
 next time: open `/mnt/backup` next week, and `nginx.conf`'s tab is there.
 
 

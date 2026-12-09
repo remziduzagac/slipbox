@@ -87,10 +87,10 @@ const failingAfter = (abs: string) =>
     });
 
 describe("what follows a switch, once what it opens is in", () => {
-  test("held: a note made by space f n in a nested vault is typed into once it's read there, the keys typed meanwhile in it", async () => {
+  test("held: a note made by ctrl+f p n in a nested vault is typed into once it's read there, the keys typed meanwhile in it", async () => {
     const h = await offThread();
     const inner = join(h.root, "nested-vault");
-    await h.keys("space", "f", "n");
+    await h.find("p", "n");
     for (const c of "nested-vault/held/idea") await h.keys(c);
     // The disk threads held alone: the note is made here, the vault's session read on a thread.
     const held = holding(() => false);
@@ -153,9 +153,9 @@ describe("what follows a switch, once what it opens is in", () => {
     expect(held.gaveUp).toBe(0);
   });
 
-  test("held: a note made by space f n in a nested vault, peeked at when asked: read there, read-only, nothing typed", async () => {
+  test("held: a note made by ctrl+f p n in a nested vault, peeked at when asked: read there, read-only, nothing typed", async () => {
     const h = await offThread();
-    await h.keys("space", "f", "n");
+    await h.find("p", "n");
     for (const c of "nested-vault/held/idea") await h.keys(c);
     const held = holding(() => false);
     await h.keys("enter");
@@ -209,7 +209,7 @@ describe("what follows a switch, once what it opens is in", () => {
       await untilHeld(held);
       // The keys free: the read behind is no key's; one typed meanwhile acts at once.
       expect([h.app.reads.busy, after]).toEqual([false, 0]);
-      if (typed) await press(h, "j");
+      if (typed) await press(h, "down");
       held.release();
       await settled(h);
       expect(h.app.view!.buf.rel).toBe("held/a.md");

@@ -11,7 +11,7 @@ import { cpSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { REPO, type Session, type SessionOptions } from "./session.ts";
 
-export { leader, open } from "./check.ts";
+export { find, leader, open } from "./check.ts";
 
 /** The terminal's size in every screenshot. */
 export const SHOT_SIZE = { cols: 120, rows: 34 };

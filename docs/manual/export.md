@@ -41,7 +41,7 @@ rejected by a fixed export-size or time limit.
 
 slipbox exports the note on screen. When the explorer has the focus, it exports the note selected in it.
 
-1. Press `space n o`, or type `:export`. A list of the formats opens: Word, PDF, a web page, an e-book or Markdown.
+1. Press `ctrl+f p w`, or type `:export`. A list of the formats opens: Word, PDF, a web page, an e-book or Markdown.
 2. Pick the format. The Save As window opens beside the note, with the note's name filled in.
 3. Press `enter` to export there at once. The message line says `exporting to ideas/coffee.docx…`, then
    `exported ideas/coffee.md to ideas/coffee.docx (Word (.docx))`. If it couldn't export, it says why.
@@ -56,11 +56,11 @@ A file that isn't a note, such as a picture or a data file, is not exported, and
 An export reads the notes from disk. So a note with unsaved changes is saved first, as on screen.
 
 If a note can't be saved because its file changed on disk while you were editing it, the export stops and says so.
-Settle the change with `space n c` (see [Editing](editing.md)), then export again.
+Settle the change with `ctrl+f p c` (see [Editing](editing.md)), then export again.
 
 ## Several notes as one document
 
-1. Press `space n shift+o`, or type `:export-notes`. A list of the vault's notes opens. The note on screen, or the one
+1. Press `ctrl+f p shift+w`, or type `:export-notes`. A list of the vault's notes opens. The note on screen, or the one
    selected in the explorer, is picked already.
 2. Pick the notes in the order you want them. Each pick shows its number. Picking a note again takes it out.
 3. Press `enter` on the first row, "Export these 3 notes…". slipbox asks for the format and where the document goes,

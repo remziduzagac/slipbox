@@ -11,10 +11,14 @@ import { listThemes, loadTheme } from "../../core/rendering/theme/index.ts";
 import type { App, ListItem, UiState, View } from "../app/runtime/app.ts";
 import * as C from "../documents/editing/cursor.ts";
 import * as E from "../documents/editing/editing.ts";
+import { several } from "../documents/editing/cursors.ts";
+import { copyAtEach } from "../documents/editing/cursor-keys.ts";
 import { shellFilter, shellRun, shellStop } from "../documents/editing/shellrun.ts";
 import { parseBang } from "../../core/foundation/platform/shell.ts";
 import { editable } from "../documents/editing/editable.ts";
 import { openPalette, openHelp } from "../shell/overlays/palette.ts";
+import { CONTENT_PANEL, FIND_PANEL, SELECT_PANEL } from "../../core/application/commands/panels.ts";
+import { foldHere, toRendered } from "../documents/editing/content.ts";
 import { viewActions } from "./documents/actions-view.ts";
 import { editActions } from "./documents/actions-edit.ts";
 import { linkActions, linkTarget } from "./documents/actions-links.ts";
@@ -41,6 +45,13 @@ export function withView<T>(a: App, fn: (v: View) => T): T | void {
   const v = a.view;
   if (!v) return a.message("info", "no note open");
   return fn(v); // an async command's promise goes back to the dispatcher, which awaits it
+}
+
+/** Before a move that sets the cursor itself (a page, a place in the text): the selection let go, as `moveCursor` lets
+ *  it go for a move without `shift` (PNL-T6). True, to go on with the move. */
+export function letGo(v: View): true {
+  if (v.sel && !v.insert) Object.assign(v, { sel: null, visual: null });
+  return true;
 }
 
 export function lay(a: App, v: View) {
@@ -135,30 +146,28 @@ export function registerActions(app: App): void {
       if (!v) return;
       const floating = a.floating && v === a.floating.view;
       if (v.sel || v.visual) Object.assign(v, { visual: null, sel: null });
-      // The floating scratch is a window like any (#43): esc leaves its lens, and never closes it — `q` does, so a press
-      // too many doesn't shut what you're writing in.
-      else if (floating && a.floating?.kind === "scratch" && v.live) a.lens.setViewMode(v, "rendered");
+      // The floating scratch is a window like any (#43): esc in READ never closes it — `ctrl+w q` does, so a press too
+      // many doesn't shut what you're writing in.
       else if (floating && a.floating?.kind !== "scratch" && !v.find)
         return a.overlays.leaveFloating(); // the floating editor: closed, written back (3.20); a diff's, back where it was opened
-      else if (v.live)
-        a.lens.setViewMode(v, "rendered"); // esc in normal mode closes the lens
       else if (v.find) v.find = null;
       else if (a.region !== "content") a.region = "content";
     },
-    "copy.smart": (a) =>
-      withView(a, (v) => {
-        if (v.sel) {
-          a.copy(a.views.selectionText(v));
-          Object.assign(v, { visual: null, sel: null });
-          return;
-        }
-        copyRow(a, v);
-      }),
     // ctrl+c (KEY-D6): the selection, kept; with none, the line where the text is editable, as typing copies it, else
     // the row as drawn.
     "copy.selection": (a) =>
       withView(a, (v) => {
-        if (v.sel) return void a.copy(a.views.selectionText(v));
+        if (several(v)) return copyAtEach(a, v, false); // each cursor's text on its own line (PNL-T4)
+        if (v.sel) {
+          const text = a.views.selectionText(v);
+          // In SOURCE view the text is the markdown itself: what a paste puts back where the clipboard can't be read,
+          // as Visual mode's `y` kept it (PNL-T6); whole rows (SELECT's `l`) a line-wise paste.
+          if (text && editable(v)) {
+            const rows = v.visual === "line";
+            a.vim.register = { text: rows ? `${text}\n` : text, linewise: rows };
+          }
+          return void a.copy(text);
+        }
         if (editable(v)) return E.copyLine(a, v);
         copyRow(a, v);
       }),
@@ -193,6 +202,12 @@ export function registerActions(app: App): void {
     },
     "app.upgrade": (a) => void a.updates.check(),
     "palette.open": (a) => openPalette(a),
+    // The which-key panels (PNL-T1): `ctrl+f` opens find-and-go (PNL-D8).
+    "panel.find": (a) => a.input.panel.open(FIND_PANEL),
+    // `ctrl+l` opens SELECT (PNL-D9).
+    "panel.select": (a) => a.input.panel.open(SELECT_PANEL),
+    // `ctrl+k` opens CONTENT (PNL-D10).
+    "panel.content": (a) => a.input.panel.open(CONTENT_PANEL),
     // Your shell (25.7): what you type, run; lines filtered through it. Without the command, the `:` line asks it.
     "shell.run": (a, arg) => (arg?.trim() ? shellRun(a, arg) : openPalette(a, "!")),
     "shell.filter": (a, arg) =>
@@ -316,6 +331,8 @@ export function registerActions(app: App): void {
   impl["html.details_toggle"] = (a) => {
     if (!a.html.toggle()) a.message("info", "no HTML details summary here");
   };
+  // ctrl+k f (PNL-T5): the innermost fold the cursor's line is in.
+  impl["fold.here"] = (a) => withView(a, (v) => foldHere(a, v));
   for (const t of UI_TOGGLES) impl[t.id] = (a) => toggle(a, t.key, t.title);
   // The marks, a level now (off → errors → warnings and up → all), not a switch.
   impl["ui.problem_marks"] = (a) => {
@@ -341,10 +358,12 @@ export function registerActions(app: App): void {
     a.settings.setUi("scratch_in", next);
     a.message("info", `Scratch opens: ${SCRATCH_SAID[next]}`);
   };
+  // From SOURCE view, a code file's window switched to its document first (PNL-T5).
+  const inCells = (a: App) => !a.view?.source || !a.isCodeDocument(a.view.buf) || toRendered(a, a.view);
   for (const action of ["fold", "edit", "copy", "references", "problems", "scratch"])
-    impl[`cell.${action}`] = (a) => a.code.cellAction(action);
+    impl[`cell.${action}`] = (a) => (inCells(a) ? a.code.cellAction(action) : undefined);
   // The cells a change touched left open, the rest folded (GIT-D7).
-  impl["cell.fold_unchanged"] = (a) => a.code.foldUnchanged();
+  impl["cell.fold_unchanged"] = (a) => void (inCells(a) && a.code.foldUnchanged());
 
   for (const spec of COMMAND_SPECS) {
     const run = impl[spec.id];

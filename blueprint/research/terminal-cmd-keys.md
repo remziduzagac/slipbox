@@ -6,7 +6,7 @@ created: "2026-12-02"
 # Research: the Cmd keys Mac terminals pass on
 
 Which `cmd` keys kitty, Ghostty, WezTerm and iTerm2 keep for themselves out of the box, which reach the program, and
-how a program learns Cmd was held. Asked by [KEY-T2](../workstreams/typing-keys/tasks/cmd-and-select-all.md) for
+how a program learns Cmd was held. Asked by [KEY-T2](../workstreams/archive/typing-keys/tasks/cmd-and-select-all.md) for
 KEY-D11 (every `ctrl` key has a `cmd` version) and KEY-D12 (select all).
 
 Provenance: each terminal's own documentation, or its source where the documentation doesn't list the keys, read on
@@ -100,4 +100,4 @@ reports Cmd through the protocol wasn't found.
 
 Read across, `cmd` is a real second key in kitty and, with its option on, WezTerm; in Ghostty for the keys it doesn't
 use; hardly at all in iTerm2. This informed KEY-D11's "`ctrl` stays the key that always works", and
-[design.md](../workstreams/typing-keys/design.md)'s three `cmd` keys sent as `ctrl` keys.
+[design.md](../workstreams/archive/typing-keys/design.md)'s three `cmd` keys sent as `ctrl` keys.

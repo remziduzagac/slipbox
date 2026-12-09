@@ -7,9 +7,9 @@ created: "2026-12-02"
 
 Which of the rendered view's cells are drawn from the note's text, what the parse says about where that text is, and
 three ways to carry each cell's place in its source line, measured on the reference set's biggest notes. Asked by
-[KEY-T4](../workstreams/typing-keys/tasks/mapping-sized.md) for KEY-D4 (the read view's cursor knows its character in
-the file), to settle the shape design.md § The layout IR left **Open**
-([KEY](../workstreams/typing-keys/design.md)).
+[KEY-T4](../workstreams/archive/typing-keys/tasks/mapping-sized.md) for KEY-D4 (the read view's cursor knows its
+character in the file), to settle the shape design.md § The layout IR left **Open**
+([KEY](../workstreams/archive/typing-keys/design.md)).
 
 Provenance: every claim about slipbox was read in its code at commit `a8c5b0c7`, *code* with the file and line; every
 number was *measured* by the command given with it, on Bun 1.4.2 on Linux, one run at a time. The prototype the

@@ -61,7 +61,7 @@ export const MARKDOWN_BLOCKS: Check[] = [
       const at = text.findIndex((l) => l.startsWith("## Mid-year all-hands, extra session")) + 1;
       await line(s, at);
       // In the middle of the window, where it stays; the cursor off it (its row has a background of its own).
-      await s.keys("z", "z", "k", "k", "k");
+      await s.keys("ctrl+f", "space", "z", "escape", "up", "up", "up");
       await s.see("anything else anyone wrote on the whiteboard");
       // Each reading of the screen at once, its text and its colours, until the keys have all taken effect (the
       // cursor's band, moving up, crosses the heading's rows): what's wrong, or null.
@@ -130,7 +130,7 @@ export const MARKDOWN_BLOCKS: Check[] = [
       await s.see("▎ ✱ Important");
       // Drawn again where the rows above it were: a search's prompt pushes them down, and goes. Its icon as wide to the
       // terminal as to OpenTUI, what follows it stays where it was drawn (`❢`, wider to OpenTUI, left a cell's gap).
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type("ceiling on");
       await s.see("› ceiling on");
       await s.see("▎ ✱ Important");
@@ -188,12 +188,12 @@ export const MARKDOWN_BLOCKS: Check[] = [
       await s.see("An inline comment  in a paragraph");
       await s.notSee("this part is hidden");
       await s.ex("300");
-      await s.keys("z", "z");
+      await s.keys("ctrl+f", "space", "z", "escape");
       await s.see("A div, shown verbatim and dim.");
       await s.see("A details block");
       await s.notSee('<div class="note">');
       await s.notSee("<summary>");
-      await s.keys("G");
+      await s.keys("ctrl+end");
       await s.see("Last visible line.");
       await s.see("Visible between comments.");
       await s.notSee("A heading inside a comment");

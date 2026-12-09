@@ -1,7 +1,7 @@
 // The properties editor (3.20): a note's frontmatter in the floating window, with every editing key there is; closed
 // or saved, its text goes back into the note as one undo step.
 
-import { cannotEdit } from "../../editing/editing.ts";
+import { cannotEdit, offsetOf, startInsert } from "../../editing/editing.ts";
 import { TOP } from "../../../../core/workspace/session/position.ts";
 import { parseMarkdown } from "../../../../core/documents/markdown/parse.ts";
 import { NoteBuffer } from "../../buffers/buffer.ts";
@@ -64,6 +64,8 @@ export class Properties {
     };
     this.app.lens.setViewMode(fv, "source");
     this.app.region = "content";
+    // Typed into at once, SOURCE · EDIT (KEY-D25): escape goes to READ, a second closes it, writing back.
+    startInsert(this.app, fv, (v) => offsetOf(this.app, v));
   }
 
   /**

@@ -35,12 +35,12 @@ describe("explorer and outline panes", () => {
     await h.keys("space", "e", "q");
     expect(h.app.panels.sidebarShown).toBe(false);
   });
-  test("reveal: space shift+e", async () => {
+  test("reveal: ctrl+f p v", async () => {
     const h = await harness({ open: "notes/beta.md", config: (c) => (c.ui.sidebar = false) });
-    await h.keys("space", "shift+e");
+    await h.find("p", "v");
     expect(h.app.explorer.treeRows()[h.app.sidebar.selected]!.path).toBe("notes/beta.md");
   });
-  test("outline: ctrl+o opens and focuses, focuses, closes; it follows the cursor while unfocused; enter jumps; h folds", async () => {
+  test("outline: space o opens and focuses, focuses, closes; it follows the cursor while unfocused; enter jumps; h folds", async () => {
     const h = await harness({ open: "samples/handbook/operations-handbook.md", width: 160 });
     await h.keys("space", "o");
     expect(h.app.panels.outlineShown).toBe(true);
@@ -55,7 +55,7 @@ describe("explorer and outline panes", () => {
     expect(h.app.panels.outlineShown).toBe(false);
     expect(h.app.region).toBe("content");
     await h.keys("space", "o", "escape");
-    await h.keys("]", "]", "]", "]");
+    await h.keys("ctrl+f", "g", "h", "escape", "ctrl+f", "g", "h", "escape");
     expect(h.app.outline.selected).toBe(h.app.outlineView.currentSection());
     await h.keys("ctrl+w", "l");
     expect(h.app.region).toBe("outline");

@@ -7,22 +7,22 @@ Following links and backlinks, the other way to get around, is in [Links and bac
 
 | To find | Keys |
 | --- | --- |
-| a note or file by its name | `ctrl+p`, `space f f` |
-| a file by its path, anywhere | `space f e`, or a path in `ctrl+p` |
-| notes by the words in them, ranked | `space / s` |
-| text in this note | `ctrl+f`, `/` |
-| text in every note, line by line | `ctrl+shift+f`, `space / g` |
-| a heading in this note | `space o` (the outline), `space / o` |
+| a note or file by its name | `ctrl+p`, `ctrl+f o` |
+| a file by its path, anywhere | `ctrl+f p e`, or a path in `ctrl+p` |
+| notes by the words in them, ranked | `ctrl+f s` |
+| text in this note | `ctrl+f f` |
+| text in every note, line by line | `ctrl+shift+f`, `ctrl+f shift+f` |
+| a heading in this note | `space o` (the outline), `ctrl+f h` |
 | a footnote | `space n f` |
-| where you were | `ctrl+o`, `space h h` |
-| notes with a tag | `space / t` |
-| notes of a kind, such as decision records | `space / d` |
+| where you were | `ctrl+f b`, `ctrl+f v v` |
+| notes with a tag | `ctrl+f t` |
+| notes of a kind, such as decision records | `ctrl+f d` |
 | a command | `:`, `ctrl+shift+p`, `?` |
-| the last list of places again | `space '` |
+| the last list of places again | `ctrl+f v '` |
 
 ## A note by its name: the switcher
 
-Press `ctrl+p` (or `space f f`) to open the quick switcher. It lists every note of the vault, and the other files the
+Press `ctrl+p` (or `ctrl+f o`) to open the quick switcher. It lists every note of the vault, and the other files the
 explorer shows. The ones you opened lately come first.
 
 The note you were on before this one is at the top. So `ctrl+p` then `enter` takes you back to it.
@@ -59,7 +59,7 @@ From the command line, `slipbox ls` lists the notes.
 
 ## A file by its path
 
-Press `space f e` (`e` as in `:e`) and type a file's path. The file can be anywhere: in this vault, in another one, or
+Press `ctrl+f p e` (`e` as in `:e`) and type a file's path. The file can be anywhere: in this vault, in another one, or
 elsewhere on the machine.
 
 - `~` is your home folder, as in `~/work/kestrel/README.md`.
@@ -89,7 +89,7 @@ them.
 
 ## Search
 
-Press `space / s` and type some words. Search ranks the vault's notes and data files by those words, as you type them.
+Press `ctrl+f s` and type some words. Search ranks the vault's notes and data files by those words, as you type them.
 You can also type `:search`, or `:search coffee grinder` to start with words.
 
 Each row shows:
@@ -182,7 +182,7 @@ says "scanned". `/`, opened as a folder, is always read that way.
 
 ## Find in a note
 
-1. Press `ctrl+f` or `/` (or `space / /`). The find row opens at the top of the window.
+1. Press `ctrl+f f`. The find row opens at the top of the window.
 2. Type what to find. As you type, the cursor moves to the first match after it, and every match is highlighted. The
    count shows at the row's right (`2/7`).
 3. Press `enter` to keep the search. To drop it instead, press `esc` while typing. The cursor goes back to where it was.
@@ -191,15 +191,16 @@ Then:
 
 | Press | To |
 | --- | --- |
-| `n` | Go to the next match |
-| `shift+n` | Go to the previous match |
+| `f3`, `ctrl+f n` | Go to the next match |
+| `shift+f3`, `ctrl+f shift+n` | Go to the previous match |
 | `alt+r` | Make the query a regular expression (JavaScript's). It's the `.*` button in the row. |
 | `alt+w` | Match whole words only. It's the `ab` button in the row. |
-| `*` | Find the whole word under the cursor, forward |
-| `#` | Find the whole word under the cursor, backward |
+| `ctrl+f w` | Find the whole word under the cursor, forward |
+| `ctrl+f shift+w` | Find the whole word under the cursor, backward |
 | `esc` | End the search and clear the highlights. `:noh` does the same. |
 
-`n` and `shift+n` go from wherever the cursor has moved since. Both wrap around the note, and say so.
+The next and previous match go from wherever the cursor has moved since. Both wrap around the note, and say so.
+`ctrl+f` stays open after a key, so `ctrl+f n n n` goes three matches on.
 
 The window keeps `alt+r` and `alt+w` for its next search.
 
@@ -209,23 +210,18 @@ itself.
 In a rendered note, the search matches the text as you see it, so `**bold**` is found by `bold`. In SOURCE view, it
 matches the Markdown.
 
-There is no backward-search key, as `?` is help. Search with `/`, then press `shift+n`.
+There is no backward-search key, as `?` is help. Find with `ctrl+f f`, then press `shift+f3`.
 
-On the current row, you can jump to a character you type:
+In a peek at another vault's note, `f` finds: `ctrl+f` would close the peek
+([A peek at another vault](links-and-vaults.md#a-peek-at-another-vault)).
 
-| Press | To |
-| --- | --- |
-| `f` | Jump onto the next character you type |
-| `t` | Jump to just before the next character you type |
-| `shift+f`, `shift+t` | The same, to the previous one |
-| `;` | Repeat the jump |
-| `,` | Repeat the jump the other way |
+To jump to a place you can see, press `ctrl+f j` and the label on it ([Reading](reading.md#moving-through-a-note)).
 
-To go to a line by its number, press `ctrl+g` (or `space / l`), or type `:42`.
+To go to a line by its number, press `ctrl+g` (or `ctrl+f l`), or type `:42`.
 
 ### Find and replace
 
-Press `ctrl+r` to add a replace row under the find row, while you read or type. `space / r` does the same, and so do
+Press `ctrl+r` to add a replace row under the find row, while you read or type. `ctrl+f r` does the same, and so do
 `tab` and `ctrl+h` from the find row.
 
 Replacing works on the Markdown. So a rendered window switches to editing first, to SOURCE view or the lens, as
@@ -234,7 +230,7 @@ Replacing works on the Markdown. So a rendered window switches to editing first,
 | Press | To |
 | --- | --- |
 | `enter` in the replace row | Replace the match at the cursor, and move to the next |
-| `alt+a` (or `alt+enter`) | Replace every match, as one step that `u` undoes |
+| `alt+a` (or `alt+enter`) | Replace every match, as one step that `ctrl+z` undoes |
 | `ctrl+n`, `ctrl+p` | Move between matches without replacing |
 | `tab`, `shift+tab` | Move between the two rows |
 | `alt+h` (the `â‡„` button) | Open or close the replace row |
@@ -281,6 +277,10 @@ In the replacement:
 
 A substitute is one undo step. It works on the Markdown, as replacing does.
 
+The note stays in the view and the mode you ran it from, as with a filter. On a rendered note you see the result
+rendered, and `ctrl+z` undoes it. With `c`, a rendered note switches to where `editor.edit_in` says, the lens unless you
+changed it, so you see each match it asks about. You're typing there after it.
+
 From the command line, `slipbox replace <note> <old> <new>` replaces in one note. Add `--dry-run` to see each change
 first.
 
@@ -298,13 +298,13 @@ nothing, and `slipbox find` warns that it shows the first matches.
 A regular expression has 1.5 seconds once its turn comes, and a second more for each million characters it searches;
 waiting behind another search doesn't count. Past that it stops, `search failed`, and a replace changes nothing.
 Confirming `a` works out the remaining replacements before it makes any of them; those already made with `y` stay, and
-`u` undoes them all together.
+`ctrl+z` undoes them all together.
 
 ## Find in every note
 
-Press `ctrl+shift+f` (or `space / g`), and type what to find. slipbox lists every line that has it, in every note and
-every file the explorer shows. Each row is the place and the line, such as `ideas/coffee.md:12`. `enter` opens the file
-at that line.
+Press `ctrl+shift+f` (or `ctrl+f shift+f`), and type what to find. slipbox lists every line that has it, in every note
+and every file the explorer shows. Each row is the place and the line, such as `ideas/coffee.md:12`. `enter` opens the
+file at that line.
 
 - A note you have open is searched as it is now, unsaved changes and all.
 - The window's find settings apply. `alt+r` and `alt+w` switch them as you type, and the question says which are on.
@@ -315,7 +315,7 @@ takes `--regex`, `--whole` and `--ignore-case`, and `--files` for files other th
 
 ### Replace in every note
 
-1. Press `ctrl+shift+h` (or `space / shift+r`). slipbox asks what to find. The window's find, or text selected on one
+1. Press `ctrl+shift+h` (or `ctrl+f shift+r`). slipbox asks what to find. The window's find, or text selected on one
    line, is typed already.
 2. Give what to find. slipbox asks what to replace it with.
 3. Give the replacement. slipbox shows a preview: every line it would change, in every note and every file the
@@ -326,7 +326,7 @@ In the preview, a match that spans lines is one row, its line breaks shown as `â
 
 Replacing is refused while a file with a match has unsaved changes, since what you see isn't what is on disk.
 
-`space v shift+u` takes it back, as it takes back a rename.
+`ctrl+f p shift+u` takes it back, as it takes back a rename.
 
 From the command line, run `slipbox replace --all <old> <new>`. `--dry-run` shows the preview, and `slipbox undo` takes
 it back.
@@ -369,8 +369,8 @@ It asks about the last list's selected row.
 
 ### The last list again
 
-`space '` opens the last list of places again, as you left it: what you typed, its rows and the one selected. It isn't
-searched again. A pick from links you opened again over another note still goes where its link leads.
+`ctrl+f v '` opens the last list of places again, as you left it: what you typed, its rows and the one selected. It
+isn't searched again. A pick from links you opened again over another note still goes where its link leads.
 
 Going into another vault forgets it.
 
@@ -399,9 +399,10 @@ Inside the outline:
 
 Without opening a pane:
 
-- `space / o` lists the note's headings, to pick one.
-- `space / b` lists the headings the cursor is under, as the breadcrumb at the top of the window shows them.
-- `[ [` and `] ]` move to the previous and next heading. [Reading](reading.md) has the keys that move through a note.
+- `ctrl+f h` lists the note's headings, to pick one.
+- `ctrl+f g p` lists the headings the cursor is under, as the breadcrumb at the top of the window shows them.
+- `ctrl+f g shift+h` and `ctrl+f g h` move to the previous and next heading. [Reading](reading.md) has the keys that
+  move through a note.
 
 From the command line, `slipbox outline <note>` lists a note's headings with their lines.
 
@@ -433,7 +434,7 @@ The view changes footnotes too:
 
 | Press | To |
 | --- | --- |
-| `a` | Add one at the note's cursor, as `space n shift+f` does from anywhere |
+| `a` | Add one at the note's cursor, as `ctrl+k n` does from anywhere |
 | `e` | Edit the selected footnote's text |
 | `r` | Rename its label in every reference |
 | `d` | Delete it, its references too, after asking |
@@ -452,10 +453,11 @@ From the command line, `slipbox footnotes <note>` lists them. `add`, `edit`, `re
 
 Following a link, jumping to a heading or opening a note each leaves a place to come back to.
 
-- `ctrl+o` (or `space h p`) goes back.
-- `space h n` goes forward again.
+- `ctrl+f b` goes back.
+- `ctrl+f shift+b` goes forward again.
 
-Vim's forward key, `ctrl+i`, reaches slipbox as `tab`, which indents while you type.
+A count before them goes that many places: `ctrl+f 3 b`. Inside a peek, `b` and `shift+b` go back and forward through
+the files its links moved it to.
 
 Each window has its own history, kept between sessions. Going back from the first place you visited in a vault returns
 to the vault before.
@@ -468,7 +470,7 @@ The status line works like a browser's address bar:
 
 ### The history list
 
-Press `space h h` to open the history in the left panel, with the focus in it. Pressed again, it closes it, as
+Press `ctrl+f v v` to open the history in the left panel, with the focus in it. Pressed again, it closes it, as
 `space o` does the outline.
 
 It lists the window's places, newest first, with the current one marked `here`. `enter` jumps to one. The places before
@@ -494,7 +496,7 @@ From the command line, `slipbox history` lists the notes read lately and what is
 
 ## Tags
 
-Press `space / t` (or type `:tags`) to list the vault's tags. Each shows how many notes carry it, and a nested tag is
+Press `ctrl+f t` (or type `:tags`) to list the vault's tags. Each shows how many notes carry it, and a nested tag is
 indented under its parent.
 
 Pick a tag to list its notes. A parent's list includes the notes of the tags under it. `enter` opens a note.
@@ -515,7 +517,7 @@ Some notes are of a kind, known by where they are. slipbox can list them in orde
 | `adr` | a note in a folder named `adr`, `adrs`, `decisions` or `decision-records` | the number in its file's name |
 | `skill` | an agent skill's `SKILL.md` | the path |
 
-Press `space / d` (or type `:types`) to list the types the vault has. Each shows how many notes are of it.
+Press `ctrl+f d` (or type `:types`) to list the types the vault has. Each shows how many notes are of it.
 
 Pick a type, or type `:type adr`, to list its notes in order. Each note shows:
 
@@ -524,8 +526,8 @@ Pick a type, or type `:type adr`, to list its notes in order. Each note shows:
 - its status
 - what supersedes it
 
-`] t` and `[ t` open the next and previous note of the type of the one you are reading. They say where it is, such as
-`adr 2 of 5`, and its status.
+`ctrl+f g t` and `ctrl+f g shift+t` open the next and previous note of the type of the one you are reading. They say
+where it is, such as `adr 2 of 5`, and its status.
 
 A note's status is its front matter's `status`. Without one, it's a `Status:` line, else the first line of a
 `## Status` section.

@@ -15,7 +15,7 @@ describe("review cycle 2 (TUI navigation)", () => {
     );
     const h = await harness({ root, open: "s.md", width: 100, height: 20 });
     const v = h.app.view!;
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     expect(v.buf.dirty).toBe(false);
     h.app.moveCursor(v, {
       row: h.app.currentLayout(v).lines.findIndex((l) =>
@@ -26,7 +26,7 @@ describe("review cycle 2 (TUI navigation)", () => {
       ),
       col: 0,
     });
-    await h.keys("f", "[", "enter");
+    await h.keys("right", "right", "right", "right", "enter"); // on the link's `[`
     expect(statusRow(h.frame())).not.toContain("no heading");
     expect(
       h.app

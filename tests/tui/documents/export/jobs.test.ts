@@ -55,7 +55,7 @@ test("a pending export leaves keys available and rechecks its target before publ
     expect([...h.app.background.tasks.values()].map((task) => task.label)).toEqual([
       `Export to ${h.app.graph.shownPath(target)}`,
     ]);
-    await h.keys("j");
+    await h.keys("down");
     expect(existsSync(target)).toBe(false);
     writeFileSync(target, "created while export was preparing");
     const dir = await PreparedExport.directory();
@@ -180,7 +180,8 @@ test("the folder exported to is remembered once the file is written: the window 
     pending = h.app.exporter.write(["exported.md"], formatFor("docx")!, join(root, "out", "exported.docx"));
     await hold.begun();
     expect(existsSync(join(root, "out", "exported.docx"))).toBe(true);
-    await h.keys("space", "n", "o", "enter");
+    await h.find("p", "w");
+    await h.keys("enter");
     const o = h.app.overlay as SaveAsOverlay;
     expect(o.kind).toBe("saveas");
     expect(o.dir).toBe(join(root, "out"));

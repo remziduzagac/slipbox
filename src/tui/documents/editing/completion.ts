@@ -13,10 +13,9 @@ import type { CompletionItem, CompletionList, SignatureHelp, TextEdit } from "vs
 import { conventionOf, type LinkStyle } from "../../../core/workspace/links/convention.ts";
 import { linkDestination } from "../../../core/workspace/links/write-link.ts";
 import type { App, View } from "../../app/runtime/app.ts";
-import { offsetOf, placeAt, prevBoundary } from "./editing.ts";
+import { offsetOf, placeAt } from "./editing.ts";
 import { keyChar } from "../../shell/input/keys.ts";
 import { RANKED, rank } from "../../shell/overlays/match.ts";
-import { PASTE } from "../../shell/input/vim.ts";
 import { startSnippet } from "./snippets.ts";
 import { expandSnippet } from "../../../core/documents/editing/snippet.ts";
 
@@ -47,11 +46,12 @@ export function completionKey(app: App, view: View, key: string): boolean {
     case "ctrl+e":
       app.completion = null;
       return true;
+    // Closes it, and only it: typing goes on (KEY-D19).
     case "escape":
-      // Closes it, and insert too, as vim's escape does.
+    case "ctrl+[":
       app.completion = null;
       app.signature = null;
-      return false;
+      return true;
   }
   return false;
 }
@@ -374,21 +374,6 @@ function accept(app: App, c: CompletionState): void {
   // A snippet (25.8): expanded, its stops to tab through.
   const snippet = item.insertTextFormat === 2 ? expandSnippet(raw, snippetContext(app, view, from)) : null;
   const text = snippet ? snippet.text : raw;
-  const stops = snippet && snippet.stops.length > 1;
-  // For `.`: the accept as the keys that make the same text — a backspace per character it
-  // replaced, then the rest as a paste (a key of its own, insertRecord). Edits elsewhere (an
-  // import added) can't be said in keys: then the change isn't repeated at all, never wrongly.
-  const s = app.vim;
-  if (s.inInsert && !s.replaying) {
-    // Its stops typed into can't be said in keys either.
-    if (item.additionalTextEdits?.length || from > at || stops) {
-      s.inInsert = false;
-      s.lastChange = null;
-    } else {
-      for (let k = at; k > from; k = prevBoundary(buf.source, k)) s.seq.push("backspace");
-      s.seq.push(`${PASTE}${text}`);
-    }
-  }
   buf.edit(from, at - from, text);
   placeAt(app, view, from + text.length, true);
   // Followed before the other edits, which move its stops along.
@@ -399,15 +384,13 @@ function accept(app: App, c: CompletionState): void {
 
 /**
  * A pointer picked (21.7): written once its name is settled (`writeLinkAsked`) — a name different folders share asks
- * first, a private one is said (D74, D83). Asked, it's written when answered, if the note hasn't changed meanwhile,
- * and isn't repeated by `.`: the keys that answered weren't the note's.
+ * first, a private one is said (D74, D83). Asked, it's written when answered, if the note hasn't changed meanwhile.
  */
 function acceptPointer(app: App, c: CompletionState, to: string, style: LinkStyle): void {
   const view = c.view;
   const at = offsetOf(app, view);
   const version = view.buf.version;
   app.completion = null;
-  let now = true;
   app.linking.writeLinkAsked(view.buf.abs, to, (ends) => {
     if (view.buf.version !== version)
       return app.message("warn", "the note changed while you picked: complete the link again");
@@ -418,20 +401,9 @@ function acceptPointer(app: App, c: CompletionState, to: string, style: LinkStyl
       style,
       ends,
     );
-    const s = app.vim;
-    if (s.inInsert && !s.replaying) {
-      if (now) {
-        for (let k = at; k > c.from; k = prevBoundary(view.buf.source, k)) s.seq.push("backspace");
-        s.seq.push(`${PASTE}${text}`);
-      } else {
-        s.inInsert = false;
-        s.lastChange = null;
-      }
-    }
     view.buf.edit(c.from, at - c.from, text);
     placeAt(app, view, c.from + text.length, true);
   });
-  now = false;
 }
 
 /** An item's other edits (an import at the top), the cursor kept on its text. */

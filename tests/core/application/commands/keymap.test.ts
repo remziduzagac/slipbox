@@ -1,7 +1,12 @@
 import { UNIT_TIMEOUT_MS } from "../../../support/timeouts.ts";
 import { describe, expect, setDefaultTimeout, test } from "bun:test";
 import { canonKey, Keymap, unknownModifiers } from "../../../../src/core/application/commands/registry.ts";
-import { COMMAND_SPECS, currentCommand, FORMER_IDS } from "../../../../src/core/application/commands/catalog.ts";
+import {
+  COMMAND_SPECS,
+  currentCommand,
+  FORMER_IDS,
+  GONE_COMMANDS,
+} from "../../../../src/core/application/commands/catalog.ts";
 import { recentCommands, type SessionState } from "../../../../src/core/workspace/session/position.ts";
 import { makeCoreSandbox } from "../../../support/core-sandbox.ts";
 
@@ -59,5 +64,49 @@ describe("review round 3 (core)", () => {
     expect(unknownModifiers("hyper+x g g")).toEqual(["hyper"]);
     expect(unknownModifiers("ctrl+w shift+h")).toEqual([]);
     expect(unknownModifiers("ctrl++")).toEqual([]);
+  });
+});
+
+describe("command text and READ's gone keys (PNL-T6)", () => {
+  // The keys READ lost with its vim keys: its letters, and its y, g, z, [ and ] pairs. The help and the palette show a
+  // command's title and description as written, so one naming such a key sends you to a key that does nothing.
+  const GONE_KEYS = (
+    "u, shift+u, q, v, shift+v, y, y y, y p, y r, y l, g g, g t, g shift+t, g w, g ;, g ,, g i, g shift+i, g d, " +
+    "g y, g r, g f, g x, z z, z t, z b, z p, z h, z l, z a, z =, z g, ] l, [ l, ] s, [ s, ] t, [ t, ] c, [ c, ] f, " +
+    "[ f, ] a, [ a, ] o, [ o, ] d, [ d"
+  ).split(", ");
+  const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  /** Each way a key is written: as bound (`g t`), run together (`gt`), and a shift as a capital (`gT`, `U`). */
+  const forms = (key: string) => {
+    const keys = key.split(" ");
+    const caps = keys.map((k) => k.replace(/^shift\+(.)$/, (_, c: string) => c.toUpperCase()));
+    return [...new Set([key, caps.join(" "), keys.join(""), caps.join("")])];
+  };
+  const pattern = new RegExp(
+    `(?<![\\w:+'\\-/.$])(${GONE_KEYS.flatMap(forms).map(escape).join("|")})(?![\\w+\\-])`,
+    "g",
+  );
+  /** The gone keys a text names: not inside a chord's path (`ctrl+f p shift+u`, `space g g`), an ex command (`:q`),
+   *  or vim's own named as vim's (`vim's zz`). */
+  const named = (text: string) =>
+    [
+      ...text
+        .replace(/(?:\b(?:ctrl|alt|cmd)\+\S+|\bspace)(?: (?:shift\+)?[^\s,;)]{1,2}(?=[\s,;)]|$))*/g, " ")
+        .replace(/vim's \S+/g, " ")
+        .matchAll(pattern),
+    ].map((m) => m[1]);
+
+  test("the check finds a gone key however it's written, and leaves chords, ex commands and vim's keys alone", () => {
+    expect(named("the file saved (u in it brings them back)")).toEqual(["u"]);
+    expect(named("around the end (]c); gT back, U redoes")).toEqual(["]c", "gT", "U"]);
+    expect(named("ctrl+f p shift+u undoes it; space g g; ctrl+k v s; vim's zz; quits (vim's :q), :q")).toEqual([]);
+  });
+
+  test("no command's title or description, nor a gone command's message, names one", () => {
+    const texts = [
+      ...COMMAND_SPECS.flatMap((c) => [[`${c.id} title`, c.title] as const, [`${c.id} desc`, c.desc ?? ""] as const]),
+      ...[...GONE_COMMANDS].map(([id, msg]) => [`gone ${id}`, msg] as const),
+    ];
+    expect(texts.flatMap(([where, text]) => named(text).map((k) => `${where}: ${k}`))).toEqual([]);
   });
 });

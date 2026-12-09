@@ -60,13 +60,13 @@ describe("what a code file's server changes (19.15)", () => {
     expect(readFileSync(join(root, "code.txt"), "utf8")).toBe("SHORT\nkeep this line\nand this\n");
   });
 
-  test("space c r: the symbol renamed everywhere the server says, after a preview; a file no window shows is saved", async () => {
+  test("ctrl+k r: the symbol renamed everywhere the server says, after a preview; a file no window shows is saved", async () => {
     const root = makeVault();
     writeFileSync(join(root, "a.fk"), "REF one REF\n");
     writeFileSync(join(root, "other.fk"), "REF there\n");
     const h = await harness({ root, open: "a.fk", config: served });
     await ready(h);
-    await h.keys("space", "c", "r");
+    await h.keys("ctrl+k", "r");
     expect(await until(() => h.app.overlay?.kind === "prompt")).toBe(true);
     const p = h.app.overlay as import("../../../../src/tui/app/runtime/app.ts").PromptOverlay;
     expect(p.text).toBe("REF");
@@ -84,14 +84,14 @@ describe("what a code file's server changes (19.15)", () => {
     await h.app.languages.servers!.stopAll();
   });
 
-  test("space c a: the server's fixes for the line's problems — its edit made, its command run (asking for an edit), resolved late", async () => {
+  test("ctrl+k a: the server's fixes for the line's problems — its edit made, its command run (asking for an edit), resolved late", async () => {
     const root = makeVault();
     writeFileSync(join(root, "a.fk"), "BAD here BAD\n");
     const h = await harness({ root, open: "a.fk", config: served });
     await ready(h);
     expect(await until(() => (h.frame(), h.app.problems.ofView(h.app.view!).length === 1))).toBe(true); // a problem a line
     const pick = async (title: string) => {
-      await h.keys("space", "c", "a");
+      await h.keys("ctrl+k", "a");
       expect(await until(() => h.app.overlay?.kind === "list")).toBe(true);
       const list = h.app.overlay as ListOverlay;
       const i = list.items.findIndex((x) => x.label === title);
@@ -99,7 +99,7 @@ describe("what a code file's server changes (19.15)", () => {
       for (let k = 0; k < i; k++) await h.keys("down");
       await h.keys("enter");
     };
-    await h.keys("space", "c", "a");
+    await h.keys("ctrl+k", "a");
     expect(await until(() => h.app.overlay?.kind === "list")).toBe(true);
     expect((h.app.overlay as ListOverlay).items[0]!.label).toBe("Replace BAD with GOOD"); // the preferred first
     await h.keys("escape");
@@ -112,19 +112,19 @@ describe("what a code file's server changes (19.15)", () => {
     await h.app.languages.servers!.stopAll();
   });
 
-  test("space c f: formatted as the server formats it, one undo step", async () => {
+  test("ctrl+k shift+f: formatted as the server formats it, one undo step", async () => {
     const root = makeVault();
     writeFileSync(join(root, "a.fk"), "a  b   c\nd    e\n");
     const h = await harness({ root, open: "a.fk", config: served });
     await ready(h);
-    await h.keys("space", "c", "f");
+    await h.keys("ctrl+k", "shift+f");
     expect(await until(() => h.app.view!.buf.source === "a b c\nd e\n")).toBe(true);
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect(h.app.view!.buf.source).toBe("a  b   c\nd    e\n");
     await h.app.languages.servers!.stopAll();
   });
 
-  test("space c f: the server asked to format with the file's own indentation — its .editorconfig, else its lines", async () => {
+  test("ctrl+k shift+f: the server asked to format with the file's own indentation — its .editorconfig, else its lines", async () => {
     const root = makeVault();
     writeFileSync(join(root, "four.fk"), "f {\n    a  b\n    c\n}\n");
     writeFileSync(join(root, "tabs.fk"), "f {\n\ta  b\n\tc\n}\n");
@@ -142,7 +142,7 @@ describe("what a code file's server changes (19.15)", () => {
         if (method === "textDocument/formatting") asked.push((params as { options: unknown }).options);
         return request(path, method, params, capability, feature);
       }) as typeof s.request;
-      await h.keys("space", "c", "f");
+      await h.keys("ctrl+k", "shift+f");
       expect(await until(() => !h.app.view!.buf.source.includes("  b"))).toBe(true);
       await s.stopAll();
     };

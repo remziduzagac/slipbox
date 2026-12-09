@@ -13,15 +13,16 @@ You can change every binding. You can also change:
 
 [Configuration](configuration.md) says how. A change applies as soon as you save the file.
 
-You don't need to learn new keys first. The arrows, `home`, `end`, the page keys and the `ctrl` shortcuts of other
-editors stand beside vim's. [Keys you already know](../guides/keys-you-know.md) lists those on one page.
+You don't need to learn new keys first. You read with the arrows, `home`, `end`, the page keys and the `ctrl`
+shortcuts of other editors, and three which-key panels hold the rest.
+[Keys you already know](../guides/keys-you-know.md) lists those on one page, and what to press instead of each vim key.
 
 ## Notation
 
 Keys are written as you press them.
 
-- A letter is lowercase unless `shift+` is written. For example, `shift+g` is a capital G.
-- Punctuation is written as the character it types (`$`, `{`, `?`, `:`), not as the keys that type it.
+- A letter is lowercase unless `shift+` is written. For example, `shift+o` is a capital O.
+- Punctuation is written as the character it types (`?`, `:`, `!`), not as the keys that type it.
 - Keys separated by spaces are a sequence. For example, `ctrl+w v` means press `ctrl+w`, let go, then press `v`.
 - Modifiers come in the order `ctrl`, `alt`, `shift`, `cmd`, as help shows them.
 - On a Mac, `alt` is option and `cmd` is command.
@@ -31,27 +32,33 @@ leader ([`input.leader`](configuration.md)) moves every sequence that starts wit
 
 Your configuration takes the same notation. It also takes the usual other spellings:
 
-- `G` for `shift+g`
+- `O` for `shift+o`
 - `esc`, `return` and `pgdn`
 - `option+`, `meta+`, `command+` and `super+`
 - the modifiers in any order
 
 ## Conventions
 
-**Vim's keys first.** Where slipbox can do what a vim key does, the key does it: `shift+h`, `z z`, `ctrl+o`, `g t`,
-`g f`, `:q`. The one exception is `?`, which opens help, as in most apps.
+**No vim keys while you read.** READ moves as typing does: the arrows, `home` and `end`, the page keys, with `ctrl`
+and `alt`. Plain letters start typing (`i`, `a`, `o`, `shift+o`), open the command prompt (`:`) or help (`?`), and
+nothing else; the rest is in three which-key panels. `ctrl+f` finds and goes, `ctrl+l` selects and copies, and `ctrl+k`
+acts on what's at the cursor. [Keys you already know](../guides/keys-you-know.md#coming-from-vim) lists what to press
+instead of each vim key.
 
-**Then the `ctrl` keys VS Code and Obsidian share.** These are `ctrl+f`, `ctrl+p`, `ctrl+s`, `ctrl+z` and `ctrl+y`,
+**The `ctrl` keys VS Code and Obsidian share.** These are `ctrl+p`, `ctrl+s`, `ctrl+z` and `ctrl+y`,
 `ctrl+shift+f` and `ctrl+tab`, and VS Code's `f` keys for code (`f12`, `f2`, `f8`). As in vim, `ctrl+w` starts the
 window keys, and `ctrl+t` starts the tab keys.
 
 **A key means the same while you read and while you type.** With `ctrl`, the arrows go to the row's and the note's
 ends; with `alt`, by word and by paragraph, as on a Mac. With `shift` too, each selects as far as it moves.
 
-**The leader for the rest.** Everything else is under `space`, in groups named for what they act on: `space l` for
-links, `space /` for finding, `space n` for what only a note has, `space f` for any file, `space d` for its folder,
-`space v` for the vault, and so on. A group's letter twice opens its list: `space h h`, `space l l`, `space t t`,
-`space f f`, `space u u`, `space s s`.
+**Finding and going on `ctrl+f`.** Finding, going to a place, links, history, and files and folders are the
+find-and-go which-key panel's: `ctrl+f`, then a key ([Find and go](#find-and-go-ctrlf)). Finding in this note is
+`ctrl+f f`.
+
+**The leader for the rest.** Everything else is under `space`, in groups named for what they act on: `space n` for
+what only a note has, `space f` for saving any file, `space v` for the vault, and so on. A group's letter twice opens
+its list: `space t t`, `space u u`, `space s s`.
 
 **No emacs keys**, except what a Mac terminal sends for its own keys:
 
@@ -64,15 +71,16 @@ They do what those keys do in any Mac app. On a PC's keyboard, `ctrl+a` selects 
 **Every `ctrl` key has a `cmd` version**, for a Mac's keyboard: `cmd+s` saves, `cmd+z` undoes, `shift+cmd+p` opens the
 palette ([Platform notes](#platform-notes)).
 
-**Every `ctrl` chord has another way**, usually under the leader. Terminals and multiplexers keep some `ctrl` keys for
-themselves. For example, zellij takes `ctrl+t`, `ctrl+p`, `ctrl+o` and `ctrl+q`. Nothing takes `space`.
+**Every `ctrl` chord has another way**, under the leader or in the find-and-go which-key panel: `ctrl+p`'s is
+`ctrl+f o`. Terminals and multiplexers keep some `ctrl` keys for themselves. For example, zellij takes `ctrl+t`,
+`ctrl+p` and `ctrl+q`. Nothing takes `space` or `ctrl+f`.
 
 Moving the cursor is the exception. Its chords have plain keys beside them: the arrows, the page keys, `home` and
-`end`. `ctrl+c`'s other way is `y y`.
+`end`. `ctrl+c`'s other way is `ctrl+l c`.
 
-**Plain `q` closes** what has the focus: the explorer, the outline, a panel, resize mode. In a note, it closes the
-window, or the tab when it's the tab's last window. It never closes the last tab. Only `ctrl+q`, `space q q`, `:q` and
-`:qa` quit. In a list or a prompt, `q` is just typed.
+**Plain `q` closes** what has the focus: the explorer, the outline, a panel, resize mode. In a note, `ctrl+w q` closes
+the window, or the tab when it's the tab's last window, and `q` does nothing. Neither closes the last tab. Only
+`ctrl+q`, `space q q`, `:q` and `:qa` quit. In a list or a prompt, `q` is just typed.
 
 **`ctrl+c` copies** what is selected, or the cursor's row when nothing is. In a list or prompt, it cancels. It never
 quits.
@@ -96,7 +104,7 @@ Some keys are a binding of their own and also start a sequence. Such a key waits
 
 ## The cursor
 
-A reading cursor sits on the rendered note, like vim's normal mode. It is a block on the character, and its row is
+In READ, a cursor sits on the note, rendered or in SOURCE view. It is a block on the character, and its row is
 highlighted. `space u l` turns the highlight off.
 
 A line is a row as you see it, so a wrapped paragraph has several.
@@ -108,68 +116,183 @@ window's edge. [Reading](reading.md) says more.
 
 ### Moving
 
-| Where to | Vim's keys | Other keys |
+The same keys move while you read and while you type ([Typing](#typing)). The find-and-go which-key panel has the rest:
+`ctrl+f space` for reading with one hand, `ctrl+f g` for going by headings, functions, links and problems.
+
+| Where to | Keys | In a which-key panel |
 | --- | --- | --- |
-| left / right a character | `h` / `l` | `left` / `right` |
-| up / down a row | `k` / `j` | `up` / `down` |
-| previous / next word | `b` / `w` | `alt+left` / `alt+right`, `alt+b` / `alt+f` |
-| the end of the word | `e` | |
-| the row's start / end | `0` / `$` | `home` / `end`, `ctrl+left` / `ctrl+right` |
-| … the same, as a Mac terminal sends `cmd` | | `ctrl+a` / `ctrl+e` (on a PC's keyboard, `ctrl+a` selects all) |
-| … the same, with `cmd` | | `cmd+left` / `cmd+right` |
-| the row's first character that isn't a space | `^` | |
-| the note's top / bottom | `g g` / `shift+g` | `ctrl+home` / `ctrl+end`, `ctrl+up` / `ctrl+down` |
-| … the same, with `cmd` | | `cmd+up` / `cmd+down` |
-| previous / next heading | `[ [` / `] ]` | |
-| previous / next paragraph | `{` / `}` | `alt+up` / `alt+down` |
-| previous / next function, by the code's language | `[ f` / `] f` | |
-| previous / next argument | `[ a` / `] a` | |
-| previous / next block; in a note, fenced block | `[ o` / `] o` | |
-| the window's top / middle / bottom row | `shift+h` / `shift+m` / `shift+l` | |
-| the matching bracket | `%` | `ctrl+\`, `ctrl+shift+\` |
-| onto the next / previous character you type, on the row | `f` / `shift+f` | |
-| up to the next / previous character you type | `t` / `shift+t` | |
-| the last `f` or `t` again / the other way | `;` / `,` | |
-| a line by its number | `42 g g`, `42 shift+g` | `ctrl+g`, `space / l`, `:42` |
-| a word or a link on screen, by its label | | `s` (reading), `g w` |
+| left / right a character | `left` / `right` | |
+| up / down a row | `up` / `down` | `ctrl+f space k` / `ctrl+f space j` |
+| previous / next word | `alt+left` / `alt+right`, `alt+b` / `alt+f` | |
+| the row's start / end | `ctrl+left` / `ctrl+right`, `end` | |
+| … the same, as a Mac terminal sends `cmd` | `ctrl+a` / `ctrl+e` (on a PC's keyboard, `ctrl+a` selects all) | |
+| … the same, with `cmd` | `cmd+left` / `cmd+right` | |
+| the row's first character that isn't a space; pressed again, its start (as in VS Code) | `home` | |
+| the note's top / bottom | `ctrl+home` / `ctrl+end` | `ctrl+f space g` / `ctrl+f space shift+g` |
+| … the same | `ctrl+up` / `ctrl+down` | |
+| … the same, with `cmd` | `cmd+up` / `cmd+down` | |
+| previous / next paragraph | `alt+up` / `alt+down` | |
+| previous / next heading | | `ctrl+f g shift+h` / `ctrl+f g h` |
+| previous / next function, by the code's language | | `ctrl+f g shift+m` / `ctrl+f g m` |
+| previous / next argument | | `ctrl+f g shift+a` / `ctrl+f g a` |
+| previous / next block; in a note, fenced block | | `ctrl+f g shift+o` / `ctrl+f g o` |
+| the window's top / middle / bottom row | | `ctrl+f space shift+h` / `ctrl+f space shift+m` / `ctrl+f space shift+l` |
+| the matching bracket | `ctrl+\`, `ctrl+shift+\` | |
+| a line by its number | `ctrl+g`, `:42` | `ctrl+f l`, `ctrl+f 42 l` |
+| a word or a link on screen, by its label | | `ctrl+f j` |
 
-`%`, `ctrl+\` and `ctrl+shift+\` go to the match of the bracket under the cursor, or else of the next bracket on its
-line. While you type, `ctrl+\` and `ctrl+shift+\` go by the bracket just after the cursor instead, or else the one just
-before it ([Typing](#typing)).
+While you read with a Mac's keyboard ([`input.keyboard`](configuration.md)), `alt+right` and `alt+f` go to the end of
+the word, as option+right does in a Mac app and as they do while you type. With a PC's, they go to the start of the
+next word.
 
-A number before a move goes that many times: `3 j`, `5 w`, `2 }`, but `%` goes to the matching bracket once whatever
-the number, and the note's top and bottom keys other than `g g` and `shift+g` (`ctrl+end`, `cmd+up`…) go there once.
-The status bar shows the digits as you type them.
-`0` is the row's start unless a number has begun. A click drops a number typed before it.
+`ctrl+\` and `ctrl+shift+\` go to the match of the bracket at the cursor, or else of the one just before it, past those
+nested between. They go by the same rule while you type.
 
-`s` (or `g w`) puts a label of one or two letters on every word of two letters or more and every link the windows of the
+`ctrl+f j` puts a label of one or two letters on every word of two letters or more and every link the windows of the
 tab show. Each Chinese, Japanese or Korean character counts as a word; punctuation, single letters and icons get none.
 Type a label to move the cursor there, into its window. The nearest labels are the shortest. `esc`, or a key no label
-goes on with, leaves the cursor where it was. In SOURCE view and the lens, `s` replaces a character, so use `g w` there.
+goes on with, leaves the cursor where it was. It works in READ, in either view. While you type, **Jump to a label** in
+the palette does it.
 
-`] f`, `] a` and `] o` go by the code's own structure, as its language reads it: in a code file, and in a note's fenced
-block by the block's language. In a note, `] o` goes to the next fenced block. A count goes that many: `2 ] f`. After an
-operator, they're motions: `d ] f` deletes up to the next function.
+`ctrl+f g m`, `ctrl+f g a` and `ctrl+f g o` go by the code's own structure, as its language reads it: in a code file,
+and in a note's fenced block by the block's language. In a note, `ctrl+f g o` goes to the next fenced block. The
+which-key panel stays open, so `ctrl+f g m m` goes two functions on.
 
 ### Scrolling
 
 | What | Keys |
 | --- | --- |
-| half a page down / up, the cursor along | `ctrl+d` / `ctrl+u`, `alt+pagedown` / `alt+pageup` |
-| a page down / up, the cursor along | `pagedown` / `pageup` |
-| the cursor's line to the window's middle / top / bottom | `z z` / `z t` / `z b` |
-| the picture on the cursor's `▣` line at its own size, or fitted to the window again | `z p` |
-| that picture at its own size, a quarter of the window left / right | `z h` / `z l` |
+| half a page down / up, the cursor along | `alt+pagedown` / `alt+pageup`, `ctrl+f space d` / `ctrl+f space u` |
+| a page down / up, the cursor along | `pagedown` / `pageup`, `ctrl+f space space` / `ctrl+f space shift+space` |
+| the cursor's line to the window's middle, then its top, then its bottom | `ctrl+f space z` |
+| the picture on the cursor's `▣` line at its own size, or fitted to the window again | `ctrl+k v s` |
+| that picture at its own size, a quarter of the window left / right | `ctrl+k v left` / `ctrl+k v right` |
 
-## Selection and copy
+<a id="selection-and-copy"></a>
+
+## Select: `ctrl+l`
+
+`ctrl+l` opens the select which-key panel: selecting, the clipboard, copying things, and changing the selected text, on
+plain keys. The status line's chip says `SELECT`.
+
+- **Every move selects.** The arrows, `home` and `end`, the page keys, words and paragraphs select from where the
+  cursor was, `shift` with them too. Opening it selects nothing new, and a selection you had carries on.
+- **It stays open** after each key: `ctrl+l l l l` selects three rows. A copy, a cut, a paste or a delete leaves it,
+  and so does a key that opens a prompt. `esc` leaves, back to READ or EDIT, and keeps the selection; the next `esc`
+  lets it go. To type over the selection, leave first.
+- **From READ**, `x`, `v`, `d` and the keys under `t` go into EDIT first, the selection with them, then act.
+- **A count** before a key repeats it: `ctrl+l 5 l` selects five rows. Before a text object, it takes the one that
+  many around: `ctrl+l 2 o h` selects the section around the cursor's section.
+- **From `ctrl+f`**, `ctrl+l` selects the match you're on: `ctrl+f n ctrl+l c` copies the next match.
+- A paste while it's open pastes over the selection, as `ctrl+l v` does.
+
+| What | Keys | Also |
+| --- | --- | --- |
+| select the row; again, the next row too | `ctrl+l l` | `ctrl+l` again |
+| select everything, the cursor at the end | `ctrl+l a` | `cmd+a`; `ctrl+a` on a PC's keyboard |
+| grow the selection to the next thing around it / back a step | `ctrl+l g` / `ctrl+l shift+g` | `alt+o` / `alt+i` |
+| go to the selection's other end | `ctrl+l s` | |
+| copy the selection, or the cursor's row when nothing is selected, then leave | `ctrl+l c` | `ctrl+c` |
+| cut it, or the cursor's line, then leave | `ctrl+l x` | `ctrl+x` |
+| paste over it, or at the cursor, then leave | `ctrl+l v` | `ctrl+v` |
+| delete it, copying nothing, then leave | `ctrl+l d` | `delete` |
+
+Its next keys follow: inside and around, `ctrl+l i` and `ctrl+l o`; copying, `ctrl+l y`; changing the text, `ctrl+l t`;
+several cursors, `ctrl+l m`.
+
+### Inside and around: `ctrl+l i`, `ctrl+l o`
+
+What's inside a text object, or the whole of it, at the cursor ([Text objects](#text-objects)). In the rendered view,
+it goes by the file's characters. After the key, the which-key panel is back at its top: `ctrl+l i w c` selects the
+word, then copies it.
+
+| Text object | Inside | Around |
+| --- | --- | --- |
+| a word; around, with its space | `ctrl+l i w` | `ctrl+l o w` |
+| text in double / single quotes, on the line | `ctrl+l i "`, `ctrl+l i '` | `ctrl+l o "`, `ctrl+l o '` |
+| text in backticks, on the line | ``ctrl+l i ` `` | ``ctrl+l o ` `` |
+| text in brackets, nested, across lines | `ctrl+l i (`, `ctrl+l i [` | `ctrl+l o (`, `ctrl+l o [` |
+| … in braces or angle brackets | `ctrl+l i {`, `ctrl+l i <` | `ctrl+l o {`, `ctrl+l o <` |
+| a paragraph | `ctrl+l i p` | `ctrl+l o p` |
+| a section; around, with its heading | `ctrl+l i h` | `ctrl+l o h` |
+| a list item; inside, its text | `ctrl+l i l` | `ctrl+l o l` |
+| a link; inside, its text | `ctrl+l i k` | `ctrl+l o k` |
+| a block; in a note, a fenced block | `ctrl+l i o` | `ctrl+l o o` |
+| a function / a class, by the code's language | `ctrl+l i f` / `ctrl+l i c` | `ctrl+l o f` / `ctrl+l o c` |
+| an argument; around, with its comma | `ctrl+l i a` | `ctrl+l o a` |
+
+### Copy: `ctrl+l y`
+
+Each copies, then leaves the which-key panel.
+
+| What | Keys | Also |
+| --- | --- | --- |
+| the note's path | `ctrl+l y p` | |
+| `path:line` of the cursor's row | `ctrl+l y r` | |
+| where the link under the cursor points | `ctrl+l y k` | `ctrl+f k y` |
+| the problem at the cursor, as `path:line:col severity: message` | `ctrl+l y e` | |
+| the line's web link on GitHub or GitLab, at the commit checked out | `ctrl+l y w` | |
+| the code cell | `ctrl+l y c` | `ctrl+k c y` |
+| a `▣` line's picture, under `ctrl+l y v`: its path / its caption | `ctrl+l y v p` / `ctrl+l y v c` | |
+| the picture itself, as an image | `ctrl+l y v i` | |
+| the scratch / its entry at the cursor | `ctrl+l y s` / `ctrl+l y shift+s` | |
+| the note's context for an agent ([Scratch](#scratch-space-s)) | `ctrl+l y a` | |
+| the newer version's release notes address | `ctrl+l y n` | |
+
+### Transform: `ctrl+l t`
+
+Changing the selected text, or the cursor's line or character when nothing is selected. It stays open: `ctrl+l t j j`
+joins three lines.
+
+| What | Keys | Also |
+| --- | --- | --- |
+| join the lines | `ctrl+l t j` | |
+| the case of each letter turned the other way | `ctrl+l t u` | |
+| reflow its paragraphs to the width / each joined back to one line | `ctrl+l t w` / `ctrl+l t shift+w` | |
+| change the marks around it, then type the mark there and the one wanted | `ctrl+l t b` | |
+| delete the marks around it, then type the mark | `ctrl+l t shift+b` | |
+| move its lines up / down | `ctrl+l t alt+up` / `ctrl+l t alt+down` | `alt+up` / `alt+down` while you type |
+| filter its lines through a shell command (types `:'<,'>!`) | `ctrl+l t !` | |
+
+### Several cursors: `ctrl+l m`
+
+Cursors added in the source view, as many as you need: what you type, the moves, and the keys under `ctrl+l` that
+select or change text act at each. In the rendered view, `ctrl+l m` switches to the source view first. The chip says
+`SELECT · 3 cursors` while the which-key panel is open, and `3 cursors` after it, in EDIT too.
+
+| What | Keys |
+| --- | --- |
+| add a cursor on the selection's next match; nothing selected, the cursor's word is selected first | `ctrl+l m n` |
+| add one on the previous match | `ctrl+l m shift+n` |
+| skip: drop the match added last and add the next one | `ctrl+l m j` |
+| remove the cursor added last | `ctrl+l m u` |
+| add a cursor on the row above the top one / below the bottom one, at its column | `ctrl+l m up` / `ctrl+l m down` |
+| a cursor at the end of every selected row, then leave, typing there | `ctrl+l m r` |
+| a cursor on every match of the selection (or the cursor's word) in the note, then leave, typing there | `ctrl+l m *` |
+| a cursor on every match of the last search, then leave, typing there | `ctrl+l m f` |
+
+`ctrl+l m` stays open as you add cursors: `ctrl+l m n n n` puts one on each of three matches. `esc` leaves it, the
+matches selected. Opened while you type, what you type next replaces each: in EDIT, `ctrl+l m n n n`, `esc`, then
+typing changes three matches. From READ, `esc` goes back to READ, and the next keys are READ's.
+
+- **In the find box**, `ctrl+l` puts a cursor on every match and closes the box, so typing replaces them all.
+- **Copy** puts each cursor's text on its own line. **Paste** puts one line at each cursor when the clipboard has as
+  many lines as there are cursors, else the whole clipboard at each.
+- **One undo** takes back what you typed at all of them.
+- **Back to one.** Cursors that meet become one. A move to one place leaves one: the note's top or bottom, a line by
+  its number, a search, a link, a click, undo. `esc` with several cursors leaves the first, where you started, its
+  selection kept; the next `esc` lets the selection go.
 
 ### Selecting
+
+Without the which-key panel, `shift` with a move selects, in every view and mode.
 
 | What | Keys |
 | --- | --- |
 | select as you move, by character or row | `shift+left` / `shift+right`, `shift+up` / `shift+down` |
 | … by word | `alt+shift+left` / `alt+shift+right` |
-| … to the row's start / end | `shift+home` / `shift+end`, `ctrl+shift+left` / `ctrl+shift+right` |
+| … to the row's start / end | `shift+end`, `ctrl+shift+left` / `ctrl+shift+right` |
+| … to the row's first character that isn't a space, then its start | `shift+home` |
 | … the same, with `cmd` | `shift+cmd+left` / `shift+cmd+right` |
 | … the same, as a Mac terminal sends it | `ctrl+shift+a` (on a Mac's keyboard) / `ctrl+shift+e` |
 | … by paragraph | `alt+shift+up` / `alt+shift+down` |
@@ -177,36 +300,22 @@ operator, they're motions: `d ] f` deletes up to the next function.
 | … the same, where the terminal keeps those (Windows Terminal) | `alt+shift+home` / `alt+shift+end` |
 | … the same, with `cmd` | `shift+cmd+up` / `shift+cmd+down` |
 | … by page | `shift+pageup` / `shift+pagedown` |
-| visual mode, by character / by whole rows (then any move selects) | `v` / `shift+v` |
-| the cursor's row, by whole rows; again, the next row too | `ctrl+l` |
-| everything, the cursor at the end | `cmd+a`; `ctrl+a` on a PC's keyboard |
-| in visual mode, select a text object ([Normal mode in source](#normal-mode-in-source)) | `i` or `a`, then the object |
-| select the word at the cursor; again, the next thing around it / back a step | `alt+o` / `alt+i` |
-| in visual mode, go to the selection's other end | `o` |
-| in visual mode, copy the selection and leave | `y` |
-| in visual mode, leave and copy nothing (the same `v` or `shift+v` too) | `esc` |
-| clear the selection, or else close the floating editor or the lens, clear find, or go back to the note | `esc` |
+| clear the selection, or else close the floating editor, clear find, or go back to the note | `esc` |
 
-In SOURCE view and the lens, a selection made with `shift` or a drag is a visual mode selection. Visual mode's keys act
-on it ([Visual mode in source](#visual-mode-in-source)), and any move extends it.
-
-While you type, `shift` with a move selects as in a desktop editor ([Typing](#typing)).
+A selection works the same in READ as while you type: a move with `shift` grows it, and a move without lets it go.
+`ctrl+l` carries it on, every move selecting, and so does a drag with the mouse.
 
 ### Copy, cut and paste
 
 | What | Keys |
 | --- | --- |
-| copy the selection, or the cursor's row when nothing is selected | `ctrl+c`, `y y` |
-| cut the selection, or the cursor's line when nothing is selected | `ctrl+x` |
-| paste after the cursor, or over the selection | `ctrl+v` |
-| copy the note's path | `y p` |
-| copy `path:line` of the cursor's row | `y r` |
-| copy where the link under the cursor points | `y l`, `space l y` |
+| copy the selection, or the cursor's row when nothing is selected | `ctrl+c`, `ctrl+l c` |
+| cut the selection, or the cursor's line when nothing is selected, while you type | `ctrl+x`, `ctrl+l x` |
+| paste at the cursor, or over the selection, while you type | `ctrl+v`, `ctrl+l v` |
+| delete the selection, copying nothing, while you type | `delete`, `ctrl+l d` |
 
-A cut and a paste are edits. From the rendered note, the window switches to editing first.
-
-In SOURCE view and the lens, `y` is vim's yank. So `y y` copies the line, and `y p` and `y r` work only while reading.
-The palette has them everywhere.
+A cut, a paste and a delete are edits, so they work while you type. In READ, `ctrl+x`, `ctrl+v` and `delete` change
+nothing, and say so; their keys in the which-key panel go into EDIT first.
 
 In vim, `ctrl+v` starts a block selection and `ctrl+x` makes a number less. Here they are paste and cut.
 
@@ -215,19 +324,18 @@ from.
 
 ## Links and history
 
-### Links: `space l`
+<a id="links-space-l"></a>
 
-| What | Direct keys | Leader |
-| --- | --- | --- |
-| the next / previous link (the cursor goes to it) | `] l` / `[ l` | `space l n` / `space l p` |
-| follow the link under the cursor, or else the row's first | `enter`, `g f`, `g x` | `space l f` |
-| follow it into a new tab | | `space l t` |
-| follow it into the split | `ctrl+w f` | `space l s`, `space w f` |
-| copy where it points | `y l` | `space l y` |
-| write a link to a note you pick, as this folder writes links | | `space l i` |
-| the links from this note, as a list | | `space l l` |
-| backlinks: the notes that link here | | `space l b` |
-| relink: point this note's links that a move broke to where the files are now | | `space l r` |
+### Links
+
+The links' keys are the find-and-go panel's `ctrl+f k` ([Links: `ctrl+f k`](#links-ctrlf-k)), and these:
+
+| What | Keys |
+| --- | --- |
+| the next / previous link (the cursor goes to it) | `ctrl+f g k` / `ctrl+f g shift+k` |
+| follow the link under the cursor, or else the row's first, in either view | `enter`, `ctrl+f k f` |
+| follow it into the split | `ctrl+w f`, `ctrl+f k s` |
+| copy where it points | `ctrl+f k y`, `ctrl+l y k` |
 
 [Links and backlinks](links-and-vaults.md) explains where a link lands.
 
@@ -241,11 +349,13 @@ vault you are in left as it was ([A peek at another vault](links-and-vaults.md#a
 | `o` | go there: into its vault, or into Elsewhere, with its own tabs |
 | `t` | keep it as a tab here, read-only, marked with its vault's name |
 | `z` | fill the screen, or most of it again |
-| `ctrl+o`, `space h n` | back and forward through the files its links moved it to |
+| `k`, `shift+k` | the next and previous link |
+| `f` | find in it |
+| `b`, `shift+b` | back and forward through the files its links moved it to |
 | `esc` | close it: you are where you were |
 
-`/` finds in it, and selecting and copying work as in any note. Its links work too: one to the vault you are in
-closes the peek and opens there.
+A which-key panel closes the peek, so these are FIND's letters without `ctrl+f`. Selecting and copying work as in any
+note. Its links work too: one to the vault you are in closes the peek and opens there.
 
 ### What's under the cursor
 
@@ -253,26 +363,27 @@ In a code file, these keys ask its language server ([Code](code.md)). In a note,
 
 | What | Keys |
 | --- | --- |
-| what it is, in a floating window (on a note's link, where it lands) | `shift+k` |
-| go to its definition (in a note, follow the link) | `g d`, `f12` |
-| where it's used, to pick from (in a note, its backlinks) | `g r`, `shift+f12` |
-| where its type is defined | `g y` |
-| what implements it, to pick from | `g shift+i` |
-| rename it everywhere, after a preview (in a note, the heading the cursor is in) | `space c r`, `f2` |
-| code actions: the servers' fixes for the cursor's line, to pick from | `space c a`, `ctrl+.`, `alt+.` |
-| format the file as its server does, in one undo step | `space c f`, `alt+shift+f` |
+| what it is, in a floating window (on a note's link, where it lands) | `ctrl+k h` |
+| go to its definition (in a note, follow the link) | `f12`, `ctrl+f g d` |
+| where it's used, to pick from (in a note, its backlinks) | `shift+f12`, `ctrl+f g u` |
+| where its type is defined | `ctrl+f g y` |
+| what implements it, to pick from | `ctrl+f g i` |
+| rename it everywhere, after a preview (in a note, the heading the cursor is in) | `ctrl+k r`, `f2` |
+| code actions: the servers' fixes for the cursor's line, to pick from | `ctrl+k a`, `ctrl+.`, `alt+.` |
+| format the file as its server does, in one undo step | `ctrl+k shift+f`, `alt+shift+f` |
 
-### History: `space h`
+<a id="history-space-h"></a>
+
+### History
 
 | What | Keys |
 | --- | --- |
-| back to where you were | `ctrl+o`, `space h p` |
-| forward again | `space h n` |
-| every place visited, in the left panel: opens it, focuses it, closes it | `space h h` |
-| where the note was changed before / after (vim's change list) | `g ;` / `g ,` |
+| back to where you were | `ctrl+f b` |
+| forward again | `ctrl+f shift+b` |
+| every place visited, in the left panel: opens it, focuses it, closes it | `ctrl+f v v` |
+| where the note was changed before / after (vim's change list) | `ctrl+f v c` / `ctrl+f v shift+c` |
 
-Vim's forward is `ctrl+i`. But terminals send `ctrl+i` as `tab`, which indents while you type. So forward is
-`space h n`.
+A count goes that many places: `ctrl+f 3 b`.
 
 `alt+left` and `alt+right` move by word, as option+left and option+right do on a Mac. They don't move through history.
 
@@ -313,7 +424,7 @@ Moving a window also sets the split's direction. For example, moving it right ma
 | move it up | `ctrl+w shift+k`, `ctrl+w shift+up` | `space w shift+k`, `space w shift+up` |
 | move it right | `ctrl+w shift+l`, `ctrl+w shift+right` | `space w shift+l`, `space w shift+right` |
 | swap the two windows | `ctrl+w x` | `space w x` |
-| close the window, or the tab if it's the last (it never quits) | `ctrl+w q`, `q` | `space w q` |
+| close the window, or the tab if it's the last (it never quits) | `ctrl+w q` | `space w q` |
 | keep only this window | `ctrl+w o` | `space w o` |
 | wider / narrower by a step, then resize mode | `ctrl+w >` / `ctrl+w <` | `space w >` / `space w <` |
 | taller / shorter by a step, then resize mode | `ctrl+w +` / `ctrl+w -` | `space w +` / `space w -` |
@@ -349,11 +460,11 @@ there.
 | --- | --- | --- |
 | a new tab with this note (in a split, this window moves to a tab of its own) | `ctrl+t c` | `space t c` |
 | the tabs, to pick one | `ctrl+t t` | `space t t` |
-| next tab | `g t`, `ctrl+tab`, `ctrl+pagedown`, `ctrl+t n`, `ctrl+t right` | `space t n`, `space t right` |
-| previous tab | `g shift+t`, `ctrl+shift+tab`, `ctrl+pageup`, `ctrl+t p`, `ctrl+t left` | `space t p`, `space t left` |
+| next tab | `ctrl+tab`, `ctrl+pagedown`, `ctrl+t n`, `ctrl+t right` | `space t n`, `space t right` |
+| previous tab | `ctrl+shift+tab`, `ctrl+pageup`, `ctrl+t p`, `ctrl+t left` | `space t p`, `space t left` |
 | move the tab left | `ctrl+shift+pageup`, `ctrl+t shift+h`, `ctrl+t shift+left` | `space t shift+h` |
 | move it right | `ctrl+shift+pagedown`, `ctrl+t shift+l`, `ctrl+t shift+right` | `space t shift+l` |
-| close the tab | `ctrl+t q`, `q` on its last window | `space t q` |
+| close the tab | `ctrl+t q`, `ctrl+w q` on its last window | `space t q` |
 | close the other tabs, except the pinned ones | `ctrl+t o` | `space t o` |
 | close every tab except the pinned ones (the explorer then opens a note) | `ctrl+t shift+q` | `space t shift+q` |
 | pin or unpin the tab | `ctrl+t m` | `space t m` |
@@ -382,7 +493,7 @@ To go to a tab by its place:
 | What | Keys |
 | --- | --- |
 | the explorer: opens it, focuses it, closes it, in turn | `space e` |
-| the file on screen, shown and selected in the explorer | `space shift+e`, `space f shift+e` |
+| the file on screen, shown and selected in the explorer | `ctrl+f p v` |
 
 ### Inside the explorer
 
@@ -454,9 +565,9 @@ Press the key again while the view has the focus to close it.
 | --- | --- |
 | the outline: the note's headings | `space o` |
 | the footnotes: each one, its text and where it's referred to | `space n f` |
-| Info: the file's path, vault, counts, properties, tags and links | `space f i` |
+| Info: the file's path, vault, counts, properties, tags and links | `ctrl+f p i` |
 
-`space n shift+f` adds a footnote after the word at the cursor, and asks for its text.
+`ctrl+k n` adds a footnote after the word at the cursor, and asks for its text.
 
 `:footnotes` shows or hides the footnotes, as the panel's `¹` button does. The `▤` button does the same for the
 outline.
@@ -508,42 +619,169 @@ The footnotes view has the outline's keys, and four of its own.
 | `esc` | back to the note |
 
 The properties editor floats over the windows with the note's front matter. Open it with `e` here, or with
-`space n shift+p`. Every editing key works in it.
+`ctrl+k p`, typing at its top. Every editing key works in it.
 
-- `esc` in normal mode, `q` or `:q` close it and write back what changed.
+- `esc` stops typing; then `esc` or `:q` close it and write back what changed.
 - `ctrl+s` or `:w` write it back and keep it open.
 
 <a id="find-space-f"></a>
 
-## Find: `space /`
+## Find and go: `ctrl+f`
 
-| What | Direct keys | Leader |
+`ctrl+f` opens the find-and-go which-key panel: finding, going to a place, links, history, and files and folders, on
+plain keys. Its list shows the keys of the level you're in, and the status line's chip says `FIND`.
+
+- **It stays open** after each key: `ctrl+f n n n` goes three matches on. The list shrinks to the chip after the first
+  key, and `?` shows it again. `esc` leaves, back to READ or EDIT, whichever you opened it from. A key that opens a
+  list, a prompt or a box leaves it too, and so does a copy. Other keys flash a line saying the which-key panel is open.
+- **Its next keys.** `space`, `g` and `v` stay where they are after a key: `ctrl+f g h h` goes two headings down, and
+  a list one of them opens comes back to them after its pick. `k` and `p` go back to the top after one. `backspace`
+  goes up a level, and a key a level doesn't have does what it does a level up: in `ctrl+f g`, `n` goes to the next
+  match.
+- **A count** before a key repeats it, `ctrl+f 3 n`, or gives it its number: `ctrl+f 42 l` goes to line 42, asking
+  nothing. The chip shows the digits as you type them.
+- **Which window.** With the explorer or another side panel focused, the which-key panel acts on the note's window,
+  and the focus goes there. A peek or a hover closes first. The explorer's own keys act on its selection
+  ([Inside the explorer](#inside-the-explorer)).
+
+| What | Keys | Also |
 | --- | --- | --- |
-| find in this note, in the window's find row | `ctrl+f`, `/` | `space / /` |
-| the next / previous match | `n` / `shift+n`, `f3` / `shift+f3` | |
-| the whole word under the cursor, forward / backward | `*` / `#` | |
-| find and replace in this note | `ctrl+r` | `space / r` |
-| find in every note and file | `ctrl+shift+f` | `space / g` |
-| replace in every note and file, after a preview | `ctrl+shift+h` | `space / shift+r` |
-| search: notes ranked by your words as you type | | `space / s` |
-| the last list of places again, as you left it | | `space '` |
-| a heading of this note | `ctrl+shift+o` | `space / o` |
-| the headings the cursor is under, as a dropdown | | `space / b` |
-| the tags here, then a tag's notes | | `space / t` |
-| the document types here, then a type's notes in order | | `space / d` |
-| the next / previous note of this note's document type | `] t` / `[ t` | |
+| find in this note, in the window's find row | `ctrl+f f` | |
+| the next / previous match | `ctrl+f n` / `ctrl+f shift+n` | `f3` / `shift+f3` |
+| find in all files: every note, and every file the explorer lists | `ctrl+f shift+f` | `ctrl+shift+f` |
+| find and replace in this note | `ctrl+f r` | `ctrl+r` |
+| replace in all files, after a preview | `ctrl+f shift+r` | `ctrl+shift+h` |
+| substitute: the command line, `s/` typed | `ctrl+f shift+s` | |
+| search: notes ranked by your words as you type | `ctrl+f s` | |
+| the whole word under the cursor, forward / back | `ctrl+f w` / `ctrl+f shift+w` | |
+| find inside the selection | `ctrl+f i` | |
+| a heading of this note | `ctrl+f h` | `ctrl+shift+o` |
+| a line by its number | `ctrl+f l` | `ctrl+g` |
+| a file by its name: the quick switcher | `ctrl+f o` | `ctrl+p` |
+| a word or a link on screen, by its label ([Moving](#moving)) | `ctrl+f j` | |
+| back / forward to where you were ([History](#history)) | `ctrl+f b` / `ctrl+f shift+b` | |
+| the tags here, then a tag's notes | `ctrl+f t` | |
+| the document types here, then a type's notes in order | `ctrl+f d` | |
 
-A file by its name or its path opens from [the file's keys](#the-file-space-f): `ctrl+p` or `space f f`, and
-`space f e`. The command palette, `:`, is [the app's](#the-app).
+Its next keys follow: reading, `ctrl+f space`; go to, `ctrl+f g`; history, `ctrl+f v`; links, `ctrl+f k`; files and
+paths, `ctrl+f p`.
 
-`n` goes to the match after the cursor, wherever the cursor has moved. `shift+n` goes to the one before. Both wrap
-around the note's ends.
+`ctrl+f n` and `f3` go to the match after the cursor, wherever the cursor has moved. `ctrl+f shift+n` and `shift+f3`
+go to the one before. Both wrap around the note's ends.
 
-There is no backward search key, since `?` is help. Find with `/`, then press `shift+n`.
+`ctrl+f i` finds inside what you selected, and lets the selection go: the matches outside it are left out, and the
+first match inside it is the first you go to.
 
-`*` and `#` find the word only where it stands whole. `:noh` clears the highlights.
+`ctrl+f w` and `ctrl+f shift+w` find the word only where it stands whole. `:noh` clears the highlights. The command
+palette, `:`, is [the app's](#the-app). [Finding things](finding.md) explains each of these.
 
-[Finding things](finding.md) explains each of these.
+### Reading: `ctrl+f space`
+
+Reading with one hand on plain keys, in either view. It stays open: `ctrl+f space space space` goes two pages down. In
+it, its own `j`, `k` and `g` come before the top level's; `backspace` reaches those.
+
+| What | Keys | Also |
+| --- | --- | --- |
+| a page down / up | `ctrl+f space space` / `ctrl+f space shift+space` | `pagedown` / `pageup` |
+| half a page down / up | `ctrl+f space d` / `ctrl+f space u` | `alt+pagedown` / `alt+pageup` |
+| a row down / up | `ctrl+f space j` / `ctrl+f space k` | `down` / `up` |
+| the note's top / bottom | `ctrl+f space g` / `ctrl+f space shift+g` | `ctrl+home` / `ctrl+end` |
+| the cursor to the window's top row | `ctrl+f space shift+h` | |
+| the cursor to the window's middle row | `ctrl+f space shift+m` | |
+| the cursor to the window's bottom row | `ctrl+f space shift+l` | |
+| the cursor's line to the window's middle, then its top, then its bottom | `ctrl+f space z` | |
+
+### Go to: `ctrl+f g`
+
+It stays open: `ctrl+f g e e` goes two problems on.
+
+| What | Keys | Also |
+| --- | --- | --- |
+| its definition (in a note, follow the link) | `ctrl+f g d` | `f12` |
+| where its type is defined | `ctrl+f g y` | |
+| what implements it, to pick from | `ctrl+f g i` | |
+| where it's used, to pick from (in a note, its backlinks) | `ctrl+f g u` | `shift+f12` |
+| the next / previous function | `ctrl+f g m` / `ctrl+f g shift+m` | |
+| the next / previous argument | `ctrl+f g a` / `ctrl+f g shift+a` | |
+| the next / previous block | `ctrl+f g o` / `ctrl+f g shift+o` | |
+| the next / previous heading | `ctrl+f g h` / `ctrl+f g shift+h` | |
+| the next / previous note of this document type | `ctrl+f g t` / `ctrl+f g shift+t` | |
+| the next / previous misspelt word | `ctrl+f g s` / `ctrl+f g shift+s` | `ctrl+k s s` / `ctrl+k s shift+s` |
+| the next / previous problem | `ctrl+f g e` / `ctrl+f g shift+e` | `f8` / `shift+f8` |
+| the next / previous git change | `ctrl+f g g` / `ctrl+f g shift+g` | |
+| the next / previous link | `ctrl+f g k` / `ctrl+f g shift+k` | |
+| the headings the cursor is under, as a dropdown | `ctrl+f g p` | |
+
+### History: `ctrl+f v`
+
+It stays open: `ctrl+f v c c` goes two changes back.
+
+| What | Keys | Also |
+| --- | --- | --- |
+| every place visited, in the left panel ([Inside the history](#inside-the-history)) | `ctrl+f v v` | |
+| an older / newer change to the note (vim's change list) | `ctrl+f v c` / `ctrl+f v shift+c` | |
+| the last list of places again, as you left it | `ctrl+f v '` | |
+
+### Links: `ctrl+f k`
+
+After a key, the which-key panel is back at its top.
+
+| What | Keys | Also |
+| --- | --- | --- |
+| follow the link under the cursor, or else the row's first | `ctrl+f k f` | `enter` |
+| follow it into a new tab | `ctrl+f k t` | |
+| follow it into the split | `ctrl+f k s` | `ctrl+w f` |
+| follow it into its vault at once, no peek | `ctrl+f k g` | |
+| the links from this note, as a list | `ctrl+f k l` | |
+| backlinks: the notes that link here | `ctrl+f k b` | |
+| write a link to a note you pick, as this folder writes links | `ctrl+f k i` | |
+| copy where it points | `ctrl+f k y` | `ctrl+l y k` |
+| relink: point this note's links that a move broke to where the files are now | `ctrl+f k r` | |
+| this note's links written as plain paths | `ctrl+f k c` | |
+| a link's address shown after its text, or not | `ctrl+f k u` | |
+
+### Files and paths: `ctrl+f p`
+
+The file you are reading, a note or not. After a key, the which-key panel is back at its top.
+
+| What | Keys |
+| --- | --- |
+| a file by its path, anywhere: its folders and files completed as you type | `ctrl+f p e` |
+| edit the note in your editor, at the cursor's line, in this terminal | `ctrl+f p shift+e` |
+| a new note beside this one, asking its name (`projects/idea` makes the folder too) | `ctrl+f p n` |
+| rename or move the file by its path, or into a folder, fixing links after a preview | `ctrl+f p r` |
+| move the file to a folder picked from a tree | `ctrl+f p m` |
+| a copy of the file beside it (`name-copy`), opened | `ctrl+f p shift+y` |
+| delete the file to slipbox's trash, after asking | `ctrl+f p d` |
+| restore what was deleted last | `ctrl+f p u` |
+| slipbox's trash: what was deleted here (`enter` restores it, and its last row empties it) | `ctrl+f p t` |
+| undo the last rename, move, relink or replace in all files, after a preview | `ctrl+f p shift+u` |
+| copy / cut the file, for `ctrl+f p f p` to paste | `ctrl+f p y` / `ctrl+f p x` |
+| Info, in the right panel: opens it, focuses it, closes it | `ctrl+f p i` |
+| the file shown and selected in the explorer | `ctrl+f p v` |
+| the named folders this machine knows (`enter` goes into one) | `ctrl+f p shift+v` |
+| read the file from disk again (with unsaved changes, it asks first) | `ctrl+f p shift+r` |
+| read it again, your unsaved changes dropped (one `ctrl+z` away) | `ctrl+f p z` |
+| save over a file changed on disk | `ctrl+f p o` |
+| for a note changed both here and on disk, load theirs, keep yours, diff, or merge | `ctrl+f p c` |
+| send the file to your editor running elsewhere (a running nvim, by default) | `ctrl+f p s` |
+| choose the running nvim `ctrl+f p s` sends to | `ctrl+f p shift+s` |
+| export the note as Word, PDF, a web page, an e-book or Markdown, then pick where | `ctrl+f p w` |
+| export notes, picked in order, as one document | `ctrl+f p shift+w` |
+| folders: the next keys | `ctrl+f p f` |
+
+<a id="folders-space-d"></a>
+
+`ctrl+f p f` acts on this note's folder:
+
+| What | Keys |
+| --- | --- |
+| a new folder, asking its name | `ctrl+f p f n` |
+| rename the folder in place, fixing links into it after a preview | `ctrl+f p f r` |
+| move the folder to a folder picked from a tree | `ctrl+f p f m` |
+| delete the folder, and all in it, to slipbox's trash, after asking | `ctrl+f p f d` |
+| copy / cut the folder, to paste | `ctrl+f p f y` / `ctrl+f p f x` |
+| paste into the folder what was copied (a copy) or cut (moved, links fixed) | `ctrl+f p f p` |
 
 ### The find row
 
@@ -569,79 +807,53 @@ In the replace row:
 
 ## Editing
 
-You edit in one of two places:
+A window is in one of two modes:
 
-- SOURCE view, which shows the note as Markdown
-- the lens, which shows the block at the cursor as Markdown and the rest rendered
+- READ, where every file opens: keys are commands, and nothing types
+- EDIT, where keys type: SOURCE view's, or the lens, which shows the block at the cursor as Markdown and the rest
+  rendered
 
 [Editing](editing.md) explains both.
 
-A key that starts an edit works from the rendered note too. Its first press opens the lens, and the second edits. With
-`editor.edit_in = "source"`, it switches the window to SOURCE view instead.
+A key that starts typing works from the rendered note too: the lens opens, typing at once. With
+`editor.edit_in = "source"`, the window switches to SOURCE view instead.
 
 ### Modes, undo and saving
 
 | What | Keys |
 | --- | --- |
-| this window's note as Markdown, or rendered again | `ctrl+k`, `space n v` |
-| the lens, at the cursor (`esc` closes it) | `space n l` |
-| this window rendered, in the lens or as written, whatever it shows now | the header's `Read`, `Lens`, `Source` |
-| the lens a block bigger / smaller / back to its own size | `+` / `-` / `=` |
+| this window's note as Markdown, or rendered again, keeping READ or EDIT | `ctrl+k k`, `ctrl+k` twice |
+| the lens, at the cursor, typing (`esc` closes it) | `space n l` |
+| this window rendered, in the lens or as written | the header's `Render`, `Lens`, `Source` |
 | type before / after the cursor | `i` / `a` |
-| type at the line's first character that isn't a space / at its end | `shift+i` / `shift+a` |
 | type on a new line below (a list goes on) / above | `o` / `shift+o` |
-| type where you last stopped typing | `g i` |
+| stop typing: READ, in the same view | `esc` |
 | move the line, or the selected lines, up / down | the palette's **Move line up** / **Move line down** |
-| tick or untick the task at the cursor | `space n t` |
-| undo (all you typed in one go is one step) | `u`, `ctrl+z` |
-| redo | `ctrl+y`, `shift+u` |
+| tick or untick the task at the cursor | `ctrl+k t` |
+| undo (all you typed in one go is one step) | `ctrl+z` |
+| redo | `ctrl+y` |
 | save | `ctrl+s`, `space f w` |
 | save every changed file | `ctrl+shift+s`, `space f shift+w` |
-| for a note changed both here and on disk, load theirs, keep yours, diff, or merge | `space n c` |
+| for a note changed both here and on disk, load theirs, keep yours, diff, or merge | `ctrl+f p c` |
 
 The `:` commands for saving and quitting (`:w`, `:wq`, `:q!` and the rest) are in [The `:` prompt](#the--prompt).
 
-### Normal mode in source
+The palette has the editing that has no key. Run from READ, each starts typing at the cursor first:
 
-These keys belong to SOURCE view and the lens. In your configuration, they are under
-[`[keys.source]`](configuration.md). While you read, they do nothing.
+- **Join lines**, **Toggle case**
+- **Reflow paragraphs**, **Unwrap paragraphs** ([Reflowing](editing.md#reflowing-paragraphs))
+- **Delete the surrounding marks**, **Change the surrounding marks** ([Surrounding text](editing.md#surrounding-text))
+- **Grow the lens**, **Shrink the lens**, **Lens to its own size**
 
-| What | Keys |
-| --- | --- |
-| delete / change / copy what a motion or a text object covers | `d` / `c` / `y`, then the motion |
-| indent / outdent the lines it covers, a level as the file indents | `>` / `<`, then the motion |
-| comment or uncomment the lines it covers, as the language writes comments | `g c`, then the motion |
-| wrap the paragraphs it touches to the width / join each back to one line | `g q` / `g shift+q`, then the motion |
-| the same on whole lines (with a count first, that many) | `d d`, `c c`, `y y`, `> >`, `< <`, `g c c`, `g q q` |
-| put a pair of marks around what a motion covers ([marks](editing.md#surrounding-text)) | `y s`, the motion, the mark |
-| put a pair of marks around the line's text | `y s s`, then the mark |
-| take out the nearest pair of a mark around the cursor, the text kept | `d s`, then the mark |
-| change the nearest pair of a mark around the cursor to another | `c s`, the mark, the new one |
-| comment or uncomment the line | `ctrl+/` |
-| delete / change to the line's end | `shift+d` / `shift+c` |
-| delete the character under the cursor | `x` |
-| delete the character / the line's text, and type in its place | `s` / `shift+s` |
-| replace the character with the next one you type | `r` |
-| join the next line to this one | `shift+j` |
-| switch the character's case, and move on | `~` |
-| put what was last deleted or copied after / before the cursor (a line goes under / over) | `p` / `shift+p` |
-| do the last change again, here | `.` |
-| select the word at the cursor, the start of growing the selection | `alt+o` |
+<a id="normal-mode-in-source"></a>
 
-The motions are the cursor's keys: `w`, `b`, `e`, `0`, `^`, `$`, `j`, `k`, `g g`, `shift+g`, `{`, `}`, `%`, `f`, `t` and
-the rest. A jump label isn't one: `d g w` does nothing.
+### Text objects
 
-A search is a motion too. For example, `d`, then `/`, the text and `enter` deletes up to the match. `d n` deletes up to
-the next one.
+A text object follows `ctrl+l i` (inside) or `ctrl+l o` (around), in the select which-key panel: `ctrl+l i w`,
+`ctrl+l i "`, `ctrl+l o p` ([Inside and around](#inside-and-around-ctrll-i-ctrll-o)). A count before it takes the one
+around: `ctrl+l 2 o h`.
 
-After an operator, `g n` / `g shift+n` take the next / previous match itself. For example, press `c g n`, type, then
-press `esc`. Then `.` changes the next match, and the next.
-
-A count goes before the operator, the motion or the text object: `3 d d`, `d 2 w`, `5 j`.
-
-A text object follows `i` (inside) or `a` (around): `d i w`, `c i "`, `y a p`.
-
-| Text object | Key after `i` or `a` |
+| Text object | Key after `ctrl+l i` or `ctrl+l o` |
 | --- | --- |
 | a word / a word with its punctuation | `w` / `shift+w` |
 | text in quotes, on the line | `"`, `'`, `` ` `` |
@@ -657,34 +869,18 @@ A text object follows `i` (inside) or `a` (around): `d i w`, `c i "`, `y a p`.
 
 [Editing](editing.md) lists where these differ from vim.
 
-### Visual mode in source
-
-Visual mode has these keys of its own, besides `o`, `y` and `esc` ([Selecting](#selecting)). In your configuration,
-they are under [`[keys.visual]`](configuration.md).
-
-| What | Keys |
-| --- | --- |
-| delete the selection | `d`, `x`, `backspace`, `delete` |
-| delete it and type in its place | `c` |
-| indent / outdent its lines | `>` / `<` |
-| comment or uncomment its lines | `g c`, `ctrl+/` |
-| wrap its paragraphs to the width / join each back to one line | `g q` / `g shift+q` |
-| put a pair of marks around it | `shift+s`, then the mark |
-| select a text object (`v i w`, `v i (`) | `i` or `a`, then the object |
-| grow the selection to the next thing around it, by the text's structure / back a step | `alt+o` / `alt+i` |
-| filter its lines through a shell command (types `:'<,'>!`) | `!` |
-
-A count works here too: `v 2 j`, `shift+v 3 >`.
+<a id="visual-mode-in-source"></a>
+<a id="visual-mode"></a>
 
 `:` on a selection types `'<,'>` for you. It stands for the selection's lines.
 
 ### Typing
 
-While you type, the status chip reads `INSERT`. Keys are text, except these:
+While you type, the status chip reads `EDIT`. Keys are text, except these:
 
 | Keys | What |
 | --- | --- |
-| `esc`, `ctrl+[` | stop typing |
+| `esc`, `ctrl+[` | close a list, or let a selection go; else stop typing |
 | `enter` | a new line, indented as this one (a list goes on, and an empty item ends it) |
 | `ctrl+enter` / `ctrl+shift+enter` | a new line below / above, wherever the cursor is on this one |
 | `backspace`, `ctrl+h` / `delete` | delete the character before / after the cursor |
@@ -695,14 +891,15 @@ While you type, the status chip reads `INSERT`. Keys are text, except these:
 | `ctrl+/` | comment or uncomment the line, or the selected lines |
 | `ctrl+c` / `ctrl+x` | copy / cut the line, when nothing is selected |
 | `ctrl+v` | paste the clipboard; a line copied or cut whole goes in above the cursor's line |
-| `ctrl+l` | select the line; again, the next one too |
+| `ctrl+l` | the select which-key panel: `ctrl+l l` selects the line, again the next one too ([Select](#select-ctrll)) |
 | `cmd+a`, and `ctrl+a` on a PC's keyboard | select everything, the cursor at the end |
 | `alt+o` / `alt+i` | grow the selection by the text's structure / back a step |
 | `ctrl+z` / `ctrl+y` | undo / redo, and go on typing |
 | `left`, `right`, `up`, `down` | move |
 | `pageup` / `pagedown` | a page up / down, the view with it (in the lens, as far as its edge) |
 | `alt+pageup` / `alt+pagedown` | half a page up / down |
-| `home` / `end`, `ctrl+left` / `ctrl+right`, `cmd+left` / `cmd+right` | the line's start / end |
+| `end`, `ctrl+left` / `ctrl+right`, `cmd+left` / `cmd+right` | the line's start / end |
+| `home` | the line's first character that isn't a space; again, its start |
 | `ctrl+a` / `ctrl+e` | the same, as a Mac terminal sends `cmd+left` / `cmd+right`; a PC's `ctrl+a` selects all |
 | `ctrl+up` / `ctrl+down`, `cmd+up` / `cmd+down`, `ctrl+home` / `ctrl+end` | the note's start / end |
 | `alt+left` / `alt+right`, `alt+b` / `alt+f` | a word back / forward |
@@ -713,12 +910,12 @@ While you type, the status chip reads `INSERT`. Keys are text, except these:
 | `backspace`, `delete` (and the other deleting keys) / `ctrl+x` | with a selection, delete it / cut it |
 | `left` / `right` | with a selection, go to its start / end |
 | `ctrl+n`, `alt+/` | complete ([Completion and snippets](#completion-and-snippets)) |
-| `ctrl+f` / `ctrl+r` | find / find and replace |
+| `ctrl+f` / `ctrl+r` | the find-and-go panel (`ctrl+f f` finds) / find and replace |
 | `f3` / `shift+f3` | the next / previous match |
 | `ctrl+s` / `ctrl+shift+s` | save / save every changed file |
 
 Any other key with `ctrl`, `alt` or `cmd`, and the `f` keys, does what it does while you read, and you type on:
-`ctrl+w h` goes to the window on the left, `ctrl+p` opens the switcher, `ctrl+k` shows the note rendered, `f12` goes to
+`ctrl+w h` goes to the window on the left, `ctrl+p` opens the switcher, `ctrl+k k` switches the view, `f12` goes to
 a definition. Typing stops only when the key takes you to another window.
 
 With [`editor.auto_pairs`](configuration.md) on:
@@ -754,23 +951,100 @@ After you put in a snippet completion, `tab` and `shift+tab` go to its next and 
 
 ### Spelling
 
-With spelling on (`space u s`), these keys work:
+With spelling on (`ctrl+k s o`), these keys work ([`ctrl+k s`](#spelling-ctrlk-s)):
 
 | What | Keys |
 | --- | --- |
-| the next / previous misspelt word | `] s` / `[ s` |
-| suggestions for the word under the cursor (`enter` puts one in its place) | `z =` |
-| add the word to your own words, so it isn't marked in any note again | `z g` |
+| the next / previous misspelt word | `ctrl+k s s` / `ctrl+k s shift+s` |
+| suggestions for the word under the cursor (`enter` puts one in its place) | `ctrl+k s c` |
+| add the word to your own words, so it isn't marked in any note again | `ctrl+k s a` |
 
 ### Your shell
 
 `:!cmd` runs `cmd` in your shell, in the vault's top folder, and shows what it prints in a window. In the command,
 `%` is the file's path.
 
-`:%!sort`, `:.!cmd`, `:3,7!cmd` and `:'<,'>!cmd` put the lines through it, in one undo step. `!` in visual mode types
-`:'<,'>!`.
+`:%!sort`, `:.!cmd`, `:3,7!cmd` and `:'<,'>!cmd` put the lines through it, in one undo step. `ctrl+l t !`
+types `:'<,'>!`.
 
 "Stop the running command", from the palette, ends one still running. [Editing](editing.md) explains these.
+
+## Content: `ctrl+k`
+
+`ctrl+k` opens the content which-key panel: what acts on the thing at the cursor, or on the whole file, in notes and
+code alike. The status line's chip says `CONTENT`.
+
+- **Most keys leave it.** Those that open a box, a list or a prompt leave, and so do those after which you'll move or
+  type: switching the view, ticking a task, folding, formatting, a copy. `esc` leaves, doing nothing.
+- **Problems, spelling and the picture stay open** after each key: `ctrl+k e e e` goes to the problem after next. A
+  list or a window opened from one comes back to it when it closes: `ctrl+k e e a`, a fix picked, and `e` is open
+  again.
+- **A count** before a step repeats it: `ctrl+k 2 s s` goes to the misspelt word after next. Other keys ignore one.
+- **In SOURCE view**, folding, the code cells' keys and the picture's switch to the rendered view first. In the lens
+  they act on what it shows.
+- **With several cursors**, its keys act at the first, and the others go.
+
+| What | Keys | Also |
+| --- | --- | --- |
+| the note as Markdown, or rendered, keeping the mode, the cursor and the selection | `ctrl+k k` | `ctrl+k` again |
+| tick or untick the task at the cursor | `ctrl+k t` | a click on its box |
+| rename what's at the cursor: in a note, the heading it's in, after saving; in code, the symbol | `ctrl+k r` | `f2` |
+| fold or unfold here: a code cell, its imports, HTML details, a diff's unchanged lines | `ctrl+k f` | a cell's `▾` |
+| what's under the cursor, in a floating window | `ctrl+k h` | |
+| code actions: the servers' fixes for the cursor's line, to pick from | `ctrl+k a` | `ctrl+.`, `alt+.` |
+| format the file as its server does, in one undo step | `ctrl+k shift+f` | `alt+shift+f` |
+| a link to a note or file, picked from a list, at the cursor | `ctrl+k i` | `ctrl+f k i` |
+| add a footnote after the word at the cursor, asking its text | `ctrl+k n` | |
+| edit the note's properties (its front matter) in a floating editor | `ctrl+k p` | |
+
+Folding goes by the file's lines, so the cursor can be anywhere in what folds, and the innermost thing folds when they
+nest. When what the cursor was on folds away, it goes to the header. Opened or closed HTML details stay so as you edit.
+
+### Problems: `ctrl+k e`
+
+| What | Keys | Also |
+| --- | --- | --- |
+| the next / previous problem, round the ends | `ctrl+k e e` / `ctrl+k e shift+e` | `f8` / `shift+f8` |
+| the problems at the cursor, in full, in a floating window | `ctrl+k e d` | |
+| copy the problem at the cursor, then leave | `ctrl+k e y` | `ctrl+l y e` |
+| add the problems at the cursor to the scratch | `ctrl+k e s` | |
+
+### Spelling: `ctrl+k s`
+
+| What | Keys | Also |
+| --- | --- | --- |
+| the next / previous misspelt word | `ctrl+k s s` / `ctrl+k s shift+s` | `ctrl+f g s` / `ctrl+f g shift+s` |
+| suggestions for the word under the cursor (`enter` puts one in its place) | `ctrl+k s c` | |
+| add the word to your own words, so it isn't marked in any note again | `ctrl+k s a` | |
+| spelling on or off | `ctrl+k s o` | |
+
+<a id="code-cells-space-k"></a>
+
+### Code cells: `ctrl+k c`
+
+The code view draws a code file as a notebook ([Code](code.md)). Each definition is a cell, with buttons on its header.
+Each key acts on the cell at the cursor. `c b` goes back to the panel's top, still open; the others leave it.
+
+| What | Keys | Button |
+| --- | --- | --- |
+| fold the cell to its header, or unfold it | `ctrl+k f` | `▾` / `▸` |
+| edit the cell, in the lens on its lines | the palette's **Edit the cell** | `✎` |
+| copy the cell's lines, as the file has them | `ctrl+k c y`, `ctrl+l y c` | `⧉` |
+| where the cell's definition is used, from its language server | `ctrl+k c u` | `⇢` |
+| the cell's problems, in the Problems panel on the first | `ctrl+k c p` | `⚠` and a count |
+| add the cell to the scratch, with its path and lines | `ctrl+k c s` | `◎` |
+| fold the cells with no change against what's staged, open the others; again, open them all | `ctrl+k c d` | |
+| the cells in boxes, or on tinted bands | `ctrl+k c b` | |
+
+### The picture: `ctrl+k v`
+
+Each key acts on the picture whose rows hold the cursor.
+
+| What | Keys | Also |
+| --- | --- | --- |
+| its own size, or fitted to the window | `ctrl+k v s` | |
+| at its own size, scroll it left / right | `ctrl+k v left` / `ctrl+k v right` | |
+| copy its path / its caption / the image, then leave | `ctrl+k v p` / `ctrl+k v c` / `ctrl+k v i` | `ctrl+l y v` |
 
 ## UI: `space u`
 
@@ -784,14 +1058,12 @@ With spelling on (`space u s`), these keys work:
 | `space u l` | the cursor's row highlighted, or not |
 | `space u n` | line numbers on the left |
 | `space u w`, `alt+z` | wrap long lines, on at first (when off, a wide note scrolls sideways) |
-| `space u r` | a link's address shown after its text |
 | `space u m` | the mouse on or off (when off, the terminal selects text as it does elsewhere) |
 | `space u d` | the problems bar beside the text, on or off |
 | `space u shift+d` | problems marked in the text: off, errors, warnings, all, in turn |
-| `space u c` | the code view's cells, in boxes or on tinted bands |
-| `space u s` | spelling on or off |
 
-A change applies at once, and is remembered for the folder ([The screen](screen.md#ui-settings)).
+A change applies at once, and is remembered for the folder ([The screen](screen.md#ui-settings)). Spelling and the
+code view's cells are switched in `ctrl+k`: `ctrl+k s o` and `ctrl+k c b`.
 
 Your configuration sets where each setting starts. Once you change that setting in the file, the file wins again.
 
@@ -804,26 +1076,11 @@ The scratch is a note slipbox keeps for collecting references to hand to an agen
 | `space s s` | open the scratch, floating or on the right as `capture.open_in` says (it updates as agents add) |
 | `space s r` | open the scratch in the window on the right |
 | `space s a` | add the selection with its `path:line-line`, or the cursor's row with its `path:line`, and show it |
-| `space s y` | copy the whole scratch |
-| `space s e` | in the scratch: copy the entry under the cursor |
-| `space s x` | in the scratch: delete the entry under the cursor, with its rule (`u` brings it back) |
-| `space s c` | copy the note's context for an agent: it, what it links to, what links to it |
+| `ctrl+l y s` | copy the whole scratch |
+| `ctrl+l y shift+s` | in the scratch: copy the entry under the cursor |
+| `space s x` | in the scratch: delete the entry under the cursor, with its rule (`ctrl+z` brings it back) |
+| `ctrl+l y a` | copy the note's context for an agent: it, what it links to, what links to it |
 | `space s d` | clear the scratch, after asking |
-
-## Code cells: `space k`
-
-The code view draws a code file as a notebook ([Code](code.md)). Each definition is a cell, with buttons on its header.
-Each button has a key, which acts on the cell at the cursor.
-
-| Keys | What | Button |
-| --- | --- | --- |
-| `space k f`, `z a` | fold the cell to its header, or unfold it | `▾` / `▸` |
-| `space k e` | edit the cell, in the lens on its lines | `✎` |
-| `space k y` | copy the cell's lines, as the file has them | `⧉` |
-| `space k r` | where the cell's definition is used, from its language server | `⇢` |
-| `space k p` | the cell's problems, in the Problems panel on the first | `⚠` and a count |
-| `space k s` | add the cell to the scratch, with its path and lines | `◎` |
-| `space k d` | fold the cells with no change against what's staged, open the others; again, open them all | |
 
 ## Git: `space g`
 
@@ -835,8 +1092,8 @@ Each button has a key, which acts on the cell at the cursor.
 | `space g d` | undo the change at the cursor, after asking: its lines as staged, one undo step |
 | `space g enter` | preview the change at the cursor, against what's staged |
 | `space g l` | this branch's commits since its base, as `:log` lists them |
-| `space g y` / `space g w` | copy / open the web link to the cursor's line, or the selection's, on GitHub or GitLab |
-| `] c` / `[ c` | the next / previous line changed against what's staged, as the gutter marks them |
+| `space g w` | open the web link to the cursor's line, or the selection's, on GitHub or GitLab; `ctrl+l y w` copies |
+| `ctrl+f g g` / `ctrl+f g shift+g` | the next / previous line changed against what's staged, as the gutter marks them |
 
 The rest of git is the panel's, and the palette's: `:changes`, `:diff`, `:log`, `:worktrees`, `:merge-review`, and
 the commands titled Branches, Who changed this line and This file's history. A click on a change's sign in the gutter
@@ -850,8 +1107,8 @@ A diff opens in a floating window ([How a diff is drawn](git.md#how-a-diff-is-dr
 | --- | --- |
 | `tab` | a note's diff: switch between its blocks before and after and its lines |
 | `enter` | on a fold, show the lines it holds; on a line, go to it in the file |
-| `$` / `0` | to a long line's end or start, the rows scrolling sideways (both sides of a diff side by side) |
-| `esc`, `q` | close it, back to the panel, the list or the question it came from |
+| `end` / `home` | to a long line's end or start, the rows scrolling sideways (both sides of a diff side by side) |
+| `esc` | close it, back to the panel, the list or the question it came from |
 
 ### Inside the git panel
 
@@ -911,7 +1168,7 @@ leaves it, committing nothing.
 | --- | --- |
 | `o` / `t` | take yours / theirs |
 | `b` / `shift+b` | take both, yours first / theirs first |
-| `e` | the result in the file, the lens on this conflict, to settle by hand |
+| `e` | the result in the file, typing at this conflict (the lens, or SOURCE view), to settle by hand |
 | `a` | the conflict, its base and the lines around it, into the scratch for the agent |
 | `n` / `p` | the next / previous conflict |
 | `w` | save the file, once every conflict is settled (`ctrl+s` and `:w` too) |
@@ -924,72 +1181,36 @@ leaves it, committing nothing.
 
 ### The note: `space n`
 
-What only a note has. Exporting acts on the explorer's selected note when the explorer has the focus.
-
-| Keys | What |
-| --- | --- |
-| `space n h` | rename the heading the cursor is in, fixing every link to it after a preview |
-| `space n o` | export the note as Word, PDF, a web page, an e-book or Markdown, then pick where |
-| `space n shift+o` | export notes, picked in order, as one document |
-| `space n shift+p` | edit the note's properties (its front matter) in a floating editor |
-| `space n e` | edit the note in your editor, at the cursor's line, in this terminal |
-
-The rest of `space n` is with what it does: its views, its tasks and a conflict to settle (`space n v`, `space n l`,
-`space n t`, `space n c`) in [Modes, undo and saving](#modes-undo-and-saving), its footnotes (`space n f`,
-`space n shift+f`) in [Outline and the right panel](#outline-and-the-right-panel).
+`space n l` opens the lens ([Modes, undo and saving](#modes-undo-and-saving)), and `space n f` the footnotes
+([Outline and the right panel](#outline-and-the-right-panel)). What acts on a note's content, its view, its tasks,
+renaming its heading, its footnotes and its properties, is in [`ctrl+k`](#content-ctrlk). Exporting it and handing it
+to your editor are `ctrl+f p w` and `ctrl+f p shift+e` ([Files and paths](#files-and-paths-ctrlf-p)).
 
 ### The file: `space f`
 
-Any file, a note or not: the file you are reading. When the explorer has the focus, renaming, moving, deleting,
-copying and cutting take its selected file instead, and a new note goes in its selected folder.
+Any file, a note or not: the file you are reading. Everything else a file has is the find-and-go panel's
+`ctrl+f p` ([Files and paths](#files-and-paths-ctrlf-p)).
 
 | Keys | What |
 | --- | --- |
-| `space f f`, `ctrl+p` | the quick switcher: a file by its name, a symbol after `#`, a path (`/`, `~/`, `./`, `../`) |
-| `space f e` | a file by its path, anywhere: its folders and files completed as you type |
-| `space f n` | a new note beside this one, asking its name (`projects/idea` makes the folder too) |
-| `space f m` | rename or move the file by its path, or into a folder, fixing links after a preview |
-| `space f shift+m` | move the file to a folder picked from a tree |
-| `space f d` | delete the file to slipbox's trash, after asking |
-| `space f y` / `space f x` | copy / cut the file, for `space d p` to paste |
-| `space f shift+y` | a copy of the file beside it (`name-copy`), opened |
-| `space f r` | read the file from disk again (with unsaved changes, it asks first) |
-| `space f i` | Info, in the right panel: opens it, focuses it, closes it |
 | `space f q` | this file's problems, in the Problems panel |
-| `space f s` | send the file to your editor running elsewhere (a running nvim, by default) |
-| `space f p` | choose the running nvim `space f s` sends to |
 
-Saving (`space f w`, `space f shift+w`) is in [Modes, undo and saving](#modes-undo-and-saving), and showing the file
-in the explorer (`space f shift+e`) in [Explorer](#explorer).
+Saving (`space f w`, `space f shift+w`) is in [Modes, undo and saving](#modes-undo-and-saving).
 
-### Folders: `space d`
-
-When the explorer has the focus, these keys act on its selected folder (or a selected file's folder). Otherwise they
-act on this note's folder.
-
-| Keys | What |
-| --- | --- |
-| `space d n`, `ctrl+shift+n` | a new folder, asking its name |
-| `space d r` | rename the folder in place, fixing links into it after a preview |
-| `space d m` | move the folder to a folder picked from a tree |
-| `space d d` | delete the folder, and all in it, to slipbox's trash, after asking |
-| `space d y` / `space d x` | copy / cut the folder, to paste |
-| `space d p` | paste into the folder what was copied (a copy) or cut (moved, links fixed) |
+With the explorer focused, its own keys rename, move, delete, copy and cut its selected file or folder, and make a
+note or a folder in its selected folder ([Inside the explorer](#inside-the-explorer)).
 
 ### Vaults and named folders: `space v`
 
 A vault is the folder slipbox works in. [Vaults, home and Elsewhere](vaults.md) explains vaults and their names.
+Going into another one is `ctrl+f p shift+v`, and the trash `ctrl+f p t`.
 
 | Keys | What |
 | --- | --- |
-| `space v v` | the named folders this machine knows (`enter` goes into one) |
 | `space v shift+v` | which copy a named folder's links open, when you have two |
 | `space v n` | name this vault (or the selected one) as pointers name it, after a preview |
 | `space v m` | in Elsewhere, give the folder opened a `.slipbox/`; in a vault or home, make the selected one a vault |
 | `space v shift+m` | make a nested vault part of the vault holding it |
-| `space v t` | slipbox's trash: what was deleted here (`enter` restores it, and its last row empties it) |
-| `space v u` | restore what was deleted last |
-| `space v shift+u` | undo the last rename, move, relink or replace in every note, after a preview |
 | `space v p` | the Problems panel's All tab: this vault's broken links, lint, conflicts |
 | `space v r` | reindex the vault |
 | `space v l` | the symlinks you've answered, followed or not: `enter` forgets one, and opening it asks again |
@@ -1020,8 +1241,8 @@ editing key there; what's in it is what leaves. Nothing leaves until you choose 
 | `v` | copy What slipbox sees, when it doesn't fit in the address |
 | `g` | post it with `gh`, after a yes naming the repository, the title and the account |
 | `s` / `w` | add the screen as text / where you were (the file, the line and its text), in full |
-| `u` | take out what was just added, as any edit |
-| `esc`, `q` | leave it, kept as it is until slipbox quits (`esc` twice while typing) |
+| `ctrl+z` | take out what was just added, as any edit |
+| `esc` | leave it, kept as it is until slipbox quits (`esc` twice while typing) |
 
 ### Problems where they are
 
@@ -1030,11 +1251,11 @@ With the cursor on a problem, the status line says what's wrong
 
 | Keys | What |
 | --- | --- |
-| `] d` / `[ d`, `f8` / `shift+f8` | the file's next / previous problem, round from the last to the first |
-| `space c d` | the problems at the cursor, in full, in a floating window |
+| `f8` / `shift+f8`, `ctrl+k e e` / `ctrl+k e shift+e` | the file's next / previous problem, round the ends |
+| `ctrl+k e d` | the problems at the cursor, in full, in a floating window |
 | `y` | in that window, copy them, a line each: the place, the severity, the message and what found it |
 | `s` | in that window, add each to the scratch, its place and its message |
-| `esc`, `q` | close the window |
+| `esc` | close the window |
 
 ### Inside Problems
 
@@ -1179,7 +1400,7 @@ The switcher, the palette, help, pickers and menus share these keys:
 
 Pasting puts the first line of the text in the list's filter or the prompt.
 
-In a path, typed after `space f e` or in the switcher, `tab` completes it to the selected entry, `enter` on a folder
+In a path, typed after `ctrl+f p e` or in the switcher, `tab` completes it to the selected entry, `enter` on a folder
 goes into it and `ctrl+w` goes back a folder ([A file by its path](finding.md#a-file-by-its-path)).
 
 The switcher, search, find in every note, references, backlinks and links are lists of places
@@ -1235,7 +1456,7 @@ it back to the terminal.
 | the top bar's work count | opens background work; `s` stops, `r` restarts, `p` pauses or resumes |
 | the top bar's `slipbox` or upgrade arrow | opens About slipbox: the version, the upgrade, help and the palette |
 | the top bar's messages count | opens the messages list, setting the count back to `0` |
-| a window header's `Read` / `Lens` / `Source` | shows it rendered, in the lens or as written; one in italics, why not |
+| a header's `Render` / `Lens` / `Source` | shows it rendered, in the lens typing, or as written; in italics, why not |
 | the top bar's explorer zoom | opens and focuses the explorer |
 | the top bar's changed-file count | opens source control |
 | the top bar's workspace | lists all known vaults and home workspaces; `enter` goes into one |
@@ -1257,15 +1478,15 @@ it back to the terminal.
 | the Problems panel's rule | dragged, resizes it |
 | a message's floating box | opens the messages list |
 | an entry in the which-key popup | opens a group, or runs a command |
-| a code cell's button | does what its key does ([Code cells](#code-cells-space-k)) |
+| a code cell's button | does what its key does ([Code cells](#code-cells-ctrlk-c)) |
 
 ### In the notes, panels and lists
 
 | Where | What the mouse does |
 | --- | --- |
-| a note | a click moves the cursor, or follows the link under it, and a drag selects and copies on release |
+| a note | a click moves the cursor, or follows the link under it; a drag selects, and in READ copies on release |
 | a link out of the vault | a click peeks at the file, and `ctrl+click` goes there at once |
-| a note, double / triple click | selects and copies the word / the row |
+| a note, double / triple click | selects the word / the row, and in READ copies it |
 | a note, the wheel | scrolls (a sideways wheel scrolls sideways when wrapping is off) |
 | a code block too wide, a sideways wheel, or the wheel with `shift` | scrolls the block sideways |
 | a picture | a click shows it at its own size, and another fits it to the window again |
@@ -1329,15 +1550,15 @@ Mac's keyboard when it runs on macOS or you reach it over SSH, and a PC's otherw
   one `esc`, so it stops typing.
 
 **Older terminals** can't tell some keys from the same keys without `shift` or `ctrl`. These are `ctrl+shift+f`,
-`ctrl+shift+h`, `ctrl+shift+p`, `ctrl+shift+n`, `ctrl+shift+o`, `ctrl+shift+s`, `ctrl+shift+tab`, `ctrl+tab`,
+`ctrl+shift+h`, `ctrl+shift+p`, `ctrl+shift+o`, `ctrl+shift+s`, `ctrl+shift+tab`, `ctrl+tab`,
 `ctrl+enter`, `ctrl+shift+enter` and `ctrl+backspace`. Each has another key that works everywhere.
 
 **The keypad** arrives apart from the main keys, under the kitty protocol. Its `enter`, arrows and page keys act as the
 main ones.
 
-**A shifted space** types a space wherever you type: while editing, in a prompt or a filter, after `f`.
+**A shifted space** types a space wherever you type: while editing, in a prompt or a filter.
 
-**Multiplexers.** zellij takes `ctrl+t`, `ctrl+p`, `ctrl+o` and `ctrl+q`. tmux and herdr take `ctrl+b`, which slipbox
+**Multiplexers.** zellij takes `ctrl+t`, `ctrl+p` and `ctrl+q`. tmux and herdr take `ctrl+b`, which slipbox
 doesn't use. The leader's keys always work.
 
 On an HTML details summary, Enter runs **Toggle HTML details** (html.details_toggle).

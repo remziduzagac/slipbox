@@ -18,6 +18,9 @@ no alias.
 
 ## HDR-D2: Read, Lens and Source, a radio group on the header (2026-10-24)
 
+> **Amended by KEY-D17 and KEY-D23 (2026-12-06):** the header's Read button is named Render; the buttons switch the view
+> as `ctrl+k` does, keeping the mode.
+>
 > **Amended by VB-D1 and VB-D2 (2026-10-26):** READ and SOURCE form a radio pair; LENS is a toggle inside
 > READ, and the status chip shows view and vim mode together. Rendering settings choose the opening view only.
 

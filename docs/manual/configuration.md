@@ -43,10 +43,10 @@ inset = 4                      # 0–40: columns kept clear right of the text (a
 max_width = 0                  # 0–1000: the TUI's text column at most this wide; 0, the whole window
 glyphs = "auto"                # icons and marks: auto (from the terminal) | nerd | unicode | ascii
 show_urls = "auto"             # a link's address after its text: auto (only without colour) | always | never
-notes = true                  # Markdown opens in READ; false opens SOURCE
-code = true                   # supported code opens in READ; false opens SOURCE
-data = true                   # data that parses opens in READ; false opens SOURCE
-code_cells = "box"             # the code view's cells: box (framed) | band (on a tint); space u c switches
+notes = true                  # Markdown opens rendered; false opens SOURCE
+code = true                   # supported code opens rendered; false opens SOURCE
+data = true                   # data that parses opens rendered; false opens SOURCE
+code_cells = "box"             # the code view's cells: box (framed) | band (on a tint); ctrl+k c b switches
 code_wrap = "scroll"           # a code block too wide, in the TUI: scroll (sideways, its lines whole) | wrap (↪)
 caption = "bottom"            # caption box below or above a drawn picture: bottom | top
 images = "auto"                # a note's pictures: auto (drawn where the terminal can) | never
@@ -96,13 +96,12 @@ narrow_width = 90              # 0–1000: on a terminal narrower, the explorer 
 restore_session = true         # started on a folder rather than a note, the tabs and splits you left
 cursorline = true              # a band on the cursor's row; space u l
 line_numbers = true            # each row's line in the file, in a gutter; space u n
-relative_numbers = "lens"      # lens | source | both | off; source uses relative line numbers in its gutter
 wrap = true                    # lines wrapped to the window; false: they keep their width, scrolled sideways
 readable_width = false         # the text column at most readable_max wide, centred; space u shift+w
 readable_max = 100             # 20–1000
 zen = false                    # only the text: no bars, panes, tabs or frame; readable width on; space u z
 scrolloff = 3                  # 0–50: rows kept between the cursor and the window's top or bottom
-history_limit = 100            # 0–2000: notes read elsewhere that the history lists (space h h); 0, none
+history_limit = 100            # 0–2000: notes read elsewhere that the history lists (ctrl+f v v); 0, none
 
 [input]
 leader = "space"               # the key `leader` stands for in [keys] and [groups]
@@ -135,7 +134,7 @@ diff = "blocks"                # a note's diff opens as: blocks (each changed bl
 diff_layout = "auto"           # a code file's diff: auto (side by side where each side gets 80 columns) | unified
                                # (one column) | split (side by side)
 
-[search]                       # searching across notes: space / s, slipbox search
+[search]                       # searching across notes: ctrl+f s, slipbox search
 engine = "auto"                # auto (the index once it's built, else a scan) | index (built first) | scan (no index)
 
 [index]                        # the background index of your home folder, in the TUI
@@ -159,13 +158,13 @@ auto_install = true            # your file only. Servers published on npm, and m
 check = true                   # a release's TUI asks once a day whether there's a newer release, and offers it;
                                # DO_NOT_TRACK turns it off too. The command line never asks; :upgrade asks anyway
 
-[context]                      # the context bundle: space s c, slipbox context
+[context]                      # the context bundle: ctrl+l y a, slipbox context
 depth = 1                      # 0–5: links followed out from the note; 1, what it links to; 0, none
 backlinks = true               # the files linking to it, too
 limit = 25                     # 1–500: at most this many files; the rest are named, not included
 
 [editor]
-command = ""                   # space n e: your editor, run here while slipbox waits; "": $VISUAL, else $EDITOR,
+command = ""                   # ctrl+f p shift+e: your editor, run here while slipbox waits; "": $VISUAL, else $EDITOR,
                                # else vi; your file only (see Commands in settings)
 autosave_ms = 30000            # 0–3600000: a changed note saved after this long without a key; 0, never
 edit_in = "lens"               # where i, a, o… take a rendered window: lens | source
@@ -175,10 +174,10 @@ auto_pairs = false             # typing ( [ { " ' or ` puts its closing pair aft
                                # selection (in a note, * and ~ too; see Editing)
 text_width = 0                 # 0–1000: g q wraps a note's paragraphs to this; 0, the folder's markdownlint
                                # line_length, else .editorconfig's max_line_length, else 80 (see Editing)
-remote = ["nvim"]              # space f s: an editor already running, to send the note to; "nvim" finds the
-                               # running nvims (space f p picks); else commands, run in order; your file only
+remote = ["nvim"]              # ctrl+f p s: an editor already running, to send the note to; "nvim" finds the
+                               # running nvims (ctrl+f p shift+s picks); else commands, run in order; your file only
 
-[spell]                        # spelling in notes; space u s turns it on or off
+[spell]                        # spelling in notes; ctrl+k s o turns it on or off
 enabled = false                # misspelt words marked
 languages = ["en"]             # a note's languages when its front matter names none (lang: tr)
 dictionaries = {}              # your own, by language: { de = "~/dicts/de_DE.dic" }, its .aff beside it
@@ -231,11 +230,11 @@ require-marker = true          # …and only where there is one
 [keys]                         # key sequence = command, over the defaults; "" unbinds one
 "leader j s" = "scratch.open"
 "g m" = "shell.run make"       # a command with its argument; one that runs a program, in your file only
-"ctrl+o" = ""                  # ctrl+o does nothing now
+"ctrl+o" = "history.back"      # back, as vim's ctrl+o goes
+j = "cursor.down"              # a vim key back: READ has none of its own
 
-[keys.source]                  # SOURCE view's own keys, tried before [keys] (x deletes a character there)
-[keys.visual]                  # visual mode (the moving keys extend the selection by themselves)
-"shift+y" = "visual.yank"
+[keys.select]                  # the select which-key panel's entries, by the path after ctrl+l
+"shift+y" = "copy.path"
 
 [keys.explorer]                # key = the explorer's action (see Keys, aliases and groups)
 "shift+o" = "open_split"
@@ -288,8 +287,8 @@ What each setting does in use is in its chapter:
 
 `[keys]` binds a key sequence to a command, over the defaults. `""` unbinds a default.
 
-Keys are written as the [Keys](keys.md) chapter writes them. They are key names separated by spaces, such as `g g`,
-`ctrl+w shift+h` or `leader l n`.
+Keys are written as the [Keys](keys.md) chapter writes them. They are key names separated by spaces, such as
+`ctrl+f g h`, `ctrl+w shift+h` or `leader n t`.
 
 - `G` means `shift+g`.
 - Modifiers may come in any order.
@@ -304,8 +303,9 @@ command that doesn't exist is reported too.
 
 Each of the other tables holds the keys of one place, and is tried before `[keys]` there:
 
-- `[keys.source]` holds SOURCE view's own keys.
-- `[keys.visual]` holds visual mode's.
+- `[keys.find]`, `[keys.select]` and `[keys.content]` hold the which-key panels' entries: `ctrl+f`'s, `ctrl+l`'s and
+  `ctrl+k`'s, each by its path after the chord (`"g h"`). A path bound runs that command; a new path is a new entry,
+  under a group the which-key panel has; `""` takes an entry out, a group with what's under it.
 - `[keys.explorer]` holds the explorer's, and the Problems panel's. They are bound to its actions: `down`, `up`,
   `open_tab`, `expand`, `open`, `collapse`, `open_split`, `top`, `bottom`, `filter`, `all_files`, `toggle_hidden`,
   `new_note`, `new_folder`, `rename`, `rename_root`, `move`, `delete`, `restore`, `undo_rename`, `copy`, `cut`,
@@ -394,7 +394,7 @@ What types are for, and how they are listed and ordered, is in [Finding things](
 ## The links' convention
 
 `[links]` sets how the links slipbox writes for you look. slipbox writes them with completion, the link picker
-(`space l i`) or `slipbox link`.
+(`ctrl+f k i`) or `slipbox link`.
 
 `[links]` has three settings, one for each part of a link:
 
@@ -517,7 +517,7 @@ These are the roles of the screen most worth changing:
 | `sidebar_mark` | in the explorer, a row's mark that it's indexed, at its end |
 | `scrollbar`, `scrollbar_track` | the scrollbar's thumb and track |
 | `cursor`, `cursor_line` | the cursor, and its row |
-| `jump_label` | a jump label (`s`, `g w`) over the word or link it goes to |
+| `jump_label` | a jump label (`ctrl+f j`) over the word or link it goes to |
 | `which_key_key`, `which_key_group` | the which-key popup's keys and group names |
 
 Every role, by what it colours:
@@ -568,7 +568,7 @@ That indentation is used in three places:
 
 - Editing indents by that step ([Indentation and comments](editing.md#indentation-and-comments)).
 - A tab is drawn that wide, else four columns wide.
-- A language server asked to format the file (`space c f`) is asked to indent it so.
+- A language server asked to format the file (`ctrl+k shift+f`) is asked to indent it so.
 
 A save does what `.editorconfig` asks, and only then:
 
@@ -577,7 +577,7 @@ A save does what `.editorconfig` asks, and only then:
 
 Each is done in the text first, as an undo step of its own.
 
-The Info view (`space f i`) says how a file is indented, and what said so.
+The Info view (`ctrl+f p i`) says how a file is indented, and what said so.
 
 ## Spelling dictionaries
 
@@ -601,7 +601,7 @@ Each language's dictionary is the first found of these:
 Dictionaries are Hunspell's, as LibreOffice and most systems have them. One in an encoding other than UTF-8
 (`SET ISO8859-9`) is read in its own encoding.
 
-You add your own words with `z g` or `slipbox spell --add`. They are kept one a line in
+You add your own words with `ctrl+k s a` or `slipbox spell --add`. They are kept one a line in
 `~/.local/share/slipbox/spell/words.txt`, and count as right in every language. A line starting with `#` is a comment.
 
 ## Reloading
@@ -669,6 +669,7 @@ Variables and their exact meanings are in [Environment and storage locations](en
 Paths for configuration, cache, state and data are listed in
 [Environment and storage locations](environment-and-storage.md#where-slipbox-keeps-things).
 
-Rendering settings choose the opening view; READ stays available for supported files when they are false.
+Rendering settings choose the opening view; RENDER stays available for supported files when they are false. Either
+way a file opens in READ.
 The legacy `render.code` values `"document"` and `"source"` are read as true and false.
 The old `editor.edit_in = "live"` is still read as `"lens"`.

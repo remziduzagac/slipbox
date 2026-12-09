@@ -4,12 +4,22 @@
 
 import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Check, HANDBOOK, leader } from "../check.ts";
+import { type Check, HANDBOOK, leader, mode } from "../check.ts";
 import { isWsl } from "../../../src/core/foundation/platform/wsl.ts";
 import type { Session } from "../session.ts";
 
+/** Typing ended: `escape` until READ, as the first one closes the word list where it opened by itself (KEY-D19), and
+ *  one more in READ would leave the window. */
+const toRead = (s: Session) =>
+  s.retry(
+    () => s.keys("escape"),
+    () => mode(s) === "READ",
+    "escape back to READ",
+    500,
+  );
+
 /** The report's window's frame, on screen while it's open. */
-const WINDOW = "ctrl+s sends it or adds the screen · esc · q leaves it";
+const WINDOW = "ctrl+s sends it or adds the screen · esc leaves it";
 const MENU = "Send the report — nothing has left yet";
 
 /** A program of the check's own, on its PATH: what it's given kept beside it (`<name>.argv`, `<name>.input`). */
@@ -76,22 +86,22 @@ export const REPORTING: Check[] = [
       await s.see("Report a problem");
       await s.see(WINDOW);
       await s.see("### What happened");
-      await s.status("INSERT");
+      await s.status("EDIT");
       await s.type("It froze on opening");
       await s.see("It froze on opening");
       s.expect(!s.statusLine().includes("unsaved"), "a report is never unsaved: it's never saved anywhere");
       await s.keys("escape");
       await s.see(WINDOW);
       // The facts at its end: the terminal's, its size.
-      await s.keys("shift+g");
+      await s.keys("ctrl+end");
       await s.see(/TERM xterm-256color, 120×34/);
-      await s.keys("g", "g");
+      await s.keys("ctrl+home");
       await s.keys("escape");
       await s.notSee(WINDOW);
       // Opened again, as it was left; from the palette, and from help.
       await s.ex("report");
       await s.see("It froze on opening");
-      await s.keys("q");
+      await s.keys("ctrl+w", "q");
       await s.notSee(WINDOW);
       await s.keys("?");
       await s.see("Keys — type to filter");
@@ -122,7 +132,7 @@ export const REPORTING: Check[] = [
       await s.send(" rBurst title");
       await s.see(WINDOW);
       await s.see(/ 3 {2}Burst title/);
-      await s.status("INSERT");
+      await s.status("EDIT");
       await s.keys("escape", "escape");
       await s.notSee(WINDOW);
       await s.status("READ");
@@ -136,7 +146,7 @@ export const REPORTING: Check[] = [
     options: { size: { cols: 120, rows: 34 }, open: HANDBOOK },
     run: async (s) => {
       await s.see("Operations Handbook");
-      await s.keys("j", "j");
+      await s.keys("down", "down");
       // The palette that ran it is gone from the screen kept: the frame after the command.
       await s.ex("report where");
       await s.see("Where it was:");
@@ -155,7 +165,7 @@ export const REPORTING: Check[] = [
       s.expect(/Operations Handbook/.test(screen), "the handbook as it was on screen");
       s.expect(!screen.includes("report where"), "not the palette's line");
       s.expect(screen.split("\n").length >= 34, "every row of the screen");
-      await s.keys("u");
+      await s.keys("ctrl+z");
       await s.notSee("The screen, 120×34");
       await s.see("Where it was:");
       await s.keys("ctrl+s");
@@ -205,7 +215,7 @@ export const REPORTING: Check[] = [
     },
     run: async (s) => {
       await leader(s, "r");
-      await s.keys("escape", "shift+g");
+      await s.keys("escape", "ctrl+end");
       await s.see(/TERM xterm-256color, 120×34, over SSH/);
       s.expect(!s.text().includes("203.0.113.9"), "SSH said, its address never");
       await s.keys("ctrl+s");
@@ -226,7 +236,7 @@ export const REPORTING: Check[] = [
       await leader(s, "r");
       await s.type("Crash on open");
       // What happened, typed under its heading.
-      await s.keys("escape", "j", "j", "j", "j", "o");
+      await s.keys("escape", "down", "down", "down", "down", "o");
       await s.type("it froze");
       await s.keys("escape", "ctrl+s");
       await s.see("(g) Post it with gh");
@@ -271,7 +281,8 @@ export const REPORTING: Check[] = [
     run: async (s) => {
       await leader(s, "r");
       await s.type("Edited draft");
-      await s.keys("escape", "/");
+      await toRead(s);
+      await s.keys("ctrl+f", "f");
       await s.type("### What happened");
       await s.keys("enter", "o");
       await s.type("it broke");
@@ -279,7 +290,8 @@ export const REPORTING: Check[] = [
       await s.type("```");
       await s.keys("enter");
       await s.type("a fence left open");
-      await s.keys("escape", "ctrl+s", "s");
+      await toRead(s);
+      await s.keys("ctrl+s", "s");
       await s.message("a fence is left open");
       s.expect(!s.text().includes("The screen, 120×34"), "not added while a fence is open");
       // Nor an address made: where each field ends isn't clear.
@@ -299,7 +311,8 @@ export const REPORTING: Check[] = [
       await s.type("### Logs");
       await s.keys("enter");
       await s.type("a log line");
-      await s.keys("escape", "ctrl+s", "s");
+      await toRead(s);
+      await s.keys("ctrl+s", "s");
       await s.see("The screen, 120×34, as the report opened:");
       await s.keys("ctrl+s", "c");
       await s.until(() => s.clipboard().startsWith("Edited draft\n"), 5000, "the report copied");
@@ -383,7 +396,7 @@ export const REPORTING: Check[] = [
     run: async (s) => {
       await leader(s, "r");
       await s.type("Kept on failure");
-      await s.keys("escape", "/");
+      await s.keys("escape", "ctrl+f", "f");
       await s.type("### What happened");
       await s.keys("enter", "o");
       await s.type("it froze");
@@ -394,7 +407,7 @@ export const REPORTING: Check[] = [
       s.expect(!s.text().includes("Anyone can read it."), "no question over the note");
       await leader(s, "r");
       // A key while gh is asked (any: the unit test types on, a y among it): no question opens for it to answer.
-      await s.keys("ctrl+s", "g", "j");
+      await s.keys("ctrl+s", "g", "down");
       await s.message("gh is ready");
       s.expect(!s.text().includes("Anyone can read it."), "no question after a key typed meanwhile");
       await s.keys("ctrl+s", "g");
@@ -456,7 +469,7 @@ export const REPORTING: Check[] = [
     run: async (s) => {
       await leader(s, "r");
       await s.type("Facts hidden");
-      await s.keys("escape", "/");
+      await s.keys("escape", "ctrl+f", "f");
       await s.type("### What happened");
       await s.keys("enter", "o");
       // In a list item: a comment opening there is an HTML block too.
@@ -479,8 +492,8 @@ export const REPORTING: Check[] = [
       // Yours and theirs on the same line: the merge screen, not a clean merge.
       await s.ex("source");
       await s.status("SOURCE");
-      await s.keys("g", "g", "shift+a");
-      await s.status("INSERT");
+      await s.keys("ctrl+home", "end", "a");
+      await s.status("EDIT");
       await s.type("!");
       await s.keys("escape");
       s.write("conflict.md", "one#\n");
@@ -493,7 +506,7 @@ export const REPORTING: Check[] = [
       await s.type("my loaded draft");
       await s.see(/ 3 {2}my loaded draft/);
       s.expect(!s.text().includes("changed on disk, and you have"), "no question while the title is typed");
-      await s.keys("escape", "j");
+      await s.keys("escape", "down");
       await s.see("changed on disk, and you have unsaved changes");
       // The question's box over the report's title: its text under it.
       s.expect(s.text().includes("### What you expected"), "the report still there under the question");

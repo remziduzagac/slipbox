@@ -440,7 +440,7 @@ export class Files {
     this.clip = { mode, ...item };
     this.app.message(
       "info",
-      `${mode === "copy" ? "copied" : "cut"} ${item.rel}${item.dir ? "/" : ""} — p in the explorer (space d p) pastes it in a folder`,
+      `${mode === "copy" ? "copied" : "cut"} ${item.rel}${item.dir ? "/" : ""} — p in the explorer (ctrl+f p f p) pastes it in a folder`,
     );
   }
 
@@ -504,7 +504,7 @@ export class Files {
     );
   }
 
-  /** Create a folder (`shift+n` in the explorer, `space d n`, `:mkdir`): selected in the explorer. */
+  /** Create a folder (`shift+n` in the explorer, `ctrl+f p f n`, `:mkdir`): selected in the explorer. */
   createFolder(input: string, base: string | null): string | null {
     if (base === null) return (this.refuseOtherRoot(), null);
     const rel = this.newPath(input, base);
