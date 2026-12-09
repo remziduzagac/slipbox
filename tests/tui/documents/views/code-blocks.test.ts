@@ -101,67 +101,66 @@ describe("code blocks that scroll sideways ([render] code_wrap)", () => {
     ).not.toContain("‹");
   });
 
-  test("the cursor drives it: l to four columns from the edge, $ and 0, w and b, f; up and down keep the column on screen; off the block its offset stays", async () => {
+  test("the cursor drives it: right to four columns from the edge, end and ctrl+left, alt+right and alt+left; up and down keep the column on screen; off the block its offset stays", async () => {
     const h = await tree();
     const v = h.app.view!;
     const one = rowOf(h, "anchovy");
     h.app.moveCursor(v, { row: one, col: 0 });
-    await h.keys("0");
+    await h.keys("ctrl+left");
     const { s } = block(h, one);
     expect(v.cur.col).toBe(s.x); // 0: the code's start, past the gutter
-    // l scrolls once the cursor is within 4 columns of the right edge, a column at a time.
-    for (let i = 0; i < s.w - 5; i++) await h.keys("l");
+    // right scrolls once the cursor is within 4 columns of the right edge, a column at a time.
+    for (let i = 0; i < s.w - 5; i++) await h.keys("right");
     expect(block(h, one).off).toBe(0);
-    await h.keys("l");
+    await h.keys("right");
     expect(block(h, one).off).toBe(1);
-    await h.keys("l", "l");
+    await h.keys("right", "right");
     expect(block(h, one).off).toBe(3);
-    // h scrolls back only within 4 columns of the left edge.
-    for (let i = 0; i < s.w - 9; i++) await h.keys("h");
+    // left scrolls back only within 4 columns of the left edge.
+    for (let i = 0; i < s.w - 9; i++) await h.keys("left");
     expect(block(h, one).off).toBe(3);
-    await h.keys("h");
+    await h.keys("left");
     expect(block(h, one).off).toBe(2);
-    // $ shows the line's end, drawn; 0 its start.
-    await h.keys("$");
+    // end shows the line's end, drawn; ctrl+left its start.
+    await h.keys("end");
     expect(v.cur.col).toBe(s.x + stringWidth(LONG_ONE) - 1);
     expect(block(h, one).off).toBe(stringWidth(LONG_ONE) - s.w + 4);
     expect(h.frame()).toContain("the code anchovy");
-    await h.keys("0");
+    await h.keys("ctrl+left");
     expect(block(h, one).off).toBe(0);
-    // w along the words: the block follows, the cursor in sight; b back.
-    for (let i = 0; i < 20; i++) await h.keys("w");
+    // alt+right along the words: the block follows, the cursor in sight; alt+left back.
+    for (let i = 0; i < 20; i++) await h.keys("alt+right");
     expect(block(h, one).off).toBeGreaterThan(0);
     const inSight = () => v.cur.col - s.x - block(h, one).off;
     expect(inSight()).toBeGreaterThanOrEqual(4);
     expect(inSight()).toBeLessThan(s.w - 4);
-    for (let i = 0; i < 20; i++) await h.keys("b");
+    for (let i = 0; i < 20; i++) await h.keys("alt+left");
     expect(block(h, one).off).toBe(0);
     // Down to the next long line: the same column on screen, the block where it was.
-    await h.keys("$");
+    await h.keys("end");
     const off = block(h, one).off;
     const screen = v.cur.col - off;
-    await h.keys("j");
+    await h.keys("down");
     expect(v.cur.row).toBe(one + 1);
     expect(block(h, one).off).toBe(off);
     expect(v.cur.col - off).toBe(screen);
     // Off the block (up past its first line and its label): its offset as it was.
-    await h.keys("k", "k", "k");
+    await h.keys("up", "up", "up");
     expect(v.cur.row).toBeLessThan(one - 1);
     expect(block(h, one).off).toBe(off);
     expect(h.frame()).toContain(`‹${[...LONG_ONE].slice(off, off + s.w).join("")}`);
     // Through it at the window's left edge (the gutter's column, which never moves): its offset stays too.
-    await h.keys("0", "j", "j", "j", "j", "j", "j");
+    await h.keys("ctrl+left", "down", "down", "down", "down", "down", "down");
     expect(v.cur.row).toBeGreaterThan(one + 1);
     expect(block(h, one).off).toBe(off);
-    // The list's block has an offset of its own; f to a character past its edge, and ; on: it follows.
+    // The list's block has an offset of its own: a jump past its edge, and it follows; the first block's stays.
     const three = rowOf(h, "cardamom");
     expect(block(h, three).off).toBe(0);
     h.app.moveCursor(v, { row: three, col: 0 });
-    await h.keys("0", "f", "+");
-    expect(v.cur.col).toBe(block(h, three).s.x); // no + on the line: nothing moved
-    await h.keys("f", "w", ";", ";", ";", ";");
-    expect(COMMAND[v.cur.col - block(h, three).s.x]).toBe("w");
+    await h.keys("ctrl+left", "end");
+    expect(COMMAND[v.cur.col - block(h, three).s.x]).toBe(COMMAND.at(-1));
     expect(block(h, three).off).toBeGreaterThan(0);
+    expect(block(h, one).off).toBe(off);
   });
 
   test("the mouse: a sideways wheel, or shift and the wheel, over a block scrolls it, the cursor staying; a click lands on the character drawn there", async () => {
@@ -213,7 +212,7 @@ describe("code blocks that scroll sideways ([render] code_wrap)", () => {
     h.app.relayoutAll();
     h.frame();
     expect(block(h, one).off).toBe(away);
-    await h.keys("l");
+    await h.keys("right");
     expect(v.cur.col).toBe(18);
     expect(block(h, one).off).toBe(18 - 1 - 4); // its code column, less the margin
     // shift and the wheel over a paragraph scrolls the note, as the wheel does.
@@ -265,31 +264,31 @@ describe("code blocks that scroll sideways ([render] code_wrap)", () => {
       return c.rows[pane.y + row - v.top]!.join("");
     };
     const one = rowOf(h, "anchovy");
-    await h.keys("/", "a", "n", "c", "h", "o", "v", "y", "enter");
+    await h.keys("ctrl+f", "f", "a", "n", "c", "h", "o", "v", "y", "enter");
     expect(v.cur.row).toBe(one);
     expect(block(h, one).off).toBeGreaterThan(0);
     expect(drawn(one)).toContain("the code anchovy");
     // The next match, in another block: the whole word, though it ends past where the cursor's margin would.
-    await h.keys("/", "w", "e", "l", "l", "space", "p", "a", "s", "t", "enter");
+    await h.keys("ctrl+f", "f", "w", "e", "l", "l", "space", "p", "a", "s", "t", "enter");
     const three = rowOf(h, "cardamom");
     expect(v.cur.row).toBe(three);
     expect(drawn(three)).toContain("well past");
-    await h.keys("/", "b", "e", "r", "g", "a", "m", "o", "t", "enter");
+    await h.keys("ctrl+f", "f", "b", "e", "r", "g", "a", "m", "o", "t", "enter");
     expect(drawn(rowOf(h, "bergamot"))).toContain("its offset bergamot");
   });
 
-  test("copy takes whole lines, never the slice drawn: a selection along a line, a line selection, y y", async () => {
+  test("copy takes whole lines, never the slice drawn: a selection along a line, a line selection, ctrl+c", async () => {
     const h = await tree();
     const v = h.app.view!;
     const one = rowOf(h, "anchovy");
     h.app.moveCursor(v, { row: one, col: 0 });
-    await h.keys("0", "v", "$", "y");
+    await h.keys("ctrl+left", "ctrl+l", "end", "c");
     expect(h.copied.at(-1)).toBe(LONG_ONE);
     h.app.moveCursor(v, { row: one, col: 0 });
-    await h.keys("shift+v", "j", "y");
+    await h.keys("escape", "ctrl+l", "l", "down", "c");
     expect(h.copied.at(-1)).toBe(` ${LONG_ONE}\n ${LONG_TWO}`);
     h.app.moveCursor(v, { row: one + 1, col: 0 });
-    await h.keys("y", "y");
+    await h.keys("escape", "ctrl+c");
     expect(h.copied.at(-1)).toBe(LONG_TWO);
   });
 
@@ -298,7 +297,7 @@ describe("code blocks that scroll sideways ([render] code_wrap)", () => {
     const v = h.app.view!;
     h.app.moveCursor(v, { row: rowOf(h, "anchovy"), col: 0 });
     // Captured, the scratch shows it floating, typing a note in its Markdown (edit_in = "source" here): rendered again.
-    await h.keys("shift+v", "space", "s", "a", "escape", "ctrl+k");
+    await h.keys("ctrl+l", "l", "escape", "space", "s", "a", "escape", "ctrl+k", "k");
     expect(h.app.floating?.kind).toBe("scratch");
     const sv = h.app.floating!.view;
     expect(sv.source).toBeFalsy();
@@ -317,7 +316,7 @@ describe("code blocks that scroll sideways ([render] code_wrap)", () => {
     h.app.mouse.handle({ type: "scroll", x: pane.textX + 10, y: pane.y + three, button: 0, scroll });
     expect(block(h, three).off).toBe(6);
     h.app.open("notes/alpha.md");
-    await h.keys("ctrl+o");
+    await h.find("b");
     expect(h.app.view!.buf.key).toBe("tree.md");
     expect(block(h, three).off).toBe(0);
   });
@@ -355,7 +354,7 @@ describe("code blocks that scroll sideways ([render] code_wrap)", () => {
     expect(h.app.currentLayout(v).lines.some((l) => l.scroll)).toBe(false);
     const one = rowOf(h, "anchovy");
     h.app.moveCursor(v, { row: one, col: 0 });
-    await h.keys("$");
+    await h.keys("end");
     expect(v.left).toBeGreaterThan(0);
     expect(h.frame()).toContain("anchovy");
     expect(h.app.geometry!.scrollbars.some((b) => b.block !== undefined)).toBe(false);
@@ -376,7 +375,7 @@ describe("code blocks that scroll sideways ([render] code_wrap)", () => {
     expect(layout.lines[row]!.scroll).toBeDefined();
     expect(h.frame()).not.toContain("too wide to draw");
     h.app.moveCursor(v, { row, col: 0 });
-    await h.keys("$");
+    await h.keys("end");
     expect(h.app.code.offset(v, layout, row)).toBeGreaterThan(0);
     expect(h.frame()).toContain("node number 8");
     // Wrapping instead (the setting): its code, saying why, as before.

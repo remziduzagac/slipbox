@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { type Check, leader } from "../check.ts";
+import { type Check, find } from "../check.ts";
 
 export const NEW_FILE: Check[] = [
   {
@@ -12,8 +12,8 @@ export const NEW_FILE: Check[] = [
       const path = join(s.vault, "new-folder/2027/coffee.md");
       await s.see("new-folder/2027/coffee.md [new]");
       s.expect(!existsSync(join(s.vault, "new-folder")), "no folder made before save");
-      await s.keys("i", "i"); // the first opens the lens, the second starts typing
-      await s.status("INSERT");
+      await s.keys("i"); // the lens, typing at once
+      await s.status("EDIT");
       await s.type("Coffee for the morning.");
       await s.keys("escape", "ctrl+s");
       await s.until(() => existsSync(path), undefined, "first save to make the file");
@@ -33,7 +33,7 @@ export const NEW_FILE: Check[] = [
       await s.see("(l) Load theirs", 5000);
       await s.keys("escape");
       await s.notSee("(l) Load theirs");
-      await leader(s, "n", "c");
+      await find(s, "p", "c");
       await s.see("(l) Load theirs");
       s.expect(s.read("collision.md") === "Written elsewhere.\n", "resolving hasn't replaced the file");
       await s.keys("l");

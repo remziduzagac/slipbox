@@ -129,7 +129,7 @@ describe("the start takes the screen first, then reads the vault (SD-T10)", () =
     expect(s.app.graph.builds).toBe(0);
     // Keys typed meanwhile wait for it: the note's backlinks, which only the graph built knows.
     expect(s.app.reads.busy).toBe(true);
-    const typed = Promise.all(["space", "l", "b"].map((k) => s.app.input.handleKey(k)));
+    const typed = Promise.all(["ctrl+f", "k", "b"].map((k) => s.app.input.handleKey(k)));
     expect(s.app.overlay).toBeNull();
     held.release();
     await typed;

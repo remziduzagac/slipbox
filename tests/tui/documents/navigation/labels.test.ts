@@ -82,10 +82,10 @@ function labelTarget(h: Awaited<ReturnType<typeof harness>>, word: string, view?
 const labelOf = (h: Awaited<ReturnType<typeof harness>>, view: unknown, word: string) =>
   labelTarget(h, word, view).label;
 
-describe("jump labels: s and g w", () => {
-  test("s labels both windows of a split; a label typed moves the cursor there and focuses its window", async () => {
+describe("jump labels: ctrl+f j", () => {
+  test("ctrl+f j labels both windows of a split; a label typed moves the cursor there and focuses its window", async () => {
     const { h, a, b } = await split();
-    await h.keys("w", "s"); // the cursor from the heading's icon onto its word
+    await h.keys("alt+right", "ctrl+f", "j"); // the cursor from the heading's icon onto its word
     const shown = h.app.labels.shown!;
     expect(shown.targets.some((t) => t.view === a)).toBe(true);
     expect(shown.targets.some((t) => t.view === b)).toBe(true);
@@ -102,8 +102,9 @@ describe("jump labels: s and g w", () => {
     expect(h.app.labels.shown).toBeNull();
     expect(h.app.tab!.active).toBe(1);
     expect(b.cur).toEqual({ row: rowStarting(h, "Bravo zulu"), col: "Bravo zulu ".length });
-    // In a, the other window: focused, the cursor there.
-    await h.keys("s");
+    // In a, the other window: focused, the cursor there. FIND stays open after a label: j labels again.
+    expect(h.app.input.panel.def?.name).toBe("FIND");
+    await h.keys("j");
     await h.keys(...labelOf(h, a, "quartz"));
     expect(h.app.tab!.active).toBe(0);
     expect(h.app.view).toBe(a);
@@ -114,7 +115,7 @@ describe("jump labels: s and g w", () => {
   test("the labels are drawn over their targets' first cells; a first letter typed leaves those it starts", async () => {
     // Enough targets for two letters: b's words, many times over.
     const { h } = await split("zulu tango ".repeat(60));
-    await h.keys("s");
+    await h.keys("ctrl+f", "j");
     const targets = h.app.labels.shown!.targets;
     const two = targets.find((t) => t.label.length === 2)!;
     expect(two).toBeDefined();
@@ -137,7 +138,7 @@ describe("jump labels: s and g w", () => {
     const root = makeVault();
     writeFileSync(join(root, "jump-wide.md"), "Plain 中文 words.\n");
     const h = await harness({ root, open: "jump-wide.md" });
-    await h.keys("s");
+    await h.keys("ctrl+f", "j");
     const t = labelTarget(h, "中");
     const c = h.canvas();
     expect(t.label.length).toBe(1);
@@ -166,7 +167,7 @@ describe("jump labels: s and g w", () => {
     const visible = s.x + stringWidth("start hidden 中 ");
     const off = hidden - s.x + 1;
     h.app.code.setOffset(v, layout, row, off);
-    await h.keys("s");
+    await h.keys("ctrl+f", "j");
     const targets = h.app.labels.shown!.targets.filter((t) => t.pos.row === row);
     // The hidden word would otherwise be labelled in the code block's fixed gutter.
     expect(hidden - off).toBe(s.x - 1);
@@ -199,11 +200,11 @@ describe("jump labels: s and g w", () => {
       config: (c) => ((c.ui.sidebar = false), (c.ui.wrap = false)),
     });
     await h.app.run("view.mode_source");
-    await h.keys("$");
+    await h.keys("end");
     const v = h.app.view!;
     expect(v.left).toBeGreaterThan(0);
     const visible = stringWidth(text.slice(0, text.indexOf("visible")));
-    await h.keys("g", "w");
+    await h.keys("ctrl+f", "j");
     const t = h.app.labels.shown!.targets.find((t) => t.pos.col === visible)!;
     expect(t).toBeDefined();
     const pane = h.app.geometry!.panes[0]!;
@@ -221,11 +222,11 @@ describe("jump labels: s and g w", () => {
 
   test("esc, or a key no label goes on with, leaves everything as it was: the cursor, the window, the text", async () => {
     const { h, a, b } = await split();
-    await h.keys("ctrl+k"); // b in SOURCE view: x deletes a character there
+    await h.keys("ctrl+k", "k"); // b in SOURCE view: x deletes a character there
     const before = { cur: { ...b.cur }, text: b.buf.source, active: h.app.tab!.active };
     const left = { ...a.cur };
     for (const k of ["escape", "x", "shift+a", "enter"]) {
-      await h.keys("g", "w");
+      await h.keys("ctrl+f", "j");
       expect(h.app.labels.shown).not.toBeNull();
       // x and the rest are no label's start here: few targets, single letters from the alphabet's start.
       expect(h.app.labels.shown!.targets.some((t) => t.label.startsWith(k))).toBe(false);
@@ -233,28 +234,31 @@ describe("jump labels: s and g w", () => {
       expect(h.app.labels.shown).toBeNull();
       expect({ cur: b.cur, text: b.buf.source, active: h.app.tab!.active }).toEqual(before);
       expect(b.insert).toBeFalsy();
+      await h.keys("escape"); // out of FIND
     }
     expect(a.cur).toEqual(left);
   });
 
-  test("in SOURCE view s stays substitute and g w labels; after an operator g w is no motion", async () => {
+  test("in SOURCE · READ ctrl+f j labels, and s and g w, vim's, do nothing; while typing s is text (PNL-T6)", async () => {
     const { h, b } = await split();
-    await h.keys("ctrl+k");
+    await h.keys("ctrl+k", "k");
     expect(b.source).toBe(true);
-    await h.keys("g", "w");
+    await h.keys("ctrl+f", "j");
     expect(h.app.labels.shown).not.toBeNull();
-    await h.keys("escape");
+    await h.keys("escape", "escape");
     const text = b.buf.source;
-    await h.keys("d", "g", "w");
-    expect(h.app.labels.shown).toBeNull();
-    expect(b.buf.source).toBe(text);
-    expect(h.app.messages.at(-1)?.text).toBe("d doesn't take g w");
-    await h.keys("s");
+    const at = { ...b.cur };
+    for (const keys of [["g", "w"], ["s"]]) {
+      await h.keys(...keys);
+      expect([keys, h.app.labels.shown, b.cur, b.buf.source]).toEqual([keys, null, at, text]);
+    }
+    await h.keys("i", "s");
     expect(h.app.labels.shown).toBeNull();
     expect(b.insert).toBe(true);
+    expect(b.buf.source).not.toBe(text);
   });
 
-  test("in the lens, whose keys are SOURCE view's: g w labels its rows and the rendered ones around it; s substitutes", async () => {
+  test("in the lens, from the palette while typing: labels on its rows and the rendered ones around it, a label no text", async () => {
     const root = makeVault();
     writeFileSync(
       join(root, "jump-lens.md"),
@@ -264,26 +268,25 @@ describe("jump labels: s and g w", () => {
     await h.app.run("view.live");
     await h.keys();
     const v = h.app.view!;
-    expect(v.live).toBe(true);
-    await h.keys("g", "w");
+    expect([v.live, v.insert]).toEqual([true, true]);
+    const text = v.buf.source;
+    await h.app.run("cursor.jump");
     const lines = h.app.currentLayout(v).lines;
     const targets = h.app.labels.shown!.targets;
     expect(targets.some((t) => lines[t.pos.row]!.lens === "source")).toBe(true);
     expect(targets.some((t) => lines[t.pos.row]!.lens === undefined)).toBe(true);
     // Never its rules: they're no text of the note.
     expect(targets.filter((t) => lines[t.pos.row]!.decor)).toEqual([]);
-    // A rendered row outside the lens: the cursor there, the lens with it.
+    // A rendered row outside the lens: the cursor there, the lens with it, typing on.
     await h.keys(...labelOf(h, v, "Third"));
-    expect(v.live).toBe(true);
+    expect([v.live, v.insert]).toEqual([true, true]);
+    expect(v.buf.source).toBe(text);
     expect(rowText(h)).toContain("Third paragraph");
-    await h.keys("s");
-    expect(h.app.labels.shown).toBeNull();
-    expect(v.insert).toBe(true);
   });
 
   test("on a link, enter then follows it", async () => {
     const { h, a } = await split();
-    await h.keys("s");
+    await h.keys("ctrl+f", "j");
     const link = h.app.labels.shown!.targets.find((t) => t.view === a && t.link !== undefined)!;
     await h.keys(...link.label);
     expect(h.app.view).toBe(a);
@@ -292,27 +295,21 @@ describe("jump labels: s and g w", () => {
     expect(h.app.view!.buf.rel).toBe("jump-b.md");
   });
 
-  test("in visual mode only the cursor's window is labelled, and a label extends the selection", async () => {
+  test("a selection left in READ: every window is labelled, and a label is a move that lets it go (PNL-D34)", async () => {
     const { h, b } = await split();
-    const start = { ...b.cur };
-    await h.keys("v", "s");
-    expect(h.app.labels.shown!.targets.every((t) => t.view === b)).toBe(true);
-    // The status line says so, beside VISUAL, as it does beside NORMAL.
-    const status = h.frame().split("\n").at(-1)!;
-    expect(status).toContain("VISUAL");
-    expect(status).toContain("JUMP");
+    await h.keys("ctrl+l", "l", "escape"); // a selection of whole rows: Visual mode's V once
+    expect([b.sel !== null, b.visual]).toEqual([true, "line"]);
+    await h.keys("ctrl+f", "j");
+    expect(h.app.labels.shown!.targets.some((t) => t.view !== b)).toBe(true);
     await h.keys(...labelOf(h, b, "tango"));
-    expect(b.visual).toBe("char");
-    expect(b.sel?.anchor).toEqual(start);
+    expect(b.sel).toBeNull();
+    expect(b.visual).toBeNull();
     expect(b.cur).toEqual({ row: rowStarting(h, "Bravo zulu"), col: "Bravo zulu ".length });
-    expect(h.frame().split("\n").at(-1)).not.toContain("JUMP");
-    await h.keys("escape", "shift+v", "s");
-    expect(h.frame().split("\n").at(-1)).toContain("JUMP");
   });
 
   test("a mouse press puts the labels away: the next key is the note's again", async () => {
     const { h } = await split();
-    await h.keys("s");
+    await h.keys("ctrl+f", "j");
     const pane = h.app.geometry!.panes[0]!;
     h.app.mouse.handle({ type: "down", x: pane.textX, y: pane.y, button: 0 });
     expect(h.app.labels.shown).toBeNull();
@@ -320,7 +317,7 @@ describe("jump labels: s and g w", () => {
 
   test("a wheel puts the labels away too: none left on a row scrolled out of sight", async () => {
     const { h } = await split("zulu tango\n\n".repeat(40));
-    await h.keys("s");
+    await h.keys("ctrl+f", "j");
     expect(h.app.labels.shown).not.toBeNull();
     const pane = h.app.geometry!.panes[1]!;
     const scroll = { direction: "down" as const, delta: 1 };
@@ -333,8 +330,8 @@ describe("jump labels: s and g w", () => {
     const root = makeVault();
     writeFileSync(join(root, "jump-words.md"), "# Heading here\n\nA b — cd, ef. x_y 中 📝 see [a](jump-words.md).\n");
     const h = await harness({ root, open: "jump-words.md" });
-    await h.keys("shift+g"); // the cursor on "A", no target of its own
-    await h.keys("s");
+    await h.keys("ctrl+end"); // the cursor on "A", no target of its own
+    await h.keys("ctrl+f", "j");
     const v = h.app.view!;
     const lines = h.app.currentLayout(v).lines;
     const targets = [...h.app.labels.shown!.targets].sort((p, q) => p.pos.row - q.pos.row || p.pos.col - q.pos.col);
@@ -362,7 +359,7 @@ describe("jump labels: s and g w", () => {
     const root = makeVault();
     writeFileSync(join(root, "jump-empty.md"), "\n");
     const h = await harness({ root, open: "jump-empty.md" });
-    await h.keys("s");
+    await h.keys("ctrl+f", "j");
     expect(h.app.labels.shown).toBeNull();
     expect(h.app.messages.at(-1)?.text).toBe("nothing on screen to jump to");
   });

@@ -94,11 +94,14 @@ export function gitReset(app: App, view: View): void {
   if (!c) return;
   const why = cannotEdit(view);
   if (why) return app.message("warn", `${why} — not editing`);
-  app.overlays.confirm(`Undo the change at ${changeWhere(c)}? Its lines go back as staged; u brings them back.`, () => {
-    const now = app.git.changesOf(view)?.find((x) => sameChange(x, c));
-    if (!now) return app.message("info", "the change moved since — nothing undone");
-    revertChange(app, view, now);
-  });
+  app.overlays.confirm(
+    `Undo the change at ${changeWhere(c)}? Its lines go back as staged; ${app.input.keyFor("edit.undo", "undo")} brings them back.`,
+    () => {
+      const now = app.git.changesOf(view)?.find((x) => sameChange(x, c));
+      if (!now) return app.message("info", "the change moved since — nothing undone");
+      revertChange(app, view, now);
+    },
+  );
 }
 
 /** A change undone: its lines as staged put back — one undo step, left unsaved (its sign clicked: Revert, GIT-D12). */

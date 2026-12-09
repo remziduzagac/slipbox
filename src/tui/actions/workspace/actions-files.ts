@@ -63,7 +63,7 @@ export function fileActions(): Record<string, Run> {
       // Whether it's a file, asked of a disk thread: a key's own read (SD-T5).
       return a.reads.statted(abs, outside ? arg : rel, a.view, (st) => openFound(a, arg, rel, abs, outside, st));
     },
-    // A file by its path, asked for and completed as it's typed (`space f e`); given one, opened as `:e` opens it.
+    // A file by its path, asked for and completed as it's typed (`ctrl+f p e`); given one, opened as `:e` opens it.
     "file.open_path": (a, arg) => (arg ? a.run(`file.open ${arg}`) : openPathPrompt(a)),
     // note, vault, app
     // Unsaved changes and the file as it was (DF-D6): yours thrown away only when you say so, autosave as it was; a file
@@ -73,7 +73,7 @@ export function fileActions(): Record<string, Run> {
         const buf = v.buf;
         if (!buf.dirty || buf.deleted || buf.changedOnDisk()) return a.watch.reloadBuffer(buf);
         a.overlays.confirm(
-          `Discard your changes to ${a.displayName(buf)}? It's loaded from disk again: u brings them back.`,
+          `Discard your changes to ${a.displayName(buf)}? It's loaded from disk again: ${a.input.keyFor("edit.undo", "undo")} brings them back.`,
           () => revert(a, buf),
         );
       }),
@@ -160,6 +160,9 @@ export function fileActions(): Record<string, Run> {
         const rel = v.buf.rel;
         if (!rel || !a.graph.notes.has(rel))
           return a.message("warn", "only a note of this vault has its headings renamed with their links");
+        // With unsaved changes, saved first: the rename rewrites the note, and its preview refuses one unsaved
+        // (PNL-T5).
+        if (v.buf.dirty && !a.saving.save(v.buf)) return;
         // The section the cursor is in: the last heading at or above its line.
         const line = a.cursorLine(v);
         const h = [...(a.graph.entry(rel)?.headings ?? [])].reverse().find((x) => x.line <= line);

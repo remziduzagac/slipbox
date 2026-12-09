@@ -20,25 +20,25 @@ const fresh = async () => {
 const hintBoxes = (h: Awaited<ReturnType<typeof fresh>>) => (h.frame(), h.app.toasts.filter((t) => t.sticky));
 
 describe("first steps (FR1, FR4)", () => {
-  test("the keys that start typing are the view's: i i from READ, i from the lens and source", async () => {
+  test("i starts typing from READ, in either view, whatever edit_in says; typing already, none are named", async () => {
     const h = await fresh();
     const view = h.app.view!;
-    view.live = false;
-    view.source = false;
-    h.app.config.editor.edit_in = "lens";
-    expect(firstStepsText(h.app)).toBe(
-      "To begin: i i types (the first opens the lens) · space menu · ? keys · : commands",
-    );
-    expect(notBoundHelp(h.app)).toBe("type with i i, ? lists keys");
-    view.live = true;
-    expect(firstStepsText(h.app)).toBe("To begin: i types · space menu · ? keys · : commands");
-    expect(notBoundHelp(h.app)).toBe("type with i, ? lists keys");
-    view.live = false;
-    view.source = true;
-    expect(notBoundHelp(h.app)).toBe("type with i, ? lists keys");
-    view.source = false;
-    h.app.config.editor.edit_in = "source";
-    expect(notBoundHelp(h.app)).toBe("type with i, ? lists keys");
+    for (const [source, editIn] of [
+      [false, "lens"],
+      [false, "source"],
+      [true, "lens"],
+    ] as const) {
+      view.source = source;
+      h.app.config.editor.edit_in = editIn;
+      expect([source, editIn, firstStepsText(h.app), notBoundHelp(h.app)]).toEqual([
+        source,
+        editIn,
+        "To begin: i types · space menu · ? keys · : commands",
+        "type with i, ? lists keys",
+      ]);
+    }
+    view.insert = true;
+    expect(notBoundHelp(h.app)).toBe("? lists keys");
   });
 
   test("a note that cannot be edited names no typing keys", async () => {
@@ -62,7 +62,7 @@ describe("first steps (FR1, FR4)", () => {
 
   test("a key handled before it would show: not shown, and not recorded, so the next start shows it", async () => {
     const h = await fresh();
-    await h.keys("j");
+    await h.keys("down");
     showFirstSteps(h.app);
     expect(hintBoxes(h)).toEqual([]);
     expect(existsSync(firstStepsFile())).toBe(false);

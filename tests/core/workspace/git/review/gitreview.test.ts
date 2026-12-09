@@ -614,7 +614,7 @@ describe("reviewing a change, a hunk at a time (GIT-D3)", () => {
       "**At:** `docs/sync.md:3`\n\n```diff\n-three\n+THREE\n```\n\n**Note:** keep the old wording",
     );
     expect(tallyText({ kept: 1, reverted: 1, noted: 1, skipped: 0, left: 0 })).toBe(
-      "review: 1 kept (staged), 1 reverted, 1 note for the agent in the scratch — space s y copies it",
+      "review: 1 kept (staged), 1 reverted, 1 note for the agent in the scratch — C-l y s copies it",
     );
     expect(tallyText({ kept: 0, reverted: 0, noted: 0, skipped: 1, left: 2 })).toBe(
       "review: nothing kept, reverted or noted; 1 skipped, 2 left as they were",

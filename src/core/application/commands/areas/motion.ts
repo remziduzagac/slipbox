@@ -14,6 +14,12 @@ export const MOTION_SPECS: CommandSpec[] = [
   { id: "cursor.word_next", title: "Next word", cli: I, desc: "Moves to the start of the next word" },
   { id: "cursor.word_end", title: "End of word", cli: I, desc: "Moves to the end of this word, or the next" },
   { id: "cursor.line_start", title: "Start of row", cli: I, desc: "Moves the cursor to the start of the row" },
+  {
+    id: "cursor.home",
+    title: "First non-blank, then start of row",
+    cli: I,
+    desc: "Moves the cursor to the row's first non-blank character, or, there already, to the row's start (as VS Code's home)",
+  },
   { id: "cursor.line_end", title: "End of row", cli: I, desc: "Moves the cursor to the end of the row" },
   {
     id: "cursor.first_nonblank",
@@ -69,13 +75,6 @@ export const MOTION_SPECS: CommandSpec[] = [
     cli: I,
     desc: "Moves to the block of code before the cursor; in a note, to the fenced block before it",
   },
-  {
-    id: "cursor.find_char",
-    title: "To a character on the line",
-    cli: I,
-    desc: "f / F: onto the next or previous character typed; t / T: just before it",
-  },
-  { id: "cursor.find_repeat", title: "Repeat f / t", cli: I, desc: "; the last f, F, t or T again; , the other way" },
   { id: "cursor.half_down", title: "Half page down", cli: I, desc: "Scrolls half a page down, cursor along" },
   { id: "cursor.half_up", title: "Half page up", cli: I, desc: "Scrolls half a page up, cursor along" },
   { id: "cursor.page_down", title: "Page down", cli: I, desc: "Scrolls a page down, cursor along" },
@@ -102,7 +101,7 @@ export const MOTION_SPECS: CommandSpec[] = [
     id: "cursor.match_bracket",
     title: "To the matching bracket",
     cli: I,
-    desc: "From the bracket at the cursor (or the line's next one) to the one matching it, past those nested between (vim's %); d% takes both",
+    desc: "From the bracket at the cursor, else the one just before it, to the one matching it, past those nested between (vim's %)",
   },
   {
     id: "cursor.goto_line",
@@ -135,6 +134,12 @@ export const MOTION_SPECS: CommandSpec[] = [
     desc: "Scrolls so the cursor's line is the last on screen (vim's zb)",
   },
   {
+    id: "scroll.cycle",
+    title: "Cursor's line to the middle, top, bottom",
+    cli: I,
+    desc: "Scrolls the cursor's line to the middle of the window; pressed again, to the top, then the bottom, and round",
+  },
+  {
     id: "picture.size",
     title: "Picture at its own size, or fitted",
     cli: I,
@@ -153,8 +158,6 @@ export const MOTION_SPECS: CommandSpec[] = [
     desc: "Scrolls the picture on the cursor's ▣ line, at its own size, a quarter of the window to the right (vim's zl)",
   },
   // selection and copy
-  { id: "visual.char", title: "Visual mode (characters)", cli: I, desc: "Starts selecting by character as you move" },
-  { id: "visual.line", title: "Visual mode (rows)", cli: I, desc: "Starts selecting whole rows as you move" },
   {
     id: "visual.select_line",
     title: "Select the row",
@@ -162,6 +165,69 @@ export const MOTION_SPECS: CommandSpec[] = [
     desc: "Selects the cursor's row (its line in SOURCE view, the lens and while typing); again, the next one too",
   },
   { id: "visual.swap", title: "Swap selection ends", cli: I, desc: "Jumps to the other end of the selection" },
+  // SELECT's text objects (PNL-D9): what's inside, or around, the cursor, by its letter or mark.
+  {
+    id: "select.inside",
+    title: "Select inside",
+    cli: I,
+    desc: "Then a letter or a mark: what's inside it, around the cursor: w a word, ( a bracket's, p a paragraph, h a section",
+  },
+  {
+    id: "select.around",
+    title: "Select around",
+    cli: I,
+    desc: "Then a letter or a mark: it whole, around the cursor: w a word and its space, ( with the brackets, h with its heading",
+  },
+  // Several cursors (PNL-T4): SELECT's `m` entries.
+  {
+    id: "select.add_next",
+    title: "Add the next match",
+    cli: I,
+    desc: "A cursor on the next match of the selection, selecting it; nothing selected, the cursor's word selected first",
+  },
+  {
+    id: "select.add_previous",
+    title: "Add the previous match",
+    cli: I,
+    desc: "A cursor on the previous match of the selection, selecting it; nothing selected, the cursor's word first",
+  },
+  {
+    id: "select.skip_match",
+    title: "Skip the match",
+    cli: I,
+    desc: "The last match added dropped and the next one added instead; with one cursor, the selection moves on",
+  },
+  { id: "select.remove_cursor", title: "Remove the last cursor", cli: I, desc: "The cursor added last taken away" },
+  {
+    id: "select.add_above",
+    title: "Add a cursor above",
+    cli: I,
+    desc: "A cursor on the row above the top cursor, at its column",
+  },
+  {
+    id: "select.add_below",
+    title: "Add a cursor below",
+    cli: I,
+    desc: "A cursor on the row below the bottom cursor, at its column",
+  },
+  {
+    id: "select.row_ends",
+    title: "A cursor at each row's end",
+    cli: I,
+    desc: "A cursor at the end of every row the selection covers, typing there",
+  },
+  {
+    id: "select.every_match",
+    title: "A cursor on every match",
+    cli: I,
+    desc: "A cursor on every match in the note of the selection, or of the cursor's word, typing there",
+  },
+  {
+    id: "select.search_matches",
+    title: "A cursor on every search match",
+    cli: I,
+    desc: "A cursor on every match of the window's search, typing there; the find box's ctrl+l",
+  },
   // Growing the selection by syntax (EG-D7): a note's Markdown tree, code's grammar.
   {
     id: "visual.grow",
@@ -176,23 +242,10 @@ export const MOTION_SPECS: CommandSpec[] = [
     desc: "Goes back a step the selection grew through, to the cursor alone after the first",
   },
   {
-    id: "visual.yank",
-    title: "Copy selection and leave visual mode",
-    cli: I,
-    desc: "Copies the selection and stops selecting",
-  },
-  { id: "visual.exit", title: "Leave visual mode", cli: I, desc: "Stops selecting, copying nothing" },
-  {
     id: "app.escape",
     title: "Cancel: selection, find highlights",
     cli: I,
     desc: "Clears the selection, then find highlights",
-  },
-  {
-    id: "copy.smart",
-    title: "Copy selection or cursor row",
-    cli: I,
-    desc: "Copies the selection, or else the cursor row",
   },
   {
     id: "copy.selection",
@@ -268,7 +321,7 @@ export const MOTION_SPECS: CommandSpec[] = [
     id: "peek.go",
     title: "Go there",
     cli: I,
-    desc: "In a peek: into its file's vault, the tabs becoming its own (ctrl+o comes back); outside every vault, opened beside",
+    desc: "In a peek: into its file's vault, the tabs becoming its own (ctrl+f b comes back); outside every vault, opened beside",
   },
   {
     id: "peek.tab",
@@ -380,19 +433,13 @@ export const MOTION_SPECS: CommandSpec[] = [
     id: "edit.move_line_up",
     title: "Move line up",
     cli: I,
-    desc: "Swaps the line (or the V-selected lines) with the one above",
+    desc: "Swaps the line (or the selected lines) with the one above",
   },
   {
     id: "edit.move_line_down",
     title: "Move line down",
     cli: I,
-    desc: "Swaps the line (or the V-selected lines) with the one below",
-  },
-  {
-    id: "edit.insert_last",
-    title: "Insert where you last did",
-    cli: I,
-    desc: "Goes back to where the last insert ended and types there (vim's gi)",
+    desc: "Swaps the line (or the selected lines) with the one below",
   },
   { id: "history.back", title: "Back", cli: I, desc: "Goes back to where you were before" },
   { id: "history.forward", title: "Forward", cli: I, desc: "Goes forward again, undoing a back" },

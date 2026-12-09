@@ -37,17 +37,17 @@ within and across them.
 
 ## Following a link
 
-Put the cursor on a link and press `enter`. `g f`, `g x`, `space l f` and a click on the link do the same. If the cursor
-isn't on a link, `enter` follows the first link on its row.
+Put the cursor on a link and press `enter`. `ctrl+f k f` and a click on the link do the same. If the
+cursor isn't on a link, `enter` follows the first link on its row.
 
 | Key | Does |
 | --- | --- |
-| `space l t` | Follows the link into a new tab, as a browser's ctrl+click does |
-| `ctrl+w f` (`space l s`) | Follows it into the other window of a split, splitting first |
-| `] l`, `[ l` (also `space l n`, `space l p`) | Moves to the next or previous link |
-| `ctrl+o` | Goes back to where you were ([History](finding.md#history)) |
-| `space h n` | Goes forward again |
-| `y l` (`space l y`) | Copies the link's target: the full path of the file it reaches, or the link as written |
+| `ctrl+f k t` | Follows the link into a new tab, as a browser's ctrl+click does |
+| `ctrl+w f` (`ctrl+f k s`) | Follows it into the other window of a split, splitting first |
+| `ctrl+f g k`, `ctrl+f g shift+k` | Moves to the next or previous link |
+| `ctrl+f b` | Goes back to where you were ([History](finding.md#history)) |
+| `ctrl+f shift+b` | Goes forward again |
+| `ctrl+f k y` (`ctrl+l y k`) | Copies the link's target: the full path of the file it reaches, or the link as written |
 
 In SOURCE view and in the lens, you see the Markdown itself. There, `enter` reads the link around the cursor from the
 text.
@@ -79,18 +79,23 @@ What happens depends on what the link reaches:
 Following a link never moves you to another vault. A note there opens in a peek: a large floating window over the one
 you are in, the note drawn as it would be there. Your tabs, your vault and your place stay as they were.
 
-A peek is for reading. `/` finds in it, and you can select and copy, but you can't edit it.
+A peek is for reading: the arrows and the page keys move, `shift` with them selects and `ctrl+c` copies, but you
+can't edit it. A which-key panel, `ctrl+f` too, closes it and acts on the note beneath, so the peek has keys of its
+own for what you'd use FIND for inside it: the same letters, without `ctrl+f`.
 
 | Key | Does |
 | --- | --- |
 | `o` | asks, then goes there: into its vault, its own tabs, as [switching vaults](vaults.md#switching-vaults) does |
 | `t` | keeps it as a tab in this vault, read-only, the tab marked with its vault's name (`kestrel: sync.md`) |
 | `z` | fills the screen, or makes it most of the screen again |
+| `k` / `shift+k` | goes to the next / previous link |
+| `f` | finds in it, as `ctrl+f f` finds in a note |
+| `b` / `shift+b` | goes back / forward through the files its links moved it to |
 | `esc` | closes it. You are where you were |
 
 The links in a peek are read in the note's own vault:
 
-- A link to another note of that vault moves the peek there. `ctrl+o` goes back, inside the peek.
+- A link to another note of that vault moves the peek there. `b` goes back, inside the peek.
 - A link to a note of the vault you are in closes the peek and opens the note in your tabs, as usual.
 - A link to a third vault moves the peek there.
 
@@ -102,7 +107,7 @@ background index (see [Backlinks](#backlinks)), and until then the peek says so:
 
 The same peek opens for a backlink from another vault, for another vault's hit in a search widened with `ctrl+a`, and
 for a file of [Elsewhere's](vaults.md#elsewhere) that a link reaches. With the mouse, a click on such a link peeks, and
-`ctrl+click` asks to go there at once. `space l t` still follows a link of this vault into a new tab.
+`ctrl+click` asks to go there at once. `ctrl+f k t` still follows a link of this vault into a new tab.
 
 ## The forms a link takes
 
@@ -236,13 +241,13 @@ While the cursor is on a link in a rendered note, the status line names it and s
 Sometimes a tie between two notes of one name decided where the link went. Then the status line says that too:
 `→ [[coffee]] (resolved, the shortest path of 2 named so)`.
 
-`shift+k` on a link opens a small window with what the link lands on: the heading's section, the block, or the top of
+`ctrl+k h` on a link opens a small window with what the link lands on: the heading's section, the block, or the top of
 the note. The window is titled with the note's path.
 
 For a heading or block that isn't there, the window says so. It also says that the link opens the note at its top, and
 shows that top.
 
-`g d` follows the link, as `enter` does.
+`f12` follows the link, as `enter` does.
 
 Links are drawn in the theme's link colour. A link that reaches nothing has a colour of its own, red in most themes. So
 does a link that several notes answer to.
@@ -253,7 +258,7 @@ A link won by where it is written is **fragile**. It won either as the note in t
 with the shortest path. A note of the same name written nearer would take it, without a word.
 
 - A fragile link is among the note's problems, as information, with the path that names the note for sure.
-- `space c a` on the link writes that path.
+- `ctrl+k a` on the link writes that path.
 - `slipbox problems` lists every fragile link in the vault.
 
 A note you make or remove may send an existing link by name somewhere else. slipbox then says so in a message, even
@@ -351,7 +356,7 @@ Elsewhere has no vault to read names or `/` from. There, your setting applies wh
 - In an Obsidian vault, it says "wikilinks, by name, without .md", from Obsidian's `.obsidian/app.json`.
 - In a repository, it says which share of its notes' links decided each part.
 
-The Info view (`space f i`) shows the same in its Links section. `y` there copies it.
+The Info view (`ctrl+f p i`) shows the same in its Links section. `y` there copies it.
 
 The convention decides only the links slipbox makes. The scratch's `path:line` references aren't links. A rename keeps
 each existing link in the form it was written in.
@@ -360,7 +365,7 @@ each existing link in the form it was written in.
 
 There are three ways to have slipbox write a link for you, all in the vault's convention.
 
-- **The link picker:** `space l i` (`:link`) lists the vault's notes and files. Pick one, and the link goes in at the
+- **The link picker:** `ctrl+f k i` (`:link`) lists the vault's notes and files. Pick one, and the link goes in at the
   cursor while you type. While you read, it goes after the word under the cursor, and the note is saved.
 - **Completion:** typing `](` or `[[` in a note opens a list of the files a link could reach, narrowed as you type.
   `tab` or `enter` puts the chosen one in. After `](` the list includes other vaults' notes, as they were last indexed.
@@ -395,13 +400,13 @@ A private name is written, and slipbox says that pointer works on this machine o
 
 ## Backlinks
 
-`space l b` (or `g r`) lists the notes that link to the one you are reading, each with its line and the link's text.
-`enter` opens one at the link. One from another vault is read in a peek there
-([A peek at another vault](#a-peek-at-another-vault)).
+`ctrl+f k b` (or `shift+f12`) lists the notes that link to the one you are reading, each with its line and the link's
+text. `enter` opens one at the link. One from another vault is read in a peek there ([A peek at another
+vault](#a-peek-at-another-vault)).
 
-`space l l` lists this note's own links, each with whether it resolves. `enter` follows one.
+`ctrl+f k l` lists this note's own links, each with whether it resolves. `enter` follows one.
 
-The Info view (`space f i`) counts both. From the command line, use `slipbox backlinks <note>` and
+The Info view (`ctrl+f p i`) counts both. From the command line, use `slipbox backlinks <note>` and
 `slipbox links <note>`.
 
 Backlinks are worked out from slipbox's index, never stored in your files. They include:
@@ -462,15 +467,15 @@ Each link keeps the form it was written in:
 
 | To rename or move | Keys | Command |
 | --- | --- | --- |
-| a note, by its path | `space f m` (`:rename`, `:mv`), or `r` and `m` in the explorer | `slipbox mv` |
-| a heading | `space n h` for the heading the cursor is under, or `r` in the outline | `slipbox rename-heading` |
+| a note, by its path | `ctrl+f p r` (`:rename`, `:mv`), or `r` and `m` in the explorer | `slipbox mv` |
+| a heading | `ctrl+k r` for the heading the cursor is under, or `r` in the outline | `slipbox rename-heading` |
 
 You always see a preview first, with every line that will change, in every vault. `enter` does it, and `esc` leaves
 everything as it was. [Files](files.md) describes renaming, moving and the preview in full.
 
 Renaming a heading rewrites the links to it the same way.
 
-`space v shift+u` (`slipbox undo`) takes back the last rename, move, naming or relink.
+`ctrl+f p shift+u` (`slipbox undo`) takes back the last rename, move, naming or relink.
 
 ## Repairs
 
@@ -487,7 +492,7 @@ But slipbox notices the move, in one of two ways:
 A broken link to a note that moved says where it went. slipbox offers the fix once for each batch of moves. The fix is
 the relink, previewed, with nothing written until you say.
 
-`space l r` (`:relink`) relinks the note you are reading. `slipbox relink` relinks every note.
+`ctrl+f k r` (`:relink`) relinks the note you are reading. `slipbox relink` relinks every note.
 
 The relink rewrites these, each in its own form:
 
@@ -501,7 +506,7 @@ Before a merge, slipbox can show the links the merge would break ([Git](git.md))
 
 `[[notes:coffee]]` and `[t](notes:coffee.md)` are an older way of naming a folder, and aren't links.
 
-Where a folder this machine knows has that name, slipbox flags them and offers the pointer that is one. `space c a`
+Where a folder this machine knows has that name, slipbox flags them and offers the pointer that is one. `ctrl+k a`
 writes it: a Markdown link, with its heading or block kept.
 
 ### Links that reach nothing
@@ -540,7 +545,7 @@ run `slipbox convert-links [note]`.
 - A link several notes answer to is a row of its own at the top of the preview. `enter` lists the notes, to pick one.
 - Wikilinks in code and in front matter stay as they are.
 
-The preview shows every line first. `space v shift+u` (`slipbox undo`) takes it back.
+The preview shows every line first. `ctrl+f p shift+u` (`slipbox undo`) takes it back.
 
 In an Obsidian vault, set `links.style = "markdown"` in the folder's `.slipbox/config.toml` afterwards. If you don't,
 new links will still be written as wikilinks, as Obsidian's own setting says.

@@ -1,6 +1,7 @@
 import { cpSync, existsSync, readdirSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import {
+  CHIP,
   type Check,
   explorerOpen,
   explorerRow,
@@ -11,6 +12,7 @@ import {
   moveTo,
   opened,
   pos,
+  find,
 } from "../check.ts";
 import { type Session, sleep } from "../session.ts";
 import { messagesSaying } from "../support/links.ts";
@@ -41,7 +43,7 @@ export const WATCHING: Check[] = [
       await s.status("↻ reloaded");
       s.expect(!s.text().includes("second desk by the window"), "the old text gone from the screen");
       // The reload is an undo step of its own: u brings back what was there, unsaved now (the file is theirs).
-      await s.keys("u");
+      await s.keys("ctrl+z");
       await s.see("second desk by the window");
       await s.notSee("third desk, by the door");
       await s.status("• unsaved");
@@ -82,7 +84,7 @@ export const WATCHING: Check[] = [
       // The index told too: the new link's in it, and home.md's backlinks list the note.
       await s.ex("e home.md");
       await opened(s, "home.md");
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see(/Linking to home\.md/, 5000);
       await s.see(/\.stash\/kept\.md\s+home\b/);
       await s.keys("escape");
@@ -114,7 +116,7 @@ export const WATCHING: Check[] = [
       // beside it (the messages name its path too).
       await s.ex("e home.md");
       await opened(s, "home.md");
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see(/Linking to home\.md/, 5000);
       await s.see(/\.stash\/back\.md\s+home\b/, 3000);
       await s.keys("escape");
@@ -224,15 +226,15 @@ export const WATCHING: Check[] = [
     options: { open: MEETING },
     run: async (s) => {
       // The lens on a block: an append at the end of the note leaves its lines and size as they were.
-      await s.keys("]", "]", "j", "j");
+      await s.keys("ctrl+f", "g", "h", "escape", "down", "down");
       await leader(s, "n", "l");
-      await s.status("LENS");
-      const lens = () => /source · lines? (\d+(?:–\d+)?)/.exec(s.text())?.[1] ?? "";
+      await s.status(CHIP.lens);
+      const lens = () => /editing · lines? (\d+(?:–\d+)?)/.exec(s.text())?.[1] ?? "";
       await s.until(() => lens() !== "", 3000, "the lens's lines");
       const lines = lens();
       append(s, "Appended by an agent.");
       await s.status("↻ reloaded", 5000);
-      await s.status("LENS");
+      await s.status(CHIP.lens);
       s.expect(lens() === lines, `the lens still on lines ${lines} (now ${lens()})`);
     },
   },
@@ -256,7 +258,7 @@ export const WATCHING: Check[] = [
   },
   {
     area: "outside-and-code",
-    name: "watching: a note moved by hand — mv, then cp and rm the other way round — the relink offered at once; declined, its links say where, space l r relinks",
+    name: "watching: a note moved by hand — mv, then cp and rm the other way round — the relink offered at once; declined, its links say where, ctrl+f k r relinks",
     covers: { cases: ["watching"], commands: ["link.relink"] },
     // `[kenji-mori](../people/kenji-mori.md)` on line 10.
     options: { open: MEETING },
@@ -273,7 +275,7 @@ export const WATCHING: Check[] = [
       await s.keys("enter");
       await s.file(MEETING, (t) => t.includes("[kenji-mori](../people/kenji.md)"), "relinked to where it went");
       // The other way round: the copy arrives first, then the original goes. The offer declined, the
-      // link says where it went, and space l r relinks it.
+      // link says where it went, and ctrl+f k r relinks it.
       cpSync(s.path("people/kenji.md"), s.path("people/k-mori.md"));
       await sleep(300); // two events, not one batch: the arrival seen before the removal
       rmSync(s.path("people/kenji.md"));
@@ -283,8 +285,8 @@ export const WATCHING: Check[] = [
       await onto(s, "kenji-mori");
       await s.status(/→ \S*people\/kenji\.md \(unresolved\)/, 5000);
       await s.keys("enter");
-      await s.message("people/k-mori.md: space l r relinks it", 5000); // "… moved to" ends the row above
-      await leader(s, "l", "r");
+      await s.message("people/k-mori.md: ctrl+f k r relinks it", 5000); // "… moved to" ends the row above
+      await find(s, "k", "r");
       await s.see("relink: 1 change in 1 file", 5000); // this note's
       await s.keys("enter");
       await s.file(MEETING, (t) => t.includes("[kenji-mori](../people/k-mori.md)"), "relinked again");
@@ -307,7 +309,7 @@ export const WATCHING: Check[] = [
   },
   {
     area: "outside-and-code",
-    name: "reload: not watching — an outside write waits for space f r, or :reload, which reloads it",
+    name: "reload: not watching — an outside write waits for ctrl+f p shift+r, or :reload, which reloads it",
     covers: { cases: ["watching", "reload"], commands: ["file.reload"] },
     options: { open: KENJI, config: "[watch]\nenabled = false\n" },
     run: async (s) => {
@@ -318,9 +320,9 @@ export const WATCHING: Check[] = [
       await sleep(2000);
       s.expect(
         s.text().includes("second desk by the window") && !s.text().includes("third desk"),
-        "the outside write not shown before space f r",
+        "the outside write not shown before ctrl+f p shift+r",
       );
-      await leader(s, "f", "r");
+      await find(s, "p", "shift+r");
       await s.see("third desk, by the door");
       await s.status("↻ reloaded");
       // :reload likewise.

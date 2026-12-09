@@ -20,9 +20,9 @@ import { openGraph } from "../../../src/core/workspace/graph/graph.ts";
 import { vaultKey } from "../../../src/core/foundation/platform/paths.ts";
 import { setLinkAnswer } from "../../../src/core/workspace/vaults/symlinks.ts";
 import { configFilesFor, initVault, recordLocation, rootAt } from "../../../src/core/workspace/vaults/vault.ts";
-import { type Check, explorerOpen, follow, inSwitcher, leader, opened } from "../check.ts";
+import { type Check, explorerOpen, follow, inSwitcher, opened, find } from "../check.ts";
 import { type Session, sleep } from "../session.ts";
-import { ARCHITECTURE } from "../support/links.ts";
+import { ARCHITECTURE, peekLink } from "../support/links.ts";
 import { markOf } from "../support/vaults.ts";
 
 const TITLE = "kestrel › docs/architecture.md";
@@ -37,15 +37,15 @@ function indexOf(s: Session, root: string): string {
 
 /** How many backlinks the peek lists, once it lists them: the end of the note, its list there. */
 async function listed(s: Session): Promise<number> {
-  await s.keys("shift+g");
+  await s.keys("ctrl+end");
   await s.see(LIST, SLOW);
-  await s.keys("shift+g");
+  await s.keys("ctrl+end");
   return Number(LIST.exec(s.text())![1]);
 }
 
 /** The peek's backlinks answered, whatever they are (a list, none): no line saying they're coming. */
 async function answered(s: Session): Promise<void> {
-  await s.keys("shift+g");
+  await s.keys("ctrl+end");
   await s.until(
     () => /Linked from/.test(s.text()) && !/'s index…|building it/.test(s.text()),
     SLOW,
@@ -147,7 +147,7 @@ export const PEEK_BACKLINKS: Check[] = [
   },
   {
     area: "links-and-files",
-    name: "peek backlinks: ctrl+o back to a row of the list — the list there at once, the cursor on its row (#10)",
+    name: "peek backlinks: b back to a row of the list — the list there at once, the cursor on its row (#10)",
     covers: { cases: ["links/backlinks"], commands: ["link.follow"] },
     options: { home: true, startAt: "home/notes/index.md" },
     run: async (s) => {
@@ -155,19 +155,17 @@ export const PEEK_BACKLINKS: Check[] = [
       await s.see(TITLE, 5000);
       await listed(s);
       // A row of kestrel's own, followed: the peek moves to the file linking here.
-      await s.keys("/");
-      await s.type("mkdocs.yml:21");
-      await s.keys("enter", "escape");
+      await peekLink(s, /mkdocs\.yml/, "up");
       const row = line(s);
       await s.keys("enter");
       await s.see("kestrel › mkdocs.yml", 5000);
-      await s.keys("ctrl+o");
+      await s.keys("b");
       await s.see(TITLE, 2000);
       // At once: the list it showed here, no line saying it's coming, the cursor on the row it left.
       s.expect(!s.text().includes("reading kestrel"), "the list there at once, not a line saying it's coming");
       await s.until(() => line(s) === row, 2000, `the cursor back on its row, L${row}`);
       // A key meanwhile moves it, and the list come again from its thread leaves it there.
-      await s.keys("k");
+      await s.keys("up");
       await s.until(() => line(s) === row - 1, 2000, `the cursor a row up, L${row - 1}`);
       await sleep(3000);
       s.expect(line(s) === row - 1, `the cursor where the key left it, L${row - 1}: L${line(s)}`);
@@ -209,9 +207,9 @@ export const PEEK_BACKLINKS: Check[] = [
     },
     run: async (s) => {
       const index = indexOf(s, s.home);
-      await s.keys("]", "l", "enter");
+      await s.keys("ctrl+f", "g", "k", "escape", "enter");
       await s.see("~ › loose.md", 5000);
-      await s.keys("shift+g");
+      await s.keys("ctrl+end");
       await s.see("Linked from: ~ has no index here yet — o goes there, and finds them.", 5000);
       s.expect(!existsSync(index), "no index built for home");
       // One written by another version: as none.
@@ -221,7 +219,7 @@ export const PEEK_BACKLINKS: Check[] = [
       writeFileSync(index, old);
       await s.keys("enter");
       await s.see("~ › loose.md", 5000);
-      await s.keys("shift+g");
+      await s.keys("ctrl+end");
       await s.see("Linked from: ~ has no index here yet — o goes there, and finds them.", SLOW);
       s.expect(readFileSync(index, "utf8") === old, "home's index as it was, not built here");
     },
@@ -264,7 +262,7 @@ export const PEEK_BACKLINKS: Check[] = [
     run: async (s) => {
       // The old form is no link (21.11): enter says so, and suggests the pointer to the note the name finds — once
       // kestrel is caught up on the thread, which finds it by the name its note declares.
-      await s.keys("]", "l");
+      await s.keys("ctrl+f", "g", "k", "escape");
       await s.retry(
         () => s.keys("enter"),
         () => s.rowOf("slipbox://kestrel/docs/far.md") >= 0,
@@ -291,12 +289,12 @@ export const PEEK_BACKLINKS: Check[] = [
       },
     },
     run: async (s) => {
-      await s.keys("]", "l", "enter");
+      await s.keys("ctrl+f", "g", "k", "escape", "enter");
       await s.see("kestrel › docs/by-name.md", 5000);
-      await s.keys("shift+g");
+      await s.keys("ctrl+end");
       await s.see(/Linked from(:| \()/, SLOW);
       s.expect(!s.text().includes("not worked out"), "the backlinks worked out");
-      await s.keys("g", "g", "]", "l");
+      await peekLink(s);
       await s.status(/\[\[Far Name\]\] \(resolved/, SLOW);
     },
   },
@@ -315,7 +313,7 @@ export const PEEK_BACKLINKS: Check[] = [
     },
     run: async (s) => {
       const docs = join(s.home, "work", "kestrel", "docs");
-      await s.keys("]", "l", "enter");
+      await s.keys("ctrl+f", "g", "k", "escape", "enter");
       await s.see("kestrel › docs/points.md", 5000);
       await answered(s);
       await s.keys("escape");
@@ -324,7 +322,7 @@ export const PEEK_BACKLINKS: Check[] = [
       await s.see("kestrel › docs/points.md", 5000);
       await answered(s);
       // Its graph here caught up after the list shows: the hint once it has.
-      await s.keys("g", "g", "]", "l");
+      await peekLink(s);
       await s.retry(
         () => s.keys("enter"),
         () => s.rowOf("moved to") >= 0,
@@ -347,17 +345,17 @@ export const PEEK_BACKLINKS: Check[] = [
       },
     },
     run: async (s) => {
-      await s.keys("]", "l", "enter");
+      await s.keys("ctrl+f", "g", "k", "escape", "enter");
       await s.see("kestrel › docs/with-chart.md", 5000);
       await answered(s);
-      await s.keys("g", "g", "]", "l");
+      await peekLink(s);
       await s.status(/chart\.csv \((broken|unresolved)/, 5000);
       await s.keys("escape");
       s.write("~/work/kestrel/docs/chart.csv", "a,b\n1,2\n");
       await s.keys("enter");
       await s.see("kestrel › docs/with-chart.md", 5000);
       await answered(s);
-      await s.keys("g", "g", "]", "l");
+      await peekLink(s);
       await s.status(/chart\.csv \(resolved/, SLOW);
     },
   },
@@ -396,9 +394,9 @@ export const PEEK_BACKLINKS: Check[] = [
       },
     },
     run: async (s) => {
-      await s.keys("]", "l", "enter");
+      await s.keys("ctrl+f", "g", "k", "escape", "enter");
       await s.see("big › d0/n0.md", 5000);
-      await s.keys("shift+g");
+      await s.keys("ctrl+end");
       await s.see("has no index here yet — building it", 5000);
       // While it builds: z fills the screen at once.
       await s.keys("z");
@@ -428,11 +426,11 @@ export const PEEK_BACKLINKS: Check[] = [
       },
     },
     run: async (s) => {
-      await s.keys("]", "l", "enter");
+      await s.keys("ctrl+f", "g", "k", "escape", "enter");
       await s.see("big › d0/n0.md", 5000);
-      await s.keys("shift+g");
+      await s.keys("ctrl+end");
       await s.see("building it", 5000);
-      await s.keys("escape", "]", "l", "enter");
+      await s.keys("escape", "ctrl+f", "g", "k", "escape", "enter");
       await s.see(TITLE, 5000);
       const started = performance.now();
       await listed(s);
@@ -457,13 +455,13 @@ export const PEEK_BACKLINKS: Check[] = [
       },
     },
     run: async (s) => {
-      await s.keys("]", "l", "enter");
+      await s.keys("ctrl+f", "g", "k", "escape", "enter");
       await s.see("big › d0/n0.md", 5000);
-      await s.keys("shift+g");
+      await s.keys("ctrl+end");
       await s.see("building it", 5000);
       await s.keys("t");
       await s.see("big: n0.md", 5000);
-      await s.keys("shift+g");
+      await s.keys("ctrl+end");
       // The note's own text: no line about backlinks, before or after its thread answers.
       await s.until(() => existsSync(indexOf(s, join(s.home, "big"))), SLOW * 2, "big's index built all the same");
       await sleep(1000);
@@ -559,7 +557,7 @@ export const PEEK_BACKLINKS: Check[] = [
     run: async (s) => {
       const big = join(s.home, "big");
       // big's note kept as a tab, slipbox quit before big's index is built: started again, the tab's catch-up builds it.
-      await s.keys("]", "l", "enter");
+      await s.keys("ctrl+f", "g", "k", "escape", "enter");
       await s.see("big › d0/n0.md", 5000);
       await s.keys("t");
       await s.see("big: n0.md", 5000);
@@ -569,7 +567,7 @@ export const PEEK_BACKLINKS: Check[] = [
       await s.restart({ startAt: "home/notes" });
       await s.see("big: n0.md", 10_000);
       // The notes' tab, its link to kestrel peeked at: listed before big's index is built.
-      await s.keys("g", "t");
+      await s.keys("ctrl+tab");
       await s.see("two.md", 5000);
       await follow(s, "the architecture");
       await s.see(TITLE, 5000);
@@ -593,10 +591,10 @@ export const PEEK_BACKLINKS: Check[] = [
       },
     },
     run: async (s) => {
-      await s.keys("]", "l", "enter");
+      await s.keys("ctrl+f", "g", "k", "escape", "enter");
       await s.see("kestrel › docs/third.md", 5000);
       await answered(s);
-      await s.keys("g", "g", "]", "l");
+      await peekLink(s);
       await s.retry(
         () => s.keys("enter"),
         () => s.rowOf("slipbox://product/prd/far-product.md") >= 0,
@@ -634,7 +632,7 @@ export const PEEK_BACKLINKS: Check[] = [
     },
     run: async (s) => {
       s.expect(existsSync(indexOf(s, s.home)), "home's index there");
-      await s.keys("]", "l", "enter");
+      await s.keys("ctrl+f", "g", "k", "escape", "enter");
       await s.see("~ › loose.md", 5000);
       await answered(s);
       s.expect(!s.text().includes("has no index here yet"), "caught up: its index of this version read");
@@ -658,7 +656,7 @@ export const PEEK_BACKLINKS: Check[] = [
       await s.keys("escape"); // the keys back to the note
       // The backlinks of the index: the nested vault found, its index built on the thread — its row in the explorer
       // says so once the thread has written it, however long the thread takes (VV-D9).
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see("Linking to index.md");
       await s.keys("escape");
       await s.until(() => markOf(s, "nest") === "●", SLOW, "nest, its index built on the thread: ●");
@@ -667,7 +665,7 @@ export const PEEK_BACKLINKS: Check[] = [
       await s.retry(
         async () => {
           if (s.rowOf("Linking to") >= 0) await s.keys("escape");
-          await leader(s, "l", "b");
+          await find(s, "k", "b");
         },
         () => s.rowOf("nest/n.md") >= 0,
         "the nested vault's link among the backlinks",
@@ -692,7 +690,7 @@ export const PEEK_BACKLINKS: Check[] = [
     },
     run: async (s) => {
       const index = indexOf(s, join(s.home, "work", "kestrel"));
-      await leader(s, "f", "i");
+      await find(s, "p", "i");
       await s.status("INFO");
       s.expect((await infoCount(s)) === 1, "kestrel's index still lists the note gone, its link here counted");
       await s.keys("escape");
@@ -720,7 +718,7 @@ export const PEEK_BACKLINKS: Check[] = [
     },
     run: async (s) => {
       const lab = join(s.home, "work", "kestrel", "lab");
-      await leader(s, "f", "i");
+      await find(s, "p", "i");
       await s.status("INFO");
       const before = await infoCount(s);
       await s.keys("escape");
@@ -756,7 +754,7 @@ export const PEEK_BACKLINKS: Check[] = [
       // is the thread's answer's.
       await sleep(3000);
       // The index's backlinks: the nested vault found, its index built on the thread.
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       // The list's preview hidden: the list alone, in the middle, the explorer's rows beside it.
       await s.see("Linking to index.md");
       await s.keys("ctrl+t");
@@ -809,7 +807,7 @@ export const PEEK_BACKLINKS: Check[] = [
     },
     run: async (s) => {
       // The search widened to every vault this machine knows: lantern opened from the machine's list.
-      await leader(s, "/", "s");
+      await find(s, "s");
       await s.type("wick");
       await s.keys("ctrl+a");
       await s.see("and the folders linked to it");
@@ -823,7 +821,7 @@ export const PEEK_BACKLINKS: Check[] = [
       await inSwitcher(s, "by-name", "by-name.md");
       await s.keys("enter");
       await opened(s, "by-name.md");
-      await s.keys("]", "l");
+      await s.keys("ctrl+f", "g", "k", "escape");
       await s.retry(
         () => s.keys("enter"),
         () => s.rowOf("slipbox://lantern/far.md") >= 0,

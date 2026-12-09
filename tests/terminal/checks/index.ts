@@ -24,6 +24,7 @@ import { GIT_KEYS } from "./git-keys.ts";
 import { GIT_STEADY } from "./git-steady.ts";
 import { GIT } from "./git.ts";
 import { HELP } from "./help.ts";
+import { KEY_PANELS } from "./key-panels.ts";
 import { UNWALKED_HOME } from "./home-watching.ts";
 import { HOME } from "./home.ts";
 import { HTML } from "./html.ts";
@@ -64,6 +65,8 @@ import { START } from "./start.ts";
 import { STATUS_LINE } from "./status-line.ts";
 import { LINKED } from "./symlinks.ts";
 import { SURROUND } from "./surround.ts";
+import { SELECT_CHECKS } from "./select.ts";
+import { CONTENT_CHECKS } from "./content.ts";
 import { SYNTAX_STRUCTURE } from "./syntax-structure.ts";
 import { TERMINAL_INPUT } from "./terminal-input.ts";
 import { TERMINAL_STATE } from "./terminal-state.ts";
@@ -104,11 +107,15 @@ export const CHECK_FILES: Record<string, Check[]> = {
   reflow: REFLOW,
   // Surround (EG-D8): the editing area's, in a file of their own.
   surround: SURROUND,
+  // SELECT, `ctrl+l`'s which-key panel (PNL-T3): the editing area's, in a file of its own.
+  select: SELECT_CHECKS,
+  // CONTENT, `ctrl+k`'s which-key panel (PNL-T5): the reading area's, in a file of its own.
+  content: CONTENT_CHECKS,
   // Typing's keys as a desktop editor's, the read view's the same (KEY-T1): the editing area's, in a file of their own.
   "typing-keys": TYPING_KEYS,
   // The read view's cursor on a character (KEY-D14): `i` and `a` there; the editing area's, in a file of its own.
   "read-cursor": READ_CURSOR,
-  // The read view's counts, brackets, growing and text objects (KEY-D5): the editing area's, in a file of its own.
+  // The read view's counts, brackets, selection, growing and text objects (KEY-D5): the editing area's, its own file.
   "reading-keys": READING_KEYS,
   "new-file": NEW_FILE,
   // The screen and navigation: panes, tabs, windows, the palette, which-key, find, replace, search, tags, the
@@ -121,7 +128,7 @@ export const CHECK_FILES: Record<string, Check[]> = {
   "syntax-structure": SYNTAX_STRUCTURE,
   finding: FINDING,
   palette: PALETTE,
-  // A file opened by its path (#104): `space f e`, and the switcher given a path; a file of its own.
+  // A file opened by its path (#104): `ctrl+f p e`, and the switcher given a path; a file of its own.
   "open-by-path": OPEN_BY_PATH,
   "ui-settings": UI_SETTINGS,
   "terminal-state": TERMINAL_STATE,
@@ -133,6 +140,8 @@ export const CHECK_FILES: Record<string, Check[]> = {
   help: HELP,
   "index-settings": INDEX_SETTINGS,
   "which-key": WHICH_KEY,
+  // The which-key panels' layer (PNL-T1), on the test panel: the navigating area's, in a file of its own.
+  "key-panels": KEY_PANELS,
   quitting: QUITTING,
   links: LINKS,
   roots: ROOTS,

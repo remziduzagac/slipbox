@@ -18,23 +18,30 @@ export const STATUS_LINE: Check[] = [
         return [...body.matchAll(re)].length.toLocaleString("en");
       };
       // Where you are on the top bar, so not here (WSP-D5): the mode, then the file.
-      await s.where(/^notes(?: │|$)/, /^ READ │ NORMAL +‹ projects\/kestrel-v2-3\.md › +[✖⚠] \d+ +● watching /);
+      await s.where(/^notes(?: │|$)/, /^ RENDER │ READ +‹ projects\/kestrel-v2-3\.md › +[✖⚠] \d+ +● watching /);
       await s.status(new RegExp(` ${count("~/notes/projects/kestrel-v2-3.md")} words +L1:1 0% *$`));
-      await s.keys("G");
+      await s.keys("ctrl+end");
       await s.status(/ 100% *$/);
-      await s.keys("g", "g");
-      // The lens, typing, unsaved.
-      await s.keys("i");
-      await s.status(/^ READ·LENS │ NORMAL /);
-      await s.keys("j", "i");
-      await s.status(/^ READ·LENS │ INSERT /);
+      await s.keys("ctrl+home");
+      // The lens, typing, unsaved; a panel's count waiting, a third segment of its own.
+      await s.keys("ctrl+f", "3");
+      await s.status(/^ RENDER │ FIND +3 +‹/);
+      await s.keys("escape", "down", "i");
+      await s.status(/^ RENDER │ EDIT /);
       await s.type("x");
       await s.status(/› • unsaved /);
-      await s.keys("escape", "escape");
-      await s.status(/^ READ │ NORMAL .*› • unsaved /);
-      // A selection: its words.
-      await s.keys("v", "e");
-      await s.status(/^ READ │ VISUAL .* \d+ words? selected /);
+      await s.keys("escape");
+      await s.status(/^ RENDER │ READ .*› • unsaved /);
+      // SOURCE view, in READ and typing.
+      await s.keys("ctrl+k", "k");
+      await s.status(/^ SOURCE │ READ /);
+      await s.keys("i");
+      await s.status(/^ SOURCE │ EDIT /);
+      await s.keys("escape", "ctrl+k", "k");
+      await s.status(/^ RENDER │ READ /);
+      // A selection: its words, READ's chip kept (PNL-D34).
+      await s.keys("shift+alt+right");
+      await s.status(/^ RENDER │ READ .* \d+ words? selected /);
       await s.keys("escape");
       // Han and kana: a word each.
       await s.ex("e daily/2026-08-24.md");

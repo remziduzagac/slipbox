@@ -72,6 +72,8 @@ export class NoteBuffer {
   private undoStack: UndoStep[] = [];
   private redoStack: UndoStep[] = [];
   private openStep: UndoStep | null = null;
+  /** Several cursors' edits (PNL-T4): while held, `endStep` keeps the step open, one undo step for them all. */
+  held = false;
   stamp: Stamp | null = null;
   /** Read at least once: later loads are reloads, kept in the undo history. */
   private loaded = false;
@@ -401,10 +403,8 @@ export class NoteBuffer {
   /** Vim's change list (`g;` `g,`): where the text was changed, oldest first, as offsets kept in
    *  step with later edits; a change on the line of the one before replaces it. */
   changes: number[] = [];
-  /** Where `g;` / `g,` are in `changes` (its length: past the newest). */
+  /** Where stepping through the changes (`ctrl+f v c`) is in `changes` (its length: past the newest). */
   changeAt = 0;
-  /** Where the last insert session ended (`gi`). */
-  lastInsert: number | null = null;
   /** The last reload's change, and the versions before and after it: a view's cursor is moved through it (KEY-T5). */
   reloaded: { from: number; to: number; stretch: Stretch } | null = null;
   /** The last selection's first and last lines (`'<` `'>`), as the offsets of their starts kept in
@@ -433,16 +433,18 @@ export class NoteBuffer {
     const d = text.length - removed.length;
     const shift = (o: number) => (o > at ? Math.max(at, o + d) : o);
     this.changes = this.changes.map(shift);
-    if (this.lastInsert !== null) this.lastInsert = shift(this.lastInsert);
     this.moveMarks(at, length, text);
     this.cancelParse();
     this.parseFailed = false;
     this.source = this.source.slice(0, at) + text + this.source.slice(at + length);
+    // Where the change is: the last character it put in (a paste's last, not its first), so that `ctrl+f v c` then `a`
+    // types on after it, as vim's gi did (PNL-T6); a deletion's place.
+    const mark = text ? at + text.length - 1 : at;
     const last = this.changes[this.changes.length - 1];
-    if (last !== undefined && !this.source.slice(Math.min(last, at), Math.max(last, at)).includes("\n"))
-      this.changes[this.changes.length - 1] = at;
+    if (last !== undefined && !this.source.slice(Math.min(last, mark), Math.max(last, mark)).includes("\n"))
+      this.changes[this.changes.length - 1] = mark;
     else {
-      this.changes.push(at);
+      this.changes.push(mark);
       if (this.changes.length > 100) this.changes.shift();
     }
     this.changeAt = this.changes.length;
@@ -463,6 +465,7 @@ export class NoteBuffer {
   }
 
   endStep(cursor: number): void {
+    if (this.held) return;
     const step = this.openStep;
     this.openStep = null;
     if (!step?.edits.length) return;

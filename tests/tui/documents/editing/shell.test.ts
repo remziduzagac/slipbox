@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import type { ListOverlay } from "../../../../src/tui/app/runtime/app.ts";
 import { placeIn } from "../../../../src/tui/documents/editing/shellrun.ts";
+import { viewMode } from "../../../../src/tui/shell/input/modes.ts";
 import { makeSandbox, makeVault, harness, type Harness } from "../../../tui-harness.ts";
 
 // The model harness applies the file-local timeout and sandbox policy.
@@ -98,14 +99,17 @@ describe("commands run by your shell (25.7)", () => {
     expect(h.app.view!.buf.source).toBe("a\nb");
   });
 
-  test(":%!, :.!, :N,M!, and ! on a selection: the lines through the command, one undo step; a failing one leaves them", async () => {
+  test(":%!, :.!, :N,M!, and ctrl+l t ! on a selection: the lines through the command, one undo step; a failing one leaves them", async () => {
     const root = vault({ "c2.md": "pear\napple\nfig\n" });
     const h = await harness({ root, open: "c2.md", width: 120, height: 30 });
     await ex(h, "%!sort");
     expect(h.app.view!.buf.source).toBe("apple\nfig\npear\n");
     expect(h.app.messages.at(-1)?.text).toBe("3 lines through sort");
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect(h.app.view!.buf.source).toBe("pear\napple\nfig\n");
+    // In SOURCE view, where `.` is the cursor's line (in the render, the lines its row draws: here the paragraph's).
+    await h.keys("ctrl+k", "k");
+    expect(viewMode(h.app.view!)).toBe("source");
     await h.app.run("cursor.goto_line 2");
     await ex(h, ".!tr a-z A-Z");
     expect(h.app.view!.buf.source).toBe("pear\nAPPLE\nfig\n");
@@ -115,12 +119,12 @@ describe("commands run by your shell (25.7)", () => {
     await ex(h, "3!head -c 2200000 /dev/zero | tr '\\0' x | fold -w 100");
     expect(h.app.messages.at(-1)?.text).toBe("1 line through head -c 2200000 /dev/zero | tr '\\0' x | fold -w 100");
     expect(h.app.view!.buf.source.length).toBe("raep\nELPPA\n".length + 2_200_000 + 22_000);
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect(h.app.view!.buf.source).toBe("raep\nELPPA\nfig\n");
     // What it writes to its errors stays out of the lines it gives back (a window's merges them, D264).
     await ex(h, "3!echo warning >&2; tr a-z A-Z");
     expect(h.app.view!.buf.source).toBe("raep\nELPPA\nFIG\n");
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect(h.app.view!.buf.source).toBe("raep\nELPPA\nfig\n");
     // A failing filter: the lines as they were, its output shown.
     await ex(h, "%!echo bad >&2; exit 2");
@@ -128,18 +132,62 @@ describe("commands run by your shell (25.7)", () => {
     expect(list(h).items.map((i) => i.label)).toEqual(["bad"]);
     await h.keys("escape");
     expect(h.app.messages.at(-1)?.text).toBe("echo bad >&2; exit 2: exit 2 — the 3 lines left as they were");
-    // ! on a selection: the `:` line with '<,'>! typed.
+    // SELECT's t ! on a selection: the `:` line with '<,'>! typed.
     await h.app.run("cursor.goto_line 2");
-    await h.keys("shift+v", "j", "!");
+    await h.keys("ctrl+l", "l", "down", "t", "!");
     expect((h.app.overlay as ListOverlay).input).toBe("'<,'>!");
     await h.keys(..."sort".split(""), "enter");
     expect(await until(() => h.app.shellJob === null)).toBe(true);
     expect(h.app.view!.buf.source).toBe("raep\nELPPA\nfig\n"); // sorted as they were: E before f
     expect(h.app.messages.at(-1)?.text).toBe("2 lines through sort");
     expect([h.app.view!.sel, h.app.view!.visual]).toEqual([null, null]);
+    // The `:` line is a prompt typed into: it left SELECT, which doesn't come back to `t` after it. Its edit carried the
+    // selection into EDIT (PNL-D21), typing on: escape, back to READ.
+    expect([h.app.input.panel.def, h.app.view!.insert]).toEqual([null, true]);
+    await h.keys("escape");
     // A line past the end: said.
     await ex(h, "9!sort");
     expect(h.app.messages.at(-1)?.text).toBe("line 9 isn't in the note (it has 3)");
+  });
+
+  test("ctrl+l l, down, t !: the two rows' lines through the command, not the line after (carried into EDIT, PNL-D21)", async () => {
+    for (const view of ["render", "source"] as const) {
+      const h = await harness({ root: vault({ "t.md": "# T\n\n- one\n- two\n- three\n" }), open: "t.md" });
+      if (view === "source") await h.keys("ctrl+k", "k");
+      await h.app.run("cursor.goto_line 3");
+      await h.keys("ctrl+l", "l", "down", "t", "!");
+      await h.keys(..."tr a-z A-Z".split("").map((c) => (c === " " ? "space" : c)), "enter");
+      expect(await until(() => h.app.shellJob === null)).toBe(true);
+      expect([view, h.app.view!.buf.source, h.app.messages.at(-1)?.text]).toEqual([
+        view,
+        "# T\n\n- ONE\n- TWO\n- three\n",
+        "2 lines through tr a-z A-Z",
+      ]);
+    }
+  });
+  test("from RENDER · READ a filter stays there, its result rendered, u undoing it (KEY-D28); in the lens typing goes on", async () => {
+    const root = vault({ "r.md": "# Fruit\n\n- pear\n- apple\n- fig\n" });
+    const h = await harness({ root, open: "r.md", width: 120, height: 30, config: (c) => (c.editor.edit_in = "lens") });
+    const v = h.app.view!;
+    const mode = () => [viewMode(v), v.insert ?? false];
+    const items = () =>
+      h
+        .frame()
+        .match(/• (pear|apple|fig)/g)
+        ?.join(" ");
+    expect(mode()).toEqual(["rendered", false]);
+    await ex(h, "3,5!sort");
+    expect([...mode(), v.buf.source]).toEqual(["rendered", false, "# Fruit\n\n- apple\n- fig\n- pear\n"]);
+    expect(items()).toBe("• apple • fig • pear"); // rendered
+    await h.keys("ctrl+z");
+    expect([...mode(), v.buf.source]).toEqual(["rendered", false, "# Fruit\n\n- pear\n- apple\n- fig\n"]);
+    // In the lens (RENDER · EDIT) it's typing's: run from the palette, typing goes on after it.
+    await h.app.run("cursor.goto_line 3");
+    await h.keys("i");
+    expect(mode()).toEqual(["live", true]);
+    await h.app.run("shell.filter 3,5!sort");
+    expect(await until(() => h.app.shellJob === null)).toBe(true);
+    expect([...mode(), v.buf.source]).toEqual(["live", true, "# Fruit\n\n- apple\n- fig\n- pear\n"]);
   });
 
   test("one at a time: another refused while it runs; shell.stop ends it; a text changed meanwhile isn't overwritten", async () => {

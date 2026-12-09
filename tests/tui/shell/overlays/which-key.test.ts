@@ -11,11 +11,11 @@ describe("which-key", () => {
     const h = await harness();
     const f = await h.keys("space");
     expect(h.app.input.whichKey).toBe(true);
-    expect(f).toContain("+links");
-    expect(f).toContain("+history");
-    const f2 = await h.keys("l");
-    expect(f2).toContain("links");
-    expect(f2).toContain("Backlinks");
+    expect(f).toContain("+tabs");
+    expect(f).toContain("+window");
+    const f2 = await h.keys("t");
+    expect(f2).toContain("tabs");
+    expect(f2).toContain("New tab");
     await h.keys("backspace");
     expect(h.app.pending).toEqual(["space"]);
     await h.keys("escape");
@@ -31,7 +31,7 @@ describe("which-key", () => {
     const left = rows[head]!.indexOf("┌");
     expect(rows[head + 1]!.slice(left + 1, rows[head + 1]!.lastIndexOf("│")).trim()).toBe(""); // a blank row inside, above
     expect(rows[head + 2]!.slice(left)).toMatch(/^│ \S+ +→ \+\w+/);
-    expect(rows[head + 3]).toContain("in this note, in every note"); // +find's explanation (`/`, first), under its name
+    expect(rows[head + 3]).toContain("save, save all"); // +file's explanation (`f`, first), under its name
     const arrows = rows[head + 2]!.split("→").length - 1;
     expect(arrows).toBeLessThanOrEqual(3);
     const foot = rows.findIndex((r, i) => i > head && r.includes("└"));
@@ -59,21 +59,21 @@ describe("which-key", () => {
     expect(f).toContain("q enter escape");
     const short = await harness({ width: 60, height: 14 });
     const s2 = await short.keys("space");
-    expect(s2).toContain("+find");
-    expect(s2).not.toContain("in this note, in every note");
+    expect(s2).toContain("+file");
+    expect(s2).not.toContain("save, save all");
   });
   test("group names and explanations come from [groups]", async () => {
-    const h = await harness({ config: (c) => (c.groups = { "leader l": "LINKS: everything about links" }) });
+    const h = await harness({ config: (c) => (c.groups = { "leader t": "TABS: everything about tabs" }) });
     const f = await h.keys("space");
-    expect(f).toContain("+LINKS");
-    expect(f).toContain("everything about links");
+    expect(f).toContain("+TABS");
+    expect(f).toContain("everything about tabs");
   });
   test("leader explanations survive the About and Background entries at normal terminal size", async () => {
     const h = await harness({ width: 120, height: 30 });
     const f = await h.keys("space");
     expect(f).toContain("About slipbox");
     expect(f).toContain("Background work");
-    expect(f).toContain("rename, actions, format");
+    expect(f).toContain("save, save all");
     expect(f).not.toContain("more ·");
     const popup = h.app.geometry!.popup!;
     expect(popup.x).toBeGreaterThanOrEqual(0);
@@ -86,7 +86,7 @@ describe("which-key", () => {
       height: 40,
       config: (c) => (
         (c.input.which_key_delay_ms = 10),
-        (c.keys = { "g q a": "file.save" }),
+        (c.keys = { "g q a": "file.save", "y y": "copy.selection" }),
         (c.groups = { y: "yank: what's copied", "g q": "quick: a group under g" })
       ),
     });
@@ -100,34 +100,45 @@ describe("which-key", () => {
       await h.keys("escape");
       return row?.slice(row.indexOf("┌─ ") + 3, row.lastIndexOf(" ─")).trim();
     };
-    for (const prefix of ["z", "[", "]", "g"]) {
+    for (const [prefix, shown] of [
+      ["ctrl+w", "C-w"],
+      ["ctrl+t", "C-t"],
+    ] as const) {
       const { name, desc } = parseGroup(DEFAULT_GROUPS[prefix]!);
-      expect(await title(prefix)).toBe(`${prefix} › ${name}: ${desc}`); // the box as wide as it, room allowing
+      expect(await title(prefix)).toBe(`${shown} › ${name}: ${desc}`); // the box as wide as it, room allowing
     }
-    expect(await title("y")).toBe("y › yank: what's copied"); // [groups]' too
+    expect(await title("y")).toBe("y › yank: what's copied"); // a prefix of your own, [groups]' explanation
     // Under the leader or another prefix, a group's explanation is in the popup above it, beside its name: the title
     // its name alone.
-    expect(await title("space", "l")).toBe("␣ l › links");
+    expect(await title("space", "t")).toBe("␣ t › tabs");
     expect(await title("g", "q")).toBe("g q › quick");
     // A narrower screen cuts it, in the popup's width.
-    const narrow = await harness({ width: 90, height: 40, config: (c) => (c.input.which_key_delay_ms = 10) });
-    await narrow.keys("z");
+    const long =
+      "yank: what's copied, the selection or the cursor's row, kept for a paste, and every other thing to copy";
+    const narrow = await harness({
+      width: 90,
+      height: 40,
+      config: (c) => (
+        (c.input.which_key_delay_ms = 10), (c.keys = { "y y": "copy.selection" }), (c.groups = { y: long })
+      ),
+    });
+    await narrow.keys("y");
     await new Promise((r) => setTimeout(r, 40));
     const row = narrow
       .frame()
       .split("\n")
       .find((r) => r.includes("┌─ "))!;
-    expect(row).toContain("z › scroll: the cursor's line");
+    expect(row).toContain("y › yank: what's copied");
     expect(row).toContain("…");
     expect(row.trimEnd().endsWith("┐")).toBe(true);
   });
   test("other prefixes show it only after the delay", async () => {
     const h = await harness({ config: (c) => (c.input.which_key_delay_ms = 50) });
-    await h.keys("y");
+    await h.keys("ctrl+w");
     expect(h.app.input.whichKey).toBe(false);
     await new Promise((r) => setTimeout(r, 90));
     expect(h.app.input.whichKey).toBe(true);
-    expect(h.frame()).toContain("Copy note path");
+    expect(h.frame()).toContain("Split side by side");
   });
 });
 
@@ -157,7 +168,7 @@ describe("review round 1", () => {
         if (head < 0) continue;
         const left = rows[head]!.indexOf("┌");
         const padded = rows[head + 1]!.slice(left + 1, rows[head + 1]!.lastIndexOf("│")).trim() === "";
-        const described = rows.join("\n").includes("rename, actions, format");
+        const described = rows.join("\n").includes("save, save all");
         if (padded) expect(described).toBe(true);
       }
     },

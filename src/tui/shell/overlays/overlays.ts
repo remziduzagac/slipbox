@@ -55,7 +55,7 @@ export class Overlays {
 
   /**
    * What's under the cursor, in the floating window (19.12): markdown, rendered — a language server's
-   * hover, or where a note's link lands. Read-only; esc or q closes it.
+   * hover, or where a note's link lands. Read-only; esc closes it.
    */
   openHover(markdown: string, title: string): void {
     if (this.app.floating && !this.closeFloating()) return;
@@ -94,7 +94,7 @@ export class Overlays {
     input?: string;
     fold?: (item: ListItem, open: boolean) => boolean;
     widen?: () => void;
-    /** A list of places (EG-D2), of this kind: its rows' places previewed, `space '` opens it again. */
+    /** A list of places (EG-D2), of this kind: its rows' places previewed, `ctrl+f v '` opens it again. */
     places?: string;
   }): void {
     const o: ListOverlay = {
@@ -131,14 +131,15 @@ export class Overlays {
 
   /**
    * Where your keys go now besides the app's own commands, as `Input.dispatchKey` sends them: a question, a key
-   * sequence begun, a filter typed in (the left panel's, the outline's, Problems'), the git panel's message box, a
+   * sequence begun, a which-key panel open (READ's prefixes are its subgroups, PNL-T6), a filter typed in (the left panel's, the outline's, Problems'), the git panel's message box, a
    * window over the note (a diff, the peek), the note in insert mode, a command of the note's waiting for its next key
-   * (an operator, a count, `f`'s character), visual mode, resizing panes; "" for none.
+   * (a surrounding mark), resizing panes; "" for none.
    */
   keysGo(): string {
     const app = this.app;
     if (app.overlay) return "question";
     if (app.pending.length) return "sequence";
+    if (app.input.panel.active) return "panel";
     const left = app.region === "sidebar" && app.panels.sidebarShown;
     if (left && app.sidebar.filtering) return "filter";
     if (left && app.leftView === "git" && app.gitPanel.typing) return "message";
@@ -147,10 +148,8 @@ export class Overlays {
       return "Problems' filter";
     if (app.region === "content" && app.floating) return "window";
     if (app.region === "content" && app.view?.insert) return "note";
-    const vim = app.vim;
-    if (app.region === "content" && (vim.op || vim.count || vim.awaitChar)) return "command";
+    if (app.region === "content" && app.vim.awaitChar) return "command";
     if (app.panels.resizeMode) return "resize";
-    if (app.region === "content" && app.view?.visual) return "visual";
     return "";
   }
 
@@ -244,6 +243,12 @@ export class Overlays {
         return;
       }
       if (o.view && key === "alt+h") return void this.app.search.toggleReplaceRow(o.view);
+      // A cursor on every match, the box closed, so typing replaces them all (PNL-D31).
+      if (o.view && !o.replace && key === "ctrl+l") {
+        this.app.overlay = null;
+        await o.accept(o.text);
+        return void (await this.app.run("select.search_matches"));
+      }
       // Find's replace field: tab or ctrl+h into it, shift+tab back to the find field.
       if (o.view && (key === "tab" || key === "ctrl+h")) return R.openReplace(this.app, o, o.view);
       if (o.view && o.replace && key === "shift+tab") {

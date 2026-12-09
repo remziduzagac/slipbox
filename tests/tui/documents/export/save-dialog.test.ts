@@ -41,13 +41,13 @@ describe("vaults in the TUI (17.x)", () => {
   /** What its folder lists: each entry's name, a folder's with its `/`. */
   const listed = (o: SaveAsOverlay) => o.entries.map((e) => (e.up ? "‥" : e.dir ? `${e.name}/` : e.name));
 
-  test("space n o exports the note: its format picked, then the Save As window, beside it by its name; unsaved notes saved first (10.x)", async () => {
+  test("ctrl+f p w exports the note: its format picked, then the Save As window, beside it by its name; unsaved notes saved first (10.x)", async () => {
     const root = makeVault();
     writeFileSync(join(root, "rep.md"), "# Rep\n\nText.\n");
     const h = await harness({ root, open: "rep.md" });
-    await h.keys("shift+g", "shift+a", "!", "escape");
+    await h.keys("ctrl+end", "end", "a", "!", "escape");
     expect(h.app.view!.buf.dirty).toBe(true);
-    await h.keys("space", "n", "o");
+    await h.find("p", "w");
     expect(h.app.overlay).toMatchObject({ kind: "list", title: "Export rep.md as" });
     expect((h.app.overlay as ListOverlay).items.map((i) => i.label)).toEqual([
       "Word (.docx)",
@@ -86,7 +86,8 @@ describe("vaults in the TUI (17.x)", () => {
     writeFileSync(join(root, "rep.docx"), "an older one");
     mkdirSync(join(root, "out"));
     const h = await harness({ root, open: "rep.md" });
-    await h.keys("space", "n", "o", "enter", "enter");
+    await h.find("p", "w");
+    await h.keys("enter", "enter");
     expect(h.app.overlay).toMatchObject({
       kind: "prompt",
       confirm: true,
@@ -131,7 +132,8 @@ describe("vaults in the TUI (17.x)", () => {
     mkdirSync(join(other, ".slipbox"));
     writeFileSync(join(other, "theirs.md"), "# Theirs\n");
     const h = await harness({ root, open: "rep.md" });
-    await h.keys("space", "n", "o", "enter");
+    await h.find("p", "w");
+    await h.keys("enter");
     saveAs(h).name = "made/v1/";
     await h.keys("enter");
     expect([saveAs(h).dir, saveAs(h).name, saveAs(h).error]).toEqual([join(root, "made", "v1"), "rep.docx", null]);
@@ -170,13 +172,13 @@ describe("vaults in the TUI (17.x)", () => {
     expect(h.app.messages.at(-1)!.text).toBe("export: data.json isn't a note — a note is exported");
   });
 
-  test("space n shift+o exports notes as one document: picked in order, this one first, a pick again out; then the format and where (10.9)", async () => {
+  test("ctrl+f p shift+w exports notes as one document: picked in order, this one first, a pick again out; then the format and where (10.9)", async () => {
     const root = makeVault();
     writeFileSync(join(root, "one.md"), "# One\n\nFirst.\n");
     writeFileSync(join(root, "two.md"), "# Two\n\nSecond.\n");
     writeFileSync(join(root, "three.md"), "# Three\n\nThird.\n");
     const h = await harness({ root, open: "one.md" });
-    await h.keys("space", "n", "shift+o");
+    await h.find("p", "shift+w");
     const list = () => h.app.overlay as ListOverlay;
     const row = (label: string) => list().filtered.find((e) => e.item.label === label)!.item;
     expect(list().title).toBe("Notes to export, in order — 1 picked");
@@ -224,7 +226,8 @@ describe("vaults in the TUI (17.x)", () => {
     for (const d of ["Downloads", "Documents"]) mkdirSync(join(home, d));
     const h = await harness({ root, open: "rep.md" });
     h.app.home = home;
-    await h.keys("space", "n", "o", "enter");
+    await h.find("p", "w");
+    await h.keys("enter");
     expect(saveAs(h).places.map((p) => [p.label, p.path])).toEqual([
       ["Beside the note", root],
       ["Downloads", join(home, "Downloads")],
@@ -242,7 +245,8 @@ describe("vaults in the TUI (17.x)", () => {
     expect(await until(() => h.app.messages.at(-1)?.text.startsWith("exported") ?? false)).toBe(true);
     expect(existsSync(join(home, "Downloads", "rep.docx"))).toBe(true);
     // Next time: it opens there, "Last export" second.
-    await h.keys("space", "n", "o", "enter");
+    await h.find("p", "w");
+    await h.keys("enter");
     expect(saveAs(h).dir).toBe(join(home, "Downloads"));
     expect(saveAs(h).places.map((p) => p.label)).toEqual([
       "Beside the note",
@@ -272,7 +276,8 @@ describe("vaults in the TUI (17.x)", () => {
     writeFileSync(join(home, "Shared", "Q3 summary.docx"), "");
     const h = await harness({ root, open: "rep.md" });
     h.app.home = home;
-    await h.keys("space", "n", "o", "enter");
+    await h.find("p", "w");
+    await h.keys("enter");
     const o = saveAs(h);
     // ~ goes home (in the folder); hidden ones left out.
     await h.keys("down");
@@ -378,7 +383,8 @@ describe("vaults in the TUI (17.x)", () => {
     const home = mkdtempSync(join(sandbox, "home-"));
     const h = await harness({ root, open: "rep.md" });
     h.app.home = home;
-    await h.keys("space", "n", "o", "enter", "down", "~", "ctrl+n");
+    await h.find("p", "w");
+    await h.keys("enter", "down", "~", "ctrl+n");
     const o = saveAs(h);
     expect(o.creating).toBe("");
     expect(h.frame()).toContain("New folder:");
@@ -411,7 +417,8 @@ describe("vaults in the TUI (17.x)", () => {
     h.app.home = home;
     let now = 1_000_000;
     (h.app as unknown as { now: () => number }).now = () => now;
-    await h.keys("space", "n", "o", "enter");
+    await h.find("p", "w");
+    await h.keys("enter");
     const o = saveAs(h);
     h.frame();
     const g = h.app.geometry!.saveas!;
@@ -436,7 +443,8 @@ describe("vaults in the TUI (17.x)", () => {
     click(ok.x, ok.y);
     expect(await until(() => existsSync(join(home, "Documents", "Inner", "rep.docx")))).toBe(true);
     // A click outside: cancelled.
-    await h.keys("space", "n", "o", "enter");
+    await h.find("p", "w");
+    await h.keys("enter");
     h.frame();
     click(0, 0);
     expect(h.app.overlay).toBeNull();
@@ -458,13 +466,13 @@ describe("vaults in the TUI (17.x)", () => {
     } finally {
       chmodSync(join(root, "ro"), 0o755);
     }
-    await h.keys("shift+g", "shift+a", "!", "escape");
+    await h.keys("ctrl+end", "end", "a", "!", "escape");
     writeFileSync(join(root, "rep.md"), "# Rep, rewritten by an agent\n");
     await h.app.run("note.export docx");
     await h.keys("enter");
     expect(h.app.messages.at(-1)).toMatchObject({
       level: "warn",
-      text: "export: rep.md changed on disk while unsaved — ␣ n c resolves it first",
+      text: "export: rep.md changed on disk while unsaved — C-f p c resolves it first",
     });
     expect(existsSync(join(root, "rep.docx"))).toBe(false);
   });

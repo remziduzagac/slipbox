@@ -1,5 +1,5 @@
-// The read view's counts, `%`, growing and shrinking the selection, and text objects (KEY-T6, KEY-D5), by the text its
-// cells draw (KEY-D14); a selection drawn and copied by its range in the file.
+// The read view's keys by the text its cells draw (KEY-T6, KEY-D14): `ctrl+\\`, growing and shrinking the selection,
+// text objects in SELECT (PNL-T6); a selection drawn and copied by its range in the file.
 import { describe, expect, test } from "bun:test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -65,14 +65,14 @@ const open = async (note = NOTE, width = 100, images?: typeof DRAWN) => {
   const h = await harness({ root, open: "n.md", width, height: 50, config, ...(images ? { images } : {}) });
   return { h, v: h.app.view! };
 };
-/** The cursor on the cell drawing `text`'s first character (the `nth` row showing it). */
-const onText = (h: Harness, text: string, nth = 0) => {
+/** The cursor on the cell drawing `text`'s first character (the `nth` row showing it); `extend`, the selection with it. */
+const onText = (h: Harness, text: string, nth = 0, extend = false) => {
   const v = h.app.view!;
   const rows = h.app.currentLayout(v).lines.map(lineText);
   const hits = rows.flatMap((t, i) => (t.includes(text) ? [i] : []));
   const row = hits[nth]!;
   expect(row).toBeDefined();
-  h.app.moveCursor(v, { row, col: stringWidth(rows[row]!.slice(0, rows[row]!.indexOf(text))) });
+  h.app.moveCursor(v, { row, col: stringWidth(rows[row]!.slice(0, rows[row]!.indexOf(text))) }, { extend });
   h.frame();
 };
 /** The offset in the note of the character the cursor's cell draws; -1 where it maps to nothing. */
@@ -106,148 +106,45 @@ const copiesWhatsShown = (h: Harness) => {
 };
 
 describe("the read view's keys by the text (KEY-T6)", () => {
-  test("a count runs a move that many times, its digits shown as typed; 0 a move when no count has begun", async () => {
+  test("the note's top and bottom keys in SELECT, and their shift forms: from the cursor to the note's ends (PNL-T6)", async () => {
     const { h, v } = await open();
-    for (const [count, move] of [
-      ["3", "j"],
-      ["2", "k"],
-      ["5", "w"],
-      ["3", "b"],
-      ["2", "e"],
-      ["4", "l"],
-      ["2", "h"],
-      ["2", "}"],
-      ["2", "{"],
-    ] as const) {
-      onText(h, "words one");
-      const start = { ...v.cur };
-      for (let k = 0; k < Number(count); k++) await h.keys(move);
-      const one = { ...v.cur };
-      h.app.moveCursor(v, start);
-      await h.keys(count);
-      expect(h.app.vim.count).toBe(count);
-      expect(h.frame().split("\n").at(-1)).toContain(` ${count} `);
-      await h.keys(move);
-      expect([count, move, v.cur]).toEqual([count, move, one]);
-      expect(h.app.vim.count).toBe("");
-    }
-    // A count before a key that isn't a move is dropped, not kept for the next move.
-    onText(h, "words one");
-    const here = { ...v.cur };
-    await h.keys("3", "z", "z", "j");
-    expect([h.app.vim.count, v.cur.row]).toEqual(["", here.row + 1]);
-    // f and t read their count: 2 f o, the second o after the cursor.
-    onText(h, "Second paragraph");
-    await h.keys("2", "f", "o");
-    expect([at(h), h.app.vim.count]).toEqual([NOTE.indexOf("ords one"), ""]);
-    // 1 0 j: ten rows down, the 0 a digit; then 0 to the row's start.
-    onText(h, "Read keys");
-    const top = v.cur.row;
-    await h.keys("1", "0", "j");
-    expect(v.cur.row).toBe(top + 10);
-    onText(h, "words one");
-    await h.keys("0");
-    expect(v.cur.col).toBe(0);
-  });
-  test("a count before g g or G: that line of the note", async () => {
-    const { h, v } = await open();
-    await h.keys("5", "g", "g");
-    expect(h.app.cursorLine(v)).toBe(5);
-    await h.keys("1", "0", "shift+g");
-    expect(h.app.cursorLine(v)).toBe(10);
-    // Past the last line (the note ends with a line break): its last line, as SOURCE view goes.
-    const last = NOTE.split("\n").length - 1;
-    await h.keys(...String(last), "shift+g");
-    const there = { ...v.cur };
-    await h.keys("9", "9", "9", "shift+g");
-    expect([h.app.cursorLine(v), v.cur]).toEqual([last, there]);
-  });
-  test("a count before the note's top or bottom by another key than g g or G: ignored, one jump, as % makes", async () => {
-    const { h, v } = await open();
-    await h.keys("shift+g");
+    await h.keys("ctrl+end");
     const bottom = { ...v.cur };
-    await h.keys("g", "g");
+    await h.keys("ctrl+home");
     const top = { ...v.cur };
-    const ends = [
-      ["ctrl+end", bottom],
-      ["ctrl+down", bottom],
-      ["cmd+down", bottom],
-      ["ctrl+home", top],
-      ["ctrl+up", top],
-      ["cmd+up", top],
-    ] as const;
-    for (const [key, to] of ends) {
+    for (const keys of [
+      ["ctrl+l", "ctrl+end"],
+      ["ctrl+l", "cmd+down"],
+      ["ctrl+l", "ctrl+down"],
+      ["ctrl+shift+end"],
+      ["ctrl+shift+down"],
+      ["shift+cmd+down"],
+    ]) {
       onText(h, "words one");
-      await h.keys("4", key);
-      expect([key, v.cur, h.app.vim.count]).toEqual([key, to, ""]);
+      await h.keys(...keys);
+      // The last row's last character, where a move alone lands too (PNL-D35): copied to the note's last word.
+      expect([
+        keys,
+        v.cur.row,
+        v.cur.col === bottom.col,
+        selected(h).startsWith("words one"),
+        selected(h).endsWith("end."),
+      ]).toEqual([keys, bottom.row, true, true, true]);
+      await h.keys("escape", "escape");
+      expect([keys, v.sel, h.app.input.panel.active]).toEqual([keys, null, false]);
     }
-    // In visual mode, and with shift: from the cursor to the bottom, not to line 4 (its last row's last character).
-    onText(h, "words one");
-    await h.keys("v", "4", "ctrl+end");
-    expect([v.visual, v.cur.row, h.app.vim.count]).toEqual(["char", bottom.row, ""]);
-    await h.keys("escape");
-    for (const key of ["ctrl+shift+end", "alt+shift+end", "ctrl+shift+down", "shift+cmd+down"]) {
+    for (const keys of [["ctrl+l", "ctrl+home"], ["ctrl+l", "cmd+up"], ["ctrl+l", "ctrl+up"], ["ctrl+shift+home"]]) {
       onText(h, "words one");
-      await h.keys("4", key);
-      expect([key, v.cur.row, h.app.vim.count]).toEqual([key, bottom.row, ""]);
-      await h.keys("escape");
+      await h.keys(...keys);
+      // Past the heading's bar, where a move alone lands: copied from the heading's text.
+      expect([keys, v.cur.row, v.cur.col > top.col, selected(h).startsWith("Read keys")]).toEqual([
+        keys,
+        0,
+        true,
+        true,
+      ]);
+      await h.keys("escape", "escape");
     }
-    // The editing view's Normal mode, until it goes, and after an operator: the same.
-    await h.keys("ctrl+k");
-    expect(v.source).toBe(true);
-    await h.keys("g", "g", "4", "ctrl+end");
-    expect(h.app.cursorLine(v)).toBe(NOTE.split("\n").length - 1);
-    await h.keys("g", "g", "d", "4", "ctrl+end");
-    expect(v.buf.source).not.toContain("Last paragraph");
-  });
-  test("a count read as a line by g g and G alone: a key of your own bound to the note's bottom drops it too", async () => {
-    const root = makeVault();
-    writeFileSync(join(root, "n.md"), NOTE);
-    const config = (c: Config) => {
-      c.ui.sidebar = false;
-      c.keys.f9 = "cursor.bottom";
-    };
-    const h = await harness({ root, open: "n.md", width: 100, height: 50, config });
-    const v = h.app.view!;
-    await h.keys("shift+g");
-    const bottom = { ...v.cur };
-    onText(h, "words one");
-    await h.keys("4", "f9");
-    expect([v.cur, h.app.vim.count]).toEqual([bottom, ""]);
-    onText(h, "words one");
-    await h.keys("4", "shift+g");
-    expect(v.cur.row).toBeLessThan(bottom.row);
-    // After an operator, the same: to the note's end, not to line 4.
-    await h.keys("ctrl+k", "g", "g", "d", "4", "f9");
-    expect(v.buf.source).not.toContain("Last paragraph");
-  });
-  test("in visual mode the note's other top and bottom keys select as their shift forms; g g and G keep vim's ends", async () => {
-    const { h, v } = await open();
-    await h.keys("shift+g");
-    const G = { ...v.cur };
-    await h.keys("g", "g");
-    const gg = { ...v.cur };
-    for (const key of ["ctrl+end", "cmd+down", "ctrl+down"]) {
-      onText(h, "words one");
-      await h.keys("v", key);
-      // The last row's last character, not G's first: copied to the note's last word.
-      expect([key, v.cur.row, v.cur.col > G.col, selected(h).endsWith("end.")]).toEqual([key, G.row, true, true]);
-      await h.keys("escape");
-    }
-    for (const key of ["ctrl+home", "cmd+up", "ctrl+up"]) {
-      onText(h, "words one");
-      await h.keys("v", key);
-      // Past the heading's bar, which gg lands on: copied from the heading's text.
-      expect([key, v.cur.row, v.cur.col > gg.col, selected(h).startsWith("Read keys")]).toEqual([key, 0, true, true]);
-      await h.keys("escape");
-    }
-    onText(h, "words one");
-    await h.keys("v", "shift+g");
-    expect(v.cur).toEqual(G);
-    await h.keys("escape");
-    onText(h, "words one");
-    await h.keys("v", "g", "g");
-    expect(v.cur).toEqual(gg);
   });
   test("selecting to the bottom past what draws no text (a picture, a table's border): onto the last row, shown; copied to the text", async () => {
     const paras = Array.from({ length: 30 }, (_, k) => `Para ${k} words.`).join("\n\n");
@@ -260,7 +157,7 @@ describe("the read view's keys by the text (KEY-T6)", () => {
       const last = lines.length - 1;
       expect(Array.from({ length: 80 }, (_, x) => placeOfCell(lines[last], x)).every((p) => !p)).toBe(true);
       // The last row the cursor goes to, as G goes (a picture's frame below it isn't one).
-      await h.keys("shift+g");
+      await h.keys("ctrl+end");
       const bottom = v.cur.row;
       for (const key of ["ctrl+shift+end", "alt+shift+end"]) {
         onText(h, "Para 0");
@@ -270,11 +167,11 @@ describe("the read view's keys by the text (KEY-T6)", () => {
         expect([key, selected(h).endsWith(copied)]).toEqual([key, true]);
         await h.keys("escape");
       }
-      // In visual mode too; `o` swaps its ends, the same text selected.
+      // `ctrl+l s` swaps its ends, the same text selected.
       onText(h, "Para 0");
-      await h.keys("v", "ctrl+shift+end");
+      await h.keys("ctrl+shift+end");
       const text = selected(h);
-      await h.keys("o");
+      await h.keys("ctrl+l", "s");
       expect([v.cur.row, selected(h)]).toEqual([0, text]);
     }
   });
@@ -294,25 +191,7 @@ describe("the read view's keys by the text (KEY-T6)", () => {
       }
     }
   });
-  test("a click drops a count typed before it: 5, a click into a SOURCE split, then j goes one line", async () => {
-    const { h } = await open();
-    const reading = h.app.view!;
-    await h.keys("ctrl+w", "v", "space", "n", "v");
-    const source = h.app.view!;
-    expect([source === reading, source.source]).toEqual([false, true]);
-    await h.keys("ctrl+w", "w");
-    expect(h.app.view).toBe(reading);
-    await h.keys("5");
-    h.frame();
-    const pane = h.app.geometry!.panes.find((p) => p.view === source)!;
-    h.app.mouse.handle({ type: "down", x: pane.textX, y: pane.y + 4, button: 0 });
-    h.app.mouse.handle({ type: "up", x: pane.textX, y: pane.y + 4, button: 0 });
-    expect(h.app.view).toBe(source);
-    const line = h.app.cursorLine(source);
-    await h.keys("j");
-    expect([h.app.vim.count, h.app.cursorLine(source)]).toEqual(["", line + 1]);
-  });
-  test("in SOURCE view, a count before a floating window's own key: that key's (a peek's o, bound by the user too)", async () => {
+  test("in SOURCE view, a floating window's own key is its own: a peek's o, though the user binds o too", async () => {
     const root = makeVault();
     writeFileSync(join(root, "n.md"), NOTE);
     const dir = join(sandbox, "peeked-count");
@@ -326,18 +205,18 @@ describe("the read view's keys by the text (KEY-T6)", () => {
     peekAt(h.app, join(dir, "far.md"), elsewhereAt(dir));
     const end = performance.now() + 10_000;
     while (!h.frame().includes("five") && performance.now() < end) await Bun.sleep(5);
-    await h.keys("space", "n", "v");
+    // The peek's own view switched by its command: a panel would close it, acting on the note beneath (PNL-D7).
+    await h.app.run("view.source");
     const peek = h.app.view!;
     expect([h.app.floating?.kind, peek.source]).toEqual(["peek", true]);
     const row = peek.cur.row;
-    await h.keys("3", "o");
-    // The peek's own `o` (go there), not the note's, three times.
+    await h.keys("o");
+    // The peek's own `o` (go there), not the user's move down.
     expect([h.app.floating?.kind === "peek" && h.app.view === peek && peek.cur.row !== row]).toEqual([false]);
-    expect(h.app.vim.count).toBe("");
   });
-  test("%, ctrl+\\ and ctrl+shift+\\: to the matching bracket's cell, across lines and inside a link's text", async () => {
+  test("ctrl+\\ and ctrl+shift+\\: to the matching bracket's cell, across lines and inside a link's text", async () => {
     const { h } = await open();
-    for (const key of ["%", "ctrl+\\", "ctrl+shift+\\"]) {
+    for (const key of ["ctrl+\\", "ctrl+shift+\\"]) {
       onText(h, "(round");
       await h.keys(key);
       expect([key, at(h)]).toEqual([key, NOTE.indexOf(") and a")]);
@@ -345,39 +224,34 @@ describe("the read view's keys by the text (KEY-T6)", () => {
       expect([key, at(h)]).toEqual([key, NOTE.indexOf("(round")]);
     }
     onText(h, "(that starts");
-    await h.keys("%");
+    await h.keys("ctrl+\\");
     expect(at(h)).toBe(NOTE.indexOf(") closed"));
     onText(h, "(with brackets)");
-    await h.keys("%");
+    await h.keys("ctrl+\\");
     expect(at(h)).toBe(NOTE.indexOf(")](http"));
   });
-  test("a count before %, ctrl+\\ or ctrl+shift+\\: one jump to the match, the count dropped", async () => {
+  test("ctrl+\\ by typing's rule: the bracket at the cursor, else the one just before it; an undrawn match, the next drawn cell (PNL-D20)", async () => {
     const { h } = await open();
-    for (const key of ["%", "ctrl+\\", "ctrl+shift+\\"]) {
-      onText(h, "(round");
-      // Two jumps would come back to the opening bracket.
-      await h.keys("2", key);
-      expect([key, at(h), h.app.vim.count]).toEqual([key, NOTE.indexOf(") and a"), ""]);
-    }
-  });
-  test("% from a word: the line's next bracket; one the read view doesn't draw lands on the next drawn cell", async () => {
-    const { h } = await open();
-    // From "here" the line has no bracket after it: as source mode says.
+    // From "here", neither it nor the space before it is a bracket: said, and the line's next isn't looked for.
     onText(h, "here.");
-    await h.keys("%");
-    expect(h.app.messages.at(-1)?.text).toBe("no bracket here or after it on the line");
-    // From "and a", the next bracket is the link's `[`, which isn't drawn; its `]` isn't either: the next drawn cell.
-    onText(h, "and a");
-    await h.keys("%");
+    await h.keys("ctrl+\\");
+    expect(h.app.messages.at(-1)?.text).toBe("no bracket at the cursor to match");
+    // Just after "(round brackets)": that ) is matched.
+    onText(h, " and a");
+    await h.keys("ctrl+\\");
+    expect(at(h)).toBe(NOTE.indexOf("(round"));
+    // On the link's first letter, just after its `[`, which isn't drawn; nor is its `]`: the next drawn cell.
+    onText(h, "link (with");
+    await h.keys("ctrl+\\");
     expect(at(h)).toBe(NOTE.indexOf(" here."));
   });
-  test("on a cell that maps to nothing, % does nothing", async () => {
+  test("on a cell that maps to nothing, ctrl+\\ does nothing", async () => {
     const { h, v } = await open();
     onText(h, "│ alpha");
     expect(at(h)).toBe(-1);
     const before = { ...v.cur };
     const said = h.app.messages.length;
-    await h.keys("%");
+    await h.keys("ctrl+\\");
     expect([v.cur, h.app.messages.length]).toEqual([before, said]);
   });
   test("alt+o grows from the word to its paragraph, its section; alt+i back each step to the cursor", async () => {
@@ -444,7 +318,7 @@ describe("the read view's keys by the text (KEY-T6)", () => {
     await h.keys("alt+o");
     expect([v.sel, h.app.messages.at(-1)?.text]).toEqual([null, "nothing here to grow a selection from"]);
   });
-  test("text objects after v: words, paragraphs, brackets, in a paragraph, a list, a table's cell and code", async () => {
+  test("text objects in SELECT: words, paragraphs, brackets, in a paragraph, a list, a table's cell and code", async () => {
     const { h } = await open();
     const cases: [on: string, keys: string[], want: string][] = [
       ["words one", ["i", "w"], "words"],
@@ -462,13 +336,15 @@ describe("the read view's keys by the text (KEY-T6)", () => {
       // The syntax's: a link's text; a section's, a list item's, a fenced block's and a function's by whole rows.
       ["with brackets)", ["i", "k"], "link (with brackets)"],
     ];
+    // `i` inside, `a` around: SELECT's `i` and `o`.
+    const select = (keys: readonly string[]) => ["ctrl+l", keys[0] === "a" ? "o" : "i", ...keys.slice(1)];
     for (const [on, keys, want] of cases) {
       onText(h, on);
-      await h.keys("v", ...keys);
+      await h.keys(...select(keys));
       expect([on, keys.join(""), selected(h)]).toEqual([on, keys.join(""), want]);
       if (keys.join("") === "aw") expect(at(h)).toBe(NOTE.indexOf(" one two"));
       copiesWhatsShown(h);
-      await h.keys("escape");
+      await h.keys("escape", "escape");
     }
     for (const [on, keys, first, last] of [
       ["Last paragraph", ["i", "h"], "Last paragraph", "Last paragraph"],
@@ -477,7 +353,7 @@ describe("the read view's keys by the text (KEY-T6)", () => {
       ["return", ["a", "f"], "function add(a, b) {", "}"],
     ] as const) {
       onText(h, on);
-      await h.keys("v", ...keys);
+      await h.keys(...select(keys));
       const text = selected(h).split("\n");
       expect([on, h.app.view!.visual, text[0], text.at(-1)]).toEqual([
         on,
@@ -485,9 +361,9 @@ describe("the read view's keys by the text (KEY-T6)", () => {
         expect.stringContaining(first),
         expect.stringContaining(last),
       ]);
-      await h.keys("escape");
+      await h.keys("escape", "escape");
     }
-    // In Normal mode, i still opens the lens.
+    // Out of SELECT, i opens the lens.
     onText(h, "words one");
     await h.keys("i");
     expect(h.app.view!.live).toBe(true);
@@ -497,13 +373,13 @@ describe("the read view's keys by the text (KEY-T6)", () => {
     const note = `${NOTE}\n![A picture](pic.png)\n\n${"```"}mermaid\ngraph TD\n  A[Write] --> B[Disk]\n${"```"}\n`;
     const { h, v } = await open(note);
     onText(h, "│ alpha");
-    await h.keys("v", "i", "w");
+    await h.keys("ctrl+l", "i", "w");
     expect(v.visual).toBe("line");
     const table = selected(h);
     expect(table).toContain("Col A");
     expect(table).toContain("gamma delta");
     expect(table).not.toContain("item two");
-    await h.keys("escape");
+    await h.keys("escape", "escape");
     const rows = h.app.currentLayout(v).lines;
     for (const kind of ["picture", "diagram"]) {
       const src = note.split("\n").findIndex((l) => (kind === "picture" ? l.startsWith("![") : l === "```mermaid")) + 1;
@@ -511,18 +387,18 @@ describe("the read view's keys by the text (KEY-T6)", () => {
       expect([kind, row >= 0]).toEqual([kind, true]);
       h.app.moveCursor(v, { row, col: 0 });
       expect([kind, at(h)]).toEqual([kind, -1]);
-      // % does nothing there.
+      // ctrl+\\ does nothing there.
       const [before, said] = [{ ...v.cur }, h.app.messages.length];
-      await h.keys("%");
+      await h.keys("ctrl+\\");
       expect([kind, v.cur, h.app.messages.length]).toEqual([kind, before, said]);
-      await h.keys("v", "a", "p");
+      await h.keys("ctrl+l", "o", "p");
       expect([kind, v.visual, v.sel?.anchor.row, h.app.currentLayout(v).lines[v.cur.row]!.src]).toEqual([
         kind,
         "line",
         row,
         rows.findLast((l) => !l.gap && l.src >= src && l.src <= src + (kind === "picture" ? 0 : 3))!.src,
       ]);
-      await h.keys("escape");
+      await h.keys("escape", "escape");
     }
   });
 });
@@ -534,10 +410,10 @@ describe("a selection by its range in the file (KEY-D14)", () => {
     const { h, v } = await open(note, 40);
     onText(h, "a long");
     h.app.views.select(v, { ...v.cur }, false);
-    v.visual = "char";
     const rows = h.app.currentLayout(v).lines.map(lineText);
     const last = rows.findIndex((t) => t.includes("here"));
-    h.app.moveCursor(v, { row: last, col: stringWidth(rows[last]!.slice(0, rows[last]!.indexOf("here"))) + 3 });
+    const col = stringWidth(rows[last]!.slice(0, rows[last]!.indexOf("here"))) + 3;
+    h.app.moveCursor(v, { row: last, col }, { extend: true });
     const text = selected(h);
     expect(text.split("\n").length).toBeGreaterThan(1);
     expect(text.replace(/\s*\n\s*/g, " ")).toBe("a long cell whose words wrap over several rows of the table here");
@@ -556,8 +432,7 @@ describe("a selection by its range in the file (KEY-D14)", () => {
     const cursor = { ...v.cur };
     h.app.moveCursor(v, anchor);
     h.app.views.select(v, { ...v.cur }, false);
-    v.visual = "char";
-    h.app.moveCursor(v, cursor);
+    h.app.moveCursor(v, cursor, { extend: true });
     expect(selected(h)).toBe("o\ndelta");
     await h.keys("alt+o");
     const row = selected(h);
@@ -580,9 +455,8 @@ describe("a selection by its range in the file (KEY-D14)", () => {
     const copy = (from: string, to: string) => {
       onText(h, from);
       h.app.views.select(v, { ...v.cur }, false);
-      v.visual = "char";
-      onText(h, to);
-      h.app.moveCursor(v, { row: v.cur.row, col: v.cur.col + to.length - 1 });
+      onText(h, to, 0, true);
+      h.app.moveCursor(v, { row: v.cur.row, col: v.cur.col + to.length - 1 }, { extend: true });
       return selected(h);
     };
     // Paragraph, diagram, paragraph: one empty line between, not one on each side of it. A picture's rows draw no text
@@ -598,19 +472,19 @@ describe("a selection by its range in the file (KEY-D14)", () => {
   test("a cell slipbox draws between two selected ones is selected with them (a wikilink's ›)", async () => {
     const { h, v } = await open();
     onText(h, "Some note");
-    await h.keys("v");
-    onText(h, "Heading");
-    h.app.moveCursor(v, { row: v.cur.row, col: v.cur.col + "Heading".length - 1 });
+    h.app.views.select(v, { ...v.cur }, false);
+    onText(h, "Heading", 0, true);
+    h.app.moveCursor(v, { row: v.cur.row, col: v.cur.col + "Heading".length - 1 }, { extend: true });
     expect(selected(h)).toBe("Some note › Heading");
     copiesWhatsShown(h);
   });
   test("an end on a cell that maps to nothing, and a line-wise one: the rows and columns between", async () => {
     const { h, v } = await open();
     onText(h, "item two");
-    await h.keys("v");
-    onText(h, "• item one");
+    await h.keys("ctrl+l");
+    onText(h, "• item one", 0, true);
     expect(selected(h)).toBe("• item one with words\n• i");
-    await h.keys("escape", "shift+v", "j");
+    await h.keys("escape", "escape", "ctrl+l", "l", "down");
     expect(selected(h)).toBe("• item one with words\n• item two");
     void v;
   });

@@ -1,4 +1,4 @@
-import { read } from "../../../../support/tui/peek-reading.ts";
+import { read, toLink } from "../../../../support/tui/peek-reading.ts";
 import { expect, test } from "bun:test";
 
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
@@ -45,7 +45,7 @@ test("a later peek lists the backlinks the other vault has now, not those of the
   const { base, notes, app } = twoVaults();
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     expect(h.app.view!.buf.abs).toBe(join(app, "design.md"));
     let text = await read(h);
     expect(text).toContain("**Linked from** (1):");
@@ -72,9 +72,10 @@ test("a peek's backlinks shown only in the peek they were asked for: moved on, k
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
     // Moved on before they came: a link inside the peek, to plan.md; its own backlinks, not design.md's.
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     const first = peekOf(h.app)!;
-    await h.keys("]", "l", "enter");
+    await toLink(h); // inside the peek
+    await h.keys("enter");
     expect(h.app.view!.buf.abs).toBe(join(app, "plan.md"));
     await first.reading;
     expect(h.app.view!.buf.source).not.toContain("links.md");
@@ -83,7 +84,7 @@ test("a peek's backlinks shown only in the peek they were asked for: moved on, k
     expect(text).toContain("[design.md:3](<design.md#L3>) — the plan");
     expect(text).not.toContain("links.md");
     // Kept as a tab before they came: the tab is the file, nothing added to it.
-    await h.keys("ctrl+o");
+    await h.keys("b");
     const kept = peekOf(h.app)!;
     await h.keys("t");
     await kept.reading;
@@ -91,7 +92,7 @@ test("a peek's backlinks shown only in the peek they were asked for: moved on, k
     expect(h.app.view!.buf.source).toBe("# Design\n\nShip [the plan](plan.md).\n");
     // Closed and opened again at once: the second peek's own, once.
     await h.app.run("tab.close");
-    await h.keys("]", "l", "enter", "esc", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter", "esc", "enter");
     text = await read(h);
     expect(h.app.view!.buf.abs).toBe(join(app, "design.md"));
     expect(text.match(/\*\*Linked from/g)).toHaveLength(1);
@@ -103,7 +104,7 @@ test("a file come to the other vault since its first peek, no note among them, i
   const { base, notes, app } = twoVaults({ "app/design.md": "# Design\n\n![the chart](chart.png)\n" });
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     await read(h);
     expect(vaultGraph(h.app, app)!.filePaths()).not.toContain("chart.png");
     await h.keys("esc");
@@ -114,11 +115,11 @@ test("a file come to the other vault since its first peek, no note among them, i
   });
 });
 
-test("ctrl+o back to a row of a peek's backlinks puts the cursor on that row, once the list has come (#10)", async () => {
+test("b back to a row of a peek's backlinks puts the cursor on that row, once the list has come (#10)", async () => {
   const { base, notes, app } = twoVaults({ "app/plan.md": "# Plan\n\nAfter [the design](design.md).\n" });
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     await read(h);
     const v = h.app.view!;
     const row = h.app.currentLayout(v).links.find((l) => l.text.startsWith("plan.md:3"))!;
@@ -126,14 +127,14 @@ test("ctrl+o back to a row of a peek's backlinks puts the cursor on that row, on
     const line = h.app.view!.curAnchor.anchor.line;
     await h.keys("enter");
     expect(h.app.view!.buf.abs).toBe(join(app, "plan.md"));
-    await h.keys("ctrl+o");
+    await h.keys("b");
     // Back, the list it showed here at once, the cursor on its row — before the thread's comes again.
     expect(h.app.view!.buf.abs).toBe(join(app, "design.md"));
     expect(h.app.view!.buf.source).toContain("[plan.md:3](<plan.md#L3>)");
     h.frame();
     expect(h.app.view!.curAnchor.anchor.line).toBe(line);
     // A key meanwhile moves it, and the list come again leaves it where the key did.
-    await h.keys("k");
+    await h.keys("up");
     const moved = h.app.view!.curAnchor.anchor.line;
     expect(moved).toBeLessThan(line);
     await read(h);

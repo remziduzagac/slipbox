@@ -30,8 +30,8 @@ Other code opens in SOURCE view: HTML, CSS, SCSS, Dockerfiles, and Vue, Svelte a
 
 | Key or setting | What it does |
 | --- | --- |
-| `space n v` | Switches the file on screen between the code view and SOURCE view |
-| Read, Lens, Source | The window header's buttons: the code view, a cell's source in the lens, the file as written |
+| `ctrl+k k` | Switches the file on screen between the code view and SOURCE view |
+| Render, Lens, Source | The window header's buttons: the code view, a cell's source in the lens, the file as written |
 | `render.code = false` | Opens all code in SOURCE view ([Configuration](configuration.md)) |
 
 Take this TypeScript file, `src/shelf.ts`:
@@ -128,8 +128,8 @@ closing brace comes where the file has it.
 Other statements are cells too, such as top-level values or a script's lines. Each run of them is titled by the names
 it defines (`• limit`), or else `code`.
 
-Cells are boxes by default. `render.code_cells = "band"` draws each on a tinted band instead. `space u c` switches
-between the two.
+Cells are boxes by default. `render.code_cells = "band"` draws each on a tinted band instead. `ctrl+k c b`
+switches between the two.
 
 ### Documentation and comments
 
@@ -191,31 +191,35 @@ With wrapping off (`space u w`), lines run on and the view scrolls sideways.
 
 ### A cell's buttons and keys
 
-Each button in a cell's header is a key too. It acts on the cell at the cursor. Click the button or press the key:
+Each button in a cell's header has a key in `ctrl+k`, the content which-key panel, but one: editing the cell is the
+button's and the palette's. Each acts on the cell at the cursor. Click the button or press the key:
 
 | Button | Keys | What it does |
 | --- | --- | --- |
-| `▾` / `▸` | `space k f`, `z a` | Folds the cell to its header (a class with its members), or opens it |
-| `✎` | `space k e` | Edits the cell: the lens on all its lines |
-| `⧉` | `space k y` | Copies its lines, as the file has them |
-| `⇢` | `space k r` | Shows where its definition is used, from its language server |
-| `⚠ n` | `space k p` | Shows its problems, in the Problems panel. The button shows when the cell has some |
-| `◎` | `space k s` | Adds it to the scratch, with its path and lines, for an agent |
+| `▾` / `▸` | `ctrl+k f` | Folds the cell to its header (a class with its members), or opens it |
+| `✎` | the palette's **Edit the cell** | Edits the cell: the lens on all its lines |
+| `⧉` | `ctrl+k c y` | Copies its lines, as the file has them |
+| `⇢` | `ctrl+k c u` | Shows where its definition is used, from its language server |
+| `⚠ n` | `ctrl+k c p` | Shows its problems, in the Problems panel. The button shows when the cell has some |
+| `◎` | `ctrl+k c s` | Adds it to the scratch, with its path and lines, for an agent |
 
-A cell folds whole. You can't fold part of one, such as an `if` or a loop.
+A cell folds whole. You can't fold part of one, such as an `if` or a loop. `ctrl+k f` folds the innermost thing the
+cursor is in: a cell, or the run of imports at the file's top. In SOURCE view, it and the `ctrl+k c` keys switch to
+the code view first.
 
-`space k d` folds every cell with no change against what's staged, and opens every cell with one. The changes are the
+`ctrl+k c d` folds every cell with no change against what's staged, and opens every cell with one. The changes are the
 lines the gutter marks ([Git](git.md#changed-lines-in-the-gutter)), so the file reads as which definitions changed. The
 cursor goes to the first changed cell. Press it again to open every cell.
 
 ### Moving and editing
 
 The cursor moves over the text of the cells, never their borders. The one exception is a folded cell's header, its one
-row, where `z a` opens it again.
+row, where `ctrl+k f` opens it again.
 
-The outline (`space o`) and the breadcrumb list the definitions, as in SOURCE view. `] ]` and `[ [` move from one to
-the next. `] f` and `[ f` go to the next and previous function, `] a` and `[ a` to the next and previous argument, and
-`] o` and `[ o` to the next and previous block. The cursor lands on the row where it starts.
+The outline (`space o`) and the breadcrumb list the definitions, as in SOURCE view. `ctrl+f g h` and
+`ctrl+f g shift+h` move from one to the next. `ctrl+f g m` and `ctrl+f g shift+m` go to the next and previous function,
+`ctrl+f g a` and `ctrl+f g shift+a` to the next and previous argument, and `ctrl+f g o` and `ctrl+f g shift+o` to the
+next and previous block. The cursor lands on the row where it starts.
 
 Editing works as in a rendered note. [Editing](editing.md) has the lens and SOURCE view.
 
@@ -223,7 +227,7 @@ Editing works as in a rendered note. [Editing](editing.md) has the lens and SOUR
 | --- | --- |
 | The editing keys (`i`, `a`, `o`…) | Open the lens on the cursor's cell. Then the key types there |
 | `space n l` | Opens the lens too |
-| `space k e` | Opens the lens on a whole cell, however tall |
+| `✎`, the palette's **Edit the cell** | Opens the lens on a whole cell, however tall |
 | `esc esc` | Closes the lens. The cell is drawn again |
 
 The lens shows the cell's lines as written, highlighted, with the code view around it.
@@ -245,8 +249,8 @@ leaves the readable source and reports why structure is unavailable. When its th
 time or stopping, opening the file again tries once more. Editing or reloading always does. Source files above 4 MiB
 keep their text without this structure.
 
-**An outline**: the file's definitions, nested as they are, in the outline (`space o`) and the breadcrumb. `] ]` and
-`[ [` move between them. The definitions are:
+**An outline**: the file's definitions, nested as they are, in the outline (`space o`) and the breadcrumb.
+`ctrl+f g h` and `ctrl+f g shift+h` move between them. The definitions are:
 
 - functions, classes, methods, types and the like
 - a Dockerfile's stages
@@ -261,12 +265,13 @@ A file slipbox can't outline itself takes its language server's outline, when it
 **Syntax errors**: where the parser finds an error, the text is underlined. The error is counted among the file's
 problems, described below. It's counted here and in the code view, where a cell's header counts its own.
 
-Syntax errors are checked as you pause typing. They show once you leave insert mode, since a half-typed line is always
+Syntax errors are checked as you pause typing. They show once you stop typing, since a half-typed line is always
 broken. Once a language server has answered, its own errors take their place.
 
 **Structure for editing**: the text objects `f` (a function), `c` (a class or type), `a` (an argument) and `o` (a
-block), so `d a f` deletes a function and `c i a` changes an argument. `] f`, `] a` and `] o` move to the next of each,
-and `alt+o` grows a selection by the code's syntax. [Editing](editing.md#the-vim-keys) says what each takes. They work
+block), so `ctrl+l o f` selects a function and `ctrl+l i a` an argument. `ctrl+f g m`, `ctrl+f g a` and `ctrl+f g o`
+move to the next of each, and `alt+o` grows a selection by the code's syntax.
+[Editing](editing.md#coming-from-vim) says what each takes. They work
 in a note's fenced block too, by the block's language.
 
 ## Links in code
@@ -522,46 +527,47 @@ These keys ask about what's under the cursor:
 
 | Keys | What it does |
 | --- | --- |
-| `shift+k` | Shows what's under the cursor in a floating window: its type and documentation, from the server |
-| `g d` | Goes to the definition |
-| `g y` | Goes to the definition of its type |
-| `g shift+i` | Goes to what implements it: an interface's classes, an abstract method's overrides |
-| `g r` | Lists its references: every place it's used |
+| `ctrl+k h` | Shows what's under the cursor in a floating window: its type and documentation, from the server |
+| `f12`, `ctrl+f g d` | Goes to the definition |
+| `ctrl+f g y` | Goes to the definition of its type |
+| `ctrl+f g i` | Goes to what implements it: an interface's classes, an abstract method's overrides |
+| `shift+f12`, `ctrl+f g u` | Lists its references: every place it's used |
 
 One place opens at once. Several places are a list to pick from, each `file:line` with its line's text.
 
 A definition outside the vault, in a dependency's types for instance, opens as a file of its own.
 
-`esc` or `q` closes the floating window.
+`esc` closes the floating window.
 
 In a note, these keys work on links ([Links and backlinks](links-and-vaults.md)):
 
-- `shift+k` shows where the link under the cursor lands.
-- `g d` follows it.
-- `g r` lists the note's backlinks.
+- `ctrl+k h` shows where the link under the cursor lands.
+- `f12` follows it.
+- `shift+f12` lists the note's backlinks.
 
 A file with no server says so. `slipbox doctor` says which server it would have.
 
 ## Renaming, fixing and formatting
 
-- **`space c r`** renames the symbol under the cursor. The server's name for it is typed already. Then you see a
+- **`ctrl+k r`** renames the symbol under the cursor. The server's name for it is typed already. Then you see a
   preview of every line it changes in every file, before and after. `enter` makes the change, and `esc` changes
   nothing. In a note, the same key renames the heading the cursor is under, with every link to it.
-- **`space c a`** lists the code actions for the cursor's line. These are every server's fixes and refactorings, the
+- **`ctrl+k a`** lists the code actions for the cursor's line. These are every server's fixes and refactorings, the
   preferred ones first, each with the server it came from. In a note, slipbox's own fixes come first, such as naming a
   fragile link's note for sure.
-- **`space c f`** formats the file as its server does. The server is asked to indent as the file is indented: by its
-  `.editorconfig`, else by its own lines, else by its language's habit
+- **`ctrl+k shift+f`** formats the file as its server does. The server is asked to indent as the file is indented: by
+  its `.editorconfig`, else by its own lines, else by its language's habit
   ([Indentation](configuration.md#indentation-editorconfig)).
 
-What a server changes is made in slipbox's buffers. Each file's changes are one undo step.
+What a server changes is made in slipbox's buffers. Each file's changes are one undo step. A change that reaches a
+read-only or deleted file, or one slipbox can't save as it read it, isn't made at all, and slipbox says why.
 
 - A file on screen is left unsaved, for you to save.
 - A file that isn't on screen is saved at once, so an agent reading the disk sees the change.
 
 ## Completion
 
-In insert mode in a code file, the server's completions show under the cursor. They show:
+While you type in a code file, the server's completions show under the cursor. They show:
 
 - at once, after a character the server names, such as a `.`
 - else once you've begun a word and paused
@@ -575,7 +581,7 @@ A completion that's a snippet leaves the cursor on its first placeholder. Typing
 to the next and previous placeholder.
 
 After `(` and `,`, the signature of the function being called shows above the cursor, with its current parameter
-marked. It stays until `)`, or until you leave insert mode.
+marked. It stays until `)`, or until you stop typing.
 
 [Editing](editing.md#completion) has the list's keys, and completion in notes.
 
@@ -701,9 +707,9 @@ count opens it on the file's problems, or on the vault's when the file has none.
 
 ### Going from one problem to the next
 
-`] d` goes to the file's next problem and `[ d` to the one before, round from the last to the first. They visit the
-problems that show: those at `diagnostics.severity` and up, without the lint findings the Problems panel hides.
-`ctrl+o` comes back.
+`f8` goes to the file's next problem and `shift+f8` to the one before, round from the last to the first. They visit the
+problems that show: those at `diagnostics.severity` and up, without the lint findings the Problems panel hides. `ctrl+f
+b` comes back.
 
 In SOURCE view and the code view, the cursor lands on the problem's first character. In a note drawn as a page, it
 lands on the link a link's problem is about, and on the problem's line for the others.
@@ -713,14 +719,14 @@ With the cursor on a problem, the status line says what's wrong, in its severity
 a link with a problem, the problem comes first, then the link. When the line is short, the word count and the tab
 count give way first, then the link, and then the problem's words are cut short.
 
-`space c d` shows every problem at the cursor in full: each one's severity, what found it, where it is, and its whole
+`ctrl+k e d` shows every problem at the cursor in full: each one's severity, what found it, where it is, and its whole
 message. In that window:
 
 | Key | Does |
 | --- | --- |
 | `y` | Copies them, a line each: `notes/coffee.md:12:5 warning: broken link: images/slit.png (slipbox unresolved)` |
 | `s` | Adds each to [the scratch](editing.md#the-scratch), its place and its message |
-| `esc`, `q` | Close it |
+| `esc` | Close it |
 
 **Copy the problem** and **Add the problem to the scratch**, from the command palette, do the same for the problems at
 the cursor.

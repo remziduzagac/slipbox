@@ -46,10 +46,11 @@ describe("space g, a group (EG-D15)", () => {
       "Undo the change",
       "Preview the change",
       "This branch's commits",
-      "Copy the line's web link",
       "Open the line's web link",
     ])
       expect([title, popup.includes(title)]).toEqual([title, true]);
+    // Copying it is SELECT's, `ctrl+l y w` (PNL-D19).
+    expect(popup).not.toContain("Copy the line's web link");
     await keys("g");
     expect([app.leftView, app.region, app.panels.sidebarShown]).toEqual(["git", "sidebar", true]);
     await keys("space", "g", "g");
@@ -99,7 +100,7 @@ describe("space g, a group (EG-D15)", () => {
     expect([ask.kind, ask.confirm, ask.label]).toEqual([
       "prompt",
       true,
-      "Undo the change at line 7? Its lines go back as staged; u brings them back.",
+      "Undo the change at line 7? Its lines go back as staged; ctrl+z brings them back.",
     ]);
     await keys("n");
     expect(app.overlay).toBeNull();
@@ -107,7 +108,7 @@ describe("space g, a group (EG-D15)", () => {
     await keys("space", "g", "d", "y");
     expect(view.buf.source).toBe("# A\n\nONE\n\ntwo\n\nthree\n");
     expect(view.buf.dirty).toBe(true);
-    await keys("u");
+    await keys("ctrl+z");
     expect(view.buf.source).toBe("# A\n\nONE\n\ntwo\n\nTHREE\n");
   });
 

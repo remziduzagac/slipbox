@@ -184,6 +184,11 @@ export function themeFromPalette(
     mode_normal: { fg: p.bg, bg: p.blue, bold: true },
     mode_insert: { fg: p.bg, bg: p.green, bold: true },
     mode_visual: { fg: p.bg, bg: p.magenta, bold: true },
+    // A which-key panel open (PNL-D23): on the chip in the mode's place, and its popup's border in the same colour; from
+    // the palette, so a 16-colour theme gives each its ANSI colour.
+    panel_find: { fg: p.bg, bg: p.yellow, bold: true },
+    panel_select: { fg: p.bg, bg: p.magenta, bold: true },
+    panel_content: { fg: p.bg, bg: p.cyan, bold: true },
     status_dim: { fg: p.comment },
     sidebar: { fg: p.fg_dim, bg: p.bg },
     sidebar_dir: { fg: p.blue },

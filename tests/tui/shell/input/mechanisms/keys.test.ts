@@ -2,11 +2,8 @@ import { describe, expect, setDefaultTimeout, test } from "bun:test";
 import { canonKey, canonSeq } from "../../../../../src/core/application/commands/registry.ts";
 import { UNIT_TIMEOUT_MS } from "../../../../support/timeouts.ts";
 import { DEFAULT_KEYS, MOVE_COMMANDS } from "../../../../../src/tui/shell/input/keys/bindings.ts";
-import {
-  DEFAULT_SOURCE_KEYS,
-  DEFAULT_OUTLINE_KEYS,
-  DEFAULT_FOOTNOTE_KEYS,
-} from "../../../../../src/tui/shell/input/keys/contexts.ts";
+import { PANELS } from "../../../../../src/core/application/commands/panels.ts";
+import { DEFAULT_OUTLINE_KEYS, DEFAULT_FOOTNOTE_KEYS } from "../../../../../src/tui/shell/input/keys/contexts.ts";
 import { DEFAULT_ALIASES } from "../../../../../src/tui/shell/input/keys/aliases.ts";
 import { DEFAULT_GROUPS, parseGroup } from "../../../../../src/tui/shell/input/keys/help.ts";
 import { keyChar, keyName, prettyKey } from "../../../../../src/tui/shell/input/keys/decoding.ts";
@@ -21,8 +18,7 @@ test("binding owners retain generated window and numbered tab chords beside exte
   expect(MOVE_COMMANDS.has("cursor.right")).toBe(true);
 });
 
-test("context bindings retain source operators and independent pane overrides", () => {
-  expect(DEFAULT_SOURCE_KEYS.d).toBe("edit.op_delete");
+test("context bindings retain independent pane overrides", () => {
   expect(DEFAULT_OUTLINE_KEYS.r).toBe("rename");
   expect(DEFAULT_FOOTNOTE_KEYS.r).toBe("rename");
   expect(DEFAULT_OUTLINE_KEYS).not.toBe(DEFAULT_FOOTNOTE_KEYS);
@@ -53,18 +49,26 @@ describe("review round 3", () => {
 });
 
 describe("keymap and registry (0.8, 3.12)", () => {
-  test("every ctrl chord outside cursor movement has a non-ctrl route (keymap.md convention)", () => {
-    // Movement has its own alternatives (pagedown, home, arrows); ctrl+c's is y y, ctrl+x's d and x, ctrl+v's p,
-    // ctrl+l's shift+v.
+  test("every ctrl chord outside cursor movement has another way: a key that isn't one, or a which-key panel's entry", () => {
+    // Movement has its own alternatives (pagedown, home, arrows); ctrl+c, ctrl+x and ctrl+v are SELECT's c, x and v
+    // too. Undo and redo are ctrl+z and ctrl+y alone, and the palette's: their vim keys went (PNL-D12). A panel's entry
+    // under another chord counts (PNL-D29): `ctrl+p`'s is `ctrl+f o`. A panel's own chord is a key no terminal or
+    // multiplexer keeps (PNL-D17).
     const exempt = (v: string) =>
-      v.startsWith("cursor.") || ["copy.selection", "edit.cut", "edit.paste", "visual.select_line"].includes(v);
+      v.startsWith("cursor.") ||
+      ["copy.selection", "edit.cut", "edit.paste", "visual.select_line", "edit.undo", "edit.redo"].includes(v);
+    const missing: string[] = [];
     for (const [k, v] of Object.entries(DEFAULT_KEYS)) {
-      if (!canonSeq(k).startsWith("ctrl+") || exempt(v)) continue;
+      const key = canonSeq(k);
+      if (!key.startsWith("ctrl+") || exempt(v) || PANELS.some((p) => p.chord === key)) continue;
+      const command = v.split(" ")[0];
       const others = Object.entries(DEFAULT_KEYS).filter(
-        ([k2, v2]) => v2.split(" ")[0] === v.split(" ")[0] && !canonSeq(k2).startsWith("ctrl+"),
+        ([k2, v2]) => v2.split(" ")[0] === command && !canonSeq(k2).startsWith("ctrl+"),
       );
-      if (!others.length) throw new Error(`${k} → ${v} has no non-ctrl route`);
+      const inPanel = PANELS.some((p) => p.chord !== key && p.rows.some((r) => r.run === command));
+      if (!others.length && !inPanel) missing.push(`${k} → ${v}`);
     }
+    expect(missing).toEqual([]);
   });
 
   test("key naming is canonical and comparable to config notation", () => {
@@ -101,14 +105,10 @@ describe("keymap and registry (0.8, 3.12)", () => {
 });
 
 describe("which-key", () => {
-  test("the explanations of g, z, [ and ] name every key under them", () => {
-    for (const prefix of ["g", "z", "[", "]"]) {
-      const { desc } = parseGroup(DEFAULT_GROUPS[prefix]!);
-      const named = [...desc.matchAll(/\(([^)]*)\)/g)].flatMap((m) => m[1]!.split(" "));
-      const under = Object.keys(DEFAULT_KEYS)
-        .filter((k) => k.startsWith(`${prefix} `))
-        .map((k) => keyChar(k.slice(prefix.length + 1)) ?? k);
-      for (const k of under) expect([prefix, k, named.includes(k)]).toEqual([prefix, k, true]);
+  test("READ's one-key prefixes went with its vim keys: nothing under g, z, [, ] or y, and no explanation (PNL-T6)", () => {
+    for (const prefix of ["g", "z", "[", "]", "y"]) {
+      const under = Object.keys(DEFAULT_KEYS).filter((k) => k === prefix || k.startsWith(`${prefix} `));
+      expect([prefix, under, DEFAULT_GROUPS[prefix]]).toEqual([prefix, [], undefined]);
     }
   });
 });

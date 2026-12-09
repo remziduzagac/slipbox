@@ -24,7 +24,7 @@ From the top:
 - **The explorer**, on the left, shows the folder's notes and files as a tree. The column of buttons at the left edge
   is the **left rail**.
 - **The window**, in the middle, shows the note. Above the note is its **window header**: the **breadcrumb**, the
-  headings the cursor is under, and the **Read**, **Lens** and **Source** buttons, which switch how the window shows
+  headings the cursor is under, and the **Render**, **Lens** and **Source** buttons, which switch how the window shows
   the note. The numbers down its left side are the note's line numbers. Its last column is its scrollbar.
 - **The outline**, on the right, shows the note's headings. The buttons at the right edge are the **right rail**.
 - **The status line**, at the bottom, shows the mode, the file, and where you are in it.
@@ -105,8 +105,8 @@ counts the rest. Click it for the list of tabs.
 | To | Press |
 | --- | --- |
 | open this note in a new tab | `ctrl+t c`, `space t c`, or `:tabnew` |
-| follow the link under the cursor into a new tab | `space l t` |
-| go to the next or previous tab | `g t` / `g shift+t`, `ctrl+tab` / `ctrl+shift+tab`, `space t n` / `space t p` |
+| follow the link under the cursor into a new tab | `ctrl+f k t` |
+| go to the next or previous tab | `ctrl+tab` / `ctrl+shift+tab`, `space t n` / `space t p` |
 | go to tab 1 to 9 | `alt+1` … `alt+9`, `space t 1` … `space t 9` |
 | pick a tab from a list | `ctrl+t t`, `space t t` |
 | move the tab left or right | `space t shift+h` / `space t shift+l`, `ctrl+shift+pageup` / `ctrl+shift+pagedown` |
@@ -147,12 +147,12 @@ So the two can show different notes, or two places in the same one.
 | go to the window, or pane, to the left, below, above or right | `ctrl+w h` / `j` / `k` / `l`, or the arrows |
 | move this window to the left, bottom, top or right | `ctrl+w shift+h` / `j` / `k` / `l` |
 | swap the two windows | `ctrl+w x` |
-| close this window | `q`, `ctrl+w q` |
+| close this window | `ctrl+w q` |
 | keep only this window | `ctrl+w o` |
 | move this window out into a tab of its own | `ctrl+t c` |
-| follow the link under the cursor into the other window | `ctrl+w f`, `space l s` |
+| follow the link under the cursor into the other window | `ctrl+w f`, `ctrl+f k s` |
 
-Every `ctrl+w` key also works as `space w`.
+Every `ctrl+w` key also works as `space w`, but `ctrl+w f`: following a link is `ctrl+f k s` there.
 
 Going left from the leftmost window focuses the explorer. Going right from the rightmost window focuses the outline.
 
@@ -164,8 +164,8 @@ stacked split too short for two windows shows only the active one.
 
 In a split, each window names its file at the start of its header. The name is bright in the active window.
 
-`q` closes the window. On a tab's last window, it closes the tab. On the very last tab, it does nothing but remind you
-that `ctrl+q` quits.
+`ctrl+w q` closes the window. On a tab's last window, it closes the tab. On the very last tab, it does nothing but
+remind you that `ctrl+q` quits.
 
 To quit, press `ctrl+q` or `space q q`, or type `:qa`. `:q` closes the window, and quits on the very last one, as in
 vim.
@@ -205,9 +205,9 @@ Each side of the screen has a panel that shows one view at a time, and a rail of
 | Side | View | Button | Key | Covered in |
 | --- | --- | --- | --- | --- |
 | left | the explorer: the folder's notes and files | `≡` | `space e` | [Files](files.md) |
-| left | the history: where this window has been | `◷` | `space h h` | [Finding things](finding.md) |
+| left | the history: where this window has been | `◷` | `ctrl+f v v` | [Finding things](finding.md) |
 | left | source control, the git panel: the files changed, the branches | `±` | `space g g` | [Git](git.md) |
-| right | Info: what the file on screen is | `ℹ` | `space f i` | [below](#the-info-view) |
+| right | Info: what the file on screen is | `ℹ` | `ctrl+f p i` | [below](#the-info-view) |
 | right | the outline: the note's headings | `▤` | `space o` | [Finding things](finding.md) |
 | right | the footnotes: the note's footnotes | `¹` | `space n f` | [Finding things](finding.md) |
 
@@ -219,7 +219,7 @@ A view's key opens the view and gives it the keys. If the view is already open:
 - When the note has the keys, the view's key gives them back to the view.
 - When the view has the keys, the view's key closes it.
 
-`space shift+e` selects the current note in the explorer.
+`ctrl+f p v` selects the current note in the explorer.
 
 Inside every pane:
 
@@ -355,7 +355,7 @@ Each window has a header, a row between two lines above the note. From the left,
 
 - in a split, the window's file name, bright in the active window
 - the breadcrumb: the headings the cursor is under
-- the **Read**, **Lens** and **Source** buttons
+- the **Render**, **Lens** and **Source** buttons
 - in the window at the top right, without the right rail, the outline's `▤`
 
 To hide the breadcrumb alone, turn off **Breadcrumb** in `space u u`, or set `ui.breadcrumb = false`. The header stays,
@@ -365,26 +365,28 @@ with its buttons. To hide the whole header and give its row to the note, turn of
 A window shorter than 8 rows has no header, and neither does zen mode, nor a floating window (a peek, the floating
 scratch, a diff).
 
-### Read, Lens and Source
+<a id="read-lens-and-source"></a>
+
+### Render, Lens and Source
 
 The header has three compact buttons, `R`, `L` and `S`, each padded for clicking:
 
 | Button | Action | Keys |
 | --- | --- | --- |
-| **R** (READ) | Shows the file rendered, closing the lens | `esc` closes the lens; `ctrl+k` leaves SOURCE |
-| **L** (LENS) | Toggles the lens within READ | `space n l` |
-| **S** (SOURCE) | Shows the file as written | `ctrl+k`, `space n v` |
+| **R** (RENDER) | Shows the file rendered, keeping READ or EDIT | `ctrl+k k` from SOURCE; `esc` closes the lens |
+| **L** (LENS) | Opens the lens at the cursor, typing | `i`, `a` or `o` on a rendered note, `space n l` |
+| **S** (SOURCE) | Shows the file as written, keeping READ or EDIT | `ctrl+k k`, `ctrl+k` twice |
 
-READ and SOURCE are a radio pair: one stays selected. With the lens open, both READ and LENS are lit.
-Clicking LENS in SOURCE opens READ with the lens on. Clicking LENS again closes it, leaving READ.
-The view stays visible while you type or select. A click stops typing first; your unsaved changes stay.
-Successful switches are silent. An unavailable READ or lens button is dim and italic; clicking it explains why.
+RENDER and SOURCE are a radio pair: one stays selected. With the lens open, both RENDER and LENS are lit, LENS in
+typing's colour. Clicking LENS in SOURCE opens the lens on the rendered file. A click on a button keeps typing: from
+the lens, SOURCE goes on typing at the same place.
+Successful switches are silent. An unavailable RENDER or lens button is dim and italic; clicking it explains why.
 Plain text, unsupported code and data that does not parse have only SOURCE. A rendering default set to false
-opens SOURCE while keeping supported READ and its lens available.
+opens SOURCE while keeping supported RENDER and its lens available.
 
 In a narrow window the breadcrumb folds, then only the selected view's letter remains. Button positions depend
 on the window's width and file name, keeping them steady as you move the cursor.
-The command palette has Read view, Toggle lens and Source view too.
+The command palette has Render view, Open the lens and Source view too.
 
 ### The breadcrumb
 
@@ -392,8 +394,8 @@ The breadcrumb shows `§`, then the headings the cursor is under, from the outer
 `§ Coffee › Brewing › Grind`. When they don't all fit, the middle ones fold into `…`.
 
 - Click a heading to scroll the window to it.
-- Click `§` to find a heading in the note by typing part of it (`space / o` does the same).
-- Click `…`, or press `space / b`, to see the whole path as a list. Type to filter it, and press `enter` to jump.
+- Click `§` to find a heading in the note by typing part of it (`ctrl+f h` does the same).
+- Click `…`, or press `ctrl+f g p`, to see the whole path as a list. Type to filter it, and press `enter` to jump.
 
 In a data file, the breadcrumb shows its sections and keys. In a code file, it shows its definitions.
 
@@ -401,13 +403,15 @@ In a data file, the breadcrumb shows its sections and keys. In a code file, it s
 
 The status line describes the file in the focused window. From the left:
 
-- **The view and mode**, in two coloured segments: `READ │ NORMAL`, `READ·LENS │ INSERT` or `SOURCE │ VISUAL`.
-  The first segment stays visible while typing or selecting. The second is vim's `NORMAL`, `INSERT`, `VISUAL` or
-  `V-LINE`. In ASCII the divider is `|` and the lens label is `READ-LENS`. Panel focus (`FILES`, `GIT`, `INFO`,
-  `OUTLINE`, `FOOTNOTES`, `PROBLEMS`), `RESIZE`, `JUMP` (while jump labels show) and pending keys appear alongside
-  them.
-  Short of room, the view becomes `R`, `R·L` or `S`, then the mode becomes `N`, `I`, `V` or `V-L`, before the
-  file name shortens. Without a window, the chip says `NORMAL`.
+- **The view and mode**, in two coloured segments: `RENDER │ READ`, `RENDER │ EDIT` (the lens) or `SOURCE │ FIND`.
+  The first is the view, `RENDER` or `SOURCE`. The second is the mode: `READ` or `EDIT`, or the which-key panel open,
+  `FIND`, `SELECT` or `CONTENT`. A selection is no mode of its own. In ASCII the divider is `|`. A third segment appears
+  only when it has something to say: the keys waiting for the next (`space w`), a which-key panel's count as you type
+  it (`3`), several cursors (`3 cursors`), `RESIZE`, `JUMP` (while jump labels show), or the focused panel (`FILES`,
+  `GIT`, `INFO`, `OUTLINE`, `FOOTNOTES`, `PROBLEMS`).
+  Short of room, the view becomes `R` or `S`, then the mode `R`, `E` or the panel's first letter, before the file name
+  shortens.
+  Without a window, the chip says `READ`.
 - **The file's path**, between `‹` and `›`. These two go back and forward in the window's history, as a browser's
   arrows do. Each is bright when there's somewhere to go. Hovering over one says where. Clicking the path lists the
   window's history above it, with **Copy path** first.
@@ -506,7 +510,8 @@ To open the command palette, press `:` or `ctrl+shift+p`, or select it in About 
 With nothing typed, the palette lists the last five commands you ran from it or from help. Then it lists every
 command, in groups. Type part of a command's name and press `enter` to run it.
 
-Each command shows its first key and its alias. So the palette is also where you learn them.
+Each command shows its first key and its alias. A command with no key of its own shows its path in a which-key
+panel instead, as a message names it: **Next link** shows `C-f g k`. So the palette is also where you learn them.
 
 The palette is a command line too:
 
@@ -530,8 +535,11 @@ If you open help while a pane has the keys, or during a selection, it starts at 
 ## The which-key popup
 
 After `space`, a popup lists every key you can press next. Each has a name and a short explanation. Groups read
-`+name`, such as `+links` and `+tabs`. If full descriptions would force too many rows, the popup shortens wide
+`+name`, such as `+note` and `+tabs`. If full descriptions would force too many rows, the popup shortens wide
 columns to keep explanations visible. Short screens drop explanations when they still cannot fit.
+
+`ctrl+f` opens a which-key panel instead: its list stays open while you press its keys, until `esc`
+([Find and go](keys.md#find-and-go-ctrlf)).
 
 After any other key that starts a sequence (`g`, `z`, `y`, `[`, `]`, `ctrl+w`, `ctrl+t`), the popup appears if you
 pause for half a second. So a sequence you know never flashes it.
@@ -542,7 +550,7 @@ pause for half a second. So a sequence you know never flashes it.
 | `esc` | cancels |
 | a click on an entry | presses its key |
 
-The popup's title is the keys pressed and the group's name, such as `␣ l › links`.
+The popup's title is the keys pressed and the group's name, such as `␣ n › note`.
 
 A group's explanation is under its name in the popup that lists it. A group that no popup lists, such as `z` or `[`,
 has its explanation in its own title. For example: `z › scroll: the cursor's line to the middle (z), top (t), …`.
@@ -564,15 +572,16 @@ The same pause is how long a key waits before it runs, when it is both a command
 
 Some things show in a floating window over the note, framed, near the top of the content:
 
-- what's under the cursor (`shift+k`): a link's destination in a note, or a language server's description in code
-- the problems at the cursor, in full (`space c d`), where `y` copies them and `s` adds them to the scratch
+- what's under the cursor (`ctrl+k h`): a link's destination in a note, or a language server's description in
+  code
+- the problems at the cursor, in full (`ctrl+k e d`), where `y` copies them and `s` adds them to the scratch
 - who last changed the cursor's line (Who changed this line, in the git panel's This file or the palette)
 - a change shown as a diff (Preview the change, in the palette)
 - a file as it was in an older commit (This file's history), or as it is on another branch when a link leads there
-- the properties editor (`space n shift+p`) and a commit's message, which you type into
+- the properties editor (`ctrl+k p`) and a commit's message, which you type into
 
-There is one at a time. In one you only read, you can move, select and copy as in a note. `esc` or `q` closes it, and
-so does a click outside it.
+There is one at a time. In one you only read, you can move, select and copy as in a note. `esc` closes it, and so
+does a click outside it.
 
 ## The mouse
 
@@ -614,14 +623,14 @@ change it.
 | Cursor-row highlight | `space u l` | a band across the cursor's row |
 | Line numbers | `space u n` | the note's line numbers down its left side |
 | Wrap long lines | `space u w`, `alt+z` | off, a note keeps its own width and scrolls sideways |
-| Show link URLs | `space u r` | prints a web link's address after its text |
+| Show link URLs | `ctrl+f k u` | prints a web link's address after its text |
 | Mouse | `space u m` | off, the terminal has the mouse |
-| Window header | (only in the list) | the row atop each window: a split's name, the breadcrumb, Read, Lens, Source |
+| Window header | (only in the list) | the row atop each window: a split's name, the breadcrumb, Render, Lens, Source |
 | Breadcrumb | (only in the list) | the heading path on each window's header |
 | Problems bar | `space u d` | a column beside the text with each line's problems |
-| Spelling | `space u s` | misspelt words marked |
+| Spelling | `ctrl+k s o` | misspelt words marked |
 | Problems marked in the text | `space u shift+d` | none, errors, warnings and up, or all |
-| Code cells | `space u c` | the code view's cells in boxes, or on tinted bands |
+| Code cells | `ctrl+k c b` | the code view's cells in boxes, or on tinted bands |
 | Code blocks | (only in the list) | a code block too wide scrolls sideways, or wraps |
 | Scratch opens | (only in the list) | floating in the middle, or in the window on the right |
 | Hidden files in the explorer | `shift+h` in the explorer | lists the files and folders whose names start with `.` |

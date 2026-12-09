@@ -177,10 +177,10 @@ Elsewhere. You and the agent both add to it. You read it, and paste it into the 
 2. Put the cursor on the line `A ratio of 1 to 16 suits a pour-over.`, and press `space s a`. The scratch gets when
    you added it and that line's place, `path:line`: `` **At:** `ideas/coffee.md:5` ``.
 
-   If you select lines first (`shift+v`, then `j`), the scratch gets `path:line-line` and the lines themselves.
+   If you select lines first (`ctrl+l l l`), the scratch gets `path:line-line` and the lines themselves.
 3. The scratch opens, floating in the middle of the screen, ready to type after **Note:**. Say what you want about the
    place: an idea, a question, or what the agent should do there (`check the ratio for the small pot`). Then press
-   `esc` and `q` to go back to the note. If you say nothing, the empty **Note:** goes.
+   `esc` and `ctrl+w q` to go back to the note. If you say nothing, the empty **Note:** goes.
 4. Press `space s s` to open the scratch again, or `space s r` to keep it in the window on the right while you work.
    `capture.open_in = "right"` makes the right its usual place. It changes as the agent adds to it:
 
@@ -190,15 +190,15 @@ Elsewhere. You and the agent both add to it. You read it, and paste it into the 
    slipbox capture --ref ideas/coffee.md:5 "Check the ratio"   # the place, and a note on it
    ```
 
-5. Press `space s y` to copy the whole scratch, to paste into a prompt. In the scratch, `space s e` copies just the
-   entry under the cursor, and `space s x` deletes it once it's dealt with.
+5. Press `ctrl+l y s` to copy the whole scratch, to paste into a prompt. In the scratch, `ctrl+l y shift+s` copies just
+   the entry under the cursor, and `space s x` deletes it once it's dealt with.
 
 An entry's **At:** is a link back to its place: `enter` on it opens the file at those lines. If the lines have moved or
 changed since, the scratch says so ([Going back to a place](../manual/scratch-and-context.md#going-back-to-a-place)).
 
 `space s d` clears the scratch, after asking.
 
-In a code file's code view, `space k s` adds the cell at the cursor, with its path and lines.
+In a code file's code view, `ctrl+k c s` adds the cell at the cursor, with its path and lines.
 
 When you review what the agent changed, a change at a time, `c` sends one back the same way: the file, its lines, the
 diff and your note ([Review an agent's change](code-and-git.md#review-an-agents-change)).
@@ -236,7 +236,7 @@ A note's context is one Markdown document that holds:
 - the notes and files it links to
 - the notes linking to it
 
-1. On a note, press `space s c`. slipbox copies its context. A message says what went in:
+1. On a note, press `ctrl+l y a`. slipbox copies its context. A message says what went in:
    `copied the context of ideas/coffee.md: 2 files (0 linked, 1 linking to it), …`.
 2. Paste it into the agent's prompt.
 
@@ -272,11 +272,11 @@ The agent reads it:
 slipbox history --json        # data.current: the note on screen; data.read: newest first
 ```
 
-So "the note I'm looking at" in a prompt needs no path. To point at a line, press `y r`. It copies the cursor's
+So "the note I'm looking at" in a prompt needs no path. To point at a line, press `ctrl+l y r`. It copies the cursor's
 `path:line`, to paste.
 
 It works the other way round too. `slipbox send ideas/coffee --line 5` opens the note at that line in your running
-nvim, as `space f s` does from slipbox. The skill tells the agent to do so only when you ask.
+nvim, as `ctrl+f p s` does from slipbox. The skill tells the agent to do so only when you ask.
 
 ## Where next
 

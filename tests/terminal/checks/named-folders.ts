@@ -1,7 +1,7 @@
 // Named folders, their copies and pointers, and linked-folder search (TT-T6).
 
 import { readFileSync } from "node:fs";
-import { type Check, follow, goInto, leader, moveTo, opened } from "../check.ts";
+import { type Check, follow, goInto, leader, moveTo, opened, find } from "../check.ts";
 import type { Session } from "../session.ts";
 import { lastMessage, PEEK_HINT } from "../support/links.ts";
 
@@ -130,9 +130,9 @@ export const NAMED: Check[] = [
       await s.where(/^notes(?: │|$)/);
       await opened(s, "projects/sync-rewrite.md");
       await s.restart({ startAt: "home/work/kestrel/docs/sync.md" });
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type("is at");
-      await s.keys("enter", "escape", "]", "l", "enter");
+      await s.keys("enter", "escape", "ctrl+f", "g", "k", "escape", "enter");
       await s.see(PEEK_HINT, 5000);
       await s.keys("o");
       await goInto(s);
@@ -213,9 +213,9 @@ export const NAMED: Check[] = [
       // A hosting URL to the repository, from product's README: the same copy, at its top.
       await s.restart({ startAt: "home/work/product/README.md" });
       await s.where(/^product(?: │|$)/);
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type("code is in");
-      await s.keys("enter", "escape", "]", "l");
+      await s.keys("enter", "escape", "ctrl+f", "g", "k", "escape");
       await s.status(/→ https:\/\/github\.com\/kestrel-labs\/kestrel\b/);
       await s.keys("enter");
       await s.see("kestrel › README.md", 5000);
@@ -241,7 +241,7 @@ export const NAMED: Check[] = [
     run: async (s) => {
       // link-styles.md points into the worktree by `@agent/sync-retry` (its runbook says "parks at once"); kestrel's
       // own sync doc says it too.
-      await leader(s, "/", "s");
+      await find(s, "s");
       await s.type("parks");
       await s.see(/"parks" — \d+ files?/, 15000); // once notes/ is indexed
       await s.keys("ctrl+a");
@@ -258,15 +258,15 @@ export const NAMED: Check[] = [
     options: { home: true, startAt: "home/notes/meetings/2026-09-05-feedback-synthesis.md" },
     run: async (s) => {
       // F7 (DF-D26): the hover on such a link says where following it lands.
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type("the pricing section");
-      await s.keys("enter", "escape", "shift+k");
+      await s.keys("enter", "escape", "ctrl+k", "h");
       await s.see('No heading "pricing" in', 5000);
       await s.see("its top."); // the sentence ends so, wrapped in the hover however wide it is
       await s.keys("escape");
       // The PRD read far down, then links to a heading and a block it hasn't: each opens it at its top, said so.
       await s.restart({ startAt: "home/work/product/prd/route-sharing.md" });
-      await moveTo(s, ["shift+g"], (l) => l > 50, "the PRD's end");
+      await moveTo(s, ["ctrl+end"], (l) => l > 50, "the PRD's end");
       for (const [link, said] of [
         ["the pricing section", 'no heading "pricing" in'],
         ["in the third paragraph", "no block ^trim-decision in"],
@@ -285,7 +285,7 @@ export const NAMED: Check[] = [
           `${said} …: opened at its top`,
         );
         // Far down again, for the next link: only its top can say it landed there.
-        await moveTo(s, ["shift+g"], (l) => l > 50, "the PRD's end again");
+        await moveTo(s, ["ctrl+end"], (l) => l > 50, "the PRD's end again");
       }
     },
   },

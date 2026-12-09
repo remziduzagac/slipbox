@@ -12,13 +12,13 @@ On the page:
 - code is highlighted
 - pictures, diagrams and maths are drawn where the terminal allows
 
-The Markdown itself is always one key away. `ctrl+k` shows the note as source, and pressing it again brings the page
-back; so do the Read and Source buttons on the window's header. Changing the Markdown is [Editing](editing.md). The
+The Markdown itself is always one chord away. `ctrl+k k` shows the note as source, and pressing it again brings the
+page back; so do the Read and Source buttons on the window's header. Changing the Markdown is [Editing](editing.md). The
 parts of the screen around the note are in [The screen](screen.md).
 
 ## Moving through a note
 
-A cursor sits on the page, as in vim's normal mode. It's a block on one character, with a band across its row.
+A cursor sits on the page. It's a block on one character, with a band across its row.
 `space u l` turns the band off, and so does `ui.cursorline = false`.
 
 The cursor moves by the rows you see:
@@ -28,40 +28,34 @@ The cursor moves by the rows you see:
 - Moving up and down keeps the column.
 - A wide character, such as a Chinese one or an emoji, is a single stop.
 
-A number before a move goes that many times: `3 j` is three rows down, and `5 w` five words on. The status bar shows the
-digits as you type them, and a click drops them. `0` alone goes to the row's start, so `1 0 j` is ten rows down.
-`4 g g` and `4 shift+g` go to the note's fourth line, or its last when it has fewer. Before the note's other top and
-bottom keys (`ctrl+home`, `ctrl+end`, `ctrl+up`, `ctrl+down`, `cmd+up`, `cmd+down`), a number is ignored.
+The keys are the ones you type with: the arrows, `home` and `end`, the page keys, with `ctrl` or `alt` for longer
+moves. The find-and-go which-key panel, `ctrl+f`, has the rest on plain keys, and takes a number: `ctrl+f 3 g h` goes
+three headings down, and `ctrl+f 42 l` to line 42.
 
-`%`, `ctrl+\` and `ctrl+shift+\` go to the bracket that matches the one under the cursor, or the next one on its line.
+`ctrl+\` and `ctrl+shift+\` go to the bracket that matches the one under the cursor, or else the one just before it.
 They go by the note's text, so a bracket inside a link's text finds its pair, across lines too. The cursor lands where
 the match is drawn. A link's own brackets aren't drawn, so from one, the cursor goes to the next character that is. On a
-bullet, a table's border, a picture or a diagram, these keys do nothing. A number before them is ignored: they go to
-the match once.
+bullet, a table's border, a picture or a diagram, these keys do nothing.
 
 | To move | Press |
 | --- | --- |
-| a character, or a row | the arrows, or `h` `j` `k` `l` |
-| to the next or previous word's start | `alt+right` and `alt+left`, or `w` and `b` |
-| to a word's end | `e` |
-| to the row's start or end | `home` and `end`, `ctrl+left` and `ctrl+right`, or `0` and `$` |
-| to the row's first non-blank | `^` |
-| to the top or bottom of the note | `ctrl+home` and `ctrl+end`, `ctrl+up` and `ctrl+down`, or `g g` and `shift+g` |
-| to the next or previous heading | `] ]` and `[ [` |
-| to the next or previous paragraph | `alt+down` and `alt+up`, or `}` and `{` |
-| to the next or previous fenced block | `] o` and `[ o` |
-| to the top, middle or bottom of the window | `shift+h`, `shift+m`, `shift+l` |
-| half a page | `ctrl+d` and `ctrl+u`, or `alt+pagedown` and `alt+pageup` |
+| a character, or a row | the arrows |
+| to the next or previous word's start | `alt+right` and `alt+left` |
+| to a word's end, with a Mac's keyboard | `alt+right` |
+| to the row's start or end | `ctrl+left` and `ctrl+right`, `end` |
+| to the row's first non-blank, then its start | `home` |
+| to the note's top, or its last character | `ctrl+home` and `ctrl+end`, `ctrl+up` and `ctrl+down` |
+| to the next or previous heading | `ctrl+f g h` and `ctrl+f g shift+h` |
+| to the next or previous paragraph | `alt+down` and `alt+up` |
+| to the next or previous fenced block | `ctrl+f g o` and `ctrl+f g shift+o` |
+| to the top, middle or bottom of the window | `ctrl+f space shift+h`, `ctrl+f space shift+m`, `ctrl+f space shift+l` |
+| half a page | `alt+pagedown` and `alt+pageup` |
 | a page | `pagedown` and `pageup` |
 | to a line by its number | `ctrl+g`, or `:42` |
-| to the next or previous link | `] l` and `[ l` |
-| to a word or a link on screen, by its label | `s` or `g w`, then the label |
+| to the next or previous link | `ctrl+f g k` and `ctrl+f g shift+k` |
+| to a word or a link on screen, by its label | `ctrl+f j`, then the label |
 
-| To scroll the cursor's row to the window's | Press |
-| --- | --- |
-| middle | `z z` |
-| top | `z t` |
-| bottom | `z b` |
+`ctrl+f space z` scrolls the cursor's row to the window's middle; pressed again, to its top, then its bottom.
 
 The window keeps `ui.scrolloff` rows (3) between the cursor and its top and bottom edges.
 
@@ -69,25 +63,26 @@ The cursor sits on a character of the note's text wherever the page draws it: in
 text or a line of code. It stays on that character when the window changes width, and when the note changes on disk only
 above it or only below it. A change on disk on both sides of it, or in its own text, leaves it at its place counted from
 the heading above it: as many lines below the heading, as far into the line. `i` and `a` open the lens with its cursor
-on it, and `ctrl+k` opens SOURCE view on it ([Editing](editing.md)). Coming back, the cursor is on the character you
+on it, and `ctrl+k k` opens SOURCE view on it ([Editing](editing.md)). Coming back, the cursor is on the character you
 left. On something slipbox draws itself, such as a bullet, a table's border, a picture or the column names beside a
 table drawn as records, these keys go by the cursor's line instead.
 
-To go somewhere you can see, press `s`. Every word of two letters or more and every link on the screen gets a label of
-one or two letters, in both windows of a split, and the status line says `JUMP`. Each Chinese, Japanese or Korean
-character counts as a word; punctuation, single letters and icons get none. The labels nearest the cursor are the
+To go somewhere you can see, press `ctrl+f j`. Every word of two letters or more and every link on the screen gets a
+label of one or two letters, in both windows of a split, and the status line says `JUMP`. Each Chinese, Japanese or
+Korean character counts as a word; punctuation, single letters and icons get none. The labels nearest the cursor are the
 shortest. Type a label: the cursor goes there, and its window gets the focus. On a link, `enter` then follows it. `esc`,
 or a key no label goes on with, puts the labels away and leaves the cursor where it was. A click or the mouse wheel puts
-them away too. When a screen holds more words than 676 labels can mark, the farthest have none. `g w` does the same, and
-is the key in SOURCE view, where `s` replaces a character.
+them away too. When a screen holds more words than 676 labels can mark, the farthest have none. It works the same in
+SOURCE view.
 
 The mouse wheel scrolls the page, and moves the cursor only as far as it must to stay on it. A click puts the cursor
 where you click. A click on a link follows it.
 
 Every movement key, with the editors' alternatives, is in [Keys](keys.md).
 
-`enter` follows the link under the cursor. When the cursor isn't on a link, `enter` follows the row's first link.
-Following links, and coming back with `ctrl+o`, is in [Links and backlinks](links-and-vaults.md).
+`enter` follows the link under the cursor, in SOURCE view too. When the cursor isn't on a link, `enter` follows the
+row's first link.
+Following links, and coming back with `ctrl+f b`, is in [Links and backlinks](links-and-vaults.md).
 
 The numbers down the left side are the note's line numbers in its Markdown. Each one sits on the row where its line
 starts, so a long line wrapped over several rows has one number. `space u n` hides them, and
@@ -100,9 +95,10 @@ The status line's `L18:1` is the line and column of the text under the cursor.
 
 You select and copy on the page as you would in the Markdown:
 
-1. Select with `v`, `shift` with an arrow, `ctrl+l` (the row; again, the next one too), or a drag.
-2. Copy with `y y` or `ctrl+c`. With nothing selected, they copy the cursor's row as it's drawn: a heading's bar, a
-   task's box, a diagram's row or a code block's frame comes too.
+1. Select with `shift` and an arrow, `ctrl+l l` (the row; again, the next one too), or a drag. While `ctrl+l` is open,
+   every move selects ([Keys](keys.md#select-ctrll)). A move without `shift` lets the selection go.
+2. Copy with `ctrl+c`. While `ctrl+l` is open, `c` copies, and so does `ctrl+c`. With nothing selected, they copy the
+   cursor's row as it's drawn: a heading's bar, a task's box, a diagram's row or a code block's frame comes too.
 
 What you copy of a selection is the text as you see it, not the Markdown under it. A diagram, a picture and a code
 block's frame aren't copied, and the blank rows around them become one empty line. A picture's caption is copied, as
@@ -111,23 +107,23 @@ it's the note's text.
 `alt+o` selects the word under the cursor. Each `alt+o` after it selects the next thing around the selection: its
 paragraph, then its list item, its list, its section. `alt+i` goes back a step, and from the word, to the cursor alone.
 
-After `v` or `shift+v`, `i` or `a` and a letter select a part of the note, as in SOURCE view: `v i w` a word, `v a p` a
-paragraph, `v i (` the text in brackets, `v i h` a section, `v i k` a link's text. [Normal mode in
-source](keys.md#normal-mode-in-source) lists them all. On a bullet, a table's border, a picture or a diagram, they select
-the whole list, table, picture or diagram. Outside visual mode, `i` and `a` still open the lens.
+`ctrl+l i` (inside) or `ctrl+l o` (around) and a letter select a part of the note, as in SOURCE view: `ctrl+l i w` a
+word, `ctrl+l o p` a paragraph, `ctrl+l i (` the text in brackets, `ctrl+l i h` a section, `ctrl+l i k` a link's text.
+[Text objects](keys.md#text-objects) lists them all. On a bullet, a table's border, a picture or a diagram, they select
+the whole list, table, picture or diagram.
 
 A selection takes in the note's text between its two ends:
 
 - In a table cell that wraps over several rows, it takes that cell's text alone, not the other columns' beside it.
 - What slipbox draws between two selected characters of a row comes with them, such as the ` › ` in a link to a heading.
 - A bullet, and a table's outer border, don't.
-- A selection by whole rows, such as `shift+v`'s, takes the rows as you see them, and so does one that starts or ends
+- A selection by whole rows, such as `ctrl+l l`'s, takes the rows as you see them, and so does one that starts or ends
   on a bullet, a border or a picture.
 - Select all (`cmd+a`, or `ctrl+a` on a PC's keyboard) takes the note's text from its first character to its last.
 - Selecting to the note's top or bottom (`ctrl+shift+home` / `ctrl+shift+end`, `alt+shift+home` / `alt+shift+end`)
   takes the text to its first or last character. With a picture or a table at the end, the cursor goes to the bottom
   row, and what's copied still ends on the text; a heading's bar, or a table's border at the top, isn't copied either.
-  In visual mode (`v`), `ctrl+home` and `ctrl+end` select so too; `g g` and `shift+g` go to the row's first character.
+  With `ctrl+l` open, `ctrl+home` and `ctrl+end` select so too.
 [Undo, redo and the clipboard](editing.md#undo-redo-and-the-clipboard) has the keys and the clipboard.
 
 ## How a note is drawn
@@ -210,7 +206,7 @@ A link shows its text, coloured by whether it reaches anything:
 A link without text shows its target as written. A `[[wikilink]]` shows the note's name, or its own text after `|`. A
 web address in the text is a link too.
 
-A web link's address can follow its text. `space u r` shows the addresses, and `render.show_urls = "always"` always
+A web link's address can follow its text. `ctrl+f k u` shows the addresses, and `render.show_urls = "always"` always
 does. By default they show only where there's no colour to mark links.
 
 How links resolve, and what each kind does when followed, is [Links and backlinks](links-and-vaults.md).
@@ -223,7 +219,7 @@ How links resolve, and what each kind does when followed, is [Links and backlink
 
 A task shows a box, `☐` or `☑`. In a numbered list, the box comes after the number. A done task's text is dimmed.
 
-To tick a task, click its box, or press `space n t` on its row. See [Editing](editing.md).
+To tick a task, click its box, or press `ctrl+k t` on its row. See [Editing](editing.md).
 
 ```text
 ☑ Buy a kettle with a thermometer
@@ -308,8 +304,8 @@ its columns lined up.
 - A `›` at the block's right edge says a row goes on past it, and a `‹` at its left edge says some of it is out of
   sight that way.
 - The block's bottom row holds its scrollbar. Click or drag it to scroll the block.
-- Moving the cursor along a line scrolls the block to keep the cursor four columns from either edge: `l` and `h`,
-  `w` and `b`, `0` and `$`, `f`. Moving up and down keeps the cursor's column on the screen.
+- Moving the cursor along a line scrolls the block to keep the cursor four columns from either edge: `left` and
+  `right`, `alt+left` and `alt+right`, `home` and `end`. Moving up and down keeps the cursor's column on the screen.
 - A sideways wheel or trackpad over the block scrolls it, and so does the wheel with `shift` held. The block then
   stays where you left it until the cursor next moves.
 - A click lands on the character under the pointer.
@@ -331,7 +327,7 @@ it. The Markdown, in SOURCE view and in the lens, follows wrapping alone.
 A reference to a footnote is drawn as its label in brackets, such as `[1]`. Its definition is drawn where the note
 writes it, as `1.` with the text hanging beside it.
 
-`enter` on a reference jumps to its definition, and `ctrl+o` comes back.
+`enter` on a reference jumps to its definition, and `ctrl+f b` comes back.
 
 The footnotes view (`space n f`) lists a note's footnotes, and adds and changes them. See
 [Footnotes](finding.md#footnotes).
@@ -357,7 +353,7 @@ the top:
 Front matter that doesn't parse is shown as written, with the error under it, so you can see what to fix.
 
 The Info view lists the properties too ([The screen](screen.md#the-info-view)). The properties editor
-(`space n shift+p`) edits them ([Editing](editing.md)).
+(`ctrl+k p`) edits them ([Editing](editing.md)).
 
 ### HTML in a note
 
@@ -383,11 +379,11 @@ The picture fits its window with proportions kept: no wider than the text column
 the window less its caption. In a short window, or for a tall, narrow picture, it stays at least 12 rows tall or
 20 columns wide, and you scroll past it as text.
 
-**At its own size.** Click a picture, or press `z p` with the cursor on its `▣` line, to see it at its own size. The
-text around it stays as it was. A picture wider than the window scrolls sideways on its own, with a scrollbar under
-it: `z h` and `z l` scroll it a quarter of its visible width at a time. A sideways wheel or the wheel with `shift`
-scrolls six columns per notch; its scrollbar can be clicked or dragged. Click it, or press `z p`, again to fit it
-to the window.
+**At its own size.** Click a picture, or press `ctrl+k v s` with the cursor on its `▣` line, to see it at its own
+size. The text around it stays as it was. A picture wider than the window scrolls sideways on its own, with a scrollbar
+under it: `ctrl+k v left` and `ctrl+k v right` scroll it a quarter of its visible width at a time, and the which-key
+panel stays open for the next. A sideways wheel or the wheel with `shift` scrolls six columns per notch; its scrollbar
+can be clicked or dragged. Click it, or press `ctrl+k v s`, again to fit it to the window.
 
 - A picture stays at its own size while its window shows the note, through scrolling, edits and resizing. Another note
   in the window, and it's fitted again.
@@ -395,7 +391,7 @@ to the window.
   bigger one is shown at the most of it that's prepared.
 - With the lens open, a click changes a picture's size and leaves the cursor where it is.
 - With wrapping off, a picture at its own size scrolls sideways with the window: a sideways wheel, the window's
-  scrollbar, `z h` and `z l` move them both.
+  scrollbar, `ctrl+k v left` and `ctrl+k v right` move them both.
 
 - slipbox draws PNG, JPEG, WebP and GIF files. It draws SVG drawings too, turning them into pixels once, at their
   own size.
@@ -569,7 +565,7 @@ slipbox opens data files as well as notes, and draws them as pages too:
 - CSV and TSV
 
 Their sections and keys make the outline and the breadcrumb, and find works in them. A link can lead into one. For
-example, `[editor](config.toml#editor)` opens at that section. `ctrl+k` shows the file as text.
+example, `[editor](config.toml#editor)` opens at that section. `ctrl+k k` shows the file as text.
 
 Nothing is ever rewritten. When you edit a data file, you edit its text, so its comments, order and layout stay as they
 were ([Editing](editing.md)).
@@ -580,7 +576,7 @@ were ([Editing](editing.md)).
   stays on one line. A file of several YAML documents shows each as `document 1`, `document 2`.
 - **Records**: a list of two or more objects with plain values, in YAML or JSON, is drawn as a table, a row for each.
   So are TOML's `[[name]]` entries.
-- **CSV and TSV**: one table, its first row the header. Past 2,000 rows, the rest are counted. `ctrl+k` shows them all.
+- **CSV and TSV**: one table, its first row the header. Past 2,000 rows, the rest are counted. `ctrl+k k` shows them all.
 - **Values** are coloured by kind: numbers and dates, true, false and null, and text. A comment on the line above a
   key is drawn after its value, dimmed. Longer comments are rows of their own.
 
@@ -589,7 +585,7 @@ file, such as `$ref`, `$schema`, `extends`, `include` and `import`, are links to
 reach nothing. [Links and backlinks](links-and-vaults.md) has how such links count.
 
 A data file that doesn't parse can't be drawn. It opens as text, with the error in a message. Once it parses again,
-`ctrl+k`, or the window header's Read, draws it.
+`ctrl+k k`, or the window header's Read, draws it.
 
 ## Other files
 
@@ -726,6 +722,9 @@ Supported elements:
 | details, summary | Collapsible section, respecting open initially |
 
 On a summary, Enter runs **Toggle HTML details**. That command is also in the palette and can have a custom binding.
+`ctrl+k f` opens or closes the details the cursor is in, from the summary or anywhere in the body, in the lens too;
+from SOURCE view it renders the note first. Folding from the body puts the cursor on the summary. Opened or closed,
+details stay so as you edit.
 Following a fragment or choosing a heading reveals enclosing collapsed sections. The command line always prints
 the body, since printed output has no disclosure interaction.
 

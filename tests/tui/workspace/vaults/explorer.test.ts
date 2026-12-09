@@ -51,7 +51,7 @@ describe("vaults in the TUI (17.x)", () => {
     const { base, notes, app } = await twoVaults();
     const h = await harness({ root: notes, open: "index.md" });
     expect(h.app.explorer.top).toBe(notes);
-    await h.keys("]", "l", "enter", "o"); // into the app vault, by the link: its peek, then o
+    await h.keys("ctrl+f", "g", "k", "escape", "enter", "o"); // into the app vault, by the link: its peek, then o
     await answerSwitch(h);
     expect(h.app.loc.root).toBe(app);
     const shown = () =>
@@ -101,7 +101,7 @@ describe("vaults in the TUI (17.x)", () => {
   test("another vault's row: its name once, no menu button for the menu that refuses it", async () => {
     const { notes, n } = await twoVaults();
     const h = await harness({ root: notes, open: "index.md", width: 120, height: 30 });
-    await h.keys("]", "l", "enter", "o"); // into the app vault, by the link: its peek, then o
+    await h.keys("ctrl+f", "g", "k", "escape", "enter", "o"); // into the app vault, by the link: its peek, then o
     await answerSwitch(h);
     h.app.leftView = "explorer";
     h.app.region = "sidebar";
@@ -161,7 +161,7 @@ describe("vaults in the TUI (17.x)", () => {
   test("h on another vault's row folds it, the selection staying there", async () => {
     const { notes, app } = await twoVaults();
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("]", "l", "enter", "o"); // into app (its peek, then o); notes beside it in the view, unfolded
+    await h.keys("ctrl+f", "g", "k", "escape", "enter", "o"); // into app (its peek, then o); notes beside it in the view, unfolded
     await answerSwitch(h);
     expect(h.app.loc.root).toBe(app);
     h.app.leftView = "explorer";
@@ -182,7 +182,7 @@ describe("vaults in the TUI (17.x)", () => {
   test("paste, new note and new folder on another vault's row are refused, never a folder named by its path", async () => {
     const { notes, app } = await twoVaults();
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("]", "l", "enter", "o"); // into app (its peek, then o); notes beside it in the view
+    await h.keys("ctrl+f", "g", "k", "escape", "enter", "o"); // into app (its peek, then o); notes beside it in the view
     await answerSwitch(h);
     expect(h.app.loc.root).toBe(app);
     h.app.leftView = "explorer";
@@ -226,7 +226,7 @@ describe("vaults in the TUI (17.x)", () => {
     expect(h.app.explorer.top).toBe(root);
     // Followed to: a file of Elsewhere's is peeked at (VV-D7), the view unmoved; o goes into Elsewhere, and the view
     // zooms out to hold both.
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     expect(h.app.floating?.kind).toBe("peek");
     expect(h.app.explorer.top).toBe(root); // looking never moves the view
     await h.keys("o");
@@ -326,7 +326,7 @@ describe("vaults in the TUI (17.x)", () => {
     expect(existsSync(join(loose, ".slipbox", "config.toml"))).toBe(true);
   });
 
-  test("opened on a loose folder, no list of named folders over it (VV-D5); space v v lists them, seen last first (21.10)", async () => {
+  test("opened on a loose folder, no list of named folders over it (VV-D5); ctrl+f p shift+v lists them, seen last first (21.10)", async () => {
     const { base, notes, app, n } = await twoVaults();
     await onlyRootsUnder(base, async () => {
       const dir = mkdtempSync(join(sandbox, "launch-"));
@@ -340,11 +340,11 @@ describe("vaults in the TUI (17.x)", () => {
       expect(vaultChoices().length).toBeGreaterThan(0); // there are named folders to list
       expect(started.overlay).toBeNull();
       started.quit();
-      // space v v: the named folders, from anywhere; enter goes into one.
+      // ctrl+f p shift+v: the named folders, from anywhere; enter goes into one.
       const { elsewhereAt } = await import("../../../../src/core/workspace/vaults/vault.ts");
       const h = await harness({ loc: elsewhereAt(dir), open: null });
       expect(h.app.overlay).toBeNull();
-      await h.keys("space", "v", "v");
+      await h.find("p", "shift+v");
       const f = h.frame();
       expect(f).toContain(`tnotes${n}`);
       expect(f).toContain(`tapp${n}`);
@@ -353,7 +353,7 @@ describe("vaults in the TUI (17.x)", () => {
       await h.keys("enter");
       await answerSwitch(h);
       expect(h.app.loc.root).toBe(notes);
-      await h.keys("space", "v", "v");
+      await h.find("p", "shift+v");
       expect(h.frame()).toContain(`tapp${n}`);
       expect((h.app.overlay as ListOverlay).items.some((it) => it.detail === app)).toBe(true);
     });

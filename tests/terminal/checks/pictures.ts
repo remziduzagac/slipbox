@@ -4,7 +4,7 @@
 
 import { stringWidth } from "../../../src/core/foundation/text/width.ts";
 import { placeholderCell } from "../../../src/tui/shell/terminal/placeholders.ts";
-import { type Check, leader } from "../check.ts";
+import { type Check, leader, find } from "../check.ts";
 import type { Session } from "../session.ts";
 
 const NOTES = "home/work/product/releases/2.3-notes.md";
@@ -67,11 +67,16 @@ async function click(s: Session, x: number, y: number): Promise<void> {
   await s.send(`\x1b[<0;${x + 1};${y + 1}m`);
 }
 
-/** From the caption, k reaches the first image row; put it at the window's top. */
+/** From the caption, up reaches the first image row; put it at the window's top (FIND's scroll, again: the top). */
 async function toPicture(s: Session, alt: string): Promise<void> {
-  await s.keys("/");
+  await s.keys("ctrl+f", "f");
   await s.type(alt);
-  await s.keys("enter", "escape", "k", "z", "t");
+  await s.keys("enter", "escape", "up");
+  // The cursor's line to the top, from the palette: `ctrl+f space z` cycles middle, top, bottom from where it last left
+  // this window and line, so twice lands elsewhere the second time.
+  await s.keys("f1");
+  await s.type("Cursor's line to the top");
+  await s.keys("enter");
   await s.settle();
 }
 
@@ -156,9 +161,9 @@ export const PICTURES: Check[] = [
       const room = width(own);
       s.expect(left(own) === 0 && room >= width(fitted), `its first columns, as many as the window has: ${room}`);
       // z l: a quarter of the window to the right; z h back.
-      await s.keys("z", "l");
+      await s.keys("ctrl+k", "v", "right", "escape");
       await drawn(s, (p) => left(p) === Math.floor(room / 4), "scrolled a quarter of the window right");
-      await s.keys("z", "h");
+      await s.keys("ctrl+k", "v", "left", "escape");
       await drawn(s, (p) => left(p) === 0, "scrolled back to its left edge");
       // The wheel sideways over it: 6 columns a notch.
       await s.send(`\x1b[<67;${own.x + 4};${own.y + 3}M`);
@@ -168,20 +173,22 @@ export const PICTURES: Check[] = [
       await s.message(/fitted/);
       await drawn(s, (p) => p.rows.length === rows && left(p) === 0 && width(p) === width(fitted), "fitted again");
       // From its ▣ line, where the click left the cursor: z p, both ways; z l, fitted, says how.
-      await s.keys("z", "l");
-      await s.message(/z p shows/);
-      await s.keys("z", "p");
+      await s.keys("ctrl+k", "v", "right", "escape");
+      await s.message(/ctrl\+k v s shows/);
+      await s.keys("ctrl+k", "v", "s", "escape");
       await drawn(s, (p) => p.rows.length > rows, "z p: at its own size");
-      await s.keys("z", "p");
+      await s.keys("ctrl+k", "v", "s", "escape");
       await drawn(s, (p) => p.rows.length === rows, "z p again: fitted");
-      // z p in visual mode, from its ▣ line: the selection ends, the picture at its own size.
-      await s.keys("v", "z", "p");
-      await drawn(s, (p) => p.rows.length > rows, "z p in visual mode: at its own size");
-      await s.until(() => !/VISUAL/.test(s.statusLine()), undefined, "visual mode ended");
+      // ctrl+k v s with a selection, from its ▣ line: the selection ends, the picture at its own size.
+      await s.keys("shift+right");
+      await s.until(() => / selected /.test(s.statusLine()), undefined, "a selection");
+      await s.keys("ctrl+k", "v", "s", "escape");
+      await drawn(s, (p) => p.rows.length > rows, "ctrl+k v s with a selection: at its own size");
+      await s.until(() => !/ selected /.test(s.statusLine()), undefined, "the selection ended");
       // On the ▣ line of a picture that isn't there: why it isn't drawn.
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type("The offline banner");
-      await s.keys("enter", "escape", "z", "p");
+      await s.keys("enter", "escape", "ctrl+k", "v", "s", "escape");
       await s.message(/isn't drawn/);
     },
   },
@@ -219,7 +226,7 @@ export const PICTURES: Check[] = [
       await click(s, fitted.x + 3, fitted.y + 2);
       await s.message(/own size/);
       const own = await drawn(s, (p) => p.rows.length > fitted.rows.length, "at its own size, wrapping off");
-      await s.keys("z", "l");
+      await s.keys("ctrl+k", "v", "right", "escape");
       await drawn(s, (p) => left(p) === Math.floor(width(own) / 4), "the window scrolled a quarter to the right");
     },
   },
@@ -230,16 +237,16 @@ export const PICTURES: Check[] = [
     options: { home: true, startAt: PLAN, size: { cols: 120, rows: 40 }, graphics: true },
     run: async (s) => {
       await s.see("What the notes say of the planner");
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type("Plan on a laptop");
-      await s.keys("enter", "escape", "z", "t");
+      await s.keys("enter", "escape", "ctrl+f", "space", "z", "z", "escape"); // to the window's top
       const framed = await drawn(s, (p) => p.rows.includes(0), "the screenshot in the embedded note");
       const row = s.screen()[framed.y - 1] ?? "";
       s.expect(framed.x >= 2, `past the frame's bar: at column ${framed.x}\n${row}`);
       await click(s, framed.x + 3, framed.y + 2);
       await s.message(/own size/);
       await drawn(s, (p) => p.rows.length > framed.rows.length, "at its own size, in its frame");
-      await s.keys("z", "l");
+      await s.keys("ctrl+k", "v", "right", "escape");
       await drawn(s, (p) => left(p) > 0, "scrolled inside its frame");
     },
   },
@@ -251,13 +258,13 @@ export const PICTURES: Check[] = [
     run: async (s) => {
       await s.see("Plan on a laptop");
       await toPicture(s, ALT);
-      await s.keys("z", "p");
+      await s.keys("ctrl+k", "v", "s", "escape");
       await s.message(/no pictures drawn/);
     },
   },
   {
     area: "reading",
-    name: "pictures: opening find leaves one its size; a click on one in visual mode ends the selection",
+    name: "pictures: opening find leaves one its size; a click on one with a selection ends it",
     covers: { cases: ["inline"] },
     options: { home: true, startAt: NOTES, size: { cols: 120, rows: 24 }, graphics: true },
     run: async (s) => {
@@ -265,17 +272,17 @@ export const PICTURES: Check[] = [
       await toPicture(s, ALT);
       // A short window: the picture fitted to its height.
       const fitted = await drawn(s, (p) => p.rows.includes(0) && left(p) === 0, "the screenshot drawn");
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.settle();
       const shown = first(s);
       s.expect(!!shown && width(shown) === width(fitted), `find open, the picture as wide as before\n${s.dump()}`);
       await s.keys("escape");
-      // Visual mode, then a click on the picture: the selection ends, the picture at its own size.
-      await s.keys("v", "j");
-      await s.status("VISUAL");
+      // A selection, then a click on the picture: the selection ends, the picture at its own size.
+      await s.keys("shift+down");
+      await s.until(() => / selected /.test(s.statusLine()), undefined, "a selection");
       await click(s, fitted.x + 3, fitted.y + 2);
       await s.message(/own size/);
-      await s.until(() => !/VISUAL/.test(s.statusLine()), undefined, "visual mode ended");
+      await s.until(() => !/ selected /.test(s.statusLine()), undefined, "the selection ended");
     },
   },
   {
@@ -300,9 +307,9 @@ export const PICTURES: Check[] = [
       // At its own size again; back to the text file, and forward, by the window's history alone: fitted again.
       await click(s, again.x + 3, again.y + 2);
       await drawn(s, (p) => p.rows.length > fitted.rows.length, "at its own size again");
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await s.status(/prd\/plan|plan ›/);
-      await leader(s, "h", "n");
+      await find(s, "shift+b");
       await s.status("2.3-notes.md");
       await toPicture(s, ALT);
       await drawn(s, (p) => p.rows.length === fitted.rows.length && width(p) === width(fitted), "fitted, forward");
@@ -322,15 +329,17 @@ export const PICTURES: Check[] = [
       await click(s, fitted.x + 3, fitted.y + 2);
       await s.message(/own size/);
       await drawn(s, (p) => p.rows.length > fitted.rows.length, "at its own size");
-      // The lens open on the paragraph below it; z p says a click does it there; the wheel sideways over the picture,
-      // to the window's end.
+      // The lens open on the paragraph below it; the palette's picture size says a click does it there (z p types in
+      // the lens); the wheel sideways over the picture, to the window's end.
       // (Below the picture: the lens grows downward first, and the picture above stays drawn.)
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type("When you have no signal");
       await s.keys("enter", "escape");
       await leader(s, "n", "l");
-      await s.keys("z", "p");
-      await s.message(/lens open/);
+      await s.keys("f1");
+      await s.type("Picture at its own size");
+      await s.keys("enter");
+      await s.message(/no picture here/);
       const shown = await drawn(s, (p) => p.rows.length > 0, "the picture still drawn above the lens");
       // A notch at a time: the window may go on past it (the lens's own rows can be wider).
       let edge = false;

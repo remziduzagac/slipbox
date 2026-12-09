@@ -9,7 +9,7 @@ makeSandbox();
 describe("external changes (5.3, 5.4) and anchoring (3.5)", () => {
   test("a clean buffer reloads silently and the cursor keeps its place", async () => {
     const h = await harness({ open: "samples/handbook/operations-handbook.md", height: 20 });
-    await h.keys("]", "]", "]", "]");
+    await h.keys("ctrl+f", "g", "h", "escape", "ctrl+f", "g", "h", "escape");
     const before = rowText(h);
     const file = join(h.root, "samples", "handbook", "operations-handbook.md");
     writeFileSync(file, `# Inserted by an agent\n\n${"A new paragraph.\n\n".repeat(20)}${readFileSync(file, "utf8")}`);

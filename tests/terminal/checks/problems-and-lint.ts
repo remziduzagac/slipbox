@@ -99,7 +99,7 @@ export const PROBLEMS_AND_LINT: Check[] = [
   },
   {
     area: "outside-and-code",
-    name: "problems where they are: ] d / [ d round the file's problems; the status line says the cursor's; space c d shows them whole, y copies, s adds to the scratch, q closes",
+    name: "problems where they are: f8 / shift+f8 round the file's problems; the status line says the cursor's; ctrl+k e d shows them whole, y copies, s adds to the scratch, ctrl+w q closes",
     covers: {
       cases: ["problems", "lint"],
       commands: ["problem.next", "problem.prev", "problem.show", "problem.copy", "problem.scratch"],
@@ -111,27 +111,27 @@ export const PROBLEMS_AND_LINT: Check[] = [
     },
     run: async (s) => {
       await s.status(signed("{warning} 4"), 10_000);
-      await s.keys("]", "d");
+      await s.keys("f8");
       await s.status(/L139:/);
       await s.status(signed("{warning} broken link: images/lyra-slit\\.png"));
       // Line 143: the linter's finding where the line starts, then the link as drawn, where both are.
-      await s.keys("]", "d");
+      await s.keys("f8");
       await s.status("L143:1");
       await s.status(signed("{warning} no-alt-text: Images should have alternate text  "));
-      await s.keys("]", "d");
+      await s.keys("f8");
       await s.status(/ \+1 .*L143:/);
-      await s.keys("]", "d");
+      await s.keys("f8");
       await s.status(/L147:/);
       await s.status("broken link: missing-flat-field.png");
       // Round the ends, both ways.
-      await s.keys("]", "d");
+      await s.keys("f8");
       await s.status(/L139:/);
-      await s.keys("[", "d");
+      await s.keys("shift+f8");
       await s.status(/L147:/);
-      await s.keys("[", "d");
+      await s.keys("shift+f8");
       await s.status(/ \+1 .*L143:/);
-      // space c d: both, in full; y copies them, a line each.
-      await leader(s, "c", "d");
+      // ctrl+k e d: both, in full; y copies them, a line each.
+      await s.keys("ctrl+k", "e", "d", "escape");
       await s.see("2 problems at equipment/instrument-inventory.md:143");
       await s.see("Images should have alternate text");
       await s.see("broken link: images/tern-frame.jpg");
@@ -145,13 +145,13 @@ export const PROBLEMS_AND_LINT: Check[] = [
         3000,
         `the clipboard to hold ${copied.join(" and ")}`,
       );
-      // s: each into the scratch, its place and its message; q closes the window.
+      // s: each into the scratch, its place and its message; ctrl+w q closes the window.
       await s.keys("s");
       await s.message("2 problems added to the scratch");
-      await s.keys("q");
+      await s.keys("ctrl+w", "q");
       await s.notSee("2 problems at equipment/instrument-inventory.md:143");
       await s.status(/L143:/);
-      await leader(s, "s", "y");
+      await s.keys("ctrl+l", "y", "s");
       await s.until(
         () => {
           const scratch = s.clipboard();
@@ -309,14 +309,14 @@ export const PROBLEMS_AND_LINT: Check[] = [
       await s.until(counted, 5000, "the finding counted once saved");
       await problemListed(s, signed("{warning} \\d+:1 +todo-left: A TODO is left"));
       // Typed again: hidden until the next save's run.
-      await s.keys("A");
+      await s.keys("end", "a");
       await s.type(" soon");
       await s.keys("escape");
       await s.until(() => !counted(), 3000, "the finding hidden while unsaved");
       await s.keys("ctrl+s");
       await s.until(counted, 5000, "the finding back once saved");
-      // Fixed and saved: gone.
-      await s.keys("d", "d", "ctrl+s");
+      // Fixed and saved: gone. The line cut while typing (READ changes no text, KEY-D17).
+      await s.keys("i", "ctrl+x", "escape", "ctrl+s");
       await s.until(
         () => !signed("{warning} (MD|[1-9])").test(s.statusLine()),
         5000,

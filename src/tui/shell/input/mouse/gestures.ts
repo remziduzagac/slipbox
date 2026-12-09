@@ -1,12 +1,13 @@
 // Pointer gesture state and selection/drag completion; routing reads the same live gesture.
 import { stringWidth } from "../../../../core/foundation/text/width.ts";
-import { clampPos, type Pos, wordAt } from "../../../documents/editing/cursor.ts";
+import { cells, clampPos, type Pos, wordAt } from "../../../documents/editing/cursor.ts";
 import type { Geometry } from "../../screen/draw.ts";
 import { prettyKey } from "../keys.ts";
 import type { App, View } from "../../../app/runtime/app.ts";
-import { editable } from "../../../documents/editing/editable.ts";
 import { taskMarkAt } from "../../../documents/views/views.ts";
 import { linkAt } from "../../../documents/navigation/linking.ts";
+import type { Layout } from "../../../../core/rendering/layout/ir.ts";
+import { nextBoundary, offsetAtPos, placeAt, selectLine, selectTyped } from "../../../documents/editing/editing.ts";
 
 export class MouseGestures {
   constructor(readonly app: App) {}
@@ -58,8 +59,10 @@ export class MouseGestures {
       clickedCol >= 0 &&
       clickedCol < (layout.lines[clickedRow]?.spans.reduce((a, sp) => a + stringWidth(sp.text), 0) ?? 0);
     view.visual = null;
+    // In EDIT a double or a triple click only selects, as typing selects (KEY-D16): ctrl+c copies it.
+    if (view.insert && clicks > 1) return this.selectTyping(view, layout, pos, clicks);
     if (clicks === 2) {
-      // Double-click selects the word, triple-click the row; either is copied, like a terminal.
+      // Double-click selects the word, triple-click the row; either is copied, like a terminal (READ, KEY-D16).
       const [a, b] = wordAt(layout, pos);
       this.app.views.select(view, { row: pos.row, col: a }, false);
       this.app.moveCursor(view, { row: pos.row, col: b }, { extend: true });
@@ -82,6 +85,20 @@ export class MouseGestures {
     this.app.currentLayout(view);
     view.lensClick = undefined;
     this.drag = { kind: "select", view, start: { ...view.cur }, moved: false, onText, ctrl: !!ev.ctrl };
+  }
+
+  /** A double click's word or a triple click's line selected in EDIT, as typing selects: from before its first character
+   *  to after its last; a line to the next one's start, as ctrl+l takes it. */
+  private selectTyping(view: View, layout: Layout, pos: Pos, clicks: number): void {
+    view.sel = null;
+    if (clicks === 3) {
+      this.app.moveCursor(view, pos);
+      return selectLine(this.app, view);
+    }
+    const [a, b] = wordAt(layout, pos);
+    const from = offsetAtPos(this.app, view, { row: pos.row, col: a });
+    const to = nextBoundary(view.buf.source, offsetAtPos(this.app, view, { row: pos.row, col: b }));
+    selectTyped(this.app, view, from, Math.max(from, to));
   }
 
   copySelectionQuietly(view: View): void {
@@ -147,15 +164,20 @@ export class MouseGestures {
     const layout = this.app.currentLayout(d.view);
     const shown = this.app.lens.screenRows(d.view, layout);
     const atRow = shown[Math.max(0, Math.min(shown.length - 1, ev.y - pane.y))] ?? 0;
-    const pos = clampPos(layout, {
-      row: atRow,
-      col: this.app.code.layoutCol(d.view, layout, atRow, Math.max(0, ev.x - pane.textX) + d.view.left),
-    });
+    const col = this.app.code.layoutCol(d.view, layout, atRow, Math.max(0, ev.x - pane.textX) + d.view.left);
+    const pos = clampPos(layout, { row: atRow, col });
     if (!d.view.sel || d.view.sel.anchor !== d.start) this.app.views.select(d.view, d.start, false);
     d.view.cur = pos;
-    d.view.goal = this.app.code.screenCol(d.view, layout, pos.row, pos.col);
+    // In EDIT a selection ends before the cursor (KEY-D16): past a row of text's last character, the cursor goes after
+    // it, so a drag to the row's end takes that character too.
+    const last = cells(layout.lines[pos.row]).at(-1);
+    if (d.view.insert && layout.lines[pos.row]?.srcMap && last && col >= last.x + last.w) {
+      placeAt(this.app, d.view, nextBoundary(d.view.buf.source, offsetAtPos(this.app, d.view, pos)), true);
+    }
+    const cur = d.view.cur;
+    d.view.goal = this.app.code.screenCol(d.view, layout, cur.row, cur.col);
     // The anchor too, so a re-layout (a message line appearing, a resize) keeps the cursor here.
-    d.view.curAnchor = this.app.views.cursorAnchorFor(layout, pos);
+    d.view.curAnchor = this.app.views.cursorAnchorFor(this.app.currentLayout(d.view), cur);
     d.moved = true;
   }
 
@@ -178,6 +200,8 @@ export class MouseGestures {
       return this.app.pictures.toggle(d.view, d.row, d.file);
     }
     if (d.kind !== "select") return;
+    // In EDIT a drag only selects (KEY-D16): ctrl+c copies it, and what's typed or pasted replaces it.
+    if (d.moved && d.view.sel && d.view.insert) return;
     if (d.moved && d.view.sel) {
       const text = this.app.views.selectionText(d.view);
       if (text) {
@@ -187,9 +211,7 @@ export class MouseGestures {
           `copied ${text.length} characters · ${prettyKey(`${this.app.leader} s a`, this.app.leader)} adds it to the scratch`,
         );
       }
-      // Where the text is editable, a drag is a visual selection (as vim's mouse makes one): d, c,
-      // x, >, < and y act on it, and esc leaves it — an edit never lands beside a highlight.
-      if (editable(d.view) && !d.view.insert && !d.view.visual) d.view.visual = d.view.sel.line ? "line" : "char";
+      // It stays selected: ctrl+c copies it again, SELECT (ctrl+l) carries it on, and esc or a move drops it.
       return;
     }
     d.view.sel = null;

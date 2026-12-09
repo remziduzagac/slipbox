@@ -53,7 +53,7 @@ describe("files beyond notes (16.3–16.5)", () => {
     const layout = h.app.currentLayout(v);
     expect(layout.lines[0]!.spans.some((s) => s.role === "syn_keyword")).toBe(true); // `def`
     expect(layout.headings).toEqual([]); // `# …` in Python is no heading
-    await h.keys("space", "n", "v"); // opening default does not disable READ
+    await h.keys("ctrl+k", "k"); // opening default does not disable READ
     expect(v.source).toBe(false);
     expect(h.app.isCodeDocument(v.buf)).toBe(true);
     await h.app.run("history.back");
@@ -104,7 +104,7 @@ describe("files beyond notes (16.3–16.5)", () => {
       "space",
       "n",
       "v",
-      "G",
+      "ctrl+end",
       "o",
       "w",
       "r",

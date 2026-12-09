@@ -66,7 +66,7 @@ Git's keys are a group: press `space g` and the which-key popup lists them.
 | `space g s` / `space g u` | Stages the change at the cursor (off a change, the file) / unstages the file |
 | `space g d` / `space g enter` | Undoes the change at the cursor, after asking / previews it |
 | `space g l` | This branch's commits since its base ([Commits on a branch](#commits-on-a-branch)) |
-| `space g y` / `space g w` | Copies / opens the cursor's line's web link ([A line's web link](#a-lines-web-link)) |
+| `ctrl+l y w` / `space g w` | Copies / opens the cursor's line's web link ([A line's web link](#a-lines-web-link)) |
 | `] c` / `[ c` | Goes to the next / previous changed line in this file |
 
 The rest are the panel's own keys, its buttons, and commands in the palette (`:`): `:changes`, `:diff`, `:log`,
@@ -298,7 +298,7 @@ When git refuses something, slipbox says why in git's own words.
 For a longer message, press `c`, or `enter` in the box, or Commit with the box empty. A floating editor opens for the
 message, with the box's text, and you type on. Lines starting with `#` say what's staged. They're left out of the
 message. When the message you start from has a line starting with `#`, those lines start with `;` instead, and your
-`#` lines are kept. `ctrl+s` (or `:w`) commits. `esc` or `q` leaves the editor and commits nothing.
+`#` lines are kept. `ctrl+s` (or `:w`) commits. `esc` leaves the editor and commits nothing.
 
 If the message is empty, or a hook refuses, slipbox says so in git's words. The editor stays open.
 
@@ -336,7 +336,7 @@ wide. Above the diff are the file, where the change is (`line 12 · change 2 of 
 | `esc` | Ends the review |
 
 After `y`, `x` or `c`, the review moves on to the next change you haven't dealt with. When none is left, or when you
-press `esc`, a message says what you kept, reverted and noted. When you noted something, it names `space s y`, which
+press `esc`, a message says what you kept, reverted and noted. When you noted something, it names `ctrl+l y s`, which
 copies the scratch for the agent ([The scratch](scratch-and-context.md#the-scratch)).
 
 A revert is one step of the file's undo: open the file and press `u` to bring the change back. slipbox doesn't revert a
@@ -456,7 +456,7 @@ haven't.
 | `t` | Takes theirs |
 | `b` | Takes both, yours first |
 | `shift+b` | Takes both, theirs first |
-| `e` | Puts the result in the file, and opens it in the lens at this conflict, to settle by hand |
+| `e` | Puts the result in the file, and starts typing at this conflict to settle it: in the lens, or in SOURCE view |
 | `a` | Asks for a note, and adds the conflict to the scratch for the agent, with its base and the lines around it |
 | `n` / `p` | Goes to the next / previous conflict |
 | `tab` | Draws a note's sides as their lines, or as their blocks again |
@@ -571,7 +571,7 @@ floating window. The window shows the commit's:
 It reads the last commit. So a line you've changed since says it isn't committed yet. A file that isn't in the last
 commit has no one to name.
 
-`esc` or `q` closes the window.
+`esc` closes the window.
 
 ## A file's history
 
@@ -606,7 +606,7 @@ step each time: to the files, then the commits.
 
 ## A line's web link
 
-`space g y` copies the web link to the cursor's line on the forge the repository's remote is on: GitHub, or GitLab. A
+`ctrl+l y w` copies the web link to the cursor's line on the forge the repository's remote is on: GitHub, or GitLab. A
 selection gives its lines, as a range. `space g w` opens the link in your browser instead. Over SSH, the browser would
 open on the wrong machine, so slipbox copies the link and says so.
 
@@ -656,7 +656,7 @@ not merged; `✓` when it's merged. Short of room, the base's name goes first.
 its name.
 
 - **Open**, or `o`, goes into the worktree, a vault of its own. You land at the same note when it's there, else at its
-  top folder. `ctrl+o` comes back.
+  top folder. `ctrl+f b` comes back.
 - **Check out here** checks the branch out in this checkout.
 - **Open in a worktree** makes a worktree for the branch, in the folder `git.worktrees` names, and asks to go into it.
   If you've opened a question or started typing by the time git is done, it stays where you are, and `o` goes into it.
@@ -795,7 +795,7 @@ come back to, or a filter's first match.
 
 - `enter`, or a click, opens a repository up in place: its checkouts, the main one `●` and each worktree `⎇` by its
   branch, and their uncommitted files. A file shows its diff against its last commit.
-- `o` goes into a repository, or into the checkout selected, a vault of its own. `ctrl+o` comes back.
+- `o` goes into a repository, or into the checkout selected, a vault of its own. `ctrl+f b` comes back.
 
 slipbox looks for repositories three folders down from the view, not in hidden folders, nor in busy ones such as
 `node_modules`.
@@ -965,8 +965,8 @@ by side). A note's diff is never side by side.
 #### Going to a line
 
 `enter` on a line goes to it in the file. On a line in a `before` frame, it goes to that line where it is now; a line
-that changed or went goes to where its change is, as on a removed line in the diff's lines. `esc` or `q` closes the
-diff, and goes back to the panel, the list or the question it came from. The conflict prompt's diff goes back to the
+that changed or went goes to where its change is, as on a removed line in the diff's lines. `esc` closes the diff,
+and goes back to the panel, the list or the question it came from. The conflict prompt's diff goes back to the
 prompt on `enter` too.
 
 In the terminal's theme and without colour, the changed words are bold and underlined instead of tinted.
@@ -1043,7 +1043,7 @@ If git moved files between the old commit and the new one, slipbox takes those m
 Each link broken by one of those moves then says where its file went. It says so in the Problems panel (`space v p`),
 and when you follow the link.
 
-- `space l r` rewrites a note's broken links to where their files are now.
+- `ctrl+f k r` rewrites a note's broken links to where their files are now.
 - `slipbox relink` does it for every note.
 
 [Links and backlinks](links-and-vaults.md#repairs) covers relinking.

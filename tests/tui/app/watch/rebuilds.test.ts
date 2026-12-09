@@ -107,7 +107,7 @@ describe("the vault open built again on a disk thread (SD-T8)", () => {
     writeFileSync(join(h.root, "held/c.md"), "# C\n\n[[b]]\n");
     // A key handled and drawn meanwhile, the graph as it was.
     const row = h.app.view!.cur.row;
-    await h.keys("j");
+    await h.keys("down");
     expect(h.app.view!.cur.row).toBe(row + 1);
     expect(h.app.graph.builds).toBe(builds);
     expect(h.app.graph.linksOf("held/a.md").map((l) => l.path)).toContain("b.md");
@@ -222,11 +222,11 @@ describe("the other builds read on a disk thread (SD-T8)", () => {
     await untilHeld(held);
     expect(h.app.watch.builds.holding).toBe(true);
     const row = h.app.view!.cur.row;
-    const j = press(h, "j");
+    const down = press(h, "down");
     expect(h.app.view!.cur.row).toBe(row);
     expect(h.app.graph.notes.has("src-copy/s.md")).toBe(false);
     held.release();
-    await j;
+    await down;
     expect(h.app.graph.notes.has("src-copy/s.md")).toBe(true);
     expect(h.app.view!.cur.row).toBe(row + 1);
     expect(held.gaveUp).toBe(0);
@@ -242,10 +242,10 @@ describe("the other builds read on a disk thread (SD-T8)", () => {
     writeFileSync(join(h.root, "held/b.md"), "# B\n");
     expect(h.app.watch.builds.holding).toBe(true);
     const row = h.app.view!.cur.row;
-    const j = press(h, "j");
+    const down = press(h, "down");
     expect(h.app.view!.cur.row).toBe(row);
     held.release();
-    await j;
+    await down;
     expect(h.app.graph.notes.has("held/b.md")).toBe(true);
     expect(h.app.view!.cur.row).toBe(row + 1);
     expect(held.gaveUp).toBe(0);
@@ -367,7 +367,7 @@ describe("a rename's build (SD-T8, SD-D11)", () => {
     await untilHeld(held);
     expect(h.app.watch.builds.holding).toBe(true);
     const row = h.app.view!.cur.row;
-    const j = press(h, "j");
+    const down = press(h, "down");
     const enter = press(h, "enter");
     // A frame drawn while the build is out: the keys wait their turn, `esc` doesn't give it up.
     expect(statusRow(h.frame())).toContain("reading the vault…");
@@ -375,7 +375,7 @@ describe("a rename's build (SD-T8, SD-D11)", () => {
     expect(h.app.view!.cur.row).toBe(row);
     expect(h.app.view!.buf.key).toBe("top.md");
     held.release();
-    await Promise.all([j, enter]);
+    await Promise.all([down, enter]);
     await h.app.reads.settled();
     expect(h.app.graph.notes.has("work/p.md")).toBe(true);
     expect(h.app.view!.buf.key).toBe("work/p.md");
@@ -445,10 +445,10 @@ describe("a vault's first build (SD-T8)", () => {
     expect(statusRow(h.frame())).toContain("reading the vault…");
     const row = h.app.view!.cur.row;
     const esc = press(h, "escape");
-    const j = press(h, "j");
+    const down = press(h, "down");
     expect(h.app.view!.cur.row).toBe(row);
     held.release();
-    await Promise.all([esc, j]);
+    await Promise.all([esc, down]);
     expect(h.app.graph.builds).toBe(1);
     expect(backlinks(h, "a.md")).toEqual(["held/x.md"]);
     expect(h.app.view!.cur.row).toBe(row + 1);
@@ -578,11 +578,11 @@ describe("a build that goes wrong (SD-T8)", () => {
     h.app.watch.builds.forKey(() => h.app.watch.builds.ask());
     await untilHeld(held);
     const row = h.app.view!.cur.row;
-    const j = press(h, "j");
+    const down = press(h, "down");
     expect(h.app.view!.cur.row).toBe(row);
     held.release();
     await until(() => !h.app.reads.busy, "the keys let go");
-    await j;
+    await down;
     await h.app.watch.builds.built;
     expect(said(h)).toContain("reading the vault failed: a build that broke; :reindex tries again");
     expect(h.app.view!.cur.row).toBe(row + 1);

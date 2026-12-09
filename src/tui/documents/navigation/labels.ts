@@ -110,14 +110,14 @@ export class JumpLabels {
   }
 
   /**
-   * `cursor.jump`: every target of the tab's windows labelled — the floating window's alone while it's open, and the
-   * cursor's window's alone in visual mode, where a label extends the selection. None on screen: said so.
+   * `cursor.jump`: every target of the tab's windows labelled — the floating window's alone while it's open. A label
+   * is a move without `shift`: a selection lets go, as typing's does (PNL-D34). None on screen: said so.
    */
   start(): void {
     const app = this.app;
     const view = app.view;
     if (!view) return app.message("info", "no note open");
-    const views = app.floating || view.visual ? [view] : (app.tab?.views ?? [view]);
+    const views = app.floating ? [view] : (app.tab?.views ?? [view]);
     const here = (t: Target) => t.view === view && t.pos.row === view.cur.row && t.pos.col === view.cur.col;
     const targets = nearestFirst(
       views.flatMap((v) => this.targetsIn(v)).filter((t) => !here(t)),

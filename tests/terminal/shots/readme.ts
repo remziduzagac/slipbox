@@ -1,6 +1,6 @@
 // README.md's first picture, and the docs site's home page's.
 
-import { HOME, leader, quiet, type Shot } from "../shot.ts";
+import { find, HOME, leader, quiet, type Shot } from "../shot.ts";
 
 export const SHOTS: Shot[] = [
   {
@@ -11,17 +11,17 @@ export const SHOTS: Shot[] = [
     take: async (s) => {
       await s.status("brevet-300.md");
       // The explorer zoomed in on the note's folder, projects: its notes, not the reference set's odd names.
-      await leader(s, "shift+e");
+      await find(s, "p", "v");
       await s.status("FILES");
       await s.keys("z");
       await s.see("› projects ›");
       await s.keys("escape");
       await s.status("READ");
-      await s.keys("ctrl+f");
+      await find(s, "f");
       await s.type("Eat before hungry");
-      await s.keys("enter", "escape", "z", "z");
+      await s.keys("enter", "escape", "ctrl+f", "space", "z", "escape"); // the find let go; its line to the middle
       await leader(s, "n", "l");
-      await s.status("LENS");
+      await s.status("RENDER │ EDIT");
       await s.notSee("the lens: the markdown", 8000);
     },
   },
@@ -58,14 +58,13 @@ export const SHOTS: Shot[] = [
       await leader(s, "s", "r");
       await s.see("DEFAULT_POLICY");
       await s.keys("ctrl+w", "h");
-      await s.keys("ctrl+f");
-      await s.type("behind the");
+      // The new paragraph's last word, on its last row: end goes to a row's end in the render, so the line's end there.
+      await find(s, "f");
+      await s.type("forever.");
       await s.keys("enter", "escape");
-      await s.keys("i");
-      await s.status("LENS");
-      await s.keys("shift+a");
+      await s.keys("end", "a");
+      await s.status("RENDER │ EDIT");
       await s.type(" Priya turns it on per device.");
-      await s.status("INSERT");
       // The messages fade: the reload's, and the lens's first-use hint.
       await s.notSee("changed on disk", 15000);
       await s.notSee("esc closes it", 15000);

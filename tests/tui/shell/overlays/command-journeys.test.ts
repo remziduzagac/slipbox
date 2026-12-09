@@ -10,31 +10,32 @@ import { makeSandbox, makeVault, harness } from "../../../tui-harness.ts";
 makeSandbox();
 
 describe("overlays and the : prompt", () => {
-  test("ctrl+p quick switcher and space f f", async () => {
+  test("ctrl+p quick switcher and ctrl+f o", async () => {
     const h = await harness();
     await h.keys("ctrl+p", "b", "e", "t", "enter");
     expect(h.app.view!.buf.rel).toBe("notes/beta.md");
-    await h.keys("space", "f", "f");
+    await h.find("o");
     expect(h.frame()).toMatch(/Open (note|\()/); // "Open (n notes, m files)" once there are files
   });
   test("find: ctrl+f, cursor on the match, n / shift+n, esc clears", async () => {
     const h = await harness({ open: "samples/logs/observing-log-2026.md" });
-    await h.keys("ctrl+f", "m", "o", "d", "e", "enter");
+    await h.find("f");
+    await h.keys("m", "o", "d", "e", "enter");
     const v = h.app.view!;
     expect(v.find!.matches.length).toBeGreaterThan(3);
     const m0 = v.find!.matches[v.find!.current]!;
     expect([v.cur.row, v.cur.col]).toEqual([m0.row, m0.col]);
-    await h.keys("n");
+    await h.keys("f3");
     const m1 = v.find!.matches[v.find!.current]!;
     expect([v.cur.row, v.cur.col]).toEqual([m1.row, m1.col]);
-    await h.keys("shift+n");
+    await h.keys("shift+f3");
     expect(v.find!.matches[v.find!.current]).toEqual(m0);
     await h.keys("escape");
     expect(v.find).toBeNull();
   });
-  test("space / o outline picker", async () => {
+  test("ctrl+f h outline picker", async () => {
     const h = await harness({ open: "samples/handbook/operations-handbook.md" });
-    await h.keys("space", "/", "o");
+    await h.find("h");
     expect(h.frame()).toContain("Headings");
     await h.keys("down", "down", "enter");
     expect(h.app.view!.cur.row).toBeGreaterThan(0);
@@ -72,13 +73,16 @@ describe("overlays and the : prompt", () => {
     const h = await harness({ root, open: "f.md" });
     const v = h.app.view!;
     const line = () => h.app.currentLayout(v).lines[v.cur.row]!.src;
-    await h.keys("/", "c", "a", "t", "enter");
+    await h.keys("ctrl+f", "f", "c", "a", "t", "enter");
     expect(line()).toBe(1);
-    await h.keys("n");
+    await h.keys("f3");
     expect(line()).toBe(3);
-    await h.keys("shift+n");
+    await h.keys("shift+f3");
     expect(line()).toBe(1);
-    await h.keys("shift+g", "shift+n"); // from the bottom: backward is the one above
+    // From the note's last character (PNL-D35): backward is the match on its line, then the one above.
+    await h.keys("ctrl+end", "shift+f3");
+    expect(line()).toBe(5);
+    await h.keys("shift+f3");
     expect(line()).toBe(3);
   });
   test("help: grouped, every binding its own keycap, the description in the footer, groups kept while filtering", async () => {
@@ -96,15 +100,8 @@ describe("overlays and the : prompt", () => {
     expect(f).toContain(`│ ${"─".repeat(20)}`);
     // At most three bindings; the rest in the footer description.
     const endRow = o.items.find((i) => i.data === "cursor.line_end")!;
-    expect(endRow.keys).toEqual(["$", "end", "cmd+right"]);
-    expect(endRow.more).toEqual([
-      "ctrl+e",
-      "ctrl+right",
-      "shift+end",
-      "shift+cmd+right",
-      "ctrl+shift+e",
-      "ctrl+shift+right",
-    ]);
+    expect(endRow.keys).toEqual(["end", "cmd+right", "ctrl+e"]);
+    expect(endRow.more).toEqual(["ctrl+right", "shift+end", "shift+cmd+right", "ctrl+shift+e", "ctrl+shift+right"]);
     // Keys in a section line up in columns.
     const lines = f.split("\n");
     const colOf = (label: string, key: string) => {
@@ -112,17 +109,18 @@ describe("overlays and the : prompt", () => {
       return l.indexOf(` ${key} `, l.indexOf(label) + label.length);
     };
     expect(colOf("Cursor left", "left")).toBe(colOf("Top of note", "ctrl+home"));
-    expect(colOf("Cursor left", "h")).toBe(colOf("Top of note", "g g"));
+    expect(colOf("Cursor left", "shift+left")).toBe(colOf("Top of note", "cmd+up"));
     // Spelled-out keys, each binding a separate keycap (a sequence stays in one).
-    const row = f.split("\n").find((l) => l.includes("Top of note"))!;
-    expect(row).toMatch(/g g +ctrl\+home +cmd\+up/);
+    const row = f.split("\n").find((l) => l.includes("Cursor down"))!;
+    expect(row).toMatch(/down +ctrl\+f space j +shift\+down/);
     const c = h.canvas();
-    const y = c.rows.findIndex((r) => r.join("").includes("Top of note"));
+    const y = c.rows.findIndex((r) => r.join("").includes("Cursor down"));
     const line = c.rows[y]!.join("");
     const at = (s: string) => c.styles[y]![line.indexOf(s)]!.bg;
-    expect(at("g g")).toBe(h.app.theme.roles.keycap.bg!);
-    expect(c.styles[y]![line.indexOf("g g") + 1]!.bg).toBe(h.app.theme.roles.keycap.bg!); // the space inside the cap
-    expect(c.styles[y]![line.indexOf("ctrl+home") - 2]!.bg).not.toBe(h.app.theme.roles.keycap.bg!); // between caps
+    expect(at("ctrl+f space j")).toBe(h.app.theme.roles.keycap.bg!);
+    const inside = line.indexOf("ctrl+f space j") + "ctrl+f".length;
+    expect(c.styles[y]![inside]!.bg).toBe(h.app.theme.roles.keycap.bg!); // the space inside the cap
+    expect(c.styles[y]![line.indexOf("shift+down") - 2]!.bg).not.toBe(h.app.theme.roles.keycap.bg!); // between caps
     // The footer: the selected entry's name, its explanation, its other keys.
     const foot = f.split("\n");
     const rule = foot.findIndex((l, i) => i > 3 && l.includes("├"));
@@ -139,7 +137,7 @@ describe("overlays and the : prompt", () => {
     for (const ch of "fold") await h.keys(ch);
     expect(o.filtered.some((e) => e.item.header && e.item.label === "Inside the outline")).toBe(true);
   });
-  test("help opens at the section for where you are: explorer, outline, visual mode", async () => {
+  test("help opens at the section for where you are: explorer, outline, a selection", async () => {
     const h = await harness({ open: "samples/handbook/operations-handbook.md", width: 140, height: 40 });
     const start = async (...keys: string[]) => {
       await h.keys(...keys, "space", "?");
@@ -154,11 +152,11 @@ describe("overlays and the : prompt", () => {
     await h.keys("escape"); // back to the note
     expect(await start("space", "o")).toEqual({ heading: "Inside the outline", selectedIsEntry: true });
     await h.keys("escape");
-    expect(await start("v")).toEqual({ heading: "Selection & copy", selectedIsEntry: true });
+    expect(await start("shift+right")).toEqual({ heading: "Selection & copy", selectedIsEntry: true });
     await h.keys("escape");
     expect(await start()).toEqual({ heading: "Cursor", selectedIsEntry: true }); // from the note: the top
     await h.app.run("file.open notes/alpha.md"); // some history
-    expect(await start("space", "h", "h")).toEqual({ heading: "Inside the history", selectedIsEntry: true });
+    expect(await start("ctrl+f", "v", "v")).toEqual({ heading: "Inside the history", selectedIsEntry: true });
     // It lists the history's keys, the jump keys gathered on one entry, and the filter's.
     await h.keys("space", "?");
     const o = h.app.overlay as ListOverlay;
@@ -216,7 +214,7 @@ describe("overlays and the : prompt", () => {
     expect(o.filtered[0]!.item.label).toBe("Recent");
     expect(o.filtered[2]!.item.data).toBe("ui.zen"); // after the heading's rule
     const top = o.filtered.find((e) => e.item.data === "cursor.top")!.item;
-    expect(top.keys).toEqual(["g g", ""]); // one key and one alias column (empty here)
+    expect(top.keys).toEqual(["ctrl+home", ""]); // one key and one alias column (empty here)
     // Both columns line up across the whole palette, sections included.
     await h.keys("escape", ":", "up"); // wraps to the last entry: the end of the list in view
     const g = h.frame().split("\n");
@@ -240,12 +238,28 @@ describe("overlays and the : prompt", () => {
     expect(new Set(aliasCols).size).toBe(1);
     expect(h.app.recentCommands[0]).toBe("ui.zen");
   });
+  test("palette: a command with no key of its own shows its path in a panel, as a message names it; one with a key, the key (PNL-D35)", async () => {
+    const h = await harness();
+    await h.keys("ctrl+shift+p");
+    const items = (h.app.overlay as ListOverlay).items.filter((i) => !i.header);
+    const keyOf = (id: string) => items.find((i) => i.data === id)?.keys?.[0];
+    expect([keyOf("link.next"), keyOf("cursor.heading_next"), keyOf("cursor.screen_top"), keyOf("edit.undo")]).toEqual([
+      "C-f g k",
+      "C-f g h",
+      "C-f ␣ S-h",
+      "ctrl+z",
+    ]);
+    // Drawn in the key column, as the keys are.
+    await h.keys(..."next link".split("").map((c) => (c === " " ? "space" : c)));
+    expect(h.frame()).toMatch(/Next link\s+C-f g k\b/);
+  });
   test("messages, note info, vault info", async () => {
     const h = await harness();
     await h.keys("Z");
     await h.keys("space", "m");
     expect(h.frame()).toContain("Messages");
-    await h.keys("escape", "space", "f", "i");
+    await h.keys("escape");
+    await h.find("p", "i");
     expect(h.frame()).toContain("backlinks");
     await h.keys("escape", "space", "v", "i");
     expect(h.frame()).toContain("watcher");

@@ -7,7 +7,6 @@ import { type Band, mid } from "../geometry.ts";
 import type { Geometry } from "../geometry/contracts.ts";
 import { pageBg, roleStyle, CHANGE_MARKER_MS } from "../style.ts";
 import { keyText } from "../controls.ts";
-import { keyChar } from "../../input/keys.ts";
 import { stringWidth, truncate, truncateStart, splitAtWidth } from "../../../../core/foundation/text/width.ts";
 import { srcAt } from "../../../../core/rendering/layout/ir.ts";
 import { countWords } from "../../../../core/foundation/text/words.ts";
@@ -16,6 +15,7 @@ import type { Role, Color } from "../../../../core/rendering/theme/theme.ts";
 import { SEVERITIES, worst } from "../../../../core/documents/diagnostics/diagnostics.ts";
 import { severityGlyph, SEVERITY_ROLE } from "../../../documents/views/drawing/marks/problems.ts";
 import { oneLine, problemsAt } from "../../../documents/diagnostics/problems/at-cursor.ts";
+import { cursorCount } from "../../../documents/editing/cursors.ts";
 
 export function drawStatus(app: App, c: Canvas, band: Band, geo: Geometry): void {
   const theme = app.theme;
@@ -25,63 +25,62 @@ export function drawStatus(app: App, c: Canvas, band: Band, geo: Geometry): void
   const y = mid(band);
   const view = app.view;
   const vim = app.vim;
-  const chip = app.pending.length
+  // The third segment, only when it has something to say (KEY-D20): keys typed so far, a which-key panel's count as it's
+  // typed (PNL-T1), a command waiting for its character (a surrounding mark, a text object's), several cursors, RESIZE,
+  // JUMP, or the focused pane's name.
+  const panel = app.input.panel.active ? app.input.panel : null;
+  // Several cursors (PNL-D21): SELECT's chip says how many; anywhere else, in EDIT too, the third segment.
+  const cursors = cursorCount(app.region === "content" ? view : null);
+  const third = app.pending.length
     ? ` ${app.pending.map((k) => keyText(app, k)).join(" ")} `
-    : vim.op || vim.count || vim.awaitChar
-      ? // An operator (or a count, or r, f, t waiting for a character): what's been typed so far, as
-        // in vim's showcmd — `dT`, not `dshift+t`.
-        ` ${vim.op ? `${vim.op.count > 1 ? vim.op.count : ""}${vim.op.op}${vim.count}${vim.op.object ?? ""}${vim.op.keys.map((k) => keyChar(k) ?? k).join("")}` : vim.awaitChar ? (vim.awaitKey ?? "r") : vim.count} `
-      : app.panels.resizeMode
-        ? " RESIZE "
-        : view?.visual === "char" && !app.labels.shown // labels in visual mode: JUMP beside VISUAL, as below
-          ? " VISUAL "
-          : view?.visual === "line" && !app.labels.shown
-            ? " V-LINE "
-            : app.region === "sidebar"
-              ? app.leftView === "git"
-                ? " GIT "
-                : " FILES "
-              : app.region === "problems"
-                ? " PROBLEMS "
-                : app.region === "outline"
-                  ? app.rightView === "footnotes"
-                    ? " FOOTNOTES "
-                    : app.rightView === "info"
-                      ? " INFO "
-                      : " OUTLINE "
-                  : view?.insert
-                    ? " INSERT "
-                    : app.labels.shown // jump labels showing (EG-D3): the keys are theirs
-                      ? " JUMP "
-                      : " NORMAL ";
+    : panel?.count && !vim.awaitChar
+      ? ` ${panel.count} `
+      : vim.awaitChar
+        ? ` ${vim.awaitKey ?? ""} `
+        : cursors > 1 && panel?.def?.id !== "select"
+          ? ` ${cursors} cursors `
+          : app.panels.resizeMode
+            ? " RESIZE "
+            : app.labels.shown // jump labels showing (EG-D3): the keys are theirs
+              ? " JUMP "
+              : app.region === "sidebar"
+                ? app.leftView === "git"
+                  ? " GIT "
+                  : " FILES "
+                : app.region === "problems"
+                  ? " PROBLEMS "
+                  : app.region === "outline"
+                    ? app.rightView === "footnotes"
+                      ? " FOOTNOTES "
+                      : app.rightView === "info"
+                        ? " INFO "
+                        : " OUTLINE "
+                    : "";
+  // The view and the mode (KEY-D17, KEY-D20): RENDER or SOURCE — the lens is RENDER in EDIT — then READ or EDIT, or
+  // the which-key panel open (PNL-T1); with no window, READ alone. A selection is no mode of its own: READ's Visual mode
+  // went with its vim keys (PNL-T6).
   let x = 0;
-  let label = view ? (view.source ? " SOURCE " : view.live ? ` READ${app.glyphs.lensJoin}LENS ` : " READ ") : "";
-  let mode = view?.insert ? " INSERT " : view?.visual === "line" ? " V-LINE " : view?.visual ? " VISUAL " : " NORMAL ";
+  let label = view ? (view.source ? " SOURCE " : " RENDER ") : "";
+  let mode = panel?.def
+    ? ` ${panel.def.name}${cursors > 1 && panel.def.id === "select" ? ` · ${cursors} cursors` : ""} `
+    : view?.insert
+      ? " EDIT "
+      : " READ ";
   const reserve = view ? Math.min(16, stringWidth(app.displayName(view.buf))) + 24 : 0;
+  // Short of room: the view's first letter, then the mode's.
+  if (view && stringWidth(label + mode) + 1 + reserve > c.width) label = view.source ? " S " : " R ";
   if (view && stringWidth(label + mode) + 1 + reserve > c.width)
-    label = view.source ? " S " : view.live ? ` R${app.glyphs.lensJoin}L ` : " R ";
-  if (view && stringWidth(label + mode) + 1 + reserve > c.width)
-    mode = view.insert ? " I " : view.visual === "line" ? " V-L " : view.visual ? " V " : " N ";
+    mode = panel?.def ? ` ${panel.def.name[0]} ` : view.insert ? " E " : " R ";
   if (view) {
-    const role = view.source ? "view_source" : view.live ? "view_lens" : "view_read";
-    const style = roleStyle(theme, role, st.bg);
+    const style = roleStyle(theme, view.source ? "view_source" : "view_read", st.bg);
     c.fill(0, band.y, stringWidth(label), band.h, style.bg ?? st.bg);
     x += drawText(c, x, y, label, style);
     x += drawText(c, x, y, app.glyphs.groupSeparator, roleStyle(theme, "status_dim", st.bg));
   }
-  const chipSt = roleStyle(
-    theme,
-    view ? (view.insert ? "mode_insert" : view.visual ? "mode_visual" : "mode_normal") : "status_accent",
-    page,
-  );
-  const shown = view ? mode : chip;
-  c.fill(x, band.y, stringWidth(shown), band.h, chipSt.bg ?? null);
-  x += drawText(c, x, y, shown, chipSt);
-  if (
-    view &&
-    chip.trim() !== (view.insert ? "INSERT" : view.visual === "line" ? "V-LINE" : view.visual ? "VISUAL" : "NORMAL")
-  )
-    x += drawText(c, x, y, chip, roleStyle(theme, "status_accent", st.bg));
+  const modeSt = roleStyle(theme, panel?.def?.role ?? (view?.insert ? "mode_insert" : "mode_normal"), page);
+  c.fill(x, band.y, stringWidth(mode), band.h, modeSt.bg ?? null);
+  x += drawText(c, x, y, mode, modeSt);
+  if (third) x += drawText(c, x, y, third, roleStyle(theme, "status_accent", st.bg));
   const chipWidth = x;
   // The explorer's row under the cursor not indexed (`⊘`, VV-D9): why, while the cursor is on it.
   const why = app.explorer.marks.selectedWhy();
@@ -109,15 +108,15 @@ export function drawStatus(app: App, c: Canvas, band: Band, geo: Geometry): void
     shownTotal <= view.height ? "all" : `${Math.round((shownTop / Math.max(1, shownTotal - view.height)) * 100)}%`;
   const cursorRow = layout.lines[view.cur.row];
   const src = cursorRow ? srcAt(cursorRow, view.cur.col) : 1;
-  // The column in the row's own text: the lens's counters before it, or a code cell's border and padding, aren't text.
+  // The column in the row's own text: a code cell's border and padding before it aren't text.
   const col = Math.max(0, view.cur.col - (cursorRow?.text?.[0] ?? 0)) + 1;
   // The right side: the position always; the tab count, the link under the cursor and why the explorer's row isn't
   // indexed only while the path keeps a readable width (the link goes first, then the reason is cut, then the tab
   // count).
   const pos = `L${src}:${col} ${pct}`;
-  // Words: the note's, or the selection's in visual mode; dropped first when room is short.
-  const n = view.visual ? countWords(app.views.selectionText(view)) : buf.words();
-  const words = `${n.toLocaleString("en")} word${n === 1 ? "" : "s"}${view.visual ? " selected" : ""}  `;
+  // Words: the note's, or the selection's; dropped first when room is short.
+  const n = view.sel ? countWords(app.views.selectionText(view)) : buf.words();
+  const words = `${n.toLocaleString("en")} word${n === 1 ? "" : "s"}${view.sel ? " selected" : ""}  `;
   const tabs = app.tabs.length > 1 ? `tab ${app.activeTab + 1}/${app.tabs.length}  ` : "";
   const li = app.linking.linkUnderCursor(view);
   const link = li >= 0 ? layout.links[li] : null;

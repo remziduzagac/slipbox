@@ -571,15 +571,15 @@ const DIFFS: Check[] = [
       // Its end out of sight, never cut with …; the cursor at its end scrolls the rows to it, and back.
       const row = () => s.screen()[s.rowOf("+ export const maxClimb")] ?? "";
       s.expect(!row().includes("…") && !row().includes("before the ridge"), "its end beyond the edge, not cut");
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type("600");
-      await s.keys("enter", "$");
+      await s.keys("enter", "end");
       await s.until(
         () => s.screen().some((r) => r.includes("+‹") && r.includes("before the ridge")),
         undefined,
         "the added line scrolled to its end, its start out of sight",
       );
-      await s.keys("0");
+      await s.keys("ctrl+left");
       await s.see("+ export const maxClimb = 600;");
       await s.notSee("before the ridge");
       await s.keys("escape", "escape");
@@ -623,12 +623,12 @@ const DIFFS: Check[] = [
       // The line removed beside the line it became.
       await s.see(/- export const maxClimb = 450;.*│ \+ export const maxClimb = 600;/);
       // Its end out of sight on each side; the cursor at its end scrolls both, by one offset.
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type("600");
-      await s.keys("enter", "$");
+      await s.keys("enter", "end");
       const both = (r: string) => r.split("before the ridge").length === 3 && r.split("‹").length === 3;
       await s.until(() => s.screen().some(both), undefined, "both sides scrolled to the line's end");
-      await s.keys("0");
+      await s.keys("ctrl+left");
       await s.see(/- export const maxClimb = 450;.*│ \+ export const maxClimb = 600;/);
       // Narrower than two columns of 80: the same diff, unified — the line removed, then the line it became.
       await s.resize(120, 40);
@@ -756,9 +756,9 @@ const REVIEW: Check[] = [
       await said(
         s,
         "review kept reverted",
-        "review: 1 kept (staged), 1 reverted, 1 note for the agent in the scratch — space s y copies it",
+        "review: 1 kept (staged), 1 reverted, 1 note for the agent in the scratch — C-l y s copies it",
       );
-      await leader(s, "s", "y");
+      await s.keys("ctrl+l", "y", "s");
       await s.until(
         () =>
           /\*\*At:\*\* `camp\.md:1`/.test(s.clipboard()) && s.clipboard().includes("**Note:** ask why it starts late"),
@@ -1062,7 +1062,9 @@ const MERGE: Check[] = [
       await s.notSee("Merge — ridge.md");
       await s.status(/ridge\.md.* unsaved/);
       s.expect(s.read(`${TRAIL}/ridge.md`).includes("<<<<<<< HEAD"), "nothing written yet");
-      await leader(s, "s", "y");
+      // The lens it opened types (KEY-D17): READ first, for the leader's keys.
+      await s.keys("escape");
+      await s.keys("ctrl+l", "y", "s");
       await s.until(
         () =>
           s.clipboard().includes("**Note:** keep both, gate first") &&

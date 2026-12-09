@@ -13,16 +13,14 @@ export function firstStepsFile(state = stateHome()): string {
 }
 
 /**
- * The keys that start typing from the view the cursor is in, or null where none do: no note, a side panel, a note that
- * cannot be edited (read-only, another vault's, deleted, not UTF-8). From the
- * rendered view `i` first opens the lens, and the next types; with `[editor] edit_in = "source"` the first does. In the
- * lens and in source, `i` types.
+ * The key that starts typing from READ, or null where none does: no note, a side panel, typing already, a note that
+ * cannot be edited (read-only, another vault's, deleted, not UTF-8). `i` types at once in either view: from RENDER, in
+ * the lens or SOURCE view as `[editor] edit_in` says (KEY-D3).
  */
 export function typingKeys(app: App): string | null {
   const view = app.view;
   if (!view || app.region !== "content" || view.insert || cannotEdit(view)) return null;
-  if (view.source || view.live) return "i";
-  return app.config.editor.edit_in === "source" ? "i" : "i i";
+  return "i";
 }
 
 /** The "not bound" message's tail: how to type from here, then where the keys are listed. */
@@ -35,7 +33,7 @@ export function notBoundHelp(app: App): string {
 export function firstStepsText(app: App): string | null {
   if (!app.view) return null;
   const keys = typingKeys(app);
-  const typing = keys === null ? [] : [keys === "i i" ? "i i types (the first opens the lens)" : `${keys} types`];
+  const typing = keys === null ? [] : [`${keys} types`];
   return `To begin: ${[...typing, `${app.leader} menu`, "? keys", ": commands"].join(" · ")}`;
 }
 

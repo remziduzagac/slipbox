@@ -7,7 +7,17 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { COMMAND_SPECS } from "../src/core/application/commands/catalog.ts";
-import { EXPLORER, explorerClosed, explorerOpen, inSwitcher, mode, modeOf, OUTLINE, opened } from "./terminal/check.ts";
+import {
+  CHIP,
+  EXPLORER,
+  explorerClosed,
+  explorerOpen,
+  inSwitcher,
+  mode,
+  modeOf,
+  OUTLINE,
+  opened,
+} from "./terminal/check.ts";
 import { encodeKey } from "./terminal/keys.ts";
 import { FRAME_SHOWN } from "../src/tui/shell/terminal/trace.ts";
 import { REPO, Session, type SessionOptions, WAIT, whereOnBar, locationOnBar } from "./terminal/session.ts";
@@ -371,10 +381,10 @@ describe("what the checks share (check.ts)", () => {
     // once its target answers (VV-D6); a line from the test, then far.md open.
     const statusLines = [
       "stty -echo",
-      "printf 'READ  notes  ‹ to-shelf.md ›  ● watching  → shelf/far.md (resolved)  L3:16 all'",
+      "printf 'RENDER │ READ  ‹ to-shelf.md ›  ● watching  → shelf/far.md (resolved)  L3:16 all'",
       "read a",
       // Not String.raw: Bun writes a raw template's ‹ as `‹`.
-      "printf '\\r\\033[2KREAD  notes  ‹ shelf/far.md ›  ● watching  L1:1 all'",
+      "printf '\\r\\033[2KRENDER │ READ  ‹ shelf/far.md ›  ● watching  L1:1 all'",
       "read b",
     ].join("; ");
     const s = new Session();
@@ -485,11 +495,12 @@ describe("what the checks share (check.ts)", () => {
     "draw() {",
     "  printf '\\033[?2026h\\033[2J\\033[H'",
     "  if [ $shown = 1 ]; then printf ' ≡  Explorer   +  +  │ home.md'; else printf '    home.md'; fi",
-    "  if [ $pending = 1 ]; then printf '\\033[4;1H  │ e   → %s  │' \"$LABEL\"; chip='␣'",
-    "  elif [ $focused = 1 ]; then chip=FILES; else chip=READ; fi",
+    // The chip as slipbox draws it (KEY-D20): the view and the mode, then the keys pending or the focused panel's name.
+    "  if [ $pending = 1 ]; then printf '\\033[4;1H  │ e   → %s  │' \"$LABEL\"; chip='  ␣'",
+    "  elif [ $focused = 1 ]; then chip='  FILES'; else chip=''; fi",
     // No status line in zen: the frame's end alone.
     "  if [ $zen = 1 ]; then printf '\\033[?2026l'",
-    "  else printf '\\033[8;1H %s  notes  ‹ home.md ›  L1:1\\033[?2026l' \"$chip\"; fi",
+    "  else printf '\\033[8;1H RENDER │ READ%s  ‹ home.md ›  L1:1\\033[?2026l' \"$chip\"; fi",
     `  printf '\\033]${FRAME_SHOWN};fake;%s\\007' "$n"`,
     "}",
     "draw",
@@ -540,29 +551,33 @@ describe("what the checks share (check.ts)", () => {
     return { s, presses };
   };
 
-  test("the paired view/mode chip keeps panel focus and pending keys distinguishable", () => {
-    expect(modeOf(" SOURCE │ INSERT  ‹ note.md ›")).toBe("INSERT");
-    expect(modeOf(" SOURCE │ NORMAL  ‹ note.md ›")).toBe("SOURCE");
-    expect(modeOf(" READ·LENS │ NORMAL  ‹ note.md ›")).toBe("LENS");
-    expect(modeOf(" READ-LENS | INSERT  < note.md >")).toBe("INSERT");
-    expect(modeOf(" READ │ NORMAL  FILES  ‹ note.md ›")).toBe("FILES");
-    expect(modeOf(" READ │ NORMAL  ␣  ‹ note.md ›")).toBeNull();
-    expect(modeOf(" READ │ NORMAL  2d  ‹ note.md ›")).toBeNull();
+  test("the view and mode chip keeps the mode, panel focus and pending keys distinguishable (KEY-D20)", () => {
+    expect(modeOf(" SOURCE │ EDIT  ‹ note.md ›")).toBe("EDIT");
+    expect(modeOf(" SOURCE │ READ  ‹ note.md ›")).toBe("READ");
+    expect(modeOf(" RENDER │ EDIT  ‹ note.md ›")).toBe("EDIT");
+    expect(modeOf(" RENDER | EDIT  < note.md >")).toBe("EDIT");
+    expect(modeOf(" RENDER │ READ  FILES  ‹ note.md ›")).toBe("FILES");
+    expect(modeOf(" RENDER │ READ  ␣  ‹ note.md ›")).toBeNull();
+    expect(modeOf(" RENDER │ READ  3  ‹ note.md ›")).toBeNull();
+    // No window: the mode alone, and what has the keys.
+    expect(modeOf(" READ  FILES")).toBe("FILES");
+    expect(modeOf(" READ")).toBe("READ");
   });
 
-  test("the status line's mode is its chip when it names one, never the keys pending or an operator's", () => {
-    for (const m of ["READ", "SOURCE", "INSERT", "V-LINE", "FILES", "GIT", "OUTLINE"])
-      expect(modeOf(` ${m}  notes  ‹ home.md ›  L1:1`)).toBe(m);
-    // The leader pending (Unicode's ␣, ASCII's SPC), F waiting for its character, an operator, a prompt, a file name.
+  test("the status line's mode is its chip when it names one, never the keys pending or a prompt", () => {
+    for (const m of ["READ", "EDIT"]) expect(modeOf(` RENDER │ ${m}  ‹ home.md ›  L1:1`)).toBe(m);
+    // The leader pending (Unicode's ␣, ASCII's SPC), F waiting for its character, a prompt, a file name.
     for (const line of [
-      " ␣  notes  L1:1",
-      " SPC  notes  L1:1",
-      " F  notes  L1:1",
-      " dT  notes  L1:1",
+      " RENDER │ READ  ␣  ‹ home.md ›",
+      " RENDER │ READ  SPC  ‹ home.md ›",
+      " SOURCE │ READ  F  ‹ home.md ›",
       ":write",
       "FILES.md",
     ])
       expect(modeOf(line)).toBeNull();
+    expect(CHIP.lens.test(" RENDER │ EDIT  ‹ home.md ›")).toBe(true);
+    expect(CHIP.edit.test(" SOURCE │ EDIT  ‹ home.md ›")).toBe(true);
+    expect(CHIP.read.test(" SOURCE │ READ  ‹ home.md ›")).toBe(false);
   });
 
   test("the panels' own titles, never the which-key popup's lines that name them", () => {

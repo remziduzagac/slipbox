@@ -113,7 +113,7 @@ export class Saving {
       if (!own && !waiting)
         this.app.message(
           "warn",
-          `${this.app.displayName(buf)} changed on disk while you have unsaved changes — space n c resolves it`,
+          `${this.app.displayName(buf)} changed on disk while you have unsaved changes — ctrl+f p c resolves it`,
         );
       buf.conflictWaiting = !own;
       return;
@@ -132,7 +132,7 @@ export class Saving {
       accept: (item) => this.resolveConflict(buf, item.data as string),
       cancel: () => {
         buf.conflictKept = true;
-        this.app.message("warn", `${name}: keeping yours for now — space n c to resolve`);
+        this.app.message("warn", `${name}: keeping yours for now — ctrl+f p c to resolve`);
       },
     });
   }
@@ -144,7 +144,7 @@ export class Saving {
       return void this.app.reads.reload(buf, (there) => {
         if (!there) return this.app.message("warn", `${buf.key} is gone from disk`);
         for (const v of views) v.layoutKey = "";
-        this.app.message("info", `loaded theirs — u brings yours back`);
+        this.app.message("info", `loaded theirs — ${this.app.input.keyFor("edit.undo", "undo")} brings yours back`);
       });
     if (choice === "k") {
       buf.conflictKept = true;

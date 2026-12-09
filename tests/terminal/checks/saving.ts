@@ -1,5 +1,5 @@
 import { rmSync, writeFileSync } from "node:fs";
-import { type Check, leader } from "../check.ts";
+import { type Check, leader, find } from "../check.ts";
 import { sleep } from "../session.ts";
 import { messagesSaying } from "../support/links.ts";
 import { KENJI, typedAtEnd } from "../support/outside-and-code.ts";
@@ -50,12 +50,12 @@ export const SAVING: Check[] = [
       writeFileSync(s.path(NOTE), `${s.read(NOTE)}\nA line git wrote.\n`);
       await leader(s, "v", "r");
       await s.message(/reindexed \d+ notes/, 5000);
-      await s.keys("shift+g");
+      await s.keys("ctrl+end");
       await sleep(1500);
       s.expect(!s.screen().some((r) => r.includes("A line git wrote.")), "not read again while git holds index.lock");
       rmSync(lock);
       await s.message(/q4\.md changed on disk — reloaded/, 5000);
-      await s.keys("shift+g");
+      await s.keys("ctrl+end");
       await s.see("A line git wrote.", 5000);
       const said = await messagesSaying(s, "q4.md changed", /q4\.md changed on disk — reloaded/);
       s.expect(said === 1, `read again once (${said} times)`);
@@ -74,7 +74,7 @@ export const SAVING: Check[] = [
       await s.see("second desk by the window");
       await typedAtEnd(s, "- Typed before the hand-off.");
       await s.status("• unsaved");
-      await leader(s, "n", "e");
+      await find(s, "p", "shift+e");
       await s.see("Added in the editor.", 5000);
       s.expect(
         s.read(KENJI).includes("- Typed before the hand-off.\nAdded in the editor."),

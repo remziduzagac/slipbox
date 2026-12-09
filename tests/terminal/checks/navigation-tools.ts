@@ -1,4 +1,4 @@
-import { type Check, explorerOpen, HANDBOOK, leader, open, outlineOpen, pos } from "../check.ts";
+import { type Check, explorerOpen, HANDBOOK, leader, open, outlineOpen, pos, find } from "../check.ts";
 import { lineOf } from "../support/navigation.ts";
 
 export const NAVIGATION_TOOLS: Check[] = [
@@ -9,18 +9,18 @@ export const NAVIGATION_TOOLS: Check[] = [
     covers: { cases: ["history"], commands: ["history.back", "history.forward", "history.list"] },
     run: async (s) => {
       await open(s, "writing-guide");
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await s.status("home.md");
-      await leader(s, "h", "n");
+      await find(s, "shift+b");
       await s.status("writing-guide.md");
-      await leader(s, "h", "p");
+      await find(s, "b");
       await s.status("home.md");
       // The handbook read in another tab: under recent here in this window's list.
       await s.keys("ctrl+t", "c");
       await open(s, "operations-handbook");
       await s.keys("ctrl+t", "1");
       await s.status("home.md");
-      await leader(s, "h", "h");
+      await find(s, "v", "v");
       await s.see("recent here");
       await s.see("operations-handbook.md");
       await s.see("writing-guide.md");
@@ -31,10 +31,10 @@ export const NAVIGATION_TOOLS: Check[] = [
   // --- tags -----------------------------------------------------------------------------------
   {
     area: "navigating",
-    name: "tags: space / t lists them with counts, a tag its notes; a #tag in the text followed",
+    name: "tags: ctrl+f t lists them with counts, a tag its notes; a #tag in the text followed",
     covers: { cases: ["tags"], commands: ["tag.list"] },
     run: async (s) => {
-      await leader(s, "/", "t");
+      await find(s, "t");
       await s.see(/Tags \(\d+\)/, 10000); // after the index is read
       await s.see(/#dome\/shutter +2 notes/);
       await s.type("shutter");
@@ -43,10 +43,11 @@ export const NAVIGATION_TOOLS: Check[] = [
       await s.see("projects/variable-star-survey.md");
       await s.keys("enter");
       await s.status("dome-refit.md");
-      // The tags on its last line, one link after the other; the second followed, its notes.
-      await s.keys("shift+g", "]", "l");
+      // The tags on its last line, one link after the other; the second followed, its notes. From the last row's
+      // start: ctrl+end is past them, on the note's last character.
+      await s.keys("ctrl+end", "home", "ctrl+f", "g", "k", "escape");
       await s.status("→ #dome/shutter");
-      await s.keys("]", "l");
+      await s.keys("ctrl+f", "g", "k", "escape");
       await s.status("→ #budget/2026");
       await s.keys("enter");
       await s.see("#budget/2026 — 1 note");
@@ -57,7 +58,7 @@ export const NAVIGATION_TOOLS: Check[] = [
   // --- the explorer, the outline, the breadcrumb ----------------------------------------------
   {
     area: "navigating",
-    name: "explorer: space e opens, focuses and hides it; space shift+e reveals the note",
+    name: "explorer: space e opens, focuses and hides it; ctrl+f p v reveals the note",
     covers: { cases: ["explorer"], commands: ["explorer.cycle", "explorer.reveal"] },
     options: { open: HANDBOOK, size: { cols: 100, rows: 34 } },
     run: async (s) => {
@@ -66,7 +67,7 @@ export const NAVIGATION_TOOLS: Check[] = [
       await s.see("Explorer");
       await leader(s, "e");
       await s.notSee("Explorer");
-      await leader(s, "shift+e");
+      await find(s, "p", "v");
       await s.status("FILES");
       // Revealed: the note's own row in the explorer, left of the border (its name cut where the selected row's
       // buttons sit).
@@ -87,7 +88,7 @@ export const NAVIGATION_TOOLS: Check[] = [
       await outlineOpen(s);
       await s.see("Outline");
       await s.keys("escape");
-      await leader(s, "/", "o");
+      await find(s, "h");
       await s.see("Headings —");
       await s.type("O25");
       await s.keys("enter");
@@ -105,19 +106,19 @@ export const NAVIGATION_TOOLS: Check[] = [
   },
   {
     area: "navigating",
-    name: "breadcrumb: space / b opens the heading path as a list; typing filters it, enter jumps to one",
+    name: "breadcrumb: ctrl+f g p opens the heading path as a list; typing filters it, enter jumps to one",
     covers: { cases: ["breadcrumb", "outline"], commands: ["breadcrumb.path", "outline.pick"] },
     options: { open: HANDBOOK, size: { cols: 100, rows: 34 } },
     run: async (s) => {
       // Under O22's first subheading: the path is the title, O22, the subheading (here).
       const sub = lineOf(s, HANDBOOK, "### The gateway client block");
-      await leader(s, "/", "o");
+      await find(s, "h");
       await s.see("Headings —");
       await s.type("gateway client block");
       await s.keys("enter");
       await s.until(() => pos(s).line === sub, 3000, "the cursor on the subheading");
-      await s.keys("j", "j");
-      await leader(s, "/", "b");
+      await s.keys("down", "down");
+      await find(s, "g", "p");
       await s.see("Path");
       await s.see(/└─ O22: Remote access through one gateway/);
       await s.see(/└─ The gateway client block\s+here/);

@@ -136,7 +136,7 @@ describe("commit (26.3)", () => {
     expect(h.app.floating?.kind).toBe("commit");
     expect(h.app.floating!.view.buf.source.split("\n")[0]).toBe("start");
     // Emptied: refused, the editor kept.
-    await h.keys("d", "d", "ctrl+s");
+    await h.keys("i", "ctrl+x", "escape", "ctrl+s");
     expect(await until(() => h.app.messages.at(-1)?.text === "git: the message is empty: nothing committed")).toBe(
       true,
     );
@@ -147,7 +147,7 @@ describe("commit (26.3)", () => {
     expect(git(root, "rev-list", "--count", "HEAD")).toBe("1\n");
     // Back in source control: left without committing.
     expect(h.app.region).toBe("sidebar");
-    await h.keys("shift+c", "q");
+    await h.keys("shift+c", "ctrl+w", "q");
     expect(h.app.floating).toBeNull();
     expect(h.app.messages.at(-1)?.text).toBe("not amended");
     // Trusted: its hook runs, and refuses — said in git's words, the editor kept.

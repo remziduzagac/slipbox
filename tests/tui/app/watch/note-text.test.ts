@@ -77,7 +77,7 @@ async function askedWhichToKeep(): Promise<{ h: Harness; buf: NoteBuffer }> {
   const h = await vaultWith({ "held/n.md": "# N\n" }, "held/n.md");
   const buf = h.app.view!.buf;
   h.app.graph.removeFile("held/n.md");
-  await h.keys("A", "x", "escape");
+  await h.keys("end", "a", "x", "escape");
   writeFileSync(join(h.root, "held/n.md"), "# N, theirs\n");
   h.app.watch.polled([{ buf, at: stamp(buf.abs) }]);
   await until(() => h.app.overlay?.kind === "list", "the conflict prompt");
@@ -89,7 +89,7 @@ async function askedWhichToKeep(): Promise<{ h: Harness; buf: NoteBuffer }> {
 async function askedOfKnownNote(rel: string): Promise<{ h: Harness; buf: NoteBuffer }> {
   const h = await vaultWith({ [rel]: "# N\n" }, rel);
   const buf = h.app.view!.buf;
-  await h.keys("A", "x", "escape");
+  await h.keys("end", "a", "x", "escape");
   writeFileSync(buf.abs, "# N, theirs\n");
   told(h, rel);
   await until(() => h.app.overlay?.kind === "list", "the conflict prompt");
@@ -218,7 +218,7 @@ describe("a changed note's text read on a disk thread (SD-T6)", () => {
     writeFileSync(join(h.root, "held/n.md"), "# N, again\n");
     told(h, "held/n.md");
     await untilHeld(held);
-    await h.keys("A", "x", "escape");
+    await h.keys("end", "a", "x", "escape");
     held.release();
     await until(() => h.app.overlay?.kind === "list", "the conflict prompt");
     expect((h.app.overlay as ListOverlay).title).toBe("held/n.md changed on disk, and you have unsaved changes");
@@ -273,7 +273,7 @@ describe("a changed note's text read on a disk thread (SD-T6)", () => {
     await until(() => buf.source === "# N, theirs\n", "theirs loaded");
     expect(h.app.overlay).toBeNull();
     expect(buf.dirty).toBe(false);
-    expect(said(h)).toContain("loaded theirs — u brings yours back");
+    expect(said(h)).toContain("loaded theirs — ctrl+z brings yours back");
     expect(held.gaveUp).toBe(0);
   });
 

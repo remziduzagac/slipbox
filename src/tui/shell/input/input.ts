@@ -1,16 +1,20 @@
-// Keys and pastes (docs/manual/keys.md): handled one at a time, in order, through the focused pane's keys → visual
-// mode's → source mode's → the normal keymap; a sequence pending shows the which-key popup.
+// Keys and pastes (docs/manual/keys.md): handled one at a time, in order, through typing's own keys in EDIT, else the
+// focused pane's keys → the normal keymap; a sequence pending shows the which-key popup.
 
 import {
   deleteTypedSelection,
   insertKey,
   insertText,
   offsetOf,
+  restartStep,
   stopInsert,
   typingOwns,
 } from "../../documents/editing/editing.ts";
-import { countKey, endRecord, insertRecord, PASTE, vimKey, visualKey } from "./vim.ts";
+import { PASTE } from "./vim.ts";
 import { pasteOutsideTyping } from "./paste.ts";
+import { KeyPanel } from "./key-panel.ts";
+import { escapeCursors, settleCursors, several } from "../../documents/editing/cursors.ts";
+import { pasteAtEach, typeKey } from "../../documents/editing/cursor-keys.ts";
 import type { Keymap } from "../../../core/application/commands/registry.ts";
 import { afterSnippetKey, snippetKey } from "../../documents/editing/snippets.ts";
 import { afterInsertKey, afterPaste, completionKey, openSuggestions } from "../../documents/editing/completion.ts";
@@ -29,7 +33,6 @@ import {
 } from "./keys.ts";
 import type { App, View } from "../../app/runtime/app.ts";
 import { notBoundHelp } from "../../app/notifications/first-steps.ts";
-import { editable } from "../../documents/editing/editable.ts";
 import { PROBLEM_KEYMAP } from "../../documents/diagnostics/problems/at-cursor.ts";
 
 /** The keys that quit while the vault is first read (SD-D9): `q`, `ctrl+c`, and `ctrl+q`, which always quits. */
@@ -37,7 +40,11 @@ const QUITS = new Set(["q", "ctrl+c", "ctrl+q"]);
 
 /** Keys and pastes: dispatch, sequences, the which-key popup. */
 export class Input {
-  constructor(readonly app: App) {}
+  /** A which-key panel open (PNL-T1): its keys are its own, after a character awaited and the jump labels. */
+  readonly panel: KeyPanel;
+  constructor(readonly app: App) {
+    this.panel = new KeyPanel(app);
+  }
 
   private pendingTimer: ReturnType<typeof setTimeout> | null = null;
   /** The which-key popup is showing for `pending`. */
@@ -49,32 +56,36 @@ export class Input {
   private ownKey = false;
 
   // -------------------------------------------------------------------------------------------
-  // Input. Dispatch order (decision 3.11, KEY-D7): a paste → overlay → a pane's filter → (a `cmd` key with nothing of
-  // its own here taken as its `ctrl` twin, KEY-D11) → typing's own keys (the completion popup's first; with no sequence
-  // pending), a key typing doesn't own going on to resize mode, a pending sequence and the keymaps → a character
-  // awaited (f, t, r) → jump labels (labels.ts) → (in source and the lens: counts and an operator's motion around the
-  // rest, vim.ts) → resize mode → pending sequence → the focused pane's keys → visual mode's → source mode's → the
-  // normal keymap. The which-key popup shows while a sequence is pending.
+  // Input. Dispatch order (decision 3.11, KEY-D7, KEY-D17): a paste → overlay → a pane's filter → (a `cmd` key with
+  // nothing of its own here taken as its `ctrl` twin, KEY-D11) → a character awaited (a surrounding mark, while typing or
+  // in SELECT) → jump labels (labels.ts) → in EDIT, typing's own keys (the completion popup's and a snippet's first; with
+  // no sequence pending), a key typing doesn't own going on to resize mode, a pending sequence and the keymaps → in
+  // READ, in either view: resize mode → pending sequence → the focused pane's keys → the normal keymap. READ's vim
+  // layers, Visual mode and a count before a move, went with its vim keys (PNL-T6). A which-key panel open (PNL-T1)
+  // takes every key after the jump labels, and a paste. The which-key popup shows while a sequence is pending, and while
+  // a panel is open.
 
   /**
-   * Pasted text (bracketed paste): into the text while typing, after the cursor in normal mode
-   * (as p), into the open list's filter or prompt (first line only, sanitized); reading, nowhere.
+   * Pasted text (bracketed paste): into the text in EDIT, into the open list's filter or prompt (first line only,
+   * sanitized); in READ, in either view, nowhere.
    */
   paste(text: string): Promise<void> {
-    // In turn with the keys (never between two of them), and recorded as a key of its own.
+    // In turn with the keys, never between two of them.
     return this.handleKey(`${PASTE}${text}`);
   }
 
   private async pasteNow(text: string): Promise<void> {
     const o = this.app.overlay;
     const iv = this.app.view;
+    // A which-key panel open: SELECT's paste, or the panel's line (PNL-D18).
+    if (!o && this.panel.active) return this.panel.paste(text);
     if (!o && this.app.region === "content" && iv?.insert) {
-      // Into the text, its line breaks the note's own (over a selection made while typing); part of the change for `.`.
+      // Into the text, its line breaks the note's own (over a selection made while typing).
       this.ownKey = true;
+      if (several(iv)) return pasteAtEach(this.app, iv, text); // its lines one at each cursor (PNL-T4)
       deleteTypedSelection(this.app, iv);
       insertText(this.app, iv, text.replace(/\r\n?/g, "\n").replaceAll("\n", iv.buf.eol));
-      afterPaste(this.app);
-      return insertRecord(this.app, iv, `${PASTE}${text}`);
+      return afterPaste(this.app);
     }
     return pasteOutsideTyping(this.app, text);
   }
@@ -116,8 +127,8 @@ export class Input {
     return this.keysInFlight > 0;
   }
 
-  /** Handle a key now, not queued: `.` replays its keys through this, inside its own turn. `at`: when it arrived;
-   *  `seen`: which key it is (`keysSeen`), dropped once its turn comes if a read it was typed for gave up. */
+  /** Handle a key now, in its turn. `at`: when it arrived; `seen`: which key it is (`keysSeen`), dropped once its turn
+   *  comes if a read it was typed for gave up. */
   async processKey(key: string, at = this.app.now(), seen?: number): Promise<void> {
     // A report waiting for its frame (`space r`): the keys after it are its (RPT-D2). Else no wait: a key acts at once.
     const report = this.app.report.waitForWindow();
@@ -129,18 +140,20 @@ export class Input {
     if (seen !== undefined && seen <= this.app.reads.droppedThrough) return;
     this.app.panels.fixRegion();
     this.settleTyping();
+    settleCursors(this.app); // a click, or anything between keys, that moved the cursor leaves one (PNL-T4)
     this.ownKey = false;
     try {
       await this.dispatchKey(key, at);
     } catch (err) {
       this.app.message("error", (err as Error).message);
     }
+    settleCursors(this.app);
     this.settleTyping(this.ownKey);
     this.app.saving.scheduleAutosave(); // the idle clock starts again at each key
     this.app.session.publishDirty();
     this.app.session.publishState();
     // A conflict that arrived while typing: its prompt now that typing stopped — not on the esc that
-    // stopped it, since a second esc (closing the lens) would dismiss it unread.
+    // stopped it, since a second esc would dismiss it unread.
     if (!this.app.overlay && key !== "escape" && !this.app.allViews().some((v) => v.insert)) {
       const waiting = this.app.allViews().find((v) => v.buf.conflictWaiting)?.buf;
       if (waiting) {
@@ -191,9 +204,8 @@ export class Input {
             : { map: this.app.outlineKeys, run: (a) => this.app.outlineView.action(a), info: OUTLINE_ACTION_INFO },
       );
     }
-    if (this.app.view?.visual) out.push({ map: this.app.visualKeys, run: (s) => this.app.run(s) });
     // A peek's own keys (VV-D7) over the note's: o goes there, t keeps it as a tab, z fills the screen.
-    else if (this.app.region === "content" && this.app.floating?.kind === "peek")
+    if (this.app.region === "content" && this.app.floating?.kind === "peek")
       out.push({ map: this.app.peekKeys, run: (s) => this.app.run(s) });
     // A review's (GIT-D3) and the merge screen's (GIT-D5): y, x, c; o, t, b and the rest.
     else if (this.app.region === "content" && this.app.floating?.kind === "review")
@@ -206,15 +218,24 @@ export class Input {
     // The problem window's (EG-D5): y copies, s adds to the scratch.
     else if (this.app.region === "content" && this.app.floating?.kind === "problem")
       out.push({ map: PROBLEM_KEYMAP, run: (s) => this.app.run(s) });
-    // Source mode's own keys (x deletes a character there) before the reading ones.
-    if (this.app.region === "content" && editable(this.app.view) && !this.app.view!.visual)
-      out.push({ map: this.app.sourceKeys, run: (s) => this.app.run(s) });
     out.push({ map: this.app.keymap, run: (s) => this.app.run(s) });
     return out;
   }
 
+  /** A command's keys to name in a message: its own, then its path in a panel (`ctrl+f p c`, PNL-T2). */
+  keysFor(command: string): string[] {
+    return [...this.app.keymap.keysFor(command), ...this.panel.keysFor(command)];
+  }
+
+  /** The key a message names for a command: its first, as configured (`ctrl+z` for undo: READ's `u` went with its vim
+   *  keys, PNL-T6); else `fallback`. */
+  keyFor(command: string, fallback: string): string {
+    return this.keysFor(command)[0] ?? fallback;
+  }
+
   /** which-key entries one level below the pending prefix, across the active keymaps. */
   whichKeyEntries(): { key: string; label: string; desc: string; group: boolean }[] {
+    if (this.panel.active && !this.app.pending.length) return mergeSameAction(this.panel.entries());
     if (this.app.panels.resizeMode && !this.app.pending.length) {
       return mergeSameAction(
         this.app.resizeKeys.children("").map((c) => {
@@ -259,8 +280,8 @@ export class Input {
   }
 
   /**
-   * A top-level prefix's explanation (`z`, `[`, `]`, `g`…), for its popup's title (DF-D31): no popup above it lists
-   * its group with it, as the leader's lists `+links`. Empty for any other.
+   * A top-level prefix's explanation (`ctrl+w`, `ctrl+t`, one of your own), for its popup's title (DF-D31): no popup
+   * above it lists its group with it, as the leader's lists `+links`. Empty for any other.
    */
   groupExplanation(prefix: string[]): string {
     return prefix.length === 1 ? (this.app.groups.get(prefix[0]!)?.desc ?? "") : "";
@@ -293,7 +314,10 @@ export class Input {
 
   private async dispatchKey(key: string, at: number): Promise<void> {
     if (key.startsWith(PASTE)) return this.pasteNow(key.slice(PASTE.length));
-    if (this.app.overlay) return this.app.overlays.key(this.app.overlay, key, at);
+    if (this.app.overlay) {
+      await this.app.overlays.key(this.app.overlay, key, at);
+      return this.panel.afterOverlayKey(key);
+    }
     if (
       this.app.region === "sidebar" &&
       this.app.panels.sidebarShown &&
@@ -327,16 +351,26 @@ export class Input {
     // A `cmd` key with nothing of its own here: its `ctrl` twin's (KEY-D11).
     key = this.twinned(key);
     const iv = this.app.view;
-    // A command waiting for one character: f, t in the render; the surrounding marks picked while typing (KEY-D10),
-    // escape cancelling, typing going on, and any other key cancelling and doing what it does (ctrl+s saves). In
-    // source's normal mode vim.ts has it.
-    if (this.app.region === "content" && this.app.vim.awaitChar && (!editable(iv) || iv?.insert)) {
+    // A command waiting for one character: the surrounding marks picked while typing (KEY-D10) or in SELECT, a text
+    // object's mark from the palette; escape cancelling, typing going on, and any other key cancelling and doing what it
+    // does (ctrl+s saves).
+    if (this.app.region === "content" && this.app.vim.awaitChar) {
       const f = this.app.vim.awaitChar;
       this.app.vim.awaitChar = null;
       const ch = keyChar(key);
       if (ch !== null) return f(ch);
       if (!iv?.insert || key === "escape" || key === "ctrl+[") return;
     }
+    // Jump labels showing (EG-D3): the key is the labels', in every view and mode — run from the palette while typing,
+    // the lens's rows among them, a label isn't text.
+    if (this.app.labels.shown) return this.app.labels.key(key);
+    // A which-key panel open (PNL-T1): every key is its own, or said and ignored.
+    if (this.panel.active) return this.panel.key(key);
+    if (!this.app.pending.length && this.panel.testChord(key)) return;
+    // Several cursors (PNL-T4): `escape` outside a panel leaves the first, where you started.
+    const escape = key === "escape" || key === "ctrl+[";
+    if (escape && this.app.region === "content" && iv && !this.app.pending.length && escapeCursors(this.app, iv))
+      return;
     // Typing: keys are text, or typing's own (editing.ts); a key it doesn't own goes on to the keymaps (KEY-D7).
     if (this.app.region === "content" && iv?.insert) {
       if (this.typingTakes(key)) {
@@ -345,62 +379,38 @@ export class Input {
         // Undo and redo as a desktop editor has them (DF-D15): typing goes on after them.
         if (key === "ctrl+z" || key === "ctrl+y")
           return void this.app.run(key === "ctrl+z" ? "edit.undo" : "edit.redo");
-        // The completion popup's keys first (19.16): moving in it, accepting, closing.
-        if (completionKey(this.app, iv, key)) {
-          // ctrl+e closing it is part of the change: `.` closes the popup its replay opens again.
-          if (key === "ctrl+e") insertRecord(this.app, iv, key);
-          return;
-        }
-        // None showing: the list that opens by itself, or the open files' words (25.5, KEY-D6). Not a key of the
-        // change: the word accepted is.
-        if (key === "ctrl+n" || key === "alt+/") return openSuggestions(this.app, iv);
-        // A snippet's stops (25.8): tab and shift+tab between them; the first key at one replacing its placeholder.
-        if (snippetKey(this.app, iv, key)) return;
+        // escape closes typing's undo step, whatever it ends (KEY-D26): the popup, the snippet's stops (here), the
+        // selection, find's highlights or typing (insertKey).
+        const escaping = key === "escape" || key === "ctrl+[";
+        const from = escaping ? offsetOf(this.app, iv) : 0;
+        const closed = () => void (escaping && iv.insert && restartStep(this.app, iv, from));
+        // The completion popup's keys first (19.16): moving in it, accepting, closing (escape: the popup alone).
+        if (completionKey(this.app, iv, key)) return closed();
+        // None showing: the list that opens by itself, or the open files' words (25.5, KEY-D6).
+        if (key === "ctrl+n" || key === "alt+/")
+          return several(iv) // it would complete at one (PNL-D32)
+            ? this.app.message("info", "no completion with several cursors: escape leaves one")
+            : openSuggestions(this.app, iv);
+        // A snippet's stops (25.8): tab and shift+tab between them, escape ending them; the first key at one replacing
+        // its placeholder.
+        if (snippetKey(this.app, iv, key)) return closed();
+        // At each of several cursors (PNL-T4), no popup: it would complete at one.
+        if (several(iv)) return typeKey(this.app, iv, key);
         await insertKey(this.app, iv, key);
         afterInsertKey(this.app, iv, key);
-        afterSnippetKey(this.app, iv);
-        return insertRecord(this.app, iv, key);
+        return afterSnippetKey(this.app, iv);
       }
-      // A key typing doesn't own, or the next key of a sequence begun while typing (KEY-D7): the keymaps', as in the
-      // read view (`ctrl+w h`, `ctrl+t n`, `ctrl+q`, the F-keys), with no count or operator around it, and not part of
-      // the change `.` repeats. What it does to typing is settled once it has acted (`settleTyping`).
+      // A key typing doesn't own, or the next key of a sequence begun while typing (KEY-D7): the keymaps', as in READ
+      // (`ctrl+w h`, `ctrl+t n`, `ctrl+q`, the F-keys). What it does to typing is settled once it has acted
+      // (`settleTyping`).
       return this.dispatchMapped(key);
     }
-    // Jump labels showing (EG-D3): the key is the labels', in every view.
-    if (this.app.labels.shown) return this.app.labels.key(key);
-    // What a key after a count runs, by the keymaps in force: the same in every view (a floating window's own first).
-    const binding = (k: string) => this.bindingOf(k);
-    // Source mode's normal mode: counts, operators and `.` around the keymaps (vim.ts).
-    if (this.app.region === "content" && iv && editable(iv) && !iv.visual && !this.app.panels.resizeMode)
-      return vimKey(this.app, iv, key, () => this.dispatchMapped(key), binding);
-    if (this.app.region === "content" && iv?.visual && !this.app.panels.resizeMode)
-      return visualKey(this.app, iv, key, () => this.dispatchMapped(key), binding);
-    // The read view's counts (KEY-D5): digits before a move, which runs that many times.
-    const reading = this.app.region === "content" && iv && !this.app.panels.resizeMode;
-    const counted = reading ? countKey(this.app, key, binding) : null;
-    if (counted) return counted;
-    // From the render, a key that starts typing (o, i, a, A, I, O) switches the window to source:
-    // the change it starts is recorded for `.` as if made there (insertRecord ends it at esc).
-    const s = this.app.vim;
-    const start =
-      this.app.region === "content" && iv && !this.app.panels.resizeMode && !s.replaying
-        ? { keys: [...this.app.pending, key], version: iv.buf.version }
-        : null;
     await this.dispatchMapped(key);
-    // A count read by the command (`4 g g`), or not used: gone once a command has run.
-    if (reading && !this.app.pending.length && !s.awaitChar) s.count = "";
-    const v = this.app.view;
-    if (start && v && v === iv && v.insert && editable(v)) {
-      s.seq = start.keys;
-      s.seqVersion = start.version;
-      s.undoing = false;
-      s.inInsert = true;
-    }
   }
 
   /**
    * A `cmd` key as its `ctrl` twin (KEY-D11, `ctrlTwin`) when it does nothing of its own here and the twin does: in
-   * typing, resize mode, or the keymaps consulted (a pane's, visual or source mode's, the normal one), on its own or
+   * typing, resize mode, or the keymaps consulted (a pane's, the normal one), on its own or
    * after the sequence pending. `cmd+left` and every `cmd` key bound, by default or in the config, keep theirs. A key
    * awaited as a character and a jump label take neither.
    */
@@ -428,9 +438,8 @@ export class Input {
 
   /**
    * What the keymaps do with a sequence: the binding they run, and the first keymap it's a prefix in. Only keymaps at or
-   * above the one holding the binding may turn the key into a prefix: visual mode's `y` must not wait for the normal
-   * keymap's `y y`; and a prefix in a keymap above the binding's is that keymap's own: the explorer's `n n` isn't the
-   * note's `n` (find next) after a pause.
+   * above the one holding the binding may turn the key into a prefix: a pane's `y` must not wait for a sequence the
+   * normal keymap begins with `y`; and a prefix in a keymap above the binding's is that keymap's own.
    */
   private resolve(seq: string, maps: ReturnType<Input["maps"]>) {
     const at = maps.findIndex((m) => m.map.lookup(seq) !== undefined);
@@ -442,12 +451,12 @@ export class Input {
 
   /**
    * Typing after a key has acted, and before the next (KEY-D7): whatever moved it — the key, a palette's command run as
-   * it closes, a binding run once its pause passed, a reply that jumped. Typing ends in a view the focus left (another
-   * window, a tab, a side pane, the floating editor) or that closed, as a click ends it, and so does the change `.`
-   * repeats. In the view typed in, a cursor moved or text changed by anything but typing's own keys (`own`) is a move:
-   * the insert starts again there, so `ctrl+u` stops at it, and the popup and a snippet's stops go as a move takes them.
-   * Resize mode, which a window key starts, ends at once: its keys are typing's. An overlay open (the palette, find)
-   * waits: typing goes on when it closes.
+   * it closes, a binding run once its pause passed, a reply that jumped, a click. Typing ends in a view the focus left
+   * (another window, a tab, a side pane, the floating editor) or that closed: back to READ (KEY-D19), the lens closing.
+   * In the view typed in, a cursor moved or text changed by anything but typing's own keys (`own`) is a move: typing's
+   * undo step closes (KEY-D26), the insert starts again there, so `ctrl+u` stops at it, and the popup and a snippet's
+   * stops go as a move takes them. Resize mode, which a window key starts, ends at once: its keys are typing's. An
+   * overlay open (the palette, find) waits: typing goes on when it closes.
    */
   private settleTyping(own = false): void {
     const app = this.app;
@@ -455,33 +464,23 @@ export class Input {
     const was = this.typing;
     const focused = app.region === "content" ? app.view : null;
     for (const v of new Set([...app.allViews(), ...(was ? [was.view] : [])]))
-      if (v.insert && v !== focused) {
-        stopInsert(app, v);
-        endRecord(app, v);
-      }
-    if (was && !was.view.insert) endRecord(app, was.view);
+      if (v.insert && v !== focused) stopInsert(app, v);
     this.typing = null;
     const v = focused?.insert ? focused : null;
     if (!v) return;
     if (app.panels.resizeMode) app.panels.resizeMode = false;
     const at = offsetOf(app, v);
-    // A command that closed typing's undo step (its `endStep`): typing goes on in a step again, as after `ctrl+z`.
+    const moved = !own && was?.view === v && (at !== was.at || v.buf.version !== was.version);
+    if (moved) v.buf.endStep(was.at);
+    // A command that closed typing's undo step (its `endStep`, or `App.run`'s): typing goes on in a step again, as after
+    // `ctrl+z`.
     v.buf.beginStep(at);
-    if (!own && was?.view === v && (at !== was.at || v.buf.version !== was.version)) {
+    if (moved) {
       v.insertFrom = at;
       afterInsertKey(app, v, "");
       afterSnippetKey(app, v);
     }
     this.typing = { view: v, at, version: v.buf.version };
-  }
-
-  /** What `key` alone runs: the first keymap in force that binds it (a floating window's over the note's). */
-  private bindingOf(key: string): string | null | undefined {
-    for (const m of this.maps()) {
-      const spec = m.map.lookup(key);
-      if (spec !== undefined) return spec;
-    }
-    return undefined;
   }
 
   /** A key through the keymaps: resize mode's, then pending sequences, then the bindings. */
@@ -504,9 +503,7 @@ export class Input {
     }
     const seq = [...this.app.pending, key].join(" ");
     const { hit, prefixAt } = this.resolve(seq, this.maps());
-    // An operator's key starts it at once: what follows is the vim grammar's, which reads the bindings that go on from
-    // it (`y s`, or a user's `d x y`: vim/operators.ts) as it reads a motion.
-    if (prefixAt >= 0 && !hit?.spec?.startsWith("edit.op_")) {
+    if (prefixAt >= 0) {
       this.startPending(key);
       if (hit) {
         // Both a binding and a prefix: run it unless another key follows promptly.

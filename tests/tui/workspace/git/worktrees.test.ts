@@ -305,9 +305,9 @@ describe("git worktrees in the TUI (17.19)", () => {
       [relative(root, join(research, "algorithms", "dijkstra.md")), "note", null],
     ]);
     expect(h.app.graph.linksOf("a.md")[4]!.reason).toBeUndefined();
-    await h.keys("g", "g", "]", "l", "]", "l", "enter");
+    await h.keys("ctrl+home", "ctrl+f", "g", "k", "escape", "ctrl+f", "g", "k", "escape", "enter");
     expect(h.app.messages.at(-1)!.text).toBe(
-      `research${tag}:algorithms/dijkstra.md names a folder the old way — not a link; slipbox://research${tag}/algorithms/dijkstra.md is (space c a writes it)`,
+      `research${tag}:algorithms/dijkstra.md names a folder the old way — not a link; slipbox://research${tag}/algorithms/dijkstra.md is (ctrl+k a writes it)`,
     );
     // Written by the code actions: each a pointer, a markdown link.
     await h.app.run("lsp.code_action");
@@ -335,7 +335,7 @@ describe("git worktrees in the TUI (17.19)", () => {
       writeFileSync(join(root, rel), text);
     }
     const h = await harness({ root, open: "Home.md", width: 160 });
-    await h.keys("g", "g", "]", "l");
+    await h.keys("ctrl+home", "ctrl+f", "g", "k", "escape");
     expect(statusRow(h.frame())).toContain("→ [[Pie]] (resolved, the shortest path of 2 named so)");
     // A nearer Pie, from outside (an agent's): said.
     writeFileSync(join(root, "Pie.md"), "# P3\n");
@@ -360,13 +360,30 @@ describe("git worktrees in the TUI (17.19)", () => {
     );
     const h = await harness({ root, open: "a.md" });
     const src = () => h.app.currentLayout(h.app.view!).lines[h.app.view!.cur.row]!.src;
-    await h.keys("g", "g", "]", "l", "enter");
+    await h.keys("ctrl+home", "ctrl+f", "g", "k", "escape", "enter");
     expect(h.app.view!.buf.rel).toBe("n.md");
     expect(src()).toBe(7);
-    await h.keys("ctrl+o", "g", "g", "]", "l", "]", "l", "enter");
+    await h.find("b");
+    await h.keys("ctrl+home", "ctrl+f", "g", "k", "escape", "ctrl+f", "g", "k", "escape", "enter");
     expect(h.app.view!.buf.rel).toBe("n.md");
     expect(src()).toBe(13);
-    await h.keys("ctrl+o", "g", "g", "]", "l", "]", "l", "]", "l", "enter");
+    await h.find("b");
+    await h.keys(
+      "ctrl+home",
+      "ctrl+f",
+      "g",
+      "k",
+      "escape",
+      "ctrl+f",
+      "g",
+      "k",
+      "escape",
+      "ctrl+f",
+      "g",
+      "k",
+      "escape",
+      "enter",
+    );
     expect(h.app.view!.buf.rel).toBe("a.md");
     expect(src()).toBe(7); // the anchor's own line
   });
@@ -384,10 +401,10 @@ describe("git worktrees in the TUI (17.19)", () => {
     const follow = async (nth: number) => {
       // n.md read to its end, and left there.
       h.app.open("n.md");
-      await h.keys("G");
+      await h.keys("ctrl+end");
       expect(src()).toBeGreaterThan(80);
       h.app.open("a.md");
-      await h.keys("g", "g", ...Array.from({ length: nth }, () => ["]", "l"]).flat(), "enter");
+      await h.keys("ctrl+home", "ctrl+f", String(nth), "g", "k", "escape", "enter"); // the nth link
       expect(h.app.view!.buf.rel).toBe("n.md");
       return { line: src(), said: h.app.messages.at(-1)?.text };
     };
@@ -421,7 +438,7 @@ describe("git worktrees in the TUI (17.19)", () => {
       "a.md": `# A\n\n[to](slipbox://b${tag}/x.md#Top) [old](slipbox://old${tag}/x.md) [twin](slipbox://twin${tag}/t.md) [gone](slipbox://none${tag}/x.md)\n`,
     });
     const h = await harness({ root: a, open: "a.md" });
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     // Read in a peek (VV-D7), at the heading; o goes there.
     expect(h.app.floating?.kind).toBe("peek");
     expect(h.app.currentLayout(h.app.view!).lines[h.app.view!.cur.row]!.src).toBe(5);
@@ -432,28 +449,77 @@ describe("git worktrees in the TUI (17.19)", () => {
     expect(h.app.currentLayout(h.app.view!).lines[h.app.view!.cur.row]!.src).toBe(5); // at ## Top
     // An old name: there, and said so.
     const h2 = await harness({ root: a, open: "a.md" });
-    await h2.keys("g", "g", "]", "l", "]", "l", "enter"); // from the top: its reading position is kept
+    await h2.keys("ctrl+home", "ctrl+f", "g", "k", "escape", "ctrl+f", "g", "k", "escape", "enter"); // from the top: its reading position is kept
     expect(h2.app.view!.buf.abs).toBe(join(b, "x.md"));
     expect(h2.app.messages.some((m) => m.text === `slipbox://old${tag}/x.md reached b${tag} by a name it had`)).toBe(
       true,
     );
     // Two different folders of one name: each, and renaming one — the parent folder's name its prefix.
     const h3 = await harness({ root: a, open: "a.md" });
-    await h3.keys("g", "g", "]", "l", "]", "l", "]", "l", "enter");
+    await h3.keys(
+      "ctrl+home",
+      "ctrl+f",
+      "g",
+      "k",
+      "escape",
+      "ctrl+f",
+      "g",
+      "k",
+      "escape",
+      "ctrl+f",
+      "g",
+      "k",
+      "escape",
+      "enter",
+    );
     const o = h3.app.overlay as ListOverlay;
     expect(o.title).toBe(`twin${tag}: 2 different folders have this name — which is meant?`);
     expect(o.items.map((i) => i.label).filter((l) => l.startsWith("Rename"))).toHaveLength(2);
     await h3.keys("enter");
     expect(h3.app.view!.buf.abs).toBe(join(twin1, "t.md"));
     const h4 = await harness({ root: a, open: "a.md" });
-    await h4.keys("g", "g", "]", "l", "]", "l", "]", "l", "enter");
+    await h4.keys(
+      "ctrl+home",
+      "ctrl+f",
+      "g",
+      "k",
+      "escape",
+      "ctrl+f",
+      "g",
+      "k",
+      "escape",
+      "ctrl+f",
+      "g",
+      "k",
+      "escape",
+      "enter",
+    );
     const at = (h4.app.overlay as ListOverlay).items.findIndex((i) => i.label === `Rename ${twin1}'s name…`);
     h4.app.overlay && ((h4.app.overlay as ListOverlay).selected = at);
     await h4.keys("enter");
     expect(h4.app.overlay?.kind).toBe("prompt");
     // Not on this machine: why — no new note by a pointer's name.
     const h5 = await harness({ root: a, open: "a.md" });
-    await h5.keys("g", "g", "]", "l", "]", "l", "]", "l", "]", "l", "enter");
+    await h5.keys(
+      "ctrl+home",
+      "ctrl+f",
+      "g",
+      "k",
+      "escape",
+      "ctrl+f",
+      "g",
+      "k",
+      "escape",
+      "ctrl+f",
+      "g",
+      "k",
+      "escape",
+      "ctrl+f",
+      "g",
+      "k",
+      "escape",
+      "enter",
+    );
     expect(h5.app.messages.at(-1)!.text).toBe(
       `slipbox://none${tag}/x.md: none${tag} isn't on this machine yet: open it, or let the index find it`,
     );
@@ -484,7 +550,7 @@ describe("git worktrees in the TUI (17.19)", () => {
     git("commit", "-qam", "draft");
     git("checkout", "-q", "main");
     const h = await harness({ root: repo, open: "a.md" });
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     expect(h.app.floating?.kind).toBe("hover");
     expect(h.app.floating?.title).toBe("x.md on draft, read-only from git");
     expect(h.app.floating?.view.buf.source).toBe("# Drafted, on its branch\n");
@@ -541,7 +607,7 @@ describe("git worktrees in the TUI (17.19)", () => {
       expect(h.app.view!.insert).toBe(true);
       await h.keys("n");
       expect(h.app.overlay).toBeNull();
-      await h.keys("escape", "escape", "j");
+      await h.keys("escape", "escape", "down");
       // About the root opened, not the project in it the server was for (src/): one answer for all of it.
       expect((h.app.overlay as { label: string }).label).toBe(
         `Trust ${root}? Its own tools would run code it holds — fake without the project's code. Only a folder you know (y trusts it; n keeps it safe)`,

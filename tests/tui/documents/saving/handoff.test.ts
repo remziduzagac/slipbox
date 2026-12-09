@@ -7,8 +7,8 @@ import { makeSandbox, makeVault, harness, rowStarting, type Harness } from "../.
 // The model harness applies the file-local timeout and sandbox policy.
 makeSandbox();
 
-describe("hand-off to an editor (space n e, space f s)", () => {
-  test("space n e steps aside for the editor at the cursor's line, then reloads what it saved", async () => {
+describe("hand-off to an editor (ctrl+f p shift+e, ctrl+f p s)", () => {
+  test("ctrl+f p shift+e steps aside for the editor at the cursor's line, then reloads what it saved", async () => {
     const root = makeVault();
     const file = join(root, "notes", "alpha.md");
     const h = await harness({
@@ -30,16 +30,16 @@ describe("hand-off to an editor (space n e, space f s)", () => {
       require("node:fs").utimesSync(file, future, future);
       return 0;
     };
-    await h.keys("space", "n", "e");
+    await h.find("p", "shift+e");
     expect(calls).toEqual([["myed", `+${line}`, file]]);
     expect(h.frame()).toContain("Edited, back to");
     host.runForeground = async () => "no such file";
-    await h.keys("space", "n", "e");
+    await h.find("p", "shift+e");
     expect(h.app.transient!.text).toContain("couldn't start myed");
   });
-  test("space f s sends the note to the remote editor without waiting; unset, it says how", async () => {
+  test("ctrl+f p s sends the note to the remote editor without waiting; unset, it says how", async () => {
     const h = await harness({ open: "notes/alpha.md", config: (c) => (c.editor.remote = []) });
-    await h.keys("space", "f", "s");
+    await h.find("p", "s");
     expect(h.app.transient!.text).toContain("[editor] remote");
     // nvim: open the file, then go to the line (its --remote has no +{line}); in order, each awaited.
     const n = await harness({
@@ -52,7 +52,7 @@ describe("hand-off to an editor (space n e, space f s)", () => {
     });
     const sent: string[][] = [];
     (n.app as unknown as { host: Host }).host.runDetached = async (argv) => (sent.push(argv), 0);
-    await n.keys("space", "f", "s");
+    await n.find("p", "s");
     await Bun.sleep(5);
     const line = n.app.cursorLine(n.app.view!);
     expect(sent.length).toBe(2);
@@ -63,7 +63,7 @@ describe("hand-off to an editor (space n e, space f s)", () => {
     // A failing first command stops the rest.
     sent.length = 0;
     (n.app as unknown as { host: Host }).host.runDetached = async (argv) => (sent.push(argv), 1);
-    await n.keys("space", "f", "s");
+    await n.find("p", "s");
     await Bun.sleep(5);
     expect(sent.length).toBe(1);
     expect(n.app.transient!.text).toContain("exited with 1");
@@ -75,7 +75,7 @@ describe("hand-off to an editor (space n e, space f s)", () => {
     });
     const got: string[][] = [];
     (one.app as unknown as { host: Host }).host.runDetached = async (argv) => (got.push(argv), 0);
-    await one.keys("space", "f", "s");
+    await one.find("p", "s");
     await Bun.sleep(5);
     expect(got[0]![2]).toMatch(/notes\/alpha\.md:\d+$/);
   });
@@ -84,7 +84,7 @@ describe("hand-off to an editor (space n e, space f s)", () => {
 describe("review (tui): the app's floating windows, new paths, roots and repeats", () => {
   const last = (h: Harness) => h.app.messages.at(-1)!;
 
-  test("space n e and space f s from the properties editor hand off its note; from a hover, nothing", async () => {
+  test("ctrl+f p shift+e and ctrl+f p s from the properties editor hand off its note; from a hover, nothing", async () => {
     const h = await harness({
       config: (c) => ((c.editor.command = "myed +{line} {file}"), (c.editor.remote = ["rem {file}"])),
     });

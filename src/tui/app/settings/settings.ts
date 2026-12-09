@@ -2,6 +2,8 @@
 // the overrides a session keeps, and the live reload of the config files when one is saved.
 
 import { canonKey, canonSeq, Keymap, unknownModifiers } from "../../../core/application/commands/registry.ts";
+import { mergePanelRows, PANELS, type PanelRow } from "../../../core/application/commands/panels.ts";
+import { unknownCommand } from "../../../core/application/commands/catalog.ts";
 import { type Config, loadConfig } from "../../../core/application/config/config.ts";
 import { glyphsFor, type Glyphs } from "../../../core/rendering/theme/glyphs.ts";
 import { lintCommand } from "../../../core/documents/diagnostics/lint.ts";
@@ -25,8 +27,6 @@ import {
   DEFAULT_DIFF_KEYS,
   DEFAULT_RESIZE_KEYS,
   DEFAULT_REVIEW_KEYS,
-  DEFAULT_VISUAL_KEYS,
-  DEFAULT_SOURCE_KEYS,
   defaultKeysFor,
   EXPLORER_ACTIONS,
   GIT_ACTIONS,
@@ -53,6 +53,8 @@ export class Settings {
   /** The keyboard the keys follow (`[input] keyboard`, KEY-D12): a PC's `ctrl+a` selects all, a Mac's is the line's
    *  start. Set with the keys. */
   keyboard: "mac" | "pc" = keyboardOf("auto");
+  /** Each which-key panel's tree, the user's `[keys.find]`, `[keys.select]`, `[keys.content]` merged in (PNL-D23). */
+  panelRows = new Map<string, PanelRow[]>();
 
   // -------------------------------------------------------------------------------------------
   // Configuration: keys, theme, glyphs, and live reload.
@@ -73,10 +75,8 @@ export class Settings {
     }
     this.app.leader = leader;
     this.keyboard = keyboardOf(c.input.keyboard);
-    const { visual, explorer, git, outline, footnotes, info, resize, source, ...normal } = c.keys;
+    const { explorer, git, outline, footnotes, info, resize, find, select, content, ...normal } = c.keys;
     this.app.keymap = new Keymap(defaultKeysFor(this.keyboard), normal as Record<string, string>, this.app.leader);
-    this.app.visualKeys = new Keymap(DEFAULT_VISUAL_KEYS, visual ?? {}, this.app.leader);
-    this.app.sourceKeys = new Keymap(DEFAULT_SOURCE_KEYS, source ?? {}, this.app.leader);
     this.app.explorerKeys = new Keymap(DEFAULT_EXPLORER_KEYS, explorer ?? {}, this.app.leader);
     this.app.gitKeys = new Keymap(DEFAULT_GIT_KEYS, git ?? {}, this.app.leader);
     this.app.problemsKeys = new Keymap(
@@ -92,6 +92,14 @@ export class Settings {
     this.app.reviewKeys = new Keymap(DEFAULT_REVIEW_KEYS, {}, this.app.leader);
     this.app.mergeKeys = new Keymap(DEFAULT_MERGE_KEYS, {}, this.app.leader);
     this.app.diffKeys = new Keymap(DEFAULT_DIFF_KEYS, {}, this.app.leader);
+    const panelTables: Record<string, Record<string, string> | undefined> = { find, select, content };
+    this.panelRows = new Map();
+    const panelProblems: string[] = [];
+    for (const def of PANELS) {
+      const { rows, problems } = mergePanelRows(def, panelTables[def.id] ?? {}, this.app.leader);
+      this.panelRows.set(def.id, rows);
+      panelProblems.push(...problems);
+    }
     // No prototype: a typed :toString or :constructor is an unknown alias, not Object's.
     this.app.aliases = Object.assign(Object.create(null) as Record<string, string>, DEFAULT_ALIASES);
     for (const [k, v] of Object.entries(c.aliases)) {
@@ -102,15 +110,22 @@ export class Settings {
     for (const [k, v] of Object.entries({ ...DEFAULT_GROUPS, ...c.groups }))
       this.app.groups.set(canonSeq(k, this.app.leader), parseGroup(v));
     const ids = new Set(this.app.registry.list().map((x) => x.id));
-    const bad = [...this.app.keymap.entries(), ...this.app.visualKeys.entries(), ...this.app.sourceKeys.entries()]
+    const bad = this.app.keymap
+      .entries()
       .map(([, v]) => v.split(" ")[0]!)
       .filter((id) => !ids.has(id));
-    for (const id of new Set(bad)) this.app.message("warn", `config: [keys] binds unknown command "${id}"`);
-    for (const [a, v] of Object.entries(this.app.aliases))
-      if (!ids.has(v.split(" ")[0]!)) this.app.message("warn", `config: [aliases] ${a} = unknown command "${v}"`);
+    for (const id of new Set(bad)) this.app.message("warn", `config: [keys] binds ${unknownCommand(id)}`);
+    for (const def of PANELS)
+      for (const id of new Set(this.panelRows.get(def.id)!.flatMap((r) => (r.run ? [r.run.split(" ")[0]!] : []))))
+        if (!ids.has(id)) this.app.message("warn", `config: [keys.${def.id}] binds ${unknownCommand(id)}`);
+    for (const p of panelProblems) this.app.message("warn", `config: ${p}`);
+    for (const [a, v] of Object.entries(this.app.aliases)) {
+      const id = v.split(" ")[0]!;
+      if (!ids.has(id)) this.app.message("warn", `config: [aliases] ${a} = ${unknownCommand(id, v)}`);
+    }
     // Keys with a modifier slipbox doesn't know can never be pressed: say so.
     const tables: [string, Record<string, unknown>][] = [["keys", c.keys as Record<string, unknown>]];
-    for (const sub of ["visual", "source", "explorer", "git", "outline", "footnotes", "info", "resize"]) {
+    for (const sub of ["explorer", "git", "outline", "footnotes", "info", "resize", "find", "select", "content"]) {
       const t = (c.keys as Record<string, unknown>)[sub];
       if (t && typeof t === "object") tables.push([`keys.${sub}`, t as Record<string, unknown>]);
     }

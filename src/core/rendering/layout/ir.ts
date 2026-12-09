@@ -142,7 +142,7 @@ export interface Picture {
   file?: string;
   /** Shown at its own size (PIC-D3), not fitted to its window. */
   own?: boolean;
-  /** Its two sizes differ: a click, or `z p`, changes it. */
+  /** Its two sizes differ: a click, or `ctrl+k v s`, changes it. */
   toggles?: boolean;
   /** At its own size and wider than its room, with wrapping on: its rows scroll sideways on their own, a bar under
    *  them. */

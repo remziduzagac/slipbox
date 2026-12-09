@@ -87,7 +87,7 @@ describe("links followed only when you say so (VV-D6)", () => {
     const { root, link } = linked();
     const h = await harness({ root, open: "index.md" });
     // A note through the link, followed from a note: asked first.
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     expect((h.app.overlay as ListOverlay).title).toContain("leads out of");
     await h.keys("n");
     expect(h.app.view!.buf.rel).toBe("index.md");
@@ -114,7 +114,7 @@ describe("links followed only when you say so (VV-D6)", () => {
   test("a note just looked at through a link: not the vault's, read-only, while it's looked at; the link followed, the vault's and writable (#13)", async () => {
     const { root, link, out } = linked();
     const h = await harness({ root, open: "index.md" });
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     await h.keys("l");
     const far = h.app.view!.buf;
     expect([far.abs, far.rel, far.throughLink]).toEqual([join(link, "far.md"), null, true]);
@@ -133,7 +133,7 @@ describe("links followed only when you say so (VV-D6)", () => {
     const { root, link, out } = linked();
     writeFileSync(join(out, "far.md"), `# Far\n\n${"A long line of a big note. ".repeat(40)}\n`);
     const h = await harness({ root, open: "index.md", config: (c) => (c.walk.max_file_size = 500) });
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     await h.keys("l");
     const far = h.app.view!.buf;
     expect(far.throughLink).toBe(true);

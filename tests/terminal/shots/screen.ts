@@ -1,7 +1,7 @@
 // docs/manual/screen.md (the map is README.md's second picture too): the screen's parts, the which-key popup, the
 // Problems panel.
 
-import { HOME, leader, type Shot } from "../shot.ts";
+import { find, HOME, leader, type Shot } from "../shot.ts";
 
 export const SHOTS: Shot[] = [
   {
@@ -25,7 +25,7 @@ export const SHOTS: Shot[] = [
     name: "screen-info-export",
     options: HOME("notes/index.md"),
     take: async (s) => {
-      await leader(s, "f", "i");
+      await find(s, "p", "i");
       await s.status("INFO");
       await s.keys("shift+g");
       await s.see("Export…");
@@ -36,11 +36,12 @@ export const SHOTS: Shot[] = [
     options: HOME("notes/index.md"),
     take: async (s) => {
       await s.status("index.md");
-      await s.keys("]", "l");
-      await leader(s, "l", "t");
+      await find(s, "g", "k");
+      await find(s, "k", "t");
       await s.until(() => (s.screen()[2] ?? "").includes("2 "), 3000, "a second tab");
       await leader(s, "o");
-      await s.keys("escape", "]", "]");
+      await s.keys("escape");
+      await find(s, "g", "h");
     },
   },
   {
@@ -49,7 +50,7 @@ export const SHOTS: Shot[] = [
     take: async (s) => {
       await s.status("index.md");
       await s.keys("space");
-      await s.see("+find");
+      await s.see("+vault");
     },
   },
   {

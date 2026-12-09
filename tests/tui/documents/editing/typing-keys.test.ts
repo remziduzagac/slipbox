@@ -41,8 +41,7 @@ async function typing(mode: Mode, text = NOTE, name = "t.md", height = 30, other
     },
   });
   const v = h.app.view!;
-  await h.keys("g", "g", "i");
-  if (mode === "lens") await h.keys("i");
+  await h.keys("ctrl+home", "i"); // one press into EDIT, the lens or SOURCE view's (KEY-D19)
   expect(v.insert).toBe(true);
   expect(mode === "lens" ? v.live : v.source).toBe(true);
   const at = () => offsetOf(h.app, v);
@@ -80,7 +79,6 @@ function testOwns(kb: "mac" | "pc"): void {
     "ctrl+shift+right",
     "alt+shift+up",
     "alt+pagedown",
-    "ctrl+l",
     "ctrl+d",
     "alt+delete",
     "ctrl+enter",
@@ -93,6 +91,7 @@ function testOwns(kb: "mac" | "pc"): void {
   ])
     expect([kb, k, typingOwns(k, kb)]).toEqual([kb, k, true]);
   for (const k of [
+    "ctrl+l",
     "ctrl+w",
     "ctrl+t",
     "ctrl+p",
@@ -211,22 +210,22 @@ for (const mode of ["source", "lens"] as const) {
       expect([a.v.cur, a.v.source, a.v.live, a.src()]).toEqual([b.v.cur, b.v.source, b.v.live, b.src()]);
     });
 
-    test("ctrl+l selects the line, its break too; again, the next line too", async () => {
+    test("ctrl+l l selects the line, its break too; again, the next line too", async () => {
       const { h, to, selected } = await typing(mode);
       to("para line one");
-      await h.keys("ctrl+l");
+      await h.keys("ctrl+l", "l");
       expect(selected()).toBe("first para line one\n");
-      await h.keys("ctrl+l");
+      await h.keys("l");
       expect(selected()).toBe("first para line one\nfirst para line two\n");
     });
 
-    test("ctrl+l on a selection ending at a line's start takes the lines it covers, not the one it ends at", async () => {
+    test("ctrl+l l on a selection ending at a line's start takes the lines it covers, not the one it ends at", async () => {
       const { h, v, to, selected, src } = await typing(mode);
       to("line one");
       h.app.views.select(v, { ...v.cur }, false);
       placeAt(h.app, v, src().indexOf("first para line two"), true);
       expect(selected()).toBe("line one\n");
-      await h.keys("ctrl+l");
+      await h.keys("ctrl+l", "l");
       expect(selected()).toBe("first para line one\n");
     });
 
@@ -342,9 +341,9 @@ for (const mode of ["source", "lens"] as const) {
       expect(src()).toBe("# T\n\noxne\n");
     });
 
-    test("ctrl+f finds, ctrl+r finds and replaces, f3 / shift+f3 the next and previous match, typing going on", async () => {
+    test("ctrl+f f finds, ctrl+r finds and replaces, f3 / shift+f3 the next and previous match, typing going on", async () => {
       const { h, ran, at, src, v } = await typing(mode);
-      await h.keys("ctrl+f");
+      await h.find("f");
       expect(h.app.overlay?.kind).toBe("prompt");
       for (const k of "para") await h.keys(k);
       await h.keys("enter");
@@ -358,7 +357,7 @@ for (const mode of ["source", "lens"] as const) {
       await h.keys("ctrl+r");
       expect(h.app.overlay?.kind).toBe("prompt");
       expect(h.app.overlay && "replace" in h.app.overlay && h.app.overlay.replace).toBeTruthy();
-      expect(ran.slice(0, 4)).toEqual(["find.open", "find.next", "find.prev", "find.replace"]);
+      expect(ran.slice(0, 5)).toEqual(["panel.find", "find.open", "find.next", "find.prev", "find.replace"]);
       expect(src()).toBe(NOTE); // nothing typed
     });
 
@@ -403,7 +402,7 @@ describe("keys typing doesn't own go on to the keymaps (KEY-D7)", () => {
     const h = await harness({ root, open: "t.md", width: 120, height: 30 });
     await h.keys("ctrl+w", "v"); // two windows side by side, the new one focused
     const right = h.app.view!;
-    await h.keys("g", "g", "i");
+    await h.keys("ctrl+home", "i");
     expect(right.insert).toBe(true);
     await h.keys("ctrl+w");
     expect(h.app.pending).toEqual(["ctrl+w"]); // a sequence begun while typing: its next key is the sequence's
@@ -424,11 +423,11 @@ describe("keys typing doesn't own go on to the keymaps (KEY-D7)", () => {
     expect(second.insert).toBe(false);
     await h.keys("i");
     expect(v.insert && v.source).toBe(true);
-    await h.keys("ctrl+k");
+    await h.keys("ctrl+k", "k");
     expect(v.source).toBe(false);
     expect(v.buf.source).toBe(NOTE);
     const lens = await typing("lens");
-    await lens.h.keys("ctrl+k");
+    await lens.h.keys("ctrl+k", "k");
     expect(lens.v.source).toBe(true);
     expect(lens.v.live).toBe(false);
   });
@@ -454,7 +453,6 @@ describe("keys typing doesn't own go on to the keymaps (KEY-D7)", () => {
       ["alt+shift+f", "lsp.format"],
       ["f8", "problem.next"],
       ["shift+f8", "problem.prev"],
-      ["ctrl+o", "history.back"],
     ];
     for (const [key, spec] of cases) {
       ran.length = 0;
@@ -482,7 +480,7 @@ describe("keys typing doesn't own go on to the keymaps (KEY-D7)", () => {
     const root = makeVault();
     writeFileSync(join(root, "t.md"), NOTE);
     const h = await harness({ root, open: "t.md", width: 120, height: 30 });
-    await h.keys("ctrl+w", "v", "g", "g", "i", "ctrl+w", ">");
+    await h.keys("ctrl+w", "v", "ctrl+home", "i", "ctrl+w", ">");
     expect(h.app.panels.resizeMode).toBe(false);
     await h.keys(">");
     expect(h.app.view!.buf.source).toBe(`>${NOTE}`);
@@ -491,7 +489,7 @@ describe("keys typing doesn't own go on to the keymaps (KEY-D7)", () => {
   // What a key passed on did to typing is settled once it has acted, wherever it acted from.
   test("a key passed on that moves the cursor closes the popup: enter after it is a line break, nothing accepted", async () => {
     const { h, src } = await typing("source", "# T\n\nalpha alps alto\n\n");
-    await h.keys("ctrl+f");
+    await h.find("f");
     for (const k of "alps") await h.keys(k);
     await h.keys("enter", "ctrl+end", "a", "l", "ctrl+n");
     expect(h.app.completion?.shown.length).toBe(3);
@@ -505,37 +503,33 @@ describe("keys typing doesn't own go on to the keymaps (KEY-D7)", () => {
     const { h, src, to } = await typing("source");
     to("(para");
     await h.keys("right", "left", "z", "z"); // typed after `second `
-    await h.keys("ctrl+f");
+    await h.find("f");
     for (const k of "here") await h.keys(k);
     await h.keys("enter", "ctrl+u");
     expect(src()).toBe(NOTE.replace("second (para [x]) here", "here"));
   });
 
-  test("ctrl+w q while typing closes the window, and typing in it ends with its change", async () => {
+  test("ctrl+w q while typing closes the window, and typing in it ends", async () => {
     const root = makeVault();
     writeFileSync(join(root, "t.md"), NOTE);
     const h = await harness({ root, open: "t.md", width: 120, height: 30 });
     await h.keys("ctrl+w", "v");
     const right = h.app.view!;
-    await h.keys("g", "g", "i", "x", "ctrl+w", "q");
+    await h.keys("ctrl+home", "i", "x", "ctrl+w", "q");
     expect(h.app.allViews()).not.toContain(right);
     expect(right.insert).toBe(false);
-    expect(h.app.vim.inInsert).toBe(false);
-    expect(h.app.vim.lastChange).toEqual(["i", "x", "escape"]);
   });
 
-  test("a command run from the palette that takes the focus away ends typing in the window left, and its change", async () => {
+  test("a command run from the palette that takes the focus away ends typing in the window left", async () => {
     const root = makeVault();
     writeFileSync(join(root, "t.md"), NOTE);
     const h = await harness({ root, open: "t.md", width: 120, height: 30 });
     const left = h.app.view!;
-    await h.keys("g", "g", "i", "x", "f1");
+    await h.keys("ctrl+home", "i", "x", "f1");
     for (const k of "split side") await h.keys(k === " " ? "space" : k);
     await h.keys("enter");
     expect(h.app.view).not.toBe(left);
     expect(left.insert).toBe(false);
-    expect(h.app.vim.inInsert).toBe(false);
-    expect(h.app.vim.lastChange).toEqual(["i", "x", "escape"]);
   });
 
   test("a binding run once its pause passes (a key both a command and a prefix) that takes the focus ends typing there", async () => {
@@ -551,26 +545,10 @@ describe("keys typing doesn't own go on to the keymaps (KEY-D7)", () => {
       ),
     });
     const left = h.app.view!;
-    await h.keys("g", "g", "i", "ctrl+t");
+    await h.keys("ctrl+home", "i", "ctrl+t");
     expect(h.app.pending).toEqual(["ctrl+t"]);
     await Bun.sleep(120);
     expect(h.app.view).not.toBe(left);
     expect(left.insert).toBe(false);
-  });
-
-  test("`.` after typing a key passed on ended repeats the typing and ends it, as esc would have", async () => {
-    const root = makeVault();
-    writeFileSync(join(root, "t.md"), NOTE);
-    const h = await harness({ root, open: "t.md", width: 120, height: 30 });
-    await h.keys("ctrl+w", "v");
-    const right = h.app.view!;
-    await h.keys("g", "g", "i", "a", "b", "c", "ctrl+w", "h");
-    const left = h.app.view!;
-    expect(left).not.toBe(right);
-    h.app.lens.setViewMode(left, "source"); // `.` is SOURCE view's
-    await h.keys("g", "g", ".");
-    expect(left.insert).toBeFalsy();
-    expect(h.app.vim.inInsert).toBe(false);
-    expect(left.buf.source).toBe(`abcabc${NOTE}`);
   });
 });

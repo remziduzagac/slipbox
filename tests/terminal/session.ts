@@ -150,10 +150,17 @@ export class Session {
     else cpSync(DEMO, this.vault, { recursive: true });
     for (const d of ["config/slipbox", "state", "cache", "data", "home", "tmp"])
       mkdirSync(join(this.dir, d), { recursive: true });
-    const config = (opts.config ?? "")
+    const given = (opts.config ?? "")
       .replaceAll("{vault}", this.vault)
       .replaceAll("{home}", this.home)
       .replaceAll("{dir}", this.dir);
+    // A PC's keyboard on every system unless a check names one: "auto" is a Mac's on macOS, where `alt+right` stops at
+    // a word's end (PNL-D15) and `ctrl+a` is the line's start.
+    const config = /^keyboard\s*=/m.test(given)
+      ? given
+      : /^\[input\]$/m.test(given)
+        ? given.replace(/^\[input\]$/m, '[input]\nkeyboard = "pc"')
+        : `${given}\n[input]\nkeyboard = "pc"\n`;
     // Lint and language servers off unless a check asks: they'd run npx, start servers, install them. The
     // background auto-index too (20.9): it would walk the whole home folder.
     const off = `${/^\[lint\]/m.test(config) ? "" : '\n[lint]\nenabled = "off"\n'}${/^\[lsp\]/m.test(config) ? "" : "\n[lsp]\nenabled = false\n"}${/^\[index\]/m.test(config) ? "" : "\n[index]\nbackground = false\n"}`;
@@ -235,7 +242,7 @@ export class Session {
     const readied = this.readies().length;
     this.term.spawn(argv, { cwd, env: this.processEnv() });
     if (this.opts.noWait) return;
-    await this.until(() => /\b(READ|SOURCE|FILES|LENS|NORMAL)\b/.test(this.statusLine()), 15000, "slipbox to start");
+    await this.until(() => /\b(READ|EDIT|FILES)\b/.test(this.statusLine()), 15000, "slipbox to start");
     // Its keys Kitty's way, as it asks once the terminal has answered its questions — on a slow machine after its first
     // frame. A key sent before goes the old way: an escape, the start of alt+ the key after it.
     if (this.opts.keyboard !== "legacy")

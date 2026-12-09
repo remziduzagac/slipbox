@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { fromCells, parseAnsi, toSvg } from "../scripts/screenshot.ts";
 import { CLI_COMMANDS, FLAGS } from "../src/cli/cli.ts";
 import { canonSeq } from "../src/core/application/commands/registry.ts";
+import { PANELS } from "../src/core/application/commands/panels.ts";
 import { extractText } from "../src/core/workspace/graph/graph.ts";
 import { githubSlugs } from "../src/core/workspace/links/landing.ts";
 import { type Grammar, grammar } from "../src/core/documents/syntax/syntax.ts";
@@ -24,8 +25,6 @@ import {
   DEFAULT_DIFF_KEYS,
   DEFAULT_RESIZE_KEYS,
   DEFAULT_REVIEW_KEYS,
-  DEFAULT_SOURCE_KEYS,
-  DEFAULT_VISUAL_KEYS,
 } from "../src/tui/shell/input/keys.ts";
 import { MOUSE_HELP } from "../src/tui/shell/input/mouse-help.ts";
 import { typingOwns } from "../src/tui/documents/editing/editing.ts";
@@ -207,11 +206,10 @@ const asWritten = (key: string) =>
     .map((k) => k.replace(/(^|\+)escape$/, "$1esc"))
     .join(" ");
 
-/** Every mode's default keys, by the table's name. */
+/** Every mode's default keys, by the table's name; the which-key panels' entries as their chord and path (`ctrl+f g h`,
+ *  PNL-T1). */
 const KEY_TABLES = {
   DEFAULT_KEYS,
-  DEFAULT_SOURCE_KEYS,
-  DEFAULT_VISUAL_KEYS,
   DEFAULT_EXPLORER_KEYS,
   DEFAULT_GIT_KEYS,
   DEFAULT_OUTLINE_KEYS,
@@ -223,11 +221,18 @@ const KEY_TABLES = {
   DEFAULT_REVIEW_KEYS,
   DEFAULT_MERGE_KEYS,
   DEFAULT_DIFF_KEYS,
+  ...Object.fromEntries(
+    PANELS.map((p) => [`[keys.${p.id}]`, Object.fromEntries(p.rows.map((r) => [`${p.chord} ${r.path}`, r.run ?? ""]))]),
+  ),
 };
 
 /** The default keys, every mode's, that the keys chapter doesn't show in backticks. */
 function keysLeftOut(chapter: string): string[] {
-  const shown = new Set([...chapter.matchAll(/`([^`\n]+)`/g)].map((m) => m[1]!));
+  // A key with a backtick in it is written in double backticks, with a space inside each end: ``ctrl+l i ` ``.
+  const shown = new Set([
+    ...[...chapter.matchAll(/`([^`\n]+)`/g)].map((m) => m[1]!),
+    ...[...chapter.matchAll(/`` ?([^\n]*?) ?``/g)].map((m) => m[1]!),
+  ]);
   const out: string[] = [];
   for (const [name, table] of Object.entries(KEY_TABLES))
     for (const key of Object.keys(table)) if (!shown.has(asWritten(key))) out.push(`${name}: ${asWritten(key)}`);
@@ -245,12 +250,18 @@ const KEY =
  *  binds it). */
 function keysUnbound(text: string): string[] {
   const bound = new Set(Object.values(KEY_TABLES).flatMap((table) => Object.keys(table).map(asWritten)));
+  // A count typed in a which-key panel before its key (`ctrl+f 3 n`) is the panel's: the path without it is the key.
+  const chords = new Set(PANELS.map((p) => p.chord));
+  const uncounted = (k: string) => {
+    const [chord, count, ...rest] = k.split(" ");
+    return chords.has(chord!) && /^\d+$/.test(count ?? "") && rest.length ? [chord, ...rest].join(" ") : k;
+  };
   return [...prose(text).matchAll(/`([^`\n]+)`/g)]
     .map((m) => m[1]!)
     .filter((k) => k !== "space" && k.split(" ").every((t) => t === "space" || KEY.test(t)))
     .filter(
       (k) =>
-        !bound.has(k) &&
+        !bound.has(uncounted(k)) &&
         !TYPING_KEYS.has(k) &&
         !([...k].length > 1 && (["mac", "pc"] as const).some((kb) => typingOwns(k, kb))),
     );
@@ -516,9 +527,18 @@ describe("the user documentation (DOC)", () => {
     expect(keysLeftOut(read(join(DOCS, "manual", "keys.md")))).toEqual([]);
   });
 
-  test("the pages for newcomers name only keys slipbox has", () => {
+  test("the pages for newcomers name only keys slipbox has, but vim's in the table that maps them", () => {
     const pages = ["keys-you-know.md", "quick-start.md", "getting-started.md"];
-    expect(pages.flatMap((f) => keysUnbound(read(join(DOCS, "guides", f))).map((k) => `${f}: ${k}`))).toEqual([]);
+    // "Coming from vim" names vim's keys in its table's first column, which slipbox has no more (PNL-T6): what each
+    // maps from. Its second column, and the rest of the page, are slipbox's.
+    const ours = (text: string) =>
+      text.replace(/^## Coming from vim\n[\s\S]*?(?=^## |(?![\s\S]))/m, (section) =>
+        section.replace(/^\| [^|]+ \|(?= .* \|$)/gm, "| |"),
+      );
+    expect(pages.flatMap((f) => keysUnbound(ours(read(join(DOCS, "guides", f)))).map((k) => `${f}: ${k}`))).toEqual([]);
+    expect(ours("## Coming from vim\n\n| vim | Press here |\n| `j` | `down` |\n\n## Next\n\n| `j` | x |\n")).toBe(
+      "## Coming from vim\n\n| | Press here |\n| | `down` |\n\n## Next\n\n| `j` | x |\n",
+    );
   });
 
   test("the checks catch what they look for", () => {
@@ -538,10 +558,10 @@ describe("the user documentation (DOC)", () => {
       "plans `0",
     ]);
     expect(blueprintIds("Bun 1.4.2, git 2.42, `ctrl+d`, a 3D chart.\n")).toEqual([]);
-    expect(keysLeftOut("")).toContain("DEFAULT_KEYS: space l n");
+    expect(keysLeftOut("")).toContain("DEFAULT_KEYS: space n l");
     expect(
       keysUnbound(
-        '`ctrl+shift+k` `ctrl+f` `space f f` `backspace` `INSERT` `editor.edit_in = "x"` `alt+backspace` `alt+x`',
+        '`ctrl+shift+k` `ctrl+f` `ctrl+f o` `backspace` `INSERT` `editor.edit_in = "x"` `alt+backspace` `alt+x`',
       ),
     ).toEqual(["ctrl+shift+k", "alt+x"]);
     expect(commandsLeftOut("`render`")).toContain("render --width");

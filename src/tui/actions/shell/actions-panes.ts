@@ -2,7 +2,7 @@ import { branchMenu } from "../../workspace/git/views/panel/gitmouse.ts";
 // The commands of windows, tabs and panels (`window.*`, `tab.*`, `history.*`, the panels' and source control's):
 // splits and tabs, each window's history, the side panels' views, the Problems panel, git's changes.
 
-import { type Run, withView, lay } from "../actions.ts";
+import { letGo, type Run, withView, lay } from "../actions.ts";
 import type { App } from "../../app/runtime/app.ts";
 import { diffSwitch } from "../../workspace/git/views/changes/diffview.ts";
 import { blameHere, historyHere } from "../../workspace/git/views/history/githistory.ts";
@@ -40,7 +40,7 @@ export function paneActions(): Record<string, Run> {
     "change.next": (a) => changeStep(a, 1),
     "history.back": (a) => a.history.go("back"),
     "history.forward": (a) => a.history.go("forward"),
-    // Lists of places (EG-D2): where a pick opens (alt+enter), the last list again (space ').
+    // Lists of places (EG-D2): where a pick opens (alt+enter), the last list again (ctrl+f v ').
     "list.open_where": (a) => a.places.askWhere(),
     "list.resume": (a) => a.places.resume(),
     // The left panel on the history, like the explorer: open and focus, focus, close.
@@ -286,6 +286,7 @@ function changeStep(a: App, dir: -1 | 1): void {
     if (i < 0) return a.message("info", "at the oldest change");
     if (i >= b.changes.length) return a.message("info", "at the newest change");
     b.changeAt = i;
+    letGo(v); // a move without `shift`: the selection let go (PNL-T6)
     E.placeAt(a, v, Math.min(b.changes[i]!, b.source.length));
     a.message("info", `change ${i + 1} of ${b.changes.length}`);
   });

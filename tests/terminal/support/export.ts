@@ -1,11 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { leader } from "../check.ts";
+import { find } from "../check.ts";
 import type { Session } from "../session.ts";
 
 /** The format list for the note on screen, then a format typed into its filter and taken. */
 export async function format(s: Session, note: string, name: string): Promise<void> {
-  await leader(s, "n", "o");
+  await find(s, "p", "w");
   await s.see(`Export ${note} as`);
   await s.type(name);
   await s.keys("enter");

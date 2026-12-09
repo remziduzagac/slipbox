@@ -1,12 +1,10 @@
 // Default keymap (3.12), as decided in docs/manual/keys.md. Every binding names a command id
-// from the registry (0.8), and config overrides any of it: `[keys]`, `[keys.visual]`,
-// `[keys.explorer]`, `[keys.outline]`, the leader, which-key `[groups]` and `:` `[aliases]`.
+// from the registry (0.8), and config overrides any of it: `[keys]`, `[keys.explorer]`,
+// `[keys.outline]`, the panels' `[keys.find]` and the rest, the leader, which-key `[groups]` and `:` `[aliases]`.
 // Sequences are written in config notation; `leader` stands for the configured leader key.
 
 export { MOVE_COMMANDS, DEFAULT_KEYS, defaultKeysFor, keyboardOf } from "./keys/bindings.ts";
 export {
-  DEFAULT_SOURCE_KEYS,
-  DEFAULT_VISUAL_KEYS,
   DEFAULT_EXPLORER_KEYS,
   EXPLORER_ACTIONS,
   DEFAULT_GIT_KEYS,

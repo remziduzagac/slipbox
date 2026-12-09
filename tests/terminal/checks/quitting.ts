@@ -1,4 +1,4 @@
-import { type Check, leader, MEETING } from "../check.ts";
+import { type Check, MEETING } from "../check.ts";
 import { exits, toSource } from "../support/navigation.ts";
 
 export const QUITTING: Check[] = [
@@ -10,7 +10,7 @@ export const QUITTING: Check[] = [
     options: { open: MEETING },
     run: async (s) => {
       await toSource(s);
-      await s.keys("shift+g", "o");
+      await s.keys("ctrl+end", "o");
       await s.type("kept by :x");
       await s.keys("escape");
       await s.keys("ctrl+q");
@@ -26,7 +26,7 @@ export const QUITTING: Check[] = [
       // :q! quits with the change left unwritten.
       await s.restart();
       await toSource(s);
-      await s.keys("shift+g", "o");
+      await s.keys("ctrl+end", "o");
       await s.type("dropped by :q!");
       await s.keys("escape");
       await s.ex("q!");
@@ -45,11 +45,11 @@ export const QUITTING: Check[] = [
       const NOTE = "outreach/public-nights.md";
       const lines = s.read(NOTE).split("\n");
       s.expect(lines[0] === "---", "the note starts with its properties");
-      // `o` on the properties' first line: a line after it.
+      // `o` on the properties' first line, out of typing: a line after it.
       const written = [lines[0], lines[1], "x: 1", ...lines.slice(2)].join("\n");
-      await leader(s, "n", "shift+p");
+      await s.keys("ctrl+k", "p");
       await s.see("Properties — public-nights.md (YAML)");
-      await s.keys("o");
+      await s.keys("escape", "o"); // it opens typing: escape to READ first
       await s.type("x: 1");
       await s.keys("escape");
       await s.keys("ctrl+q");
@@ -58,9 +58,9 @@ export const QUITTING: Check[] = [
       s.expect(s.read(NOTE) === written, `the edit written back before quitting:\n${s.read(NOTE)}`);
       // Text that doesn't parse: :x asks first, nothing quit, nothing written; declined, the editor kept.
       await s.restart();
-      await leader(s, "n", "shift+p");
+      await s.keys("ctrl+k", "p");
       await s.see("Properties — public-nights.md (YAML)");
-      await s.keys("o");
+      await s.keys("escape", "o"); // it opens typing: escape to READ first
       await s.type("broken: [");
       await s.keys("escape");
       await s.ex("x");

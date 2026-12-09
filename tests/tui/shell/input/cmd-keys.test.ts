@@ -58,7 +58,7 @@ async function app(config?: Opts["config"], text = NOTE) {
   };
   /** Typing in SOURCE view, the cursor at the start of `where`'s text. */
   const typeAt = async (where: string) => {
-    await h.keys("g", "g", "i");
+    await h.keys("ctrl+home", "i");
     expect(v.insert).toBe(true);
     placeAt(h.app, v, v.buf.source.indexOf(where), true);
   };
@@ -122,7 +122,7 @@ describe("the cmd keys (KEY-D11)", () => {
     const { h, v, ran } = await app((c) => {
       c.keys = { "ctrl+left": "palette.open", "cmd+s": "ui.zen" } as typeof c.keys;
     });
-    await h.keys("j", "j", "l", "l");
+    await h.keys("down", "down", "right", "right");
     expect(v.cur.col).toBeGreaterThan(0);
     ran.length = 0;
     await h.keys(sent(CMD.left));
@@ -149,7 +149,7 @@ describe("the cmd keys (KEY-D11)", () => {
   test("in the read view, cmd+backspace is not bound: not half a page up, as the ctrl+u Ghostty sends for it is", async () => {
     const lines = Array.from({ length: 80 }, (_, i) => `line ${i}`);
     const { h, ran, said } = await app(undefined, `# Long\n\n${lines.join("\n")}\n`);
-    await h.keys("shift+g");
+    await h.keys("ctrl+end");
     ran.length = 0;
     await h.keys(sent(CMD.backspace));
     expect(ran).toEqual([]);
@@ -161,7 +161,7 @@ describe("the cmd keys (KEY-D11)", () => {
       c.input.keyboard = "pc";
       c.keys = { "cmd+left": "" } as typeof c.keys;
     });
-    await h.keys("j", "j", "l", "l");
+    await h.keys("down", "down", "right", "right");
     ran.length = 0;
     await h.keys(sent(CMD.left));
     expect(ran).toEqual(["cursor.line_start"]);
@@ -191,7 +191,7 @@ describe("the cmd keys (KEY-D11)", () => {
     const { h, v, ran, said } = await app();
     await h.keys(sent(CMD.b));
     expect(said()).toContain("D-b is not bound");
-    await h.keys("j", "j");
+    await h.keys("down", "down");
     const col = v.cur.col;
     await h.keys(sent(CMD.e));
     expect(said()).toContain("D-e is not bound");
@@ -253,7 +253,7 @@ describe("select all and the keyboard setting (KEY-D12)", () => {
     try {
       const { h, v, ran, typeAt, selected } = await app((c) => (c.input.keyboard = "auto"));
       expect(h.app.settings.keyboard).toBe("mac");
-      await h.keys("j", "j", "l", "l");
+      await h.keys("down", "down", "right", "right");
       await h.keys(sent(CTRL_A));
       expect(ran.at(-1)).toBe("cursor.line_start");
       await typeAt("second line");
@@ -268,7 +268,7 @@ describe("select all and the keyboard setting (KEY-D12)", () => {
 
   test('ctrl+a is the line\'s start with "mac", in the read view and while typing', async () => {
     const { h, v, ran, typeAt, selected } = await app((c) => (c.input.keyboard = "mac"));
-    await h.keys("j", "j", "l", "l");
+    await h.keys("down", "down", "right", "right");
     await h.keys(sent(CTRL_A));
     expect(ran.at(-1)).toBe("cursor.line_start");
     expect(v.visual).toBeFalsy();
@@ -300,7 +300,7 @@ describe("select all and the keyboard setting (KEY-D12)", () => {
     for (const keyboard of ["mac", "pc"] as const) {
       const { h, v, ran, typeAt, selected, said } = await app((c) => (c.input.keyboard = keyboard));
       // In the read view: extends to the row's start on a Mac's keyboard; bound to nothing on a PC's.
-      await h.keys("j", "j", "l", "l", "ctrl+shift+a");
+      await h.keys("down", "down", "right", "right", "ctrl+shift+a");
       expect([keyboard, ran.at(-1)]).toEqual([
         keyboard,
         keyboard === "mac" ? "cursor.line_start extend" : "cursor.right",

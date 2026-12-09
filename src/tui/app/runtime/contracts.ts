@@ -67,6 +67,12 @@ export interface Selection {
   inward?: boolean;
 }
 
+/** A place in a source row's text (SOURCE view, the lens): its line (1-based) and the offset in it. */
+export interface TextPoint {
+  src: number;
+  at: number;
+}
+
 export interface FindState {
   query: string;
   matches: { row: number; col: number; len: number }[];
@@ -80,6 +86,10 @@ export interface FindState {
   failed?: boolean;
   /** Why the regex isn't one, when it isn't. */
   error?: string;
+  /** Only the matches inside these two places (`ctrl+f i`, a selection's ends, their characters included; `line`: whole
+   *  lines; `exclusive`: the end's character left out, as typing's selection ends between characters): kept by their
+   *  place in the text, a source row's line and offset, else the cursor's anchor, so a re-layout keeps the same stretch. */
+  within?: { from: TextPoint | CursorAnchor; to: TextPoint | CursorAnchor; line: boolean; exclusive: boolean };
 }
 
 export interface View {
@@ -99,6 +109,8 @@ export interface View {
   /** Column to return to when moving through shorter rows. */
   goal: number;
   sel: Selection | null;
+  /** The selection's kind, by row or by character, as SELECT and the text objects made it; moves don't extend it by
+   *  themselves (READ's Visual mode went, PNL-T6), and it goes with the selection. */
   visual: "char" | "line" | null;
   /** The text version the cursor's anchor was last re-derived at (layoutFor). */
   anchorVersion?: number;
@@ -171,7 +183,7 @@ export interface PromptOverlay {
   cancel?: () => void;
   /** Find's prompt: typed in that window's own find row, not on the bottom line. */
   view?: View;
-  /** Find's replace field, when open (ctrl+h, space / r; tab from the find field). */
+  /** Find's replace field, when open (ctrl+h, ctrl+f r; tab from the find field). */
   replace?: ReplaceState;
   /** A find across files (25.4): the window whose find toggles it uses — alt+r, alt+w flip them — and its label. */
   toggles?: { view: View; label: () => string };

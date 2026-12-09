@@ -36,6 +36,7 @@ import { sanitize } from "../../../../../core/foundation/text/sanitize.ts";
 import type { App } from "../../../../app/runtime/app.ts";
 import { andThen } from "../../../../app/runtime/key-reads.ts";
 import { editable } from "../../../../documents/editing/editable.ts";
+import { editingFor } from "../../../../documents/editing/editing.ts";
 import { NoteBuffer } from "../../../../documents/buffers/buffer.ts";
 import { asBlocks, diffLanguage, isNote, LINES_ONLY, sideBySide, switchedText } from "../changes/diffview.ts";
 import { keyRow } from "./review.ts";
@@ -349,10 +350,13 @@ export function mergeEdit(app: App): void {
   left.get(app)?.delete(m.rel);
   void andThen(app.openAt(buf.rel, line), () => {
     const v = app.view;
-    if (v?.buf === buf && !editable(v)) {
-      app.lens.setViewMode(v, app.lens.editMode(v));
-      app.placeAtLine(v, line);
-    }
+    if (v?.buf !== buf) return;
+    // Into EDIT at the conflict, typing (KEY-D28): from RENDER the lens (or SOURCE view, by `edit_in`); in SOURCE view,
+    // typing starts there.
+    if (!editable(v)) app.lens.setViewMode(v, app.lens.editMode(v));
+    if (!editable(v)) return;
+    app.placeAtLine(v, line);
+    editingFor(app, v);
   });
   app.message(
     "info",
@@ -382,7 +386,7 @@ export function mergeAgent(app: App): void {
     if (app.scratch.add(entry) !== null)
       app.message(
         "info",
-        `conflict ${k + 1} in the scratch${app.scratch.notIndexed()} for the agent — space s y copies it`,
+        `conflict ${k + 1} in the scratch${app.scratch.notIndexed()} for the agent — ${app.scratch.copyKey()} copies it`,
       );
   });
 }

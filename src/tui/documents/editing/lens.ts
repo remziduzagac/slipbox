@@ -1,7 +1,7 @@
 // The lens and source mode (4.13–4.15): a window shows its note rendered, as its markdown, or as live preview — the
 // render with the cursor's block as its markdown, in a lens that sizes and pins itself as it moves.
 
-import { offsetOf, placeAt, stopInsert } from "./editing.ts";
+import { endTyping, leaveTyping, offsetOf, placeAt } from "./editing.ts";
 import { offsetOfCell } from "./reading-text.ts";
 import { cellBlocks } from "../../../core/rendering/layout/code/code.ts";
 import {
@@ -9,7 +9,6 @@ import {
   blockAt,
   blockRanges,
   composeLive,
-  LENS_COUNTERS,
   ruleParts,
   sectionRanges,
 } from "../../../core/rendering/layout/markdown/live.ts";
@@ -56,8 +55,8 @@ export class Lens {
   }
 
   /**
-   * A window now showing another buffer: the old one's lens and rows go (its render, size, place and
-   * inner scroll), so a lens left open opens again on the new note's cursor block; its code blocks' offsets too.
+   * A window now showing another buffer: the old one's lens and rows go (its render, size, place and inner scroll),
+   * and its code blocks' offsets. The new note opens in READ, typing ended before it came (KEY-D25).
    */
   resetForBuffer(view: View): void {
     Object.assign(view, {
@@ -138,12 +137,11 @@ export class Lens {
     const starts = buf.lineStarts();
     const lineCount = Math.max(1, starts.length - (buf.source.endsWith("\n") && starts.length > 1 ? 1 : 0));
     const texts = buf.lines();
-    // Rows a run of lines takes in the lens (wrapped at the width its counters leave).
-    const textWidth = width - (["lens", "both"].includes(this.app.config.ui.relative_numbers) ? LENS_COUNTERS : 0);
+    // Rows a run of lines takes in the lens, wrapped at the window's width.
     const rowsOf = (s: number, e: number) => {
       let n = 0;
       for (let k = s; k <= e; k++)
-        n += wrap ? Math.max(1, Math.ceil(stringWidth(texts[k - 1] ?? "") / Math.max(1, textWidth))) : 1;
+        n += wrap ? Math.max(1, Math.ceil(stringWidth(texts[k - 1] ?? "") / Math.max(1, width))) : 1;
       return n;
     };
     // A data file's blocks are cards (a key and its values, 16.12): the lens is the cursor's card,
@@ -288,12 +286,14 @@ export class Lens {
         edgeKept;
       const grew = lineCount - base.lineCount;
       const active: Block = [base.active[0], Math.max(base.active[0], base.active[1] + grew)];
+      // A change from elsewhere (an agent's, read in as a reload) says nothing about where the lens should be: it opens
+      // on the cursor's block again, the size it would open at. The lens always types (KEY-D17), so typing alone
+      // can't tell it from your own.
+      const reloaded = buf.reloaded?.to === buf.version && buf.reloaded.from >= base.version;
       if (view.insert && untouched) base = { ...base, version: buf.version, active, lineCount, composed: undefined };
-      // Your own edit (typing across an edge, dd, a replace inside it): the lens keeps its lines,
-      // grown or shrunk by it, and typing extends it to wherever the cursor goes (below). A change
-      // from elsewhere while you're not typing (an agent's, a :%s) says nothing about where the
-      // lens should be: it opens on the cursor's block again, the size it would open at.
-      else base = view.insert || untouched ? fresh(active) : fresh();
+      // Your own edit (typing across an edge, a replace inside it): the lens keeps its lines, grown or shrunk by it,
+      // and typing extends it to wherever the cursor goes (below).
+      else base = (view.insert && !reloaded) || untouched ? fresh(active) : fresh();
     } else if (line < base.active[0] || line > base.active[1]) {
       if (base.renderedVersion === buf.version) {
         // A size set by hand (+, -) slides at that size: no unit to jump to.
@@ -331,19 +331,16 @@ export class Lens {
       }
     }
     view.liveBase = base;
-    const editing = !!view.insert;
     // A Markdown note's inline styles in the lens's rows, as SOURCE view has them (SIS).
     const styles = this.app.config.render.source_styles && buf.kind.group === "note" && buf.kind.format === "markdown";
-    const key = `${base.active[0]}-${base.active[1]}:${buf.version}:${base.renderedVersion}:${editing ? "e" : "v"}:${styles}`;
+    const key = `${base.active[0]}-${base.active[1]}:${buf.version}:${base.renderedVersion}:${styles}`;
     if (base.composed?.key === key) return base.composed.layout;
     const spans = code ? buf.syntax?.spans : undefined;
     const layout = composeLive(base.rendered, base.old, base.active, texts, {
       width,
       wrap,
       rule: this.app.glyphs.lensRule,
-      editing,
       styles,
-      ...(["lens", "both"].includes(this.app.config.ui.relative_numbers) ? { counters: LENS_COUNTERS } : {}),
       ...(code ? { language: buf.kind.format, ...(spans ? { spans: (l: number) => spans.get(l) } : {}) } : {}),
     });
     base.composed = { key, layout };
@@ -389,16 +386,30 @@ export class Lens {
     return buf.kind.group === "data" ? "unparsed" : "unrendered";
   }
 
-  /** A window's mode: rendered, source (the markdown), or live preview. The cursor keeps its line. */
+  /**
+   * A window's view (KEY-D17, KEY-D21): RENDER, SOURCE, or the lens, which is EDIT in RENDER. The mode goes with it:
+   * the lens types, so opening it starts typing at the cursor; between the lens and SOURCE · EDIT typing goes on, at
+   * the same place, in an undo step of its own (KEY-D26); RENDER ends typing (`leaveTyping`), and SOURCE from RENDER ·
+   * READ stays READ. The cursor keeps its character, else its line.
+   */
   setViewMode(view: View, mode: ViewMode): void {
     if (viewMode(view) === mode) return;
     const refused = this.refusal(view, mode);
+    // The lens closed on data that stopped parsing (16.14): SOURCE · READ, the error said, as nothing renders it.
+    if (refused && view.live && mode === "rendered") {
+      if (view.insert) leaveTyping(this.app, view);
+      this.setViewMode(view, "source");
+    }
     if (refused) return this.app.message(refused.level, refused.text);
-    if (view.insert) stopInsert(this.app, view);
+    // To RENDER · READ: typing ends first, the cursor stepping back onto a character (KEY-D19); from the lens, that is
+    // the switch itself.
+    if (view.insert && mode === "rendered") leaveTyping(this.app, view);
     this.app.history.remember(view);
     // On a row of the file's text, the cursor keeps its character, not its column (a code cell's rows are framed); on
     // a rendered row, the character it shows, by its place (KEY-D14): `i` opens the lens on it.
     const keep = this.keptOffset(view);
+    const typing = mode === "live" || !!view.insert;
+    if (view.insert) endTyping(this.app, view, keep ?? offsetOf(this.app, view));
     view.source = mode === "source";
     view.live = mode === "live";
     view.liveBase = undefined;
@@ -408,7 +419,12 @@ export class Lens {
     view.layoutKey = ""; // re-derive the rows from the anchors: the same source line
     view.sel = null;
     view.visual = null;
-    if (keep !== null) placeAt(this.app, view, keep);
+    view.insert = typing;
+    if (keep !== null) placeAt(this.app, view, keep, typing);
+    if (!typing) return;
+    const at = offsetOf(this.app, view);
+    view.buf.beginStep(at);
+    view.insertFrom = at;
   }
 
   /** The offset of the cursor's character, for a switch of mode to keep: on a row of the file's text, its own; on a

@@ -1,4 +1,4 @@
-import { type Check, HANDBOOK, leader, opened } from "../check.ts";
+import { type Check, HANDBOOK, leader, opened, find } from "../check.ts";
 import { sleep } from "../session.ts";
 import { toSource, configFile } from "../support/navigation.ts";
 
@@ -52,17 +52,17 @@ export const INDEX_SETTINGS: Check[] = [
     options: { open: "people/kenji-mori.md", size: { cols: 140, rows: 34 } },
     run: async (s) => {
       await toSource(s);
-      await s.keys("shift+g", "o");
+      await s.keys("ctrl+end", "o");
       await s.type("See [the dome refit](../projects/dome-refit.md) and the quokkaline.");
       await s.keys("escape", "ctrl+s");
       await s.file("people/kenji-mori.md", (t) => t.includes("quokkaline"), "the note saved");
       await s.ex("e dome-refit");
       await s.status("dome-refit.md");
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see(/Linking to dome-refit\.md/, 5000);
       await s.see(/people\/kenji-mori\.md\s+the dome refit/, 5000);
       await s.keys("escape");
-      await leader(s, "/", "s");
+      await find(s, "s");
       await s.type("quokkaline");
       await s.see(/"quokkaline" — 1 file/, 5000);
       await s.see("people/kenji-mori.md:");
@@ -90,7 +90,7 @@ export const INDEX_SETTINGS: Check[] = [
       await s.retry(
         async () => {
           if (s.rowOf("Links from") >= 0) await s.keys("escape");
-          await leader(s, "l", "l");
+          await find(s, "k", "l");
         },
         () => s.rowOf("Links from aside.md") >= 0 && /\.\.\/home\.md\s+resolved/.test(s.text()),
         "aside.md's link to home.md, resolved",
@@ -100,7 +100,7 @@ export const INDEX_SETTINGS: Check[] = [
       await s.keys("escape");
       await s.ex("e home.md");
       await opened(s, "home.md");
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see(/Linking to home\.md/, 5000);
       await s.see("parked/aside.md");
     },
@@ -128,7 +128,7 @@ export const INDEX_SETTINGS: Check[] = [
       // An agent rewrites it: the window reads it again, and the index doesn't take it back.
       s.write("parked/kept.md", "# Kept\n\nA quillwort note, now.\n");
       await s.see("A quillwort note, now.", 5000);
-      await leader(s, "/", "s");
+      await find(s, "s");
       await s.type("quillwort");
       await s.see(/"quillwort"/, 5000);
       await sleep(1000);
@@ -148,12 +148,12 @@ export const INDEX_SETTINGS: Check[] = [
       await leader(s, "v", "r");
       await s.message(/reindexed \d+ notes/, 5000);
       // Searched: the search index caught up with the reindex.
-      await leader(s, "/", "s");
+      await find(s, "s");
       await s.type("zanzibar");
       await s.see(/"zanzibar" — 1 file/, 5000);
       await s.see("late.md:");
       await s.keys("escape");
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see(/Linking to home\.md/, 5000);
       await s.see("late.md");
       await s.keys("escape");
@@ -161,13 +161,13 @@ export const INDEX_SETTINGS: Check[] = [
       s.write("home.md", `${s.read("home.md")}\nA line an agent added.\n`);
       await leader(s, "v", "r");
       await s.message(/reindexed \d+ notes/, 5000);
-      await s.keys("shift+g");
+      await s.keys("ctrl+end");
       await s.see("A line an agent added.", 5000);
     },
   },
   {
     area: "navigating",
-    name: "find: replace in every note — ctrl+shift+h previews each change, enter makes them; space v shift+u undoes",
+    name: "find: replace in every note — ctrl+shift+h previews each change, enter makes them; ctrl+f p shift+u undoes",
     covers: { cases: ["vault-find", "replace"], commands: ["find.replace_vault", "rename.undo"] },
     options: { size: { cols: 120, rows: 34 } },
     run: async (s) => {
@@ -186,7 +186,7 @@ export const INDEX_SETTINGS: Check[] = [
       await s.keys("enter");
       await s.message(/replaced "Corvid" with "Raven"/);
       await s.until(() => count("Raven") === corvids && count("Corvid") === 0, 3000, "every Corvid replaced");
-      await leader(s, "v", "shift+u");
+      await find(s, "p", "shift+u");
       await s.see(/undo: "Raven" → "Corvid"/);
       await s.keys("enter");
       await s.until(() => count("Corvid") === corvids && count("Raven") === 0, 3000, "the replace undone");

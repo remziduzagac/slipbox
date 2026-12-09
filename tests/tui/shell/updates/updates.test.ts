@@ -189,7 +189,7 @@ describe("the dialog (UPG-T3)", () => {
     const parse = new Promise<void>((r) => (parsed = r));
     h.app.views.parses.add(parse);
     clock.now += 50;
-    const first = h.app.input.handleKey("j");
+    const first = h.app.input.handleKey("down");
     const second = h.app.input.handleKey("enter");
     clock.now += 2000;
     h.app.views.parses.delete(parse);
@@ -267,27 +267,28 @@ function withEnv(h: H, over: Partial<UpdateEnv> = {}, check = { on: true }): Upd
 const found = { version: "0.6.0", said: "slipbox 0.6.0 is out (this is 0.5.0): slipbox upgrade installs it" };
 
 describe("the update offer (UPG-T4)", () => {
-  test("found, it's kept in the messages list and offered once the TUI is quiet — not while typing, a sequence pending, a selection", async () => {
+  test("found, it's kept in the messages list and offered once the TUI is quiet — not while typing, a sequence pending, a selection, a panel open", async () => {
     const { h, clock } = await clocked();
     withEnv(h);
     h.app.updates.found(found);
     expect(h.app.messages.at(-1)?.text).toBe(found.said);
     expect(h.app.toasts.some((t) => t.text === found.said)).toBe(false);
     expect(h.app.overlay).toBeNull();
-    // Typing: inserting, a selection, a sequence pending, an operator or a count waiting — each holds it back, however
-    // long since the last key.
+    // Typing, a selection (READ's own, or SELECT's left after it), a sequence pending, a which-key panel and its count
+    // — each holds it back, however long since the last key.
     for (const [into, out] of [
-      ["i", "escape"],
-      ["v", "escape"],
-      ["space", "escape"],
-      ["d", "escape"],
-      ["3", "escape"],
+      [["i"], ["escape"]],
+      [["shift+right"], ["escape"]],
+      [["ctrl+l", "right", "escape"], ["escape"]],
+      [["space"], ["escape"]],
+      [["ctrl+f"], ["escape"]],
+      [["ctrl+f", "3"], ["escape"]],
     ]) {
-      await h.keys(into!);
+      await h.keys(...into!);
       clock.now += QUIET_MS + 1;
       h.app.updates.tick();
-      expect(h.app.overlay?.kind).not.toBe("dialog");
-      await h.keys(out!);
+      expect([into, h.app.overlay?.kind]).not.toEqual([into, "dialog"]);
+      await h.keys(...out!);
     }
     clock.now += QUIET_MS - 1;
     h.app.updates.tick();
