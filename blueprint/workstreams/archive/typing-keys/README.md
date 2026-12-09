@@ -59,7 +59,7 @@ docs, the design and the terminal checks that go with them.
 Out:
 
 - The which-key panels that replace the `space` leader, `ctrl+k` opening one of them, and READ without vim keys: the
-  second phase, a workstream of its own (KEY-D1): [PNL](../../key-panels/README.md).
+  second phase, a workstream of its own (KEY-D1): [PNL](../key-panels/README.md).
 - Each side pane's keys: they keep their single-key shortcuts, discussed one pane at a time later.
 - `q` closing and `escape` changing mode everywhere: postponed for a thorough analysis.
 - Multiple cursors, adding the next match to them, and folding a section while editing: new features, each its own piece

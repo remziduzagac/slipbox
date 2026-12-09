@@ -323,10 +323,12 @@ ordinary blank lines inside details without a second Markdown parse. Original po
 translated node and disclosure range. Theme and disclosure overrides are explicit layout cache inputs; translated
 trees are held weakly by original parse tree and theme. Ordinary Markdown trees keep their identity.
 
-The TUI's Html controller owns weak per-buffer overrides, cleared when a buffer's version changes. Enter on a summary
-runs html.details_toggle; the palette exposes Toggle HTML details. Fragment, outline and explicit source-line placement
-expand containing disclosures before laying out and landing on original source lines. Source/lens editing still uses
-the original parse and source, not translated text. A linked graphic's click and Enter run link.follow.
+The TUI's Html controller owns weak per-buffer overrides, each by the offset where its details' first line starts, which
+follows the text's edits: details opened or closed by hand stay so across edits, an undo's too. Enter on a summary runs
+html.details_toggle; the palette exposes Toggle HTML details; `ctrl+k f` opens or closes the details the cursor is in,
+from its body too, and from the lens (PNL-D10). Fragment, outline and explicit source-line placement expand containing
+disclosures before laying out and landing on original source lines. Source/lens editing still uses the original parse
+and source, not translated text. A linked graphic's click and Enter run link.follow.
 
 Assembly keeps a separate original-HTML node view only for chapters with HTML, including embedded HTML. Markdown
 serializes those runs directly from original source ranges; semantic formats consume translated nodes. HTML images

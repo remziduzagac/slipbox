@@ -1,4 +1,7 @@
---- status: active created: "2026-12-06" ---
+---
+status: consolidated
+created: "2026-12-06"
+---
 
 # PNL: Which-key panels, and READ without vim keys
 
@@ -11,13 +14,24 @@ loses its vim keys but `i`, `a`, `o` and `shift+o`, and the panels become both v
 on 2026-12-06, over the table of every action's keys that KEY started from and the grouping of those actions into
 panels, the three panels' letters in a letter pass the same day (PNL-D1 to PNL-D16, and PNL-D17 on choosing a key, from
 2026-12-02), and the design's open points answered the same day too (PNL-D18 to PNL-D23); the maintainer approved
-building it on 2026-12-06. Nothing is built yet: KEY's last task, KEY-T7, which brings in the modes and the chips, comes
-first.
+building it on 2026-12-06.
+
+**Built, and consolidated on 2026-12-09.** Every task is done: PNL-T1, how a panel behaves, PNL-T2, FIND, PNL-T3,
+SELECT, PNL-T4, several cursors, PNL-T5, CONTENT, PNL-T6, READ without vim keys, with the maintainer's answers to its
+open questions (PNL-D35), and PNL-T7, the docs and consolidation, done with KEY's last task. design.md's changes are in
+the root (design/tui.md § Which-key panels, new, with READ's keys and the app's keys that wait for their panels; § Modes
+and dispatch, § Overlays, § Screen layout, § The cursor, § Editing, § SOURCE view, § The lens, § History, § Files in the
+explorer, § What's under the cursor; rendering.md, lsp.md, terms.md and how-it-works.md), and requirements.md's in the
+root's requirements (Keys, Editing, Reading); the `space` chords and vim keys the rest of the design still named are the
+panels' paths now. The roadmap's item is ticked and the folder archived. Its decisions stay here under their PNL IDs;
+each root decision one of them changed has a dated note naming it (§ The decisions it reopens, in notes.md). The text
+below is the workstream's as it was built: the root's design is what holds now.
 
 - [requirements.md](requirements.md): its goals, what it builds on, its acceptance criteria, its changes to the root's
   requirements.
-- [design.md](design.md): its changes to the root's design, the three panels' trees, and the keys after it.
-- [decisions.md](decisions.md): PNL-D1 to PNL-D23.
+- [design.md](design.md): its changes to the root's design, applied at consolidation, the three panels' trees, and the
+  keys after it.
+- [decisions.md](decisions.md): PNL-D1 to PNL-D35.
 - [notes.md](notes.md): how it came up, what was weighed and left, where it meets other work, and the decisions it
   reopens.
 - [tasks/](tasks/README.md): the work, a task per file.

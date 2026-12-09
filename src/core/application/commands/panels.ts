@@ -1,4 +1,4 @@
-// The which-key panels' trees, as data (PNL-T1; design: blueprint/workstreams/key-panels/design.md § Built from data): a
+// The which-key panels' trees, as data (PNL-T1; design: blueprint/design/tui.md § Which-key panels, Built from data): a
 // table per panel, a row per entry. The panel layer (src/tui/shell/input/key-panel.ts), the which-key popup, help and
 // the keys manual's test read them, so a letter changed is a row changed. A user's config remaps an entry by its path,
 // in a table per panel: `[keys.find]`, `[keys.select]`, `[keys.content]` (PNL-D23).

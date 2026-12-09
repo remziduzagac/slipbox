@@ -305,7 +305,7 @@ Each of the other tables holds the keys of one place, and is tried before `[keys
 
 - `[keys.find]`, `[keys.select]` and `[keys.content]` hold the which-key panels' entries: `ctrl+f`'s, `ctrl+l`'s and
   `ctrl+k`'s, each by its path after the chord (`"g h"`). A path bound runs that command; a new path is a new entry,
-  under a group the panel has; `""` takes an entry out, a group with what's under it.
+  under a group the which-key panel has; `""` takes an entry out, a group with what's under it.
 - `[keys.explorer]` holds the explorer's, and the Problems panel's. They are bound to its actions: `down`, `up`,
   `open_tab`, `expand`, `open`, `collapse`, `open_split`, `top`, `bottom`, `filter`, `all_files`, `toggle_hidden`,
   `new_note`, `new_folder`, `rename`, `rename_root`, `move`, `delete`, `restore`, `undo_rename`, `copy`, `cut`,

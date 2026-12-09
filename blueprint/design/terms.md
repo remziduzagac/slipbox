@@ -30,7 +30,7 @@ what replaced them.
 - **Conflict prompt**: what a note with unsaved changes opens when it changes on disk: Load, Keep, Diff, Merge.
   [tui.md](tui.md) § Editing.
 - **Context bundle**: a note, what it links to and what links to it, as one document for an agent (`slipbox context`,
-  `space s c`). [cli.md](../../docs/manual/cli.md) § The scratch and the context bundle.
+  `ctrl+l y a`). [cli.md](../../docs/manual/cli.md) § The scratch and the context bundle.
 - **Convention**: how a vault's links are written: their style, path and extension, from your setting, the vault's
   tool, its notes, else slipbox's own. [links.md](links.md) § Conventions.
 - **Copy**: one copy of a named folder on this machine (a clone, a synced folder); its **default copy** is the one its
@@ -91,8 +91,9 @@ what replaced them.
   code.
 - **The merge screen**: git's conflicts in a file settled a card at a time, yours and theirs against the base
   (GIT-D5). [tui.md](tui.md) § Git.
-- **Mode**: a window's READ, the default, which types nothing, or EDIT, which types, in either view (KEY-D17); inside
-  READ, vim's Visual mode (VISUAL, V-LINE). Distinct from the window's view (VB-D1). [tui.md](tui.md) § Screen layout.
+- **Mode**: a window's READ, the default, which types nothing, or EDIT, which types, in either view (KEY-D17), and the
+  which-key panels' FIND, SELECT and CONTENT (PNL-D3). Distinct from the window's view (VB-D1). [tui.md](tui.md)
+  § Screen layout.
 - **Named folder**: a vault a pointer can name, by its `.slipbox/` name, else its repository's remote.
   [roots.md](roots.md) § Named folders.
 - **No-vault**: the design's word for Elsewhere (VV-D3).
@@ -149,6 +150,9 @@ what replaced them.
 - **Where you are**: explorer zoom, workspace and git, a section of the permanent top bar (VB-D3, VB-D6, D269).
   [tui.md](tui.md) § Screen layout.
 - **Which-key**: the popup listing the keys a pending sequence can take next. [tui.md](tui.md) § Screen layout.
+- **Which-key panel**: a which-key popup that stays open as a mode, opened by its own `ctrl` chord: `ctrl+f` FIND,
+  `ctrl+l` SELECT, `ctrl+k` CONTENT. Not "panel" alone (PNL-D23): the git panel and the Problems panel are side
+  panes. [tui.md](tui.md) § Which-key panels.
 - **Wikilink**: `[[name]]` or `[[path#heading|text]]`, a link by name or path, within its vault.
   [links.md](links.md) § Wikilinks.
 - **Window header**: the row atop each window: in a split its file’s name, the breadcrumb, the mode’s buttons,
@@ -171,8 +175,10 @@ Older decisions use these; the design doesn't.
 - **insert mode**, **Normal mode** in the editing views, **READ** for the rendered view, **READ·LENS**, the lens as
   a toggle: typing is EDIT, with no mode inside it; the rendered view is RENDER, the lens EDIT in RENDER; a window's
   modes are READ and EDIT (KEY-D2, KEY-D17, KEY-D20).
-- **the launcher**: the named folders' list opened over a plain folder (D50, D79): gone; `space v v` lists them from
-  anywhere (VV-D5).
+- **Visual mode**, `VISUAL`, `V-LINE`, READ's vim keys: SELECT does Visual mode's work, a which-key panel does
+  the rest (PNL-D9, PNL-D12).
+- **the launcher**: the named folders' list opened over a plain folder (D50, D79): gone; `ctrl+f p shift+v` lists them
+  from anywhere (VV-D5).
 - **plain folder**, **loose file**: a folder, a file, outside every vault, opened by its path: Elsewhere now, and a
   file of it is Elsewhere's, never opened beside a vault's notes (VV-D3); `~` is home (VV-D2).
 - **the roots beside the tree**, **pinned roots** (`:pin-root`): the explorer's other roots (D65, D77): gone; the

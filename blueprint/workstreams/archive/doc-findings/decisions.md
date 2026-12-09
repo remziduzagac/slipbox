@@ -250,6 +250,9 @@ default`), and named as the repository is (`init`, `name`).
 
 ## DF-D31: The `z`, `[` and `]` popups say what they hold (2026-10-12)
 
+> **Amended by PNL-D12 (2026-12-06):** the `z`, `[` and `]` prefixes go with READ's vim keys. A prefix of one key, as
+> `ctrl+w` or one of your own, still has its explanation in the popup's title.
+
 **Decision:** The which-key popup of a top-level prefix (`z`, `[`, `]`, and any like them) carries its group's
 explanation in its title: "z › scroll, fold and spelling".
 
