@@ -782,9 +782,9 @@ view, § The cursor).*
 
 - [x] **[Typing as in a desktop editor; READ and EDIT in both views](workstreams/archive/typing-keys/README.md)** (KEY):
   two views, RENDER and SOURCE, each in READ or EDIT; EDIT types every key, with VS Code's keys and their `cmd`
-  versions, no Normal mode; a key the typing keys use means the same in READ; READ keeps the read view's vim keys and
-  gains counts, `%`, growing and shrinking and text objects, its cursor on the file's characters. The first of two
-  phases; the which-key panels are the second.
+  versions, no Normal mode; a key the typing keys use means the same in READ; READ keeps the read view's vim keys until
+  the which-key panels and gains counts, `%`, growing and shrinking and text objects, its cursor on the file's
+  characters. The first of two phases; the which-key panels are the second.
 
 ## Which-key panels, and READ without vim keys
 

@@ -165,7 +165,7 @@ the tokens differ.
 | `⚠ n` (when it has problems) | `ctrl+k c p` | the Problems panel on This file, on the cell's first |
 | `⇢` (a definition's) | `ctrl+k c u` | where its definition is used: its language server's references, from its name |
 | `⧉` | `ctrl+k c y` | copies its lines, as the file has them |
-| `✎` | `space k e` | the lens on its lines, to edit them |
+| `✎` | none: the palette's Edit the cell | the lens on its lines, to edit them |
 | `◎` | `ctrl+k c s` | adds it to the scratch, with its path and lines, for an agent |
 | `▾` / `▸` | `ctrl+k f` | folds it to its header (a class, its members with it), and opens it |
 
