@@ -118,7 +118,7 @@ latency or race-safety guarantee.
         │     Opens the link…      Moves to the…│ ┃
         └──────────── backspace up · esc cancel ┘ ┃
 ━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━━━━━━━━  ← the frame's bottom rule
- READ │ NORMAL  alpha.md ↻ reloaded  ● watching  → beta.md (resolved)  L12:7 40%  ← status line
+ RENDER │ READ  alpha.md ↻ reloaded  ● watching  → beta.md (resolved)  L12:7 40%  ← status line
 ```
 
 **The frame.** Right under the top bar, a `━` rule in the `border` role runs across the top of
@@ -183,17 +183,18 @@ floating window and windows under 8 rows have none (HDR-D3). Without a header th
 starts at the top of the content, and a split window gets a plain title row (`tab` / `tab_active`). It is drawn by
 `drawWindowHeader` (`src/tui/documents/views/draw-header.ts`), which `drawPane` calls.
 
-**The view buttons** (VB-D1) are ` R `, ` L ` and ` S ` in every glyph set. READ and SOURCE form a radio pair;
-LENS is a toggle beside READ, selected alongside it. LENS clicked in SOURCE opens READ with its lens on; clicked
-again it closes the lens, keeping READ. Each window keeps its own flags. Selected buttons use `view_read`,
-`view_source` and `view_lens`; disabled buttons use `topbar_button_disabled`, enabled buttons `topbar_button`.
-A click first ends typing and focuses the window, keeping unsaved text, then runs `view.mode_read`,
-`view.mode_lens` (toggle) or `view.mode_source`. Successful switches are silent; refusals still explain why.
+**The view buttons** (VB-D1, KEY-D23) are ` R `, ` L ` and ` S ` in every glyph set: Render, Lens and Source. Render and
+Source switch the view as `ctrl+k` does, keeping the mode; Lens opens the lens in EDIT from either view, and Render
+clicked in the lens closes it to RENDER · READ. Each window keeps its own. Selected buttons use `view_read` and
+`view_source`, and the Lens button, selected, typing's role, `mode_insert`; disabled buttons use
+`topbar_button_disabled`, enabled buttons `topbar_button`. A click focuses the window, keeping unsaved text and typing
+on in it, then runs `view.mode_read`, `view.mode_lens` or `view.mode_source`. Successful switches are silent; refusals
+still explain why.
 
 `Lens.canSwitch` is the header's parse-free availability check, `Lens.refusal` the command's refusal with its text.
 Data changed since its last parse stays available until a switch checks it. Typing never parses it or switches
 its presentation mid-edit. Data that does not parse, plain text and unsupported code have only SOURCE. Rendering
-settings select the opening view and do not disable supported READ or its lens. Drawn buffers cannot switch.
+settings select the opening view and do not disable supported RENDER or its lens. Drawn buffers cannot switch.
 
 The hit areas remain `mode:<window>:<read|lens|source>` for compatibility, checked and focused by the mouse.
 Disabled and selected buttons keep their targets without hover. Which-key, completion popups and floating windows
@@ -259,10 +260,12 @@ workspace keeps them.
 
 **The status line** is about the file. From left to right:
 
-- a view segment (`READ`, `READ·LENS`, `SOURCE`) beside a vim mode segment (`NORMAL`, `INSERT`, `VISUAL`, `V-LINE`),
-  divided by `│` (`|` in ASCII, whose lens label is `READ-LENS`). The roles are `view_read`, `view_lens`,
-  `view_source` and `mode_normal`, `mode_insert`, `mode_visual`. Panel focus, resize and pending keys appear alongside
-  them, keeping both segments visible (VB-D1);
+- the view, `RENDER` or `SOURCE`, beside the mode, `READ` or `EDIT`, two segments divided by `│` (`|` in ASCII; VB-D1,
+  KEY-D20); while READ keeps vim's Visual mode, the mode reads `VISUAL` or `V-LINE`, in `mode_visual` (KEY-D24). A third
+  segment only when it has something to say: pending keys and a count typed so far, `RESIZE`, `JUMP`, the focused pane's
+  name (`FILES`, `GIT`, `PROBLEMS`, `OUTLINE`, `FOOTNOTES`, `INFO`). The roles stay by name, since users' themes name
+  them: `view_read` for RENDER, `view_source`, `mode_normal` for READ, `mode_insert` for EDIT; `view_lens` is no longer
+  drawn but stays readable in a theme, as `lens` and `lens_band` do (KEY-D19's note);
 - the note's path between back and forward, as an address bar's: `‹ notes/people/kenji-mori.md ›`. `‹` and `›` go
   back and forward in the focused window's history, each bright when there's somewhere to go, dim when not; hovered,
   one says where, above it (`back: home.md › Start here`; back past the vault's first place, the vault before). A click
@@ -286,11 +289,10 @@ cursor is on a `⊘` row, why that row isn't indexed (`⊘ not indexed: generate
 `Marks.selectedWhy`) — gone when the cursor moves off, cut to the room left after the words and the link are dropped,
 drawn after the mode chip when no file is open (after where you are, when the status line says it) — then the note's
 words (`1,234 words`; the selection's in visual mode, `12 words selected`; frontmatter not counted, each Han or kana
-character a word; dropped first when short of room), then `tab N/M` when there are two or more tabs, then
-`L<source line>:<column>` and the percentage (`all` when the note fits), which always shows — the source line of the
-text under the cursor (a rendered paragraph's row holds several), and its column in the row's own text: the lens's
-counters and a code cell's border and padding before it aren't text, so they aren't counted. Find's progress is in its
-window's find row, not here.
+character a word; dropped first when short of room), then `tab N/M` when there are two or more tabs, then `L<source
+line>:<column>` and the percentage (`all` when the note fits), which always shows — the source line of the text under
+the cursor (a rendered paragraph's row holds several), and its column in the row's own text: a code cell's border and
+padding before it aren't text, so they aren't counted. Find's progress is in its window's find row, not here.
 
 **Find** (`/`, `ctrl+f`) belongs to a window, so it's typed there: a row of its own under the
 window header (or at the window's top when there's none), `› query` with the match count at its right
@@ -380,11 +382,12 @@ fail on it instead). A window narrower than 8 columns isn't drawn.
 
 A reading cursor sits on the rendered text, like vim's normal mode.
 
-- **Position:** a (row, column) pair, where a row is a rendered row and the column is a
-  display column at the start of a grapheme. `cursor.ts` holds the motions as pure functions
-  over the layout: characters, rows with a goal column, words (vim's word classes, each CJK
-  character a word, empty rows as stops), row start and end, top and bottom, headings, and
-  paragraphs (blank rows).
+- **Position:** a (row, column) pair, where a row is a rendered row and the column is a display column at the start of a
+  grapheme, and the place in the source it shows (KEY-D4): its line and its column in that line, read from the row's
+  spans ([rendering.md](rendering.md) § The layout IR); on a cell that maps to nothing, no place, and the cursor goes by
+  its row and column. `cursor.ts` holds the motions as pure functions over the layout: characters, rows with a goal
+  column, words (vim's word classes, each CJK character a word, empty rows as stops), row start and end, top and bottom,
+  headings, and paragraphs (blank rows).
 - **How it looks:** drawn by slipbox, not the terminal: the `cursor` role on its character,
   and the `cursor_line` band on its row (`space u l`). Under `NO_COLOR` the cursor is inverse
   video.
@@ -395,14 +398,65 @@ A reading cursor sits on the rendered text, like vim's normal mode.
 - **What follows from it:** the link under the cursor is the one link commands act on; `y r`
   and `space s a` use the cursor row; find lands on the match; a click sets the cursor.
 
-**Selection.** A selection is an anchor plus the cursor. It's extended by `shift`+movement or by visual mode (`v` by
-character, `shift+v` by whole row); `o` swaps the ends, and `esc` clears it. A mouse drag makes one too, copied on
-release. In SOURCE view or the lens, one made by a drag or by `shift`+movement is a visual selection (as vim's mouse
-makes one; DF-D15, DF-D28), so `d`, `c`, `x`, `>`, `<` and `y` act on it (`backspace` and `delete` as `d`, D231), any
-movement extends it and `esc` leaves it;
-an operator's shifted motion (`d shift+right`) leaves none behind. While typing, `shift`+movement selects as a desktop
-editor does (§ Editing). Copied text is the rendered text, which is what you saw. A double-click on a link follows it
-once: the second click, landing in the note it opened, is swallowed.
+**Counts and brackets** (KEY-D5). The motions take a count: the number typed before a move runs it that many times, `0`
+a move when no count has begun; before `g g` or `shift+g`, the note's line by that number, and `f`, `t`, `;` and `,`
+read it as in SOURCE view. `%`, `ctrl+\` and `ctrl+shift+\` go to the matching bracket by the text (`brackets.ts`), from
+the cursor's place as SOURCE view goes from its offset, and land on the cell the match's place maps to (snapped inward,
+below); on a cell that maps to nothing they do nothing. `ctrl+\` doesn't split, anywhere. They are the exception to a
+count: one before them is ignored, one jump to the match, in SOURCE view and after an operator too (`3 %`, `d 3 %`), not
+vim's line at that percentage of the file. So are the note's top and bottom keys other than `g g` and `shift+g`
+(`ctrl+home` / `ctrl+end`, `ctrl+up` / `ctrl+down`, `cmd+up` / `cmd+down` and their selecting forms): a count before
+them is ignored, one jump, as `%` makes, there too (`4 ctrl+end`, `d 4 ctrl+end`). These go by a Markdown note's text: a
+data file's read view keeps its messages pointing to SOURCE view.
+
+**Selection.** A selection is an anchor plus the cursor. In READ it's extended by `shift`+movement or by visual mode
+(`v` by character, `shift+v` by whole row); `o` swaps the ends, and `esc` clears it. While typing, `shift`+movement
+selects as a desktop editor does (§ Editing). Copied text is the rendered text, which is what you saw. A double-click on
+a link follows it once: the second click, landing in the note it opened, is swallowed.
+
+**Into the lens and SOURCE view:** a switch of view from a rendered row keeps the cursor's place, as a row of the file's
+text keeps its character: `i`, `a` and the other editing keys, `ctrl+k` and `space n l` open the lens or SOURCE view
+with its cursor on that character. One press goes into EDIT (KEY-D19): `i` types before the character, `a` after it.
+Back in the read view, the cursor goes to the cell of the place the lens's or SOURCE view's cursor was on, or the next
+drawn cell on its line; where its line draws none after it, to its line. A cell that maps to nothing switches by the
+cursor's line.
+
+**From a place to its cell:** the cell whose source holds the place, so any place in `&amp;` is the `&` drawn from it. A
+place on a character the read view doesn't draw (a link's brackets and address, `**`, `[[`, an escape's backslash, a
+table's delimiter row) snaps inward: the cursor and a selection's start to the next drawn cell, a selection's end to the
+previous one, on the nearest line that has one when its own line has none that way (KEY-D14).
+
+**Selecting by the text:** `alt+o` / `alt+i` grow and shrink a selection by the text's structure (`visual.grow`, EG-D7),
+its ends taken to cells as above. Each step grows past any node that draws no more than is selected (a list item draws
+what its paragraph does: its bullet maps to nothing). Text objects after `v` and `shift+v` select by the text
+(`structure.ts`), those taken by whole lines in SOURCE view (a section, a list item, a fenced block, a function) by
+whole rows. On a cell mapping to nothing, a text object and `alt+o` select the whole rows of the top-level block whose
+lines hold it (a list, a table, a picture, a diagram); `alt+i` from there is the cursor alone again. Selecting to the
+note's top or bottom (`ctrl+shift+home` / `ctrl+shift+end`, `alt+shift+home` / `alt+shift+end`, `ctrl+shift+up` /
+`ctrl+shift+down`, `shift+cmd+up` / `shift+cmd+down`) goes onto the first or last row, on its first or last character
+with a place (past a heading's bar), where `g g` and `shift+g` go to its first non-blank: the selection starts or ends
+on the text. Where that row has none (a picture, a table's border), the cursor goes onto it as `g g` or `shift+g` does,
+the view showing it, and the selection's range starts or ends on the text all the same: a selection so made
+(`Selection.inward`) takes an end on a cell that maps to nothing as the nearest character inside it that has a place. In
+visual mode the note's other top and bottom keys (`ctrl+home` / `ctrl+end`, `ctrl+up` / `ctrl+down`, `cmd+up` /
+`cmd+down`) select as their `shift` forms do; `g g` and `shift+g` keep vim's ends, the row's first non-blank. A
+selection is drawn and copied by its range in the file (KEY-D14): every visible cell whose place falls between its ends,
+so one between two places in a wrapped table cell or a records table takes in that cell's text alone, not the other
+columns' text read in between. Copying gives those cells' drawn text: row by row, each row's trailing blanks dropped,
+the rows joined by line breaks, an empty row between two that have selected cells kept as an empty line, and a row of
+decoration (a code block's frame) left out, as is a row drawn empty for a line with text (a picture's own rows, a code
+block's closing frame). Empty rows on both sides of rows left out (a picture, a diagram, a code block's frame) make one
+gap, as many empty lines as their longest run: paragraph, diagram, paragraph copies as the first, one empty line, the
+second. Empty rows with nothing left out between them, such as two in a code block, stay as they are. A cell slipbox
+draws between two selected cells of its row (a wikilink's ` › `, a table's padding and inner border) is selected with
+them; one before the first or after the last on its row (a bullet, a table's outer border) isn't. A selection with an
+end on a cell that maps to nothing, but for one made by selecting to the note's top or bottom (above), and a line-wise
+one (`shift+v`, `ctrl+l`), go by their rows and columns. `ctrl+d` / `ctrl+u` stay in READ (KEY-D6).
+
+**A drag** (KEY-D16, amended) goes by mode: in EDIT, the lens and SOURCE · EDIT, a drag, a double click or a triple
+click only selects, and `ctrl+c` copies it, a drag past a row's end taking its last character, as a desktop editor's
+does; in READ, in either view, a drag copies what it selects on release. A click on the text of the window typed in, or
+on its header's view buttons, keeps typing there; any other click ends it, the lens closing.
 
 ## Buffers, views, tabs, windows (plan `3.3`)
 
@@ -443,17 +497,26 @@ Notes open as buffers, shown in tabs, with one split (D141):
   delimiter line, the bottom rule to the last row), so a cursor on one stays on it. On a reload the heading is
   found again by its slug and its occurrence index (else the first heading of that slug); if no heading has the
   slug, the absolute line is used, clamped (D98; `core/workspace/session/position.ts`).
-- **Cursor:** the same kind of anchor for its row, plus which wrapped row of that source line
-  it's on, plus its column.
+- **Cursor:** the same kind of anchor for its row, plus which wrapped row of that source line it's on, plus its column,
+  and its place's column in that line where it has one (KEY-D4), so a resize puts it back on the same character, taken
+  to its cell as § The cursor says and looked for on its line alone; the row and column stay the fallback where the
+  place no longer maps.
 - **Selection:** its fixed end is kept the same way, so a resize or a pane toggle keeps it on the
   same text (whole-row selections take whatever the rows hold after re-wrapping).
 
-Rows are re-derived on every re-layout (a resize, a reload), and the anchors are then refreshed
-from where they landed. So text an agent inserts above doesn't move you, and removing your
-heading later falls back to a current line, not a stale one. While typing, a cursor past a line's last character stays
-past it through a re-layout; leaving insert mode reads where typing stopped (`g i`'s place) before it lets go of that,
-so a re-layout still pending at `esc` (the index done, a grammar loaded, in the background) can't put it a character
-short.
+Rows are re-derived on every re-layout (a resize, a reload), and the anchors are then refreshed from where they landed.
+So text an agent inserts above doesn't move you, and removing your heading later falls back to a current line, not a
+stale one. While typing, a cursor past a line's last character stays past it through a re-layout; going back to READ
+reads where typing stopped (`g i`'s place) before it lets go of that, so a re-layout still pending at `escape` (the
+index done, a grammar loaded, in the background) can't put it a character short.
+
+**The cursor's place on a reload** (KEY-D4). A reload moves it by the reload's own change: the one stretch from the
+first character that differs to the last, as the reload finds it for its undo step. A place before that stretch stays
+where it is, and one after it moves by the lines added or removed, so the cursor stays on its character; a place inside
+it has its line moved as the anchor's line is (with the heading above it). A line's rows are found by an index built
+once per layout, each source line's first and last row whose spans carry a place on it: by the spans' lines, not the
+rows', since a row carries its first span's line. A records table's labels, repeated for each record, point at nothing,
+as a bullet does: on one, `i` and `a` go by the record's own line, and the cursor is put back by its row and column.
 
 **Saved state:**
 
@@ -2121,70 +2184,67 @@ inside them, never through a shell, so a file name can't become a command; a tem
 
 ## SOURCE view (plan `4.13`)
 
-`space n v` and `ctrl+k` (`:source`) switch a window's note between its raw markdown and the rendered view, and the
-header's Source button (`view.mode_source`) sets it (HDR-D2); the status chip reads `SOURCE`. It is another layout of
-the same note (`core/rendering/layout/code/source.ts`; D146), so everything built on the layout works the same in both:
-the cursor keys, find and `*`, visual selection and copy, the mouse, wrapping, line numbers, the scrollbars. The cursor
-stays on its source line across the switch, and the outline and breadcrumb keep working. Their headings are the parse's
-while the text is saved; while it's being edited they're scanned from the text, each ATX heading line read the way the
-render reads it (a line with markup parsed alone), so their text and slugs — and a `#fragment` followed from SOURCE view
-— are the render's.
+`space n v` and `ctrl+k` (`:source`) switch a window's note between its raw markdown and the rendered view, RENDER,
+keeping the mode (KEY-D21), and the header's Source and Render buttons (`view.mode_source`, `view.mode_read`) switch it
+as `ctrl+k` does (HDR-D2, KEY-D23); the status chip reads `SOURCE`. It is another layout of the same note
+(`core/rendering/layout/code/source.ts`; D146), so everything built on the layout works the same in both: the cursor
+keys, find and `*`, visual selection and copy, the mouse, wrapping, line numbers, the scrollbars. The cursor stays on
+its source line across the switch, and the outline and breadcrumb keep working. Their headings are the parse's while the
+text is saved; while it's being edited they're scanned from the text, each ATX heading line read the way the render
+reads it (a line with markup parsed alone), so their text and slugs — and a `#fragment` followed from SOURCE view — are
+the render's.
 
-A source line is a row, wrapped at the last space that fits (wrapping on) or kept whole (off); the
-text column is the window's full width, readable width aside. Highlighting is light and per line:
-frontmatter, headings, rules, quote bars, list markers and task boxes, fenced code, inline code and
-links. Fenced code uses its declared language's syntax colours over code-block shading, retaining comment and string
-context across lines. Unknown languages retain code-block shading (#81).
-The gutter keeps git and problem signs; `ui.relative_numbers` set to `source` or `both` shows other source lines'
-distance from the cursor's line, retaining the current line's absolute number. `lens` (the default) and `off` keep
-absolute source numbers; `both` also enables the lens's counters. The current line uses `cursor_line`; normal mode
-draws a block cursor, INSERT uses the terminal's bar cursor, hidden on leaving INSERT or covering it with an overlay.
-Every row records, for each cell drawn, the offset in its source line it shows — a tab is
-spaces up to the next stop, all mapping to the tab; a wide character is one cell two columns wide;
-a control character shows as `�` and never reaches the terminal; a CRLF's CR isn't shown — so a
-cursor column maps to an exact place in the text, which editing (next) builds on.
+**Its modes.** SOURCE view has the two modes RENDER has (KEY-D17). It opens in READ: the coloured source, typing
+nothing, its keys the read view's (KEY-D22), with a block cursor. EDIT types, with the terminal's bar cursor: READ's
+editing keys go into it in one press at the cursor's character, and `escape` goes back to READ, never out of SOURCE view
+(KEY-D19). A file with no rendered view opens here in READ, its Render button disabled (KEY-D18).
+
+A source line is a row, wrapped at the last space that fits (wrapping on) or kept whole (off); the text column is the
+window's full width, readable width aside. Highlighting is light and per line: frontmatter, headings, rules, quote bars,
+list markers and task boxes, fenced code, inline code and links. Fenced code uses its declared language's syntax colours
+over code-block shading, retaining comment and string context across lines. Unknown languages retain code-block shading
+(#81). The gutter keeps git and problem signs; The line numbers are the source lines' own: `[ui] relative_numbers` is no
+longer read, a file setting it told so (KEY-D15). The current line uses `cursor_line`; READ draws a block cursor, EDIT
+uses the terminal's bar cursor, hidden on leaving EDIT or covering it with an overlay. Every row records, for each cell
+drawn, the offset in its source line it shows — a tab is spaces up to the next stop, all mapping to the tab; a wide
+character is one cell two columns wide; a control character shows as `�` and never reaches the terminal; a CRLF's CR
+isn't shown — so a cursor column maps to an exact place in the text, which editing (next) builds on.
 
 ## The lens: live preview (plan `4.14`)
 
-Editing a rendered note happens in **the lens** (D147): whole blocks around the cursor shown as their
-markdown between two rules, the rest of the note rendered above and below it. Where you're looking
-is source; nothing is half rendered. Its rules are heavy (`━`, ascii `=`) whatever `ui.lines` says,
-in the `lens` role (the accent, bold), so they stand out from the frame and from a note's own rules;
-the top one is labelled with its lines (`━━ source · lines 12–18 ━━`). A block is a top-level node
-(a paragraph, a heading, a table, a code block, a quote) or a list's top-level item, each with the
-blank lines after it, so the blocks cover the note.
+Editing a rendered note happens in **the lens** (D147): whole blocks around the cursor shown as their markdown between
+two rules, the rest of the note rendered above and below it. Where you're looking is source; nothing is half rendered.
+Its rules are heavy (`━`, ascii `=`) whatever `ui.lines` says, in the `lens_edit` role (green, bold), so they stand out
+from the frame and from a note's own rules; the top one is labelled with its lines (`━━ editing · lines 12–18 ━━`). A
+block is a top-level node (a paragraph, a heading, a table, a code block, a quote) or a list's top-level item, each with
+the blank lines after it, so the blocks cover the note.
 
-**The session.** `i` `a` `o` and the other editing keys open the lens in normal mode (`[editor] edit_in =
-"lens"`, the default: D224), the block as written, and edit on their second press — as `esc esc` leaves, typing
-first, then the lens; `space n l` (`:live`) opens it too, and the header's Lens button (`view.mode_lens`) from any
-mode, SOURCE view included (HDR-D2). A yank isn't an edit: it goes on at once.
-The chip reads `LENS` (`INSERT` while typing). `esc` from typing goes to normal mode with the lens
-still open — the vim commands work on what's in it — and `esc` in normal mode closes it: everything
-renders again, as does the header's Read button (`view.mode_read`). Reading, there is no lens and the keys are the
-reading keys. (With `edit_in =
-"source"`, an editing key switches the window and edits at once: SOURCE view has nothing to show
-first.)
+**The session.** The lens is EDIT in RENDER (KEY-D17). `i` `a` `o` and the other editing keys of RENDER · READ open it
+on the cursor's block and type at once, where they say: `i` before the cursor's character, `a` after it (KEY-D4),
+`shift+i` / `shift+a` at the line's start or end, `o` / `shift+o` on a new line below or above, `g i` where typing last
+stopped (`[editor] edit_in = "lens"`, the default: D224). No second press: the lens has no Normal mode (KEY-D19). `space
+n l` (`:live`) and the header's Lens button (`view.mode_lens`) open it too, typing at the cursor. `escape` closes a
+popup, then the selection, then goes back to RENDER · READ, which closes the lens (KEY-D19); the header's Render button
+(`view.mode_read`) closes it too (KEY-D23). The chip reads `RENDER · EDIT` (KEY-D20). `ctrl+k` takes it to SOURCE · EDIT
+at the same place, typing on, and from SOURCE · EDIT opens it on the cursor's block (KEY-D21). With `edit_in =
+"source"`, an editing key switches the window to SOURCE · EDIT and types at once: SOURCE view has nothing to show first.
+Copying is `ctrl+c`. A new note opens in it, typing after the title (KEY-D18).
 
-**Its tint.** The rows of markdown between the rules have a background of their own (`lens_band`, a
-shade lighter than the page — a code block is darker), so the whole area reads as the lens, not
-just its edges.
+**Its tint.** The rows of markdown between the rules have a background of their own (`lens_band_edit`, a green tint over
+the page — a code block is darker), so the whole area reads as the lens, not just its edges.
 
-**Its counters.** The lens keeps a column of its own before its rows (four columns, on its tint): each row's distance
-from the cursor's, the cursor's `0` in the current line's colour, the others in the lens's accent — every row a step of
-`j` and `k` (a wrapped line's rows too), so vim's counts (`5j`, `d3k`) read off them. The cursor never stops there; the
-gutter keeps the lines' own numbers, the lens's too. `[ui] relative_numbers = "off"`: no counters, no column.
-
-**Its mode.** The top rule's label says which: `source · lines 8–13` while viewing (normal mode),
-`editing · lines 8–13` while typing. Editing draws the rules and label in `lens_edit` (green where
-viewing is the accent) and tints the rows `lens_band_edit`, so the two never look alike.
+**Its look** (KEY-D19). The lens is always typing, so it has one look: the top rule's label `editing · lines 8–13`, its
+rules and label in `lens_edit`, its rows tinted `lens_band_edit`. The roles `lens` and `lens_band` stay readable in a
+theme, unused, so no theme fails to load (KEY-D19's note).
 
 **Its air.** One blank row sits outside each rule: where the rendered row next to it is already
 blank (the gap after a block), that's it; otherwise a blank frame row is added, so the lens never
 touches a heading band, a table or a code block. Like the rules, these rows are frame rows.
 
-**Its size by hand.** `+` takes the next block in (the one above, at the note's end), `-` drops the
-block farthest from the cursor; the size it comes to is kept as the lens moves — it slides at that
-size rather than growing, sections or not — until `=` lets it size itself again, or it closes.
+**Its size by hand.** Grow the lens (`lens.grow`) takes the next block in (the one above, at the note's end), Shrink the
+lens (`lens.shrink`) drops the block farthest from the cursor, both from the palette (KEY-D10); the size it comes to is
+kept as the lens moves — it slides at that size rather than growing, sections or not — until Lens to its own size
+(`lens.reset`) lets it size itself again, or it closes.
 
 **Its size.** It opens on the cursor's section whole when it fits within `[editor] lens_max` of the window (half): the
 innermost one around the cursor — its heading and everything under it to the next heading of its level or higher, a
@@ -2192,19 +2252,23 @@ subsection with it — not padded. A rule (`---`) divides as a heading does: the
 rule and a heading, are a part, the innermost of all (a scratch's entry, D268). A section too tall for it, or text
 before the first heading and no rule, is its blocks: it opens on the cursor's block and takes in the neighbours (below,
 then above) until it has `[editor] lens_min_rows` rows of markdown (6), so a one-line paragraph isn't a sliver and small
-moves don't reshape it. It never splits a block. An edit inside it (typing, `dd`, a replace) keeps its lines, grown or
+moves don't reshape it. It never splits a block. An edit inside it (typing, a palette command) keeps its lines, grown or
 shrunk by the edit; typing that reaches past an edge (a join at its last line, a backspace at its first) extends it to
-the cursor, so the cursor always sits on a source row and an edit goes where you see it. A change from elsewhere while
-you aren't typing (an agent's write, a `:%s`) reopens it on the cursor's block at its opening size, never stretched by
-the lines the change added. The cursor placed on a line outside it (`cgn`, `n`, undo) moves it there first.
+the cursor, so the cursor always sits on a source row and an edit goes where you see it. A change from elsewhere, read
+in as a reload (an agent's write), reopens it on the cursor's block at its opening size, typing going on, never
+stretched by the lines the change added. The cursor placed on a line outside it (a search's next match, undo) moves it
+there first.
 
-**Moving while it's open.** The cursor stays in it. Moving inside changes nothing; moving past an edge into a section
-that fits moves it to that section whole, and elsewhere brings the next block in, dropping the far ones once it's taller
-than `[editor] lens_max` of the window (half); a jump (`g g`, `shift+g`, a search, `n`, the outline) moves it to the
-block landed on. It keeps its height on screen: when it moves or grows, the page scrolls under it, so your eyes stay in
-one place. A click in the rendered text outside it moves it there, the clicked line staying under the pointer (the
-lens's height on screen is the keyboard's rule; a click keeps what you clicked); the wheel scrolls the page freely, the
-lens riding with its text. In insert mode the arrows stop at its rules.
+**Moving while it's open.** The cursor stays in it, and the lens always types. Moving inside changes nothing; an arrow
+past its rule goes to the line beyond, the lens sliding on to its block, typing on (KEY-D27): into a section that fits,
+the lens takes that section whole, and elsewhere brings the next block in, dropping the far ones once it's taller than
+`[editor] lens_max` of the window (half). With `shift`, selecting, the lens takes the selection's lines whole, as for a
+selection carried into it; a line no block holds (a JSON file's root brace) stops the arrow, as the note's ends do; the
+page keys stop at its rules. A jump (a search, the outline, `ctrl+home` / `ctrl+end`, a click, `cursor.goto_line`) moves
+it to the block landed on. It keeps its height on screen: when it moves or grows, the page scrolls under it, so your
+eyes stay in one place. A click in the rendered text outside it moves it there, the clicked line staying under the
+pointer (the lens's height on screen is the keyboard's rule; a click keeps what you clicked); the wheel scrolls the page
+freely, the lens riding with its text.
 
 **A block taller than the lens** (plan `4.15`) scrolls inside it: the lens shows `lens_max` of the
 window, the rest of the block out of sight above and below, counted on its rules (`↑ 21 lines`,
@@ -2219,13 +2283,12 @@ the drawing, clicks, drags and scrolling map screen rows around them (`Lens.scre
 lens's rows swapped for source rows (which carry `srcMap`, so everything in [Editing](#editing-plans-43-44-45) works in
 it) and its rules as frame rows (`decor`: the cursor steps over them, find ignores them, they map to no text). While
 it's being typed into, the render around it is reused — the rows after it renumbered by the lines added or taken away —
-so a keystroke never re-parses the note (plan `15.1`'s per-block re-layout, for the lens; D120). Leaving insert mode, or
-an edit reaching outside it, lays the note out afresh — re-parsing only the chunks the edits touched and re-rendering
-only their blocks.
+so a keystroke never re-parses the note (plan `15.1`'s per-block re-layout, for the lens; D120). Closing it, or an edit
+reaching outside it, lays the note out afresh — re-parsing only the chunks the edits touched and re-rendering only their
+blocks.
 
-**Another note in the window.** Following a link from the lens, or `ctrl+o` / `ctrl+i` to another note, keeps the
-lens open on the new note's cursor block: the old note's render, size, place and inner scroll go with it
-(`Lens.resetForBuffer`), so the window never shows one note while keys edit another.
+**Another note in the window.** A note reached from the lens, by following a link or by back and forward, opens in READ,
+so the lens doesn't stay open on it (KEY-D25).
 
 ## Files beyond notes (plan `16.x`)
 
@@ -2349,45 +2412,159 @@ the only one (`16.16`, `16.17`; D112): Org and AsciiDoc files open as text.
 
 ## Editing (plans `4.3`, `4.4`, `4.5`)
 
-Editing is in SOURCE view (D146): `i`, `a`, `o` and their capitals (in [keys.md](../../docs/manual/keys.md)) start
-typing, switching a rendered window to source first (D105). A level of indentation is the file's (`25.1`; D155): its
-`.editorconfig`, else its own lines, else its language ([configuration.md](../../docs/manual/configuration.md) §
-Indentation: `.editorconfig`). `%` goes to the matching bracket (`core/documents/editing/brackets.ts`, `25.3`): of its
-kind, the pairs
-nested between counted, across lines, by the text alone — a bracket in a string or a comment counts too, as in vim. In
-SOURCE view the bracket at the cursor and its match are marked (`bracket_match`); while typing, the one just before the
-cursor. The buffer's `source` is the truth; every change is `NoteBuffer.edit`, one undo step each, except that an insert
-session (from `i` to `esc`) is one step. The cursor is a place in the text found through the source layout's `srcMap`
-(`editing.ts`), so tabs, wide characters and wrapped rows edit exactly where they show.
+Editing is EDIT, in the lens or SOURCE view, and it is typing alone: no Normal or Visual mode inside it (KEY-D2,
+KEY-D17). `i`, `a`, `o` and the other keys that start typing (in [keys.md](../../docs/manual/keys.md)) are READ's, in
+either view, and go into EDIT in one press at the cursor's character: from RENDER the lens opens (`[editor] edit_in =
+"lens"`, the default: D224), else SOURCE view (KEY-D3, KEY-D19). A level of indentation is the file's (`25.1`; D155):
+its `.editorconfig`, else its own lines, else its language ([configuration.md](../../docs/manual/configuration.md)
+§ Indentation: `.editorconfig`). `%` goes to the matching bracket (`core/documents/editing/brackets.ts`, `25.3`): of its
+kind, the pairs nested between counted, across lines, by the text alone — a bracket in a string or a comment counts too,
+as in vim. In SOURCE view the bracket at the cursor and its match are marked (`bracket_match`); while typing, the one
+just before the cursor. The buffer's `source` is the truth; every change is `NoteBuffer.edit`, one undo step each, but
+typing's: a step of typing closes when the cursor moves other than by typing, when a command runs, or at `escape`, as
+`ctrl+z` closes one; a palette command run while typing is its own step, apart from the typing around it (KEY-D26). The
+cursor is a place in the text found through the source layout's `srcMap` (`editing.ts`), so tabs, wide characters and
+wrapped rows edit exactly where they show.
 
-**Desktop keys while typing** (DF-D15). Insert mode keeps vim's keys and adds a desktop editor's, none of them keys
-vim's insert mode uses here (`editing.ts`, `insertKey`). `ctrl+z` and `ctrl+y` undo and redo without leaving it: what
-was typed so far closes as a step of its own, the undo or redo runs, and a new step opens at the cursor, so text typed
-after an undo ends the redo, as in a desktop editor; `.` then repeats what's typed from there, as an `i` would have
-started it. The page keys move the cursor a window's height less two rows, over rows of text only (the lens's rules
-stop them, as they stop the arrows), and in SOURCE view scroll the view as far, as reading's page keys do;
-`ctrl+home` and `ctrl+end` go to the note's start and end, as `cmd+up` and `cmd+down`. `shift` with any of typing's
-moves (the arrows, `home` and `end`, the page keys, the word keys, the `cmd` arrows and `ctrl+a` / `ctrl+e`) selects:
-the window's selection, anchored where the cursor was, its ends between characters as the cursor is while typing, so
-the character after its end is neither drawn in it nor taken (`typedSelection`). With one, a character typed, `enter`
-or a paste (`ctrl+v`, or the terminal's own) replaces it; `backspace`, `delete`, `ctrl+w` and `ctrl+u` delete it;
-what it replaces or deletes isn't copied, so a paste over it puts what was copied before. `ctrl+c` copies it and
-`ctrl+x` cuts it, to the clipboard and the register; `ctrl+c` leaves insert only with nothing selected. `left` and
-`right` go to its start and end; any other key lets it go and does what it does; leaving insert drops it. These keys
-are fixed, as insert mode's others are (`ctrl+s` among them), not a keymap's.
+**Desktop keys while typing** (DF-D15, KEY-D6). Typing's keys are a desktop editor's (`editing.ts`, `insertKey`), and
+any key typing doesn't use goes on to the normal keys (KEY-D7). `ctrl+z` and `ctrl+y` undo and redo without leaving
+typing: what was typed so far closes as a step of its own, the undo or redo runs, and a new step opens at the cursor, so
+text typed after an undo ends the redo, as in a desktop editor. The page keys move the cursor a window's height less two
+rows, over rows of text only (the lens's rules stop them, as they stop the arrows), and in SOURCE view scroll the view
+as far, as reading's page keys do; `ctrl+home` and `ctrl+end` go to the note's start and end, as `cmd+up` and
+`cmd+down`. `shift` with any of typing's moves (the arrows, `home` and `end`, the page keys, the word keys, the `cmd`
+arrows and `ctrl+a` / `ctrl+e`) selects: the window's selection, anchored where the cursor was, its ends between
+characters as the cursor is while typing, so the character after its end is neither drawn in it nor taken
+(`typedSelection`). With one, a character typed, `enter` or a paste (`ctrl+v`, or the terminal's own) replaces it;
+`backspace`, `delete` and typing's other deleting keys (`ctrl+backspace`, `alt+backspace`, `ctrl+u`, `ctrl+d`,
+`ctrl+delete`, `alt+delete`) delete it; what it replaces or deletes isn't copied, so a paste over it puts what was
+copied before. `ctrl+c` copies it and `ctrl+x` cuts it, to the clipboard and the register. `left` and `right` go to its
+start and end; any other key lets it go and does what it does; going back to READ drops it. These keys are fixed, as
+typing's others are (`ctrl+s` among them), not a keymap's; each `ctrl` key named also has its `cmd` version (KEY-D11).
+Typing's keys besides:
 
-**Normal mode** in source is vim-shaped (`vim.ts`): counts, operators (`d` `c` `y` `>` `<` `gc`) that wait for a motion
-or a text object, a register, and `.`. Each operator and edit is a named command in `[keys.source]`; what follows an
-operator is read the way which-key reads a prefix: a motion is any cursor command the keymap resolves (run with the
-cursor put back after, its range taken as text offsets), a text object is found in the text itself; `gn` is the search's
-next match in the text (`replacing.ts` finds it with the search's own flags, regex and whole words, as `n` has them:
-after `*`, whole words only). `.` replays the keys of the last change, the keys typed in the insert session it started
-included (`insertRecord`), a paste as a key of its own, so anything that changed the text repeats exactly — `cgn` then
-`.` walks the matches. A visual-mode change repeats on as much text from the cursor, as in vim (`V`, `j`s and the
-operator; `v`, `l`s and the operator on one line); one across lines of characters can't be said in keys, and `.` then
-has nothing to repeat rather than an older change. Keys are handled one at a time, in order (`Input.handleKey` queues
-them, a paste too), so a burst of typed keys or a paste never interleaves with a command still running; `.`'s own replay
-runs inside its turn.
+- **Moving:** `ctrl+left` / `ctrl+right` the row's start and end, beside `home` / `end` (words keep `alt+left` /
+  `alt+right` and `alt+b` / `alt+f`); `ctrl+up` / `ctrl+down` the note's top and bottom, beside `ctrl+home` /
+  `ctrl+end`; `alt+up` / `alt+down` the previous and next paragraph (in code, block); `alt+pagedown` / `alt+pageup` half
+  a page; `ctrl+g` go to a line; `ctrl+\` and `ctrl+shift+\` the matching bracket.
+- **Selecting:** `shift` with a move selects as far as it moves (KEY-D6): `ctrl+shift+left` / `ctrl+shift+right` to the
+  row's ends (by word, `alt+shift+left` / `alt+shift+right`), `ctrl+shift+up` / `ctrl+shift+down` to the note's top and
+  bottom, as `ctrl+shift+home` / `ctrl+shift+end` and `alt+shift+home` / `alt+shift+end` (Windows Terminal keeps the
+  `ctrl+shift` pair for its scrolling), `alt+shift+up` / `alt+shift+down` by paragraph; `ctrl+l` the line; `alt+o` /
+  `alt+i` grow and shrink by the text's structure; select all (KEY-D12).
+- **Editing:** `ctrl+d` and `ctrl+delete` delete to the line's end; `ctrl+backspace` to its start, as `ctrl+u` does;
+  `alt+delete` the word after; `ctrl+enter` / `ctrl+shift+enter` open a line below and above; `tab` / `shift+tab` indent
+  and outdent the selection, and `ctrl+]` indents it, or the line with nothing selected; `ctrl+/` comments the
+  selection.
+- **The clipboard:** with nothing selected, `ctrl+c` copies the line and `ctrl+x` cuts it.
+- **Finding:** `ctrl+f` find, `ctrl+r` find and replace, `f3` / `shift+f3` the next and previous match.
+- **Completing:** `ctrl+n` and `alt+/` open the suggestions the list shows by itself, when it hasn't opened; where
+  nothing would open by itself, the open files' words, as `ctrl+n` offers today. Where a language server has the file
+  open and offers nothing for them (no answer, no items, or none the word typed keeps), the open files' words too, as VS
+  Code falls back to its word list; and the same when no answer has come within a second (a request may take ten), the
+  late answer then dropped where they open: it never replaces a list that's showing. Where no word fits what's typed,
+  that's said, and the server's answer is still shown when it comes; empty, nothing more is said. Their ask stands while
+  typing is in the word it was made for: typing on in it leaves the answer, or the words, to be for what's typed by
+  then, no pause's ask in its place; after `escape`, a move and typing again, neither opens there. A list the server's
+  answer would open by itself, after a pause or a trigger character, waits for that answer as before, and closes
+  silently when it's empty. In the list, the arrows move, and `ctrl+n` / `alt+/` step to the next, back to the first
+  after the last; `escape` closes it.
+- **Code:** `f12` the definition, `shift+f12` the references, `f2` rename, `ctrl+.` and `alt+.` the code actions,
+  `alt+shift+f` format the file, `f8` / `shift+f8` the next and previous problem.
+- **Everything else:** `ctrl+p` the switcher, `ctrl+shift+p` and `f1` the palette, `ctrl+shift+o` a heading of the note,
+  `ctrl+shift+s` save all, `alt+z` wrap long lines, `ctrl+k` the source or the rendered view (KEY-D8), `ctrl+w` the
+  window keys, `ctrl+t` the tab keys, and any other key typing doesn't use goes on to the normal keys (KEY-D7).
+
+Keys are handled one at a time, in order (`Input.handleKey` queues them, a paste too), so a burst of typed keys or a
+paste never interleaves with a command still running.
+
+The commands KEY-D10 names run from the palette on the selection, else the cursor's line, typing going on after
+(KEY-T3): joining the lines the selection covers (one it only reaches the start of isn't one of them, as for `tab`), the
+selection going once they're joined (from the last line, "no line below to join"), reflowing the paragraphs it touches,
+moving its lines, the selection kept on them; toggling case changes the selection whole, kept, else the character after
+the cursor, which the cursor then passes; deleting or changing the surrounding marks asks for the mark next, as a prompt
+reads one key (`vim.awaitChar`, read while typing as in the read view; the chip says `mark to delete?`, `mark to
+change?`, then `( to what?`), `escape` cancelling, and any other key not a character cancelling and doing what it does
+(`ctrl+s` saves). Their pair is the nearest around the cursor, or around all of the selection: the one around its start,
+then the next out until one holds it, never one after its start (quotes further on the line). The cursor and the
+selection stay on the same text. From a selection the palette starts with `'<,'>` typed, and a command's name after it
+is matched against all the commands, run on the selection; reflow's and unwrap's aliases, after a range or alone, take
+what the command reads (a range, then reflow's width): other words after them are a command's name, matched (`reflow
+paragraphs`), or, matching none, the command's to say what it takes. Run from READ, in either view, such a command goes
+into EDIT at the cursor first (`editingFor`), its edits a step of their own. A selection made in READ is carried into
+EDIT before such a command runs (`carry.ts`): from RENDER the window switches by `edit_in`, in SOURCE view it stays,
+typing starts there, and the selection's text is selected as typing selects it, so the command takes it and typing goes
+on after, as above. SOURCE view's is its characters, from the first to after the last, a line-wise one's lines whole.
+RENDER's is the selection's range where both its ends have a place (KEY-D14), else from the first character with a place
+among the cells it covers to the last, the last one's source whole (an entity, an escape: `&Eacute;` for `é`), so
+`ctrl+l`'s and `shift+v`'s rows take their lines. The lens opens on all the lines it takes, however many: taller than
+its maximum, it scrolls inside (§ The lens: live preview). Only these commands carry it: the others go into EDIT at the
+cursor, the selection let go as typing starts. A lens grown or shrunk after typing is laid out again first, for the
+blocks the step goes by. A command that ends typing's undo step (its own `endStep`: moving, joining, reflowing, the
+surrounding marks) leaves typing in a new one, as `ctrl+z` does (`settleTyping`): what's typed after it is one step, the
+command's before it; `App.run` closes typing's step before any command, so a command is a step apart from the typing
+around it (KEY-D26).
+
+**The shell filter** (`:{range}!cmd`, `!` on a selection; § Commands run by your shell) acts in the view and the mode
+it's run from, never going into EDIT (KEY-D28): from READ, in either view, its lines change in place, the note shown as
+the view shows it, the cursor on the first, and `u` undoes it; from EDIT typing goes on after it. Run from RENDER it
+doesn't switch the window by `edit_in`. Vim's substitute (`:s`) does the same, save with `c` (KEY-D28's note): asking at
+each match, it switches a rendered note to the editing view by `edit_in`, whose cursor and highlights show the match it
+asks about, which the rendered view can't, and typing goes on there after it. The merge screen's `e`, for settling a
+conflict by hand, goes into EDIT at the conflict: from RENDER the lens typing (`edit_in`'s view); in SOURCE view, typing
+starts there.
+
+**Typing's keys in detail.** With nothing selected, `ctrl+c` copies the line with its break and `ctrl+x` cuts it (a last
+line without a break takes the break before it instead), the cursor on the line that takes its place, or on the line
+before when none does; `ctrl+v` then puts that whole line above the cursor's, the cursor keeping its character, as
+desktop editors paste a copied line, and over a selection the text alone. `ctrl+l` (`visual.select_line`) selects the
+line from its start to the next line's, and again the next line too; a selection grows to the lines it covers, which for
+one ending at a line's start, as for `tab` and `ctrl+/`, leaves that line out. In READ, in either view, it starts visual
+line mode and again goes a row down. `ctrl+enter` and `ctrl+shift+enter` open a line as `o` and `O` do (`openLine`): on
+an empty list item, `enter` ends the list, while they keep the item and open the next below it. `tab` / `shift+tab` and
+`ctrl+]` indent and outdent a selection's lines, a blank line left alone, and `ctrl+/` comments them, the same text
+staying selected. `ctrl+d`, `ctrl+delete` and `alt+delete` at a line's end join the next line, as `delete` does.
+`alt+up` / `alt+down` move as `{` / `}`: past any blank lines, then the paragraph, onto the blank line after it.
+`ctrl+\` and `ctrl+shift+\` match the bracket just after the cursor, else the one just before it; the read view keeps
+`%`'s rule for them, the bracket under the cursor, else the line's next (§ The cursor). A key typing passes on leaves
+typing on, unless it takes the focus from the window, which ends typing there: READ, the lens closing. A cursor it
+moves, or text it changes, is a move: the insert starts again there and the completion popup closes. Either is settled
+once the key has acted, wherever it acted from: the palette or find's prompt as it closes, a binding once its pause
+passes. The window keys that resize (`ctrl+w >` …) resize a step without resize mode, whose keys are typing's. `escape`
+and `ctrl+[` close the completion popup or end a snippet's stops, then let go of the selection and find's highlights
+together, then go back to READ (KEY-D19); `ctrl+c` copies. Two escapes in one read (`ESC ESC`, a quick double press from
+a terminal without the newer keyboard protocol, which sends `alt+escape` so too) are one `escape` (`keyName`), so they
+stop typing as one does; the protocol's `alt+escape` (`CSI 27;3u`) stays itself.
+
+**Select all** (KEY-D12): `edit.select_all` selects the whole text, keeping the cursor at its end: while typing as
+typing selects, to the last line's end (a final line break ends that line); in the read view by the text, as visual mode
+selects by character, from the first character it draws to the last, the ends snapped inward as its own selections' are
+(§ The cursor), so it's drawn and copied by its range (KEY-D14); a read view that doesn't go by places (a data file's),
+from the first row's start to the last row's end. `cmd+a` runs it, the palette too, and `ctrl+a` when `[input] keyboard`
+is `"pc"`: the normal keymap's defaults bind it, and typing passes it on to them. Its `shift` pair, `ctrl+shift+a`, is
+then no move's: the keymap's defaults leave it out, and typing passes it on. With `"mac"`, `ctrl+a` is the line's start
+(D128), and `ctrl+shift+a` selects to it. The default, `"auto"`, is `"mac"` when slipbox runs on macOS or over SSH
+(`SSH_CONNECTION`, `SSH_CLIENT` or `SSH_TTY` set, as slipbox tells SSH elsewhere: the host then says nothing of the
+keyboard), else `"pc"`; a PC reaching slipbox over SSH sets `"pc"` for `ctrl+a` to select all, and until then has
+`cmd+a`, the palette and `ctrl+home` then `shift+ctrl+end`. A change to it takes effect with the config's reload.
+
+**`cmd` keys** (KEY-D11): each `ctrl` key of the keymaps (the normal one, and a pane's, visual and source mode's) and of
+typing works with `cmd` in its place too. The dispatcher, after an overlay and a pane's filter, takes a `cmd` key that
+does nothing of its own there, neither typing's, resize mode's, nor bound or a sequence's start in the keymaps consulted
+(by default or in `[keys]`, as the keymaps would run or wait on it), as its `ctrl` twin, when the twin does something:
+`cmd+left` and the other arrows, `cmd+a`, and a user's `cmd` binding keep theirs, and a `cmd` key with no twin is not
+bound by its own name. A `cmd` key a Mac terminal sends as a `ctrl` key (Ghostty's `cmd+left` `^A`, `cmd+right` `^E`,
+`cmd+backspace` `^U`) arrives as that key there; sent as itself, it twins as any other: `cmd+backspace` is
+`ctrl+backspace`, which deletes to the line's start while typing, as `ctrl+u` does, and is bound nowhere else. `ctrl`
+keys standing for something else have no `cmd` version: `ctrl+a` and `ctrl+e` (the `cmd` arrows) and `ctrl+[`, `ctrl+h`,
+`ctrl+i`, `ctrl+m`, `ctrl+j` (a terminal's escape, backspace, tab, enter and line feed), so `cmd+[` isn't escape.
+Overlays (lists, prompts) take no twins. The terminal reports Cmd as `super` through the newer keyboard protocol slipbox
+turns on; a terminal that keeps a `cmd` key, or speaks no such protocol, never sends it, and its `ctrl` key works. Which
+keys kitty, Ghostty, WezTerm and iTerm2 keep is in [research/terminal-cmd-keys.md](../research/terminal-cmd-keys.md).
+Whether the terminal speaks the protocol is its answer to slipbox's question for it, not a sequence's form: the protocol
+keeps the arrows', `home`'s, `end`'s and the page keys' older form (`CSI 1;9D` is `cmd+left`). Without it, xterm's
+modifier codes 9 to 16 are Meta, which iTerm2 sends for Option with those keys (`CSI 1;10H` is option+shift+home):
+`alt`, never `cmd` (`keyName`).
 
 A changed note is **unsaved** until `:w` / `ctrl+s` (D138): `• unsaved` by its path in the status line,
 `•` on its tab; undoing back to the saved text makes it clean again. Saving goes through
@@ -2401,7 +2578,7 @@ and the reload is one more undo step: `u` brings back what was there before an a
 `:e!`, dropping your changes, is undoable the same way). A note with unsaved changes that changes on
 disk opens the **conflict prompt** (D139), which each choice answers with its key. While you're typing (into
 it or any note) it waits: a message says the file changed, and the prompt opens with the first key
-after typing ends — not the `esc` itself, which a second `esc` closing the lens would answer — so
+after typing ends — not the `escape` that ends it — so
 letters meant for the text never pick a choice. The watcher's word is checked against the file: one it says came or
 changed that is still as the note was read or saved — its text, its BOM, whether its bytes are UTF-8 — changed
 nothing (a folder it only now watches, a link followed, says each of its files came). It is neither reloaded nor asked
@@ -2426,7 +2603,7 @@ about, and is left as a reload leaves it: no conflict kept or waiting over a cha
 `:w!` writes over it.
 
 **Autosave** (`4.7`, `5.6`, `5.10`; D138, D140, D153): a changed note is saved after `[editor] autosave_ms` (30 s; `0`
-turns it off) without a key pressed — not while you're in insert mode, not after (k) Keep yours until a saved, confirmed
+turns it off) without a key pressed — not while you're typing, not after (k) Keep yours until a saved, confirmed
 write, not over a file changed on disk (the conflict prompt comes instead), not with a merge's conflict markers in it,
 not a read-only one (passed by, not refused on every pass), and not while git holds its `index.lock` (a commit in
 progress: it tries again later; in a worktree or submodule, the lock in the git directory its `.git` file names).
@@ -3197,39 +3374,42 @@ the vault). `[keys.git]`, the git panel's keymap, is a key table as `[keys.explo
 
 ## Modes and dispatch
 
-Keys reach layers, each owning some of them (D99, D105):
+A window is in READ or EDIT, in either view (KEY-D17); the floating editors, the scratch and the properties editor, open
+in EDIT, typed into as they open (KEY-D25). Keys reach layers, each owning some of them (D99, D105); the layers are how
+a key reaches what owns it:
 
-| Mode | Owns keys | Examples |
+| Layer | Owns keys | Examples |
 | --- | --- | --- |
 | overlay | every key | switcher, palette, pickers, prompts, the conflict prompt |
 | filter | typed text, and moving through the matches | `/` in the explorer or the history |
-| insert | typed text, and the few keys that edit, move or select (DF-D15) | `i`, `a`, `o` in source or the lens |
-| a character | the next key, as a character | after `f`, `t`, `r` |
-| operator | a count, a motion or a text object | after `d`, `c`, `y`, `>`, `<` |
+| typing | text, and typing's own keys; any other key goes on (KEY-D7) | EDIT: the lens, SOURCE · EDIT |
+| a character | the next key, as a character | `f`, `t` while reading; a surrounding mark (KEY-D10) |
 | resize | its own keys; any other key leaves it, then runs | `space w r`, then `h j k l` |
 | pending | the next key of a sequence | `space l …`, `ctrl+w …`, `g g` |
 | pane | keys of the focused side pane | explorer, history, git panel, outline |
-| visual | selection keys, and movement extends | `v`, `shift+v` |
+| visual | selection keys and text objects; movement extends; READ only, in both views | `v`, `shift+v` |
 | floating | a peek's, a review's, the merge screen's, a diff's own keys | `o`, `y`, `t`, `tab` |
-| source | SOURCE view's and the lens's own keys, before the reading ones | `x`, `d`, `p`, `.` |
-| normal | everything else | cursor, links, tabs |
+| normal | everything else; in READ, a count before a move | cursor, links, tabs |
 
-Every binding names a registry command (D11), and config remaps all of them. Editing keys work only where the
-text is editable, in the source layer; the keys that start an edit and undo are in the reading layer too, and
-switch the window to source first (D105). The conventions that settle collisions between keys (D99, D106,
+Every binding names a registry command (D11), and config remaps all of them. Editing keys do nothing in READ, in either
+view; the keys that start typing are READ's (KEY-D3, KEY-D19). `[keys.source]` is no longer read, a file setting it told
+so: its keys are typing's own or the normal keymap's. The conventions that settle collisions between keys (D99, D106,
 D128) are the user's to read: [keys.md](../../docs/manual/keys.md) § Conventions.
 
-**Dispatch order:** a paste first, then an overlay, then a pane's filter while typing in it, then insert mode's
-keys (the completion popup's first), then a key awaited as a character (after `f`, `t`, `r`), then — in SOURCE view
-and the lens — counts and an operator's motion around the rest (`vim.ts`), then resize mode's keys (any other key
-leaves resize mode and runs as usual), then a pending sequence (where `esc` cancels and `backspace` goes up a level),
-then the focused pane's keymap (explorer, git panel or outline), then visual mode's — else, in a peek, a review, the
-merge screen or a diff window, its own keys (`DEFAULT_PEEK_KEYS`, `DEFAULT_REVIEW_KEYS`, `DEFAULT_MERGE_KEYS`,
-`DEFAULT_DIFF_KEYS`) —, then SOURCE view's own (`[keys.source]`, in an editable window outside visual mode), then the
-normal keymap. Only keymaps at or above the one holding a
-binding can make a key a prefix: visual mode's `y` doesn't wait for the normal keymap's `y y`. When a key is
-both a binding and a prefix, slipbox waits `input.which_key_delay_ms` for the next key, then
-runs the binding.
+**Dispatch order:** a paste first, then an overlay, then a pane's filter while typing in it, then a `cmd` key with
+nothing of its own taken as its `ctrl` twin (§ Editing), then a key awaited as a character (while typing, a surrounding
+mark: `escape` cancels it, and another key that isn't a character cancels it and goes on), then jump labels while they
+show (run from the palette while typing, a label isn't text), then — with no sequence pending — typing's keys (the
+completion popup's and a snippet's first), a key typing doesn't own going on to the layers below; then — in READ — a
+count before the rest, then resize mode's keys (any other key leaves resize mode and runs as usual), then a pending
+sequence (where `esc` cancels and `backspace` goes up a level; so `ctrl+w h` while typing reaches the window keys, not
+the text), then the focused pane's keymap (explorer, git panel or outline), then visual mode's — else, in a peek, a
+review, the merge screen or a diff window, its own keys (`DEFAULT_PEEK_KEYS`, `DEFAULT_REVIEW_KEYS`,
+`DEFAULT_MERGE_KEYS`, `DEFAULT_DIFF_KEYS`) —, then the normal keymap. A key typing doesn't own is one with `ctrl`, `alt`
+or `cmd` that typing's keys don't name, or a function key; printable characters, `space`, `enter`, `tab`, `backspace`,
+`delete`, `escape` and the moves are typing's. Only keymaps at or above the one holding a binding can make a key a
+prefix: visual mode's `y` doesn't wait for the normal keymap's `y y`. When a key is both a binding and a prefix, slipbox
+waits `input.which_key_delay_ms` for the next key, then runs the binding.
 
 ## Known limits
 
@@ -3640,8 +3820,9 @@ existing last export directory. Code and data files have no Export row.
 
 ### Compact status and task lifetimes (VB-D1, VB-D3)
 
-When space is short, shorten the view segment to R/R·L/S, then the vim mode to N/I/V/V-L before the file name.
-Without a window the chip says NORMAL. In zen the content starts below the permanent bar, reserving its row.
-The outline button remains on the top bar if no header or right rail carries
-it. An upgrade remains after dismissing its offer, but clears when skipped, installed or no longer newer.
-Cancelling an index warns that search and backlinks may be incomplete and offers reindex as the retry.
+When space is short, the view shortens to `R` or `S`, then the mode to its first letter (`R`, `E`), before the file
+name, the two segments told apart by their place and colours; Visual mode's `VISUAL` and `V-LINE` stay (KEY-D24).
+Without a window the mode segment says `READ`. In zen the content starts below the permanent bar, reserving its row. The
+outline button remains on the top bar if no header or right rail carries it. An upgrade remains after dismissing its
+offer, but clears when skipped, installed or no longer newer. Cancelling an index warns that search and backlinks may be
+incomplete and offers reindex as the retry.

@@ -403,8 +403,8 @@ Theme vocabulary and compatibility aliases live in `rendering/theme/roles.ts` be
 | `tui/actions/` | 0.8 | command registration and document, workspace and shell area implementations |
 | [draw.ts][o139], feature drawing | 3.1, 3.2 | frame composition, document views, panels, bars and overlays |
 | `tui/documents/buffers/buffer.ts` | 4.5–4.8 | a note's text, its undo steps, unsaved state, BOM and line endings |
-| `tui/documents/editing/editing.ts` | 4.3 | the cursor as a text offset; insert mode |
-| `tui/shell/input/vim.ts` | 4.4 | counts, operators and text objects, the register, `.` |
+| `tui/documents/editing/editing.ts` | 4.3 | the cursor as a text offset; typing |
+| `tui/shell/input/vim.ts` | 4.4 | counts and text objects for READ, in both views; the last copy kept for a paste |
 | `tui/documents/search/replacing.ts` | 4.16 | the replace row, `:s` and its confirm, `gn`'s matches |
 | [githistory.ts][o147] | 26.4, 22.1 | blame and a file's history: a version read, its diff to now |
 | [gitquery.ts][o148] | — | the one foreground git read: a newer one cancels it, a stale view never takes it |

@@ -656,8 +656,18 @@ dates. Each says what was asked, decided, built and found, and cites the decisio
 - Most rows ended with the editing view's Normal mode made to behave as typing does. The maintainer proposed dropping
   modes, the rest in which-key panels; its costs were laid out (typing into the rendered view, the read view's single
   keys, vim's users), and the maintainer split it in two. The first is a workstream,
-  [KEY](workstreams/typing-keys/README.md), whose notes say how: the lens and SOURCE view type every key, the read view
-  keeps vim's keys and gains counts, `%`, growing and shrinking and text objects, its cursor on the file's characters.
+  [KEY](workstreams/archive/typing-keys/README.md), whose notes say how: the lens and SOURCE view type every key, the
+  read view keeps vim's keys and gains counts, `%`, growing and shrinking and text objects, its cursor on the file's
+  characters.
 - It reopens D146, D147, D224, D105, D136, D99, D106, D128, D98, DF-D15 and VB-D1, and D97 and D134 in part, each raised
-  with the
-  maintainer; their notes are written when KEY is consolidated.
+  with the maintainer; their notes are written when KEY is consolidated.
+
+## Typing as in a desktop editor: the workstream closed (2026-12-09)
+
+- KEY's code tasks were built between 2026-12-01 and 2026-12-08, each with its tests and terminal checks, and KEY-T8
+  consolidated it with PNL's last task: design.md's changes applied to design/tui.md (§ Modes and dispatch, § Editing,
+  § The lens, § SOURCE view, § The cursor), rendering.md (places in the source), terms.md and how-it-works.md,
+  requirements.md's changes to the root's, and the folder archived ([KEY](workstreams/archive/typing-keys/README.md)).
+- Its decisions stay in the workstream, as every archived workstream's do. D146, D147, D224, D105, D136, D99, D106,
+  D128, D98, D97 and D134 carry a dated note naming the KEY decision that changed them, and so do DF-D15, VB-D1, VB-D2
+  and HDR-D2 in their archived workstreams.

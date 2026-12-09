@@ -123,6 +123,9 @@ and an item older than 30 days is removed by itself.
 
 ## DF-D15: Desktop keys while typing (2026-10-11)
 
+> **Amended by KEY-D6 and KEY-D7 (2026-12-01):** typing's keys are a desktop editor's: `ctrl+w` no longer deletes,
+> `ctrl+c` no longer leaves typing, `ctrl+p` no longer steps back through suggestions.
+
 **Decision:** While typing, `ctrl+z` and `ctrl+y` undo and redo, `shift`+arrows select, the page keys scroll, and
 typing, `backspace` or `delete` replace a selection, as in a desktop editor; vim's keys stay as they are.
 

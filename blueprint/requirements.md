@@ -51,10 +51,13 @@ change the same files through a CLI (D33).
   defaults carried over from the user's nvim; the line under the cursor stays rendered (D7, D89, D96, D97).
 - Themes are built in, Tokyo Night by default; light themes genuinely work; a theme switches live, with a preview, and
   no restart; a mode follows the terminal's own colours; `NO_COLOR` gives something readable (D91–D95).
-- Each window has READ or SOURCE as its view, with LENS toggled inside READ. Its header shows the radio pair and
-  lens toggle, alongside the file and breadcrumb; its status chip shows view and vim mode together, in their own
-  theme colours. Successful switches are silent; refusals explain why. Breadcrumb and header visibility remain
-  independent (HDR-D1, HDR-D3, VB-D1).
+- Each window has RENDER or SOURCE as its view, the view the read view was called RENDER wherever users see it, its
+  commands' ids kept (KEY-D17); the lens is EDIT in RENDER. Its header shows the view buttons, Render, Lens and Source,
+  alongside the file and breadcrumb; its status chips show the view and the mode, `RENDER` or `SOURCE` beside `READ` or
+  `EDIT`, in their own theme colours (VB-D1, KEY-D20). Successful switches are silent; refusals explain why. Breadcrumb
+  and header visibility remain independent (HDR-D1, HDR-D3, VB-D1).
+- The read view's cursor and selection are on the file's characters, for counts, `%`, growing and shrinking and text
+  objects; copying gives what you see (KEY-D4, KEY-D5).
 - The top bar is permanent, including zen: palette, explorer zoom, workspace and git, work count (including zero)
   and running version. Each item is a separate target; narrowing preserves zoom and workspace longest. Work opens
   live progress and supported controls; About shows version/channel, recorded predecessor and upgrade information.
@@ -97,7 +100,7 @@ How: design/rendering.md; design/tui.md § Screen layout, § Positions.
   their order and status read, with nothing written or kept (D133).
 
 - `render.notes`, `render.code` and `render.data` are boolean opening defaults, true by default. False opens SOURCE
-  without disabling supported READ or the lens. Legacy code values and `editor.edit_in = "live"` stay readable
+  without disabling supported RENDER or the lens. Legacy code values and `editor.edit_in = "live"` stay readable
   (VB-D2).
 
 How: design/tui.md § Files beyond notes; design/rendering.md § Data files; design/code-view.md;
@@ -154,7 +157,9 @@ How: design/tui.md § Screen layout, § Following links, § The peek, § Side pa
 
 - An in-app editor for small edits; a hand-off for anything substantial, to `$EDITOR` in this terminal or to an
   editor already running (D134, D145).
-- The editor is vim-shaped and consistent with the other modes: source mode is another layout of the note, and the
+- Each view, RENDER and SOURCE, has two modes: READ, the default, and EDIT, which types; EDIT has no mode inside it, its
+  keys a desktop editor's (KEY-D2, KEY-D17); READ keeps the read view's vim keys and Visual mode, in both views (KEY-D3,
+  KEY-D22). Every file opens in READ, a new note in EDIT (KEY-D18). SOURCE view is another layout of the note, and the
   lens edits the block under the cursor in place within the rendered note; undo survives a reload from disk (D146,
   D147).
 - Agents write while you read: a note without unsaved changes reloads silently; an outside change to one with unsaved
@@ -249,10 +254,13 @@ How: design/export.md.
 
 ## Keys and configuration
 
-- Keys keep vim's meaning where slipbox has the action, then the `ctrl` keys desktop editors share, and everything else
-  is under the leader, `space`; every binding is a named command, and can be remapped (D11, D106).
-- Every `ctrl+` chord has another route; plain `q` never quits, and `ctrl+c` only copies (D99). What macOS terminals
-  send for a Mac's own keys is bound (D128).
+- While reading, keys keep vim's meaning where slipbox has the action, then the `ctrl` keys desktop editors share, and
+  everything else is under the leader, `space`; while typing, keys are a desktop editor's, every key typing doesn't use
+  reaching the reading keys' command; a key means the same in both where both have it, `ctrl+d` / `ctrl+u` aside
+  (KEY-D6, KEY-D7). Every binding is a named command, and can be remapped (D11, D106).
+- Every `ctrl+` chord has another route, which may be the palette; plain `q` never quits, and `ctrl+c` only copies
+  (D99). What macOS terminals send for a Mac's own keys is bound (D128). The `ctrl` keys have `cmd` versions (KEY-D11);
+  select all's `ctrl+a` follows a keyboard setting (KEY-D12).
 - Configuration is TOML: the user's, then each vault's `.slipbox/config.toml`, deeper over broader. slipbox runs
   correctly with no config at all (D12, D62).
 
