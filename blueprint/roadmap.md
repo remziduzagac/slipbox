@@ -777,13 +777,14 @@ Items 5 and 7 are consolidated as CIW. The remaining work is tracked in the root
 ## Typing as in a desktop editor; READ and EDIT in both views
 
 *Not a phase. Settled 2026-12-01, item by item with the maintainer, the views and modes and their open points on
-2026-12-06; built but its last two tasks, KEY-T7 next.*
+2026-12-06; built, and consolidated 2026-12-09 (design/tui.md § Modes and dispatch, § Editing, § The lens, § SOURCE
+view, § The cursor).*
 
-- [ ] **[Typing as in a desktop editor; READ and EDIT in both views](workstreams/typing-keys/README.md)** (KEY): two
-  views, RENDER and SOURCE, each in READ or EDIT; EDIT types every key, with VS Code's keys and their `cmd` versions, no
-  Normal mode; a key the typing keys use means the same in READ; READ keeps the read view's vim keys and gains counts,
-  `%`, growing and shrinking and text objects, its cursor on the file's characters. The first of two phases; the
-  which-key panels are the second.
+- [x] **[Typing as in a desktop editor; READ and EDIT in both views](workstreams/archive/typing-keys/README.md)** (KEY):
+  two views, RENDER and SOURCE, each in READ or EDIT; EDIT types every key, with VS Code's keys and their `cmd`
+  versions, no Normal mode; a key the typing keys use means the same in READ; READ keeps the read view's vim keys and
+  gains counts, `%`, growing and shrinking and text objects, its cursor on the file's characters. The first of two
+  phases; the which-key panels are the second.
 
 ## Which-key panels, and READ without vim keys
 

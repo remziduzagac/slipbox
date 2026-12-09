@@ -5,6 +5,9 @@ renames, the explorer's file operations, and git in the editor.
 
 ## D134: An in-app editor for small edits, `$EDITOR` for anything substantial (4.1, 4.3, 2026-09-24)
 
+> **Amended in part by KEY-D4 (2026-12-01):** the read view's cursor gets a place in the source, for moving and
+> selecting; nothing is typed into the rendered text, and nothing under the cursor un-renders.
+>
 > **Amended by D145 (2026-09-28):** a second kind of hand-off, to an editor already running elsewhere.
 >
 > **Amended by D147 (2026-09-28):** live preview is chosen after all, as the lens.
@@ -39,6 +42,9 @@ an external editor is one more external writer, and concurrent-edit handling has
 
 ## D136: What the in-app editor can do is settled when it's built (4.3–4.5, 4.9, 2026-09-24)
 
+> **Amended by KEY-D2, KEY-D3 and KEY-D22 (2026-12-06):** modal in READ alone, in both views, until the second phase,
+> the which-key panels; EDIT types, with no mode inside it.
+>
 > **Verified (2026-09-25):** `Textarea` is not modal, but its primitives are native and complete: the modal layer is a
 > state machine over named actions, and no `edtui` equivalent is needed (research/stack.md).
 >
@@ -189,6 +195,9 @@ from disk, like everything an agent reads (D17).
 
 ## D146: Source mode is another layout of the note; editing is a vim-shaped layer (4.3–4.5, 4.13, 2026-09-28)
 
+> **Amended by KEY-D2 (2026-12-01):** SOURCE view stays another layout of the note; editing on it is typing alone, no
+> longer a vim-shaped layer.
+
 **Decision:** Source mode is another layout of the same note, not another editor: the raw markdown, a source line per
 row, lightly highlighted, every row recording the source offset of each cell. Editing is a thin layer that maps the
 cursor to an offset: vim-shaped (insert, operators and motions, `.`, counts), every operator a named command
@@ -204,6 +213,10 @@ Editing).
 
 ## D147: Live preview is the lens (4.14, 2026-09-28)
 
+> **Amended by KEY-D2, KEY-D3, KEY-D17 and KEY-D19 (2026-12-06):** the lens still opens with the editing keys and closes
+> on `escape`, but types at once: no Normal mode in it, no second press. It is EDIT in RENDER, and `escape` from it goes
+> back to READ.
+>
 > **Detailed by D224 (2026-10-13):** the editing keys open it by default; `edit_in = "source"` keeps source mode.
 
 **Decision:** Live preview is chosen, as a lens, reversing D134's "not chosen". Reading, everything is rendered.
@@ -445,6 +458,9 @@ with the first write (a4bac42) without a decision.
 it out of the root would write where D142 says slipbox never writes.
 
 ## D224: The editing keys open the lens by default (4.14, 2026-10-13)
+
+> **Amended by KEY-D19 and KEY-D21 (2026-12-06):** the editing keys open the lens typing at once: their second press
+> goes. `edit_in` stays, `"source"` opening SOURCE · EDIT from RENDER.
 
 **Decision:** `[editor] edit_in` defaults to `"live"`: on a rendered window, `i`, `a`, `o` and the other editing keys
 open the lens on the cursor's block, and their second press edits, as D147 has it. `"source"` stays the option that

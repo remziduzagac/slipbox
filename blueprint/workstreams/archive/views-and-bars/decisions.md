@@ -2,6 +2,11 @@
 
 ## VB-D1: Views and vim modes are separate (#82)
 
+> **Amended by KEY-D17, KEY-D20 and KEY-D24 (2026-12-06):** views and modes stay separate. The views keep their pair,
+> READ renamed RENDER; the modes are READ and EDIT, the lens EDIT in RENDER, no longer a toggle inside it; the chip
+> shows `RENDER` or `SOURCE` beside `READ` or `EDIT`, short of room, without a window and in Visual mode as KEY-D24 has
+> it.
+
 A window has READ or SOURCE as its view. The lens is a toggle inside READ, never a third view; SOURCE has no lens.
 Mode means NORMAL, INSERT or VISUAL (including V-LINE). The chip shows both, in separate coloured segments.
 The explorer's view is called its zoom, leaving view for the window's presentation.
@@ -17,6 +22,8 @@ On narrow screens, shorten the view to R/R·L/S, then the vim mode to N/I/V/V-L 
 window the chip says NORMAL.
 
 ## VB-D2: Rendering is a default per file kind (#82)
+
+> **Amended by KEY-D21 (2026-12-06):** `edit_in` stays, `"source"` opening SOURCE · EDIT from RENDER.
 
 `render.notes`, `render.code` and `render.data` are booleans, true by default. False opens SOURCE without disabling
 READ. Keep reading code's old "document" and "source" as true and false, and `editor.edit_in = "live"` as "lens".

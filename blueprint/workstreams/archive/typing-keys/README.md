@@ -1,5 +1,5 @@
 ---
-status: active
+status: consolidated
 created: "2026-12-01"
 ---
 
@@ -15,18 +15,27 @@ read view's vim keys and its Visual mode, in both views, and gains what Normal m
 growing and shrinking the selection, and text objects, for which the rendered view's cursor learns the character of the
 file it's on. Settled with the maintainer on 2026-12-01, item by item, over a table of every action's keys in slipbox's
 three columns, VS Code, Neovim and Emacs; the views and modes on 2026-12-06 (KEY-D17 to KEY-D22), and their open points
-the same day (KEY-D23 to KEY-D26). Built but its last two tasks: KEY-T7, Normal mode out and the modes in, comes next,
-before any of the second phase.
+the same day (KEY-D23 to KEY-D26).
+
+**Built, and consolidated on 2026-12-09.** Every task is done: KEY-T1 to KEY-T3, typing's keys, KEY-T4 to KEY-T6, the
+read view's cursor on the file's characters and READ's new keys, KEY-T7, Normal mode out and the modes in, and KEY-T8,
+the docs and consolidation, done with PNL's last task, since PNL changed the same sections after it. design.md's changes
+are in the root (design/tui.md § Modes and dispatch, § Editing, § The lens, § SOURCE view, § The cursor, § Positions,
+§ Screen layout; design/rendering.md's places in the source; terms.md and how-it-works.md), and requirements.md's in the
+root's requirements (Reading, Editing, Keys); the roadmap's item is ticked and the folder archived. Its decisions stay
+here under their KEY IDs; each root decision one of them changed has a dated note naming it (§ The decisions it reopens,
+in notes.md). The text below is the workstream's as it was built: the root's design, with PNL's which-key panels after
+it, is what holds now.
 
 - [requirements.md](requirements.md): its goals, what it builds on, its acceptance criteria, its changes to the root's
   requirements.
-- [design.md](design.md): its changes to the root's design, and the keys after it.
-- [decisions.md](decisions.md): KEY-D1 to KEY-D26.
+- [design.md](design.md): its changes to the root's design, applied at consolidation, and the keys after it.
+- [decisions.md](decisions.md): KEY-D1 to KEY-D28.
 - [notes.md](notes.md): how it came up, what was settled in writing the design, and the decisions it reopens.
 - [tasks/](tasks/README.md): the work, a task per file.
 
-Several settled decisions change, each with the maintainer's agreement, their notes written at consolidation (notes.md §
-The decisions it reopens): D146 (editing as a vim-shaped layer), D147 and D224 (the lens opened in Normal mode by an
+Several settled decisions change, each with the maintainer's agreement, their notes written at consolidation (notes.md
+§ The decisions it reopens): D146 (editing as a vim-shaped layer), D147 and D224 (the lens opened in Normal mode by an
 editing key's first press, closed by `esc` from it), D105 (editing's layers), D99, D106 and D128 (the keys'
 conventions), D136 (modal keys), DF-D15 (typing's keys: `ctrl+w` and `ctrl+c` change), D98 (the cursor's anchor gains
 its offset), and D97 and D134 in part (the
@@ -50,7 +59,7 @@ docs, the design and the terminal checks that go with them.
 Out:
 
 - The which-key panels that replace the `space` leader, `ctrl+k` opening one of them, and READ without vim keys: the
-  second phase, a workstream of its own (KEY-D1): [PNL](../key-panels/README.md).
+  second phase, a workstream of its own (KEY-D1): [PNL](../../key-panels/README.md).
 - Each side pane's keys: they keep their single-key shortcuts, discussed one pane at a time later.
 - `q` closing and `escape` changing mode everywhere: postponed for a thorough analysis.
 - Multiple cursors, adding the next match to them, and folding a section while editing: new features, each its own piece
