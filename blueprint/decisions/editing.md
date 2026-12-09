@@ -42,6 +42,9 @@ an external editor is one more external writer, and concurrent-edit handling has
 
 ## D136: What the in-app editor can do is settled when it's built (4.3–4.5, 4.9, 2026-09-24)
 
+> **Amended by PNL-D3 and PNL-D12 (2026-12-06):** no vim mode remains, in READ either; the which-key panels are the
+> modes, each showing itself while open, in its popup's colour and the status chip.
+>
 > **Amended by KEY-D2, KEY-D3 and KEY-D22 (2026-12-06):** modal in READ alone, in both views, until the second phase,
 > the which-key panels; EDIT types, with no mode inside it.
 >

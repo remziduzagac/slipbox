@@ -8,22 +8,22 @@ use the CLI (D67). What a vault you don't trust leaves out is [trust.md](trust.m
 ## The client for code (`19.x`)
 
 **One server** (`19.1`, `core/documents/servers/client.ts`; D170) is started on stdio in the project's top folder, its
-stderr kept
-(the last of it says why when it fails), and initialized as slipbox: positions in UTF-16, the capabilities slipbox
-uses. Its settings answer its `workspace/configuration` questions, by section (`python.analysis`), and go with
+stderr kept (the last of it says why when it fails), and initialized as slipbox: positions in UTF-16, the capabilities
+slipbox uses. Its settings answer its `workspace/configuration` questions, by section (`python.analysis`), and go with
 `didChangeConfiguration` once it's ready — a server asked and answered nothing checks nothing. A file is sent whole at
 each change, which every server takes. Its diagnostics come both ways: sent (`publishDiagnostics`), or asked for after
 each open, change and save from a server that wants that (`textDocument/diagnostic`, LSP 3.17) — an answer about an
-older text than the last sent is dropped. Its log and messages go to slipbox's; an edit it asks to make (a code
-action's command does) is made, through slipbox's own writes (`19.15`, `applyWorkspaceEdit`). Asked to ask again
-(`workspace/diagnostic/refresh`, which pyright sends), it asks about every open file; so it does, a moment later,
-when such a server says some work of its has ended (`$/progress`): rust-analyzer's first answer, before its workspace
-loads, is empty, and without `cargo check` (a vault you don't trust) it asks nothing after. Anything else it's asked and
-doesn't know gets an empty answer, never an error — pyright crashed on that error, unhandled. Stopping it is
-`shutdown` then `exit`, then a kill; an exit that wasn't asked for, once it is running, is a crash, said with its last
-error line. One that exits before it answers `initialize`, or doesn't answer in 20 s, failed to start: said once, with
-its last error line, and not started again. The failed start kills the child immediately, closes its three pipes,
-and disposes the connection, including when it ignores graceful termination.
+older text than the last sent is dropped. Its log and messages go to slipbox's; an edit it asks to make (a code action's
+command does) is made, through slipbox's own writes (`19.15`, `applyWorkspaceEdit`), which refuse a read-only, deleted
+or non-UTF-8 file first, with the reason, as note edits do (PNL-D7). Asked to ask again (`workspace/diagnostic/refresh`,
+which pyright sends), it asks about every open file; so it does, a moment later, when such a server says some work of
+its has ended (`$/progress`): rust-analyzer's first answer, before its workspace loads, is empty, and without `cargo
+check` (a vault you don't trust) it asks nothing after. Anything else it's asked and doesn't know gets an empty answer,
+never an error — pyright crashed on that error, unhandled. Stopping it is `shutdown` then `exit`, then a kill; an exit
+that wasn't asked for, once it is running, is a crash, said with its last error line. One that exits before it answers
+`initialize`, or doesn't answer in 20 s, failed to start: said once, with its last error line, and not started again.
+The failed start kills the child immediately, closes its three pipes, and disposes the connection, including when it
+ignores graceful termination.
 
 **Which servers** (`19.2`, `core/documents/servers/languages.ts`; D162, D165, D166): a file's language is its whole name
 (`Dockerfile`), else its extension, and each language has root markers and servers — the first that applies and is found
@@ -32,7 +32,7 @@ is its main server, and add-ons, a linter's server each, run beside it where the
 runs the project's linter: eslint's server loads the project's ESLint (8.57 or 9, flat config or `.eslintrc`, as that
 ESLint decides), stylelint's reads the project's config and its plugins, and biome is the project's own
 `node_modules/.bin/biome` when it has one. Their findings, fixes and rule suppressions come as any server's
-(`space c a`). Built in (`LANGUAGES` in `core/documents/servers/languages.ts`; DF-D13):
+(`ctrl+k a`). Built in (`LANGUAGES` in `core/documents/servers/languages.ts`; DF-D13):
 
 | Languages | Servers, the main first (npm: installed when missing) |
 | --- | --- |

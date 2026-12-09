@@ -403,10 +403,10 @@ helpers. At most eight copies wait or run; if the clipboard is busy, a message a
 
 READ has no vim keys: no Normal mode, no Visual mode, and no counts before a move. You move with the arrows, `home`,
 `end` and the page keys, as you do while you type, and three which-key panels hold the rest: `ctrl+f` to find and go,
-`ctrl+l` to select, copy and change the selection, and `ctrl+k` for what's at the cursor. A panel stays open while you
-repeat its keys, and takes a count: `ctrl+f 3 g h` goes three headings down. `i`, `a`, `o` and `shift+o` start typing,
-and `:` and `?` work as in vim. [Keys you already know](../guides/keys-you-know.md#coming-from-vim) has a table of what
-to press instead of each vim key, and [`[keys]`](configuration.md) binds any of them back.
+`ctrl+l` to select, copy and change the selection, and `ctrl+k` for what's at the cursor. A which-key panel stays open
+while you repeat its keys, and takes a count: `ctrl+f 3 g h` goes three headings down. `i`, `a`, `o` and `shift+o` start
+typing, and `:` and `?` work as in vim. [Keys you already know](../guides/keys-you-know.md#coming-from-vim) has a table
+of what to press instead of each vim key, and [`[keys]`](configuration.md) binds any of them back.
 
 The keys that changed the text are gone too. What to do instead, all while you type:
 

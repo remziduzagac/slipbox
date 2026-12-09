@@ -8,7 +8,7 @@ like a document — and alike whatever language wrote it.
 
 It covers every grammar slipbox parses that has definitions (D130): TypeScript, TSX, JavaScript, Python, Go, Rust,
 Swift, PHP, Ruby, C, C++, Lua and Bash. Markup and config (HTML, Vue, Svelte, Astro, CSS, SCSS, Dockerfile) open in
-SOURCE view, and every file keeps it (`space n v`). What's next is at the end.
+SOURCE view, and every file keeps it (`ctrl+k k`). What's next is at the end.
 
 `render.code` is a boolean opening default, true by default; false opens SOURCE while supported READ remains
 available. Legacy "document" and "source" values map to true and false (VB-D2).
@@ -133,7 +133,7 @@ A Python file of the same function and class reads the same: the docstring at th
 the tokens differ.
 
 - **Cells**: a definition's documentation and its lines (its decorators first) in a box — or on a tinted band, the
-  header a band of its own (`[render] code_cells`, `space u c`). A box is its top line, its header, and its left line:
+  header a band of its own (`[render] code_cells`, `ctrl+k c b`). A box is its top line, its header, and its left line:
   no right line, no bottom — the next box's top closes it — its lines and the tree's in `cell_line`, a step brighter
   than the frame's and the rules', so a cell stands out from the chrome. Its documentation is prose at the top (a doc
   comment, a docstring, or comment lines right above it, as Go documents), then a blank row (the two belong together),
@@ -162,12 +162,12 @@ the tokens differ.
 
 | Button | Key (the cell at the cursor) | Does |
 | --- | --- | --- |
-| `⚠ n` (when it has problems) | `space k p` | the Problems panel on This file, on the cell's first |
-| `⇢` (a definition's) | `space k r` | where its definition is used: its language server's references, from its name |
-| `⧉` | `space k y` | copies its lines, as the file has them |
+| `⚠ n` (when it has problems) | `ctrl+k c p` | the Problems panel on This file, on the cell's first |
+| `⇢` (a definition's) | `ctrl+k c u` | where its definition is used: its language server's references, from its name |
+| `⧉` | `ctrl+k c y` | copies its lines, as the file has them |
 | `✎` | `space k e` | the lens on its lines, to edit them |
-| `◎` | `space k s` | adds it to the scratch, with its path and lines, for an agent |
-| `▾` / `▸` | `space k f`, `z a` | folds it to its header (a class, its members with it), and opens it |
+| `◎` | `ctrl+k c s` | adds it to the scratch, with its path and lines, for an agent |
+| `▾` / `▸` | `ctrl+k f` | folds it to its header (a class, its members with it), and opens it |
 
 - **Inside a cell**: its rows start at its left edge (its indentation is the cell's); indent guides from its second
   level (the first is the border, a tab as wide as it's drawn); the definition's name bold, what's before it on its line
@@ -196,7 +196,7 @@ the tokens differ.
 ## How it behaves
 
 - **The default view** of a file in a language it maps (`[render] code = true`; `false` opens code in
-  SOURCE view). `space n v` switches it to SOURCE view and back, as for a note.
+  SOURCE view). `ctrl+k k` switches it to SOURCE view and back, as for a note.
 - **Editing** (D131): as in a rendered note, the editing keys open the lens (their second press edits), or switch the
   window to SOURCE view with `[editor] edit_in = "source"` — the cursor keeping its character, though a cell's columns
   aren't the file's. The lens (`space n l`) is the cursor's cell as written, highlighted as code, the notebook around
@@ -206,15 +206,15 @@ the tokens differ.
   imports whole, the lens taking in its neighbours up to `lens_min_rows`, as a note's blocks. A cell's `✎` opens it on
   the whole cell, however tall. `esc esc` closes it, the notebook drawn again on the new parse.
 
-- **The cursor** is on the text of a cell's rows, never on its border or padding; a header is decoration, a frame
-  row the cursor passes over — but a folded cell's, its one row, is a stop, and folding or opening a cell by its key
-  keeps the cursor on it (its header, or its first row), so `z a` again opens what it folded. The rows of code keep a
-  map of each cell to its place in the file, so find, a selection, problem marks, a language server's hover and jumps
-  all land where they are in the file; documentation's and comments' rows are rendered prose, placed by line.
+- **The cursor** is on the text of a cell's rows, never on its border or padding; a header is decoration, a frame row
+  the cursor passes over — but a folded cell's, its one row, is a stop, and folding or opening a cell by its key keeps
+  the cursor on it (its header, or its first row), so `ctrl+k f` again opens what it folded. The rows of code keep a map
+  of each cell to its place in the file, so find, a selection, problem marks, a language server's hover and jumps all
+  land where they are in the file; documentation's and comments' rows are rendered prose, placed by line.
 - **Links in comments** (`16.10`): a comment's paths that name a file of the vault are links in its prose — a doc's, a
-  comment's box, a comment among code — drawn and followed as a Markdown link in it is (`enter`, `] l`, the links list),
-  to their line where they name one (`path:42`); on a row of code (a note beside code, a comment kept as written) they
-  are drawn as SOURCE view draws them, and `enter` reads them from the text.
+  comment's box, a comment among code — drawn and followed as a Markdown link in it is (`enter`, `ctrl+f g k`, the links
+  list), to their line where they name one (`path:42`); on a row of code (a note beside code, a comment kept as written)
+  they are drawn as SOURCE view draws them, and `enter` reads them from the text.
 - **The outline and the breadcrumb** are the definitions, as in SOURCE view; the sections head them for `]]`, `[[`
   and the breadcrumb.
 - **Copying** a selection copies the file's text, never the rows as drawn.

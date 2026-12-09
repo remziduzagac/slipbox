@@ -133,7 +133,7 @@ and the converter (D84):
 
 A fragment that lands nowhere opens the note at its top, and which heading or block isn't there is said, in the
 TUI's message line and the CLI's `warnings` (`resolve` gives the note, its `line` null). Where it lands is shown by
-the hover and `shift+k`: the heading's section, the block, the lines ([tui.md](tui.md) § What's under the cursor);
+the hover and `ctrl+k h`: the heading's section, the block, the lines ([tui.md](tui.md) § What's under the cursor);
 `resolve` gives its line, a block's and lines' as a heading's.
 
 ## How a link landed
@@ -222,7 +222,7 @@ convention decides only the links slipbox makes; a rename keeps each link's own 
 
 ## Links slipbox writes
 
-Completion (`](` and `[[`), the link picker (`space l i`) and `slipbox link` all write through
+Completion (`](` and `[[`), the link picker (`ctrl+k i`) and `slipbox link` all write through
 `core/workspace/links/write-link.ts`, in
 the vault's convention (D83). A markdown link's text is the note's title, a wikilink has none unless one is given
 (`[[dest|text]]`, when the text isn't what the link shows by itself). A wikilink is a name only where the name reaches
@@ -339,7 +339,7 @@ folder changes, a code or data file's as a note's: previewed, undoable, a plan i
 A symlink renamed or moved itself moves as a link, followed still, leading where it did (D260; [roots.md](roots.md)
 § Links followed only when you say so).
 
-**Where a move or a copy lands** (DF-D4, DF-D20). A new path typed for a move — `slipbox mv`, `space f m`, `:mv` —
+**Where a move or a copy lands** (DF-D4, DF-D20). A new path typed for a move — `slipbox mv`, `ctrl+f p r`, `:mv` —
 or for a copy — `slipbox cp` — that is a folder already, or ends in `/`, means into it: the note, file or folder
 keeps its name there (`slipbox mv note.md ideas/` makes `ideas/note.md`). A path ending in `/` is always a folder to
 go into, made when it isn't there yet: `slipbox mv drafts archive/` makes `archive/drafts`, never renaming `drafts`
@@ -349,7 +349,7 @@ paste there does. Any other path is the whole new path, a note's extension added
 there is refused, never overwritten, and so is a path under a file (`slipbox cp a.md b.md/`). In the CLI, `.` and
 `..` are from the current folder, as `./` and `../` are; a move's plan (`--dry-run`, `--plan`) holds the path it
 lands on. A rename in place (the explorer's `r`) takes a name, never a folder to go into; the explorer's `m` and a
-paste pick the folder themselves, and the TUI's copy of a note (`space f shift+y`) goes beside it, no path typed
+paste pick the folder themselves, and the TUI's copy of a note (`ctrl+f p shift+y`) goes beside it, no path typed
 (`core/workspace/mutations/rename/rename.ts`, `moveTarget`; `copyPath` in `core/workspace/mutations/files.ts`).
 
 No old name is written into a note (D79). A heading renamed rewrites the fragments naming it, each by its slug or
@@ -368,7 +368,7 @@ once indexed, and the repair applies (§ Repairs). Keys and the preview: [tui.md
   path link whose file was seen to move says "moved to …", and slipbox offers the relink once for each batch of
   moves. Moves seen, slipbox's own included, are kept in the vault's state (`redirects.json`, the newest 5,000) as
   evidence, never to resolve a link (D56). The files of a branch switch aren't paired as moves (D153).
-- **The relink** (`slipbox relink`, `space l r`) rewrites, each in its own form: a link broken by a move seen; a
+- **The relink** (`slipbox relink`, `ctrl+f k r`) rewrites, each in its own form: a link broken by a move seen; a
   pointer by a name its folder had, to the name it has; a path into a named folder that doesn't travel with this one,
   to its pointer; and the links the vault's own last move broke (D63, D78).
 - **A named folder moved or renamed on disk** needs no link edited: pointers name it, and the lookup finds it again.
@@ -388,7 +388,7 @@ once indexed, and the repair applies (§ Repairs). Keys and the preview: [tui.md
   by its path, and shows each file by where it is. A code action (the fragile link's, the old form's) edits the open
   note, as typing does.
 - **Undo:** each rename, move, naming, heading rename, relink, conversion or replace applied is logged with what each
-  file held before, and `slipbox undo` (`space v shift+u`) gives that back, refused when a file has changed since, or
+  file held before, and `slipbox undo` (`ctrl+f p shift+u`) gives that back, refused when a file has changed since, or
   when what moved would go back through a link out of the vault (D152; [tui.md](tui.md) § Renames).
 
 ## The merge review

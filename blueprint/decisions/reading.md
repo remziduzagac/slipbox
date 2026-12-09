@@ -157,6 +157,9 @@ reading position does not move you.
 
 ## D99: Keys go to modes in a fixed order; conventions settle collisions (3.11, 2026-09-25)
 
+> **Amended by PNL-D3, PNL-D5 and PNL-D12 (2026-12-06):** a which-key panel's layer joins the order, after an overlay;
+> the visual layer leaves with Visual mode, and READ's counts with its vim keys, a count typed in a panel instead.
+>
 > **Amended by KEY-D6 (2026-12-01):** vim's meaning first, the desktop editors' `ctrl` keys next, holds while reading;
 > while typing, the desktop editor's keys, a key meaning the same in both. The palette is the other route for typing's
 > chords.
@@ -258,6 +261,9 @@ check, which makes postponing Mermaid and LaTeX cheaper than it looked.
 
 ## D105: Editing's modes and keys (3.11, 2026-09-28)
 
+> **Amended by PNL-D3, PNL-D5 and PNL-D12 (2026-12-06):** a which-key panel's layer joins, after an overlay; the visual
+> layer goes with Visual mode, and READ's counts go to the panels.
+>
 > **Amended by KEY-D7 (2026-12-01):** the operator and source layers go from the editing view; typing passes on what it
 > doesn't use.
 
@@ -277,6 +283,10 @@ editable text.
 
 ## D106: Vim's keys first, the desktop editors' `ctrl` keys next, the leader for the rest (3.11, 2026-09-29)
 
+> **Amended by PNL-D2, PNL-D12 and PNL-D13 (2026-12-06):** READ keeps no vim keys either, but `i`, `a`, `o` and
+> `shift+o`: reading's keys are the which-key panels', FIND, SELECT and CONTENT, each on a `ctrl` chord. The leader
+> keeps only the actions whose panels are still to come, and `ctrl+o` loses its vim meaning, freed once FIND lists Back.
+>
 > **Amended by KEY-D6 (2026-12-01):** vim's meaning first, the desktop editors' `ctrl` keys next, holds while reading;
 > while typing, the desktop editor's keys, a key meaning the same in both. The palette is the other route for typing's
 > chords.
@@ -779,6 +789,10 @@ issue proposed), which leaves every new path to remember it; a frame after a mes
 keep drawing if something were said on every frame.
 
 ## D274: The `space` groups by what they act on: a note's, any file's, finding's (#104, 2026-11-09)
+
+> **Amended by PNL-D13 and PNL-D19 (2026-12-06):** the groups shrink as the which-key panels take their actions: `space
+> /`, `space l`, `space c`, `space k`, `space d` and `space h` went with them, and the actions left in `space n`, `space
+> f` and `space v` wait for their panels.
 
 **Decision:** The leader's groups are named for what they act on. `space n` (+note) keeps what only a note has: a task
 ticked, its views and the lens, a heading renamed, footnotes, properties, a conflict resolved, export, the editor at

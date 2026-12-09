@@ -67,7 +67,7 @@ Git's keys are a group: press `space g` and the which-key popup lists them.
 | `space g d` / `space g enter` | Undoes the change at the cursor, after asking / previews it |
 | `space g l` | This branch's commits since its base ([Commits on a branch](#commits-on-a-branch)) |
 | `ctrl+l y w` / `space g w` | Copies / opens the cursor's line's web link ([A line's web link](#a-lines-web-link)) |
-| `] c` / `[ c` | Goes to the next / previous changed line in this file |
+| `ctrl+f g g` / `ctrl+f g shift+g` | Goes to the next / previous changed line in this file |
 
 The rest are the panel's own keys, its buttons, and commands in the palette (`:`): `:changes`, `:diff`, `:log`,
 `:worktrees`, `:merge-review`, `:fetch`, `:pull`, `:push`, `:stash`, `:review`, `:resolve`, `:rebase`, and Branches,
@@ -159,7 +159,7 @@ go.
 
 | Keys | What it does |
 | --- | --- |
-| `] c` / `[ c` | Goes to the next / previous change, going round at the file's ends |
+| `ctrl+f g g` / `ctrl+f g shift+g` | Goes to the next / previous change, going round at the file's ends |
 | `space g enter` | Shows the change at the cursor: its lines as staged, then as they are now |
 | `space g s` | Stages the change at the cursor alone, as `git add -p` does. Off a change, the whole file |
 | `space g d` | Undoes the change at the cursor, after asking: its lines go back as staged |

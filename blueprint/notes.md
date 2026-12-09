@@ -671,3 +671,17 @@ dates. Each says what was asked, decided, built and found, and cites the decisio
 - Its decisions stay in the workstream, as every archived workstream's do. D146, D147, D224, D105, D136, D99, D106,
   D128, D98, D97 and D134 carry a dated note naming the KEY decision that changed them, and so do DF-D15, VB-D1, VB-D2
   and HDR-D2 in their archived workstreams.
+
+
+## Which-key panels, and READ without vim keys: the workstream closed (2026-12-09)
+
+- KEY's second phase, [PNL](workstreams/archive/key-panels/README.md), was settled with the maintainer on 2026-12-06,
+  letters and open points included, and built between 2026-12-06 and 2026-12-09: the which-key panels FIND (`ctrl+f`),
+  SELECT (`ctrl+l`) and CONTENT (`ctrl+k`), several cursors, and READ without vim keys but `i`, `a`, `o` and `shift+o`.
+  PNL-T6's open questions were answered on 2026-12-09 (PNL-D35).
+- PNL-T7 consolidated it with KEY: design.md's changes applied to design/tui.md (§ Which-key panels, new, and the
+  sections they change), rendering.md, lsp.md, terms.md and how-it-works.md, its requirements to the root's, and the
+  folder archived. The rest of the design named the `space` chords and vim keys the panels took: each is its panel path
+  now, checked against the panels' tables.
+- Its decisions stay in the workstream. D106, D99, D105, D136 and D274 carry a dated note naming the PNL decisions that
+  changed them, and so does DF-D31 in its archived workstream.

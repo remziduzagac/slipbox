@@ -21,7 +21,7 @@
 ## Non-goals
 
 - The which-key panels, `ctrl+k` opening one, READ without vim keys (KEY-D1): the second phase,
-  [PNL](../../key-panels/README.md).
+  [PNL](../key-panels/README.md).
 - Each side pane's keys; `q` and `escape` everywhere.
 - Typing into the rendered text, or the row under the cursor un-rendering (D97, KEY-D4).
 - Multiple cursors, folding while editing (KEY-D10): the second phase has them (PNL-T4, `ctrl+k f`).

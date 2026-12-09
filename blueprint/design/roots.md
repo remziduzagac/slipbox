@@ -225,8 +225,8 @@ in the machine's list (`roots.json`): there's no index to find again.
 
 Nothing in Elsewhere needs an index, and nothing that does is offered there, each said so rather than shown empty: it
 is listed a folder at a time, never walked (`isListed`: the graph lists the folder opened's notes, `listDirectory`; the
-watcher watches that folder alone); no backlinks (`space l b`, the Info view's count, `slipbox backlinks`), no search
-(`space / s`, `slipbox search`), no tags across it, no check of its links (`slipbox tags`, `problems`: exit 5,
+watcher watches that folder alone); no backlinks (`ctrl+f k b`, the Info view's count, `slipbox backlinks`), no search
+(`ctrl+f s`, `slipbox search`), no tags across it, no check of its links (`slipbox tags`, `problems`: exit 5,
 `Elsewhere has no index, so no …`; `needsIndex`), no git. The context bundle leaves backlinks out, said in a warning.
 Its settings are yours; `/` is the filesystem's root; a wikilink has no names to match. A peek at its file (a link from
 a vault) says under a note that it has no backlinks, and why.
@@ -240,7 +240,7 @@ explorer in Elsewhere has no tree of its own: every folder is listed a level at 
 path, the view starting at the folder opened.
 
 **Going in and out** (VV-D4). Choosing a file of Elsewhere's from a vault or home — `:e`, the explorer, `o` in a peek —
-goes into Elsewhere as into a vault (`intoOther`, `goThere`): its tabs, `ctrl+o` back. In Elsewhere, a file of
+goes into Elsewhere as into a vault (`intoOther`, `goThere`): its tabs, `ctrl+f b` back. In Elsewhere, a file of
 Elsewhere's anywhere opens there: it's one place. A peek's `t` keeps Elsewhere's file as a tab read-only, marked
 `Elsewhere` (`markElsewhere`); `o` on it goes into Elsewhere. Gone with the plain folder and the loose file (D58): a
 loose file opened beside a vault's notes, editable, and a plain folder walked and indexed as a vault.
@@ -493,9 +493,9 @@ stay for vaults.
   asked. In the explorer a link row says where it leads, and whether it's followed ([tui.md](tui.md) § Side panes); out
   of the vault open, by the rule of the place it's in (`locationAt`), and unfolding one not followed there asks
   (`gate`'s `there`). Elsewhere's listing shows a linked note as any other; only opening it asks. A peek (VV-D7), and
-  `t` and `ctrl+o` in one, read by the rule of the place peeked into (`Following.blockedThere`): through a link it
-  hasn't followed, the peek says so instead of reading (`Not read here: …`), `t` keeps nothing, and `o` goes there,
-  where opening it asks; a link of this vault's on the way asks first.
+  `t` and its `b` in one, read by the rule of the place peeked into (`Following.blockedThere`): through a link it hasn't
+  followed, the peek says so instead of reading (`Not read here: …`), `t` keeps nothing, and `o` goes there, where
+  opening it asks; a link of this vault's on the way asks first.
 
 Not done:
 
@@ -686,10 +686,10 @@ a vault;
 are shown by path, from the vault's top ([rendering.md](rendering.md) § Blocks and inlines).
 
 The permanent top bar separates explorer zoom, workspace and git (VB-D3, VB-D6). A git workspace shows the vault name,
-with its branch once in the git item; a home folder opened by name shows that folder, home's own workspace `~`.
-The all-vault list (`space v v`, `:folders`, `slipbox vaults`) includes unnamed known vaults and saved home workspaces,
-marked as home's, most recent first. Repository headers group their main checkout and linked worktrees, each row
-labelled by branch and selecting that checkout's own vault/workspace. `/` filters. Pointer names and copy defaults
+with its branch once in the git item; a home folder opened by name shows that folder, home's own workspace `~`. The
+all-vault list (`ctrl+f p shift+v`, `:folders`, `slipbox vaults`) includes unnamed known vaults and saved home
+workspaces, marked as home's, most recent first. Repository headers group their main checkout and linked worktrees, each
+row labelled by branch and selecting that checkout's own vault/workspace. `/` filters. Pointer names and copy defaults
 remain the independent `slipbox folders` list (VB-D5).
 
 

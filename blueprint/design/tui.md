@@ -25,7 +25,7 @@ Code, in `src/tui/`:
 | `documents/tools/navigation.ts` | the four shared row-selection commands of outline, Info and footnotes |
 | `app/settings/`, `workspace/session/` | keymaps, theme, UI settings/reload; saved workspaces and positions |
 | `documents/views/`, `documents/editing/lens/` | view layout/scrolling, SOURCE, lens and code blocks |
-| `shell/input/` | ordered keys/pastes, which-key, mouse routing/gestures, vim grammar and replay |
+| `shell/input/` | ordered keys/pastes, which-key and its panels, mouse routing/gestures, a key awaited as a character |
 | `shell/overlays/`, `documents/tools/info/properties.ts` | shared floating UI; document properties editing |
 | `shell/panels/`, `workspace/history/` | panel widths/filter/focus mechanics; workspace history |
 | `workspace/explorer/` | Explorer state and cache; row, navigation and action mechanisms; disk reads and marks |
@@ -113,9 +113,9 @@ latency or race-safety guarantee.
     └─  alpha  ┃ ▌ Sub                            ┃ ▾ Heading              ← explorer ┃ note ┃ outline
                ┃ Text with the █ursor on it…      ┃ └─  Sub                ← (both panes optional)
                ┃                                  ┃
-        ┌─ ␣ l › links ─────────────────────────┐ ┃                        ← which-key popup, while keys are pending
-        │ f → Follow link      n → Next link    │ ┃
-        │     Opens the link…      Moves to the…│ ┃
+        ┌─ C-f › k › links ─────────────────────┐ ┃                        ← which-key popup, while keys are pending
+        │ f → Follow link      b → Backlinks: n…│ ┃
+        │     Opens the link…      Lists the no…│ ┃
         └──────────── backspace up · esc cancel ┘ ┃
 ━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━━━━━━━━  ← the frame's bottom rule
  RENDER │ READ  alpha.md ↻ reloaded  ● watching  → beta.md (resolved)  L12:7 40%  ← status line
@@ -218,7 +218,7 @@ the row, as now), and `▤` its.
 **The breadcrumb**, on the header after the name, starts with an icon (`§`, ascii `#`) that opens the heading finder
 when clicked, then the chain of headings that window's cursor is under, each cut to 40 columns. When they don't all
 fit, the middle collapses into `…`: the first heading, `…`, and as many of the innermost as fit; then only the first
-and the last, cut (down to 8 columns each); then `…` and the last; then `…` alone. Clicking `…` (or `space / b`) opens
+and the last, cut (down to 8 columns each); then `…` and the last; then `…` alone. Clicking `…` (or `ctrl+f g p`) opens
 the whole path as a dropdown hanging under the header, centred across the screen, at least half its width (60 to 100
 columns) and room for 8 entries between blank rows, framed like the other popups: one heading per row, each hanging
 off the one above with `└─`, the current one marked `here` and selected. Typing filters it, as in every list (the
@@ -261,18 +261,19 @@ workspace keeps them.
 **The status line** is about the file. From left to right:
 
 - the view, `RENDER` or `SOURCE`, beside the mode, `READ` or `EDIT`, two segments divided by `│` (`|` in ASCII; VB-D1,
-  KEY-D20); while READ keeps vim's Visual mode, the mode reads `VISUAL` or `V-LINE`, in `mode_visual` (KEY-D24). A third
-  segment only when it has something to say: pending keys and a count typed so far, `RESIZE`, `JUMP`, the focused pane's
-  name (`FILES`, `GIT`, `PROBLEMS`, `OUTLINE`, `FOOTNOTES`, `INFO`). The roles stay by name, since users' themes name
-  them: `view_read` for RENDER, `view_source`, `mode_normal` for READ, `mode_insert` for EDIT; `view_lens` is no longer
-  drawn but stays readable in a theme, as `lens` and `lens_band` do (KEY-D19's note);
-- the note's path between back and forward, as an address bar's: `‹ notes/people/kenji-mori.md ›`. `‹` and `›` go
-  back and forward in the focused window's history, each bright when there's somewhere to go, dim when not; hovered,
-  one says where, above it (`back: home.md › Start here`; back past the vault's first place, the vault before). A click
-  on the path opens the window's history above it, as a browser shows it: **Copy path** first (its absolute path;
-  `y p` too), then the places — forward ones on top, the current one marked `●`, back ones under it, each its path
-  and heading; a click or `enter` goes there (several steps at once). Cut from the front when short of room, so the
-  note's own name stays; the arrows go only with it;
+  KEY-D20); with a which-key panel open, the mode segment names it, `FIND`, `SELECT` or `CONTENT`, in the panel's role;
+  SELECT with more than one cursor reads `SELECT · 3 cursors`. A third segment only when it has something to say:
+  pending keys, a count as it's typed in a panel, `3 cursors` with more than one outside SELECT (PNL-D21), `RESIZE`,
+  `JUMP`, the focused pane's name (`FILES`, `GIT`, `PROBLEMS`, `OUTLINE`, `FOOTNOTES`, `INFO`). The roles stay by name,
+  since users' themes name them: `view_read` for RENDER, `view_source`, `mode_normal` for READ, `mode_insert` for EDIT;
+  `view_lens` is no longer drawn but stays readable in a theme, as `lens` and `lens_band` do (KEY-D19's note);
+- the note's path between back and forward, as an address bar's: `‹ notes/people/kenji-mori.md ›`. `‹` and `›` go back
+  and forward in the focused window's history, each bright when there's somewhere to go, dim when not; hovered, one says
+  where, above it (`back: home.md › Start here`; back past the vault's first place, the vault before). A click on the
+  path opens the window's history above it, as a browser shows it: **Copy path** first (its absolute path; `ctrl+l y p`
+  too), then the places — forward ones on top, the current one marked `●`, back ones under it, each its path and
+  heading; a click or `enter` goes there (several steps at once). Cut from the front when short of room, so the note's
+  own name stays; the arrows go only with it;
 - a marker: `• unsaved`, `• unsaved ⚠ differs from disk` (after keeping yours in a conflict),
   `↻ reloaded` after an external change, or `✖ deleted on disk` — in symbols only (`• ⚠`) on a
   narrow screen, so the path and the position keep their room; then how many problems the file has of each severity
@@ -288,7 +289,7 @@ mode and the lens the row is the link's own text, so none is named), then, while
 cursor is on a `⊘` row, why that row isn't indexed (`⊘ not indexed: generated (node_modules), git-ignored`; VV-D9, D244:
 `Marks.selectedWhy`) — gone when the cursor moves off, cut to the room left after the words and the link are dropped,
 drawn after the mode chip when no file is open (after where you are, when the status line says it) — then the note's
-words (`1,234 words`; the selection's in visual mode, `12 words selected`; frontmatter not counted, each Han or kana
+words (`1,234 words`; the selection's, `12 words selected`; frontmatter not counted, each Han or kana
 character a word; dropped first when short of room), then `tab N/M` when there are two or more tabs, then `L<source
 line>:<column>` and the percentage (`all` when the note fits), which always shows — the source line of the text under
 the cursor (a rendered paragraph's row holds several), and its column in the row's own text: a code cell's border and
@@ -301,10 +302,10 @@ regex (`alt+r`) and `ab` whole words (`alt+w`), kept for the window's next searc
 (`alt+h`), which opens and closes the replace row (below); a rule under it.
 The query is plain text by default, smart case (a capital makes it case-sensitive); it matches the
 note's text as a layout shows it — the look of a pane's filter. The row stays while the search is on
-(`n`, `shift+n`, `*` move through the matches) and goes with it (`esc`, `:noh`); the text moves down
+(`f3`, `shift+f3`, `ctrl+f n` move through the matches) and goes with it (`esc`, `:noh`); the text moves down
 two rows while it's there. A window too short for it asks in a question's window (below).
 
-**Replace** (`ctrl+h`, `space / r`, or `tab` from the find field) is the same find row with a second
+**Replace** (`ctrl+h`, `ctrl+f r`, or `tab` from the find field) is the same find row with a second
 row under it: `⇄ replacement` with `replace` and `all` buttons at its right, the rule under both. It works on the
 markdown, so a rendered window switches to editing first (`editor.edit_in`: SOURCE view or the lens)
 and every match is a real place in the file. `tab` / `ctrl+h` and `shift+tab` move between the two
@@ -380,7 +381,7 @@ fail on it instead). A window narrower than 8 columns isn't drawn.
 
 ## The cursor
 
-A reading cursor sits on the rendered text, like vim's normal mode.
+A reading cursor sits on the rendered text, in READ, its moves typing's that don't edit (PNL-D12).
 
 - **Position:** a (row, column) pair, where a row is a rendered row and the column is a display column at the start of a
   grapheme, and the place in the source it shows (KEY-D4): its line and its column in that line, read from the row's
@@ -392,30 +393,38 @@ A reading cursor sits on the rendered text, like vim's normal mode.
   and the `cursor_line` band on its row (`space u l`). Under `NO_COLOR` the cursor is inverse
   video.
 - **Scrolling:** the view keeps `ui.scrolloff` rows (default 3) between the cursor and the
-  edges. `ctrl+d` / `ctrl+u` and the page keys move the cursor with the view. The mouse wheel
+  edges. The page keys, and `alt+pagedown` / `alt+pageup` by half a page, move the cursor with the view. The mouse wheel
   moves the view, and pulls the cursor along only as far as it must — inside a tall lens too,
   so the cursor is never on a row the lens hides.
-- **What follows from it:** the link under the cursor is the one link commands act on; `y r`
-  and `space s a` use the cursor row; find lands on the match; a click sets the cursor.
+- **What follows from it:** the link under the cursor is the one link commands act on; `ctrl+l y r` and `space s a` use
+  the cursor row; find lands on the match; a click sets the cursor.
 
-**Counts and brackets** (KEY-D5). The motions take a count: the number typed before a move runs it that many times, `0`
-a move when no count has begun; before `g g` or `shift+g`, the note's line by that number, and `f`, `t`, `;` and `,`
-read it as in SOURCE view. `%`, `ctrl+\` and `ctrl+shift+\` go to the matching bracket by the text (`brackets.ts`), from
-the cursor's place as SOURCE view goes from its offset, and land on the cell the match's place maps to (snapped inward,
-below); on a cell that maps to nothing they do nothing. `ctrl+\` doesn't split, anywhere. They are the exception to a
-count: one before them is ignored, one jump to the match, in SOURCE view and after an operator too (`3 %`, `d 3 %`), not
-vim's line at that percentage of the file. So are the note's top and bottom keys other than `g g` and `shift+g`
-(`ctrl+home` / `ctrl+end`, `ctrl+up` / `ctrl+down`, `cmd+up` / `cmd+down` and their selecting forms): a count before
-them is ignored, one jump, as `%` makes, there too (`4 ctrl+end`, `d 4 ctrl+end`). These go by a Markdown note's text: a
-data file's read view keeps its messages pointing to SOURCE view.
+**READ's moves** (PNL-D12) are typing's that don't edit: the arrows, `home` / `end`, the page keys, `alt` and `ctrl`
+with them, as KEY gives them (KEY-D6), and reading's (`ctrl+f space`). A count is typed in a which-key panel, before an
+entry (PNL-D5).
 
-**Selection.** A selection is an anchor plus the cursor. In READ it's extended by `shift`+movement or by visual mode
-(`v` by character, `shift+v` by whole row); `o` swaps the ends, and `esc` clears it. While typing, `shift`+movement
-selects as a desktop editor does (§ Editing). Copied text is the rendered text, which is what you saw. A double-click on
-a link follows it once: the second click, landing in the note it opened, is swallowed.
+- `home` goes to the line's first non-blank character, then, pressed again, to its very start, as VS Code's does, in
+  every view and mode (PNL-D8). On a source row (SOURCE view, the lens) it's the source line's, over the rows it wraps
+  onto, as typing's is. `shift+home` selects to the same places (PNL-D26).
+- With a Mac keyboard (`[input] keyboard = "mac"`), `alt+right` stops at a word's end; with a PC one it goes on to the
+  next word's start (PNL-D15).
+- `ctrl+\` and `ctrl+shift+\` find the matching bracket by typing's rule in every view: the bracket just after the
+  cursor, else just before, as VS Code's (PNL-D20). In the read view they go by the text (`brackets.ts`), from the
+  cursor's place as SOURCE view goes from its offset, and land on the cell the match's place maps to (snapped inward,
+  below); on a cell that maps to nothing they do nothing. `ctrl+\` doesn't split, anywhere. These go by a Markdown
+  note's text: a data file's read view keeps its messages pointing to SOURCE view.
+- `ctrl+end` goes to the note's last character, in either view, as typing's goes to the note's end, and `shift+ctrl+end`
+  selects to there; a line jump by its number (`ctrl+f 42 l`) still goes to the line's start (PNL-D35).
+
+**Selection.** A selection is an anchor plus the cursor. It's made by `shift`+movement, in every view and mode, by
+SELECT (`ctrl+l`; § Which-key panels), or by a drag; SELECT's `s` swaps the ends, and `esc` clears it. A selection left
+in READ (SELECT's `esc`, a drag, `ctrl+k k`, `shift` with a move) is typing's: a move with `shift` grows it, one without
+lets it go; the chip says READ. The selection keeps its kind, by character or by whole rows (`ctrl+l l`, a text object
+of whole lines); a move extends it only when asked (PNL-D34). Copied text is the rendered text, which is what you saw. A
+double-click on a link follows it once: the second click, landing in the note it opened, is swallowed.
 
 **Into the lens and SOURCE view:** a switch of view from a rendered row keeps the cursor's place, as a row of the file's
-text keeps its character: `i`, `a` and the other editing keys, `ctrl+k` and `space n l` open the lens or SOURCE view
+text keeps its character: `i`, `a`, `o`, `shift+o`, `ctrl+k k` and `space n l` open the lens or SOURCE view
 with its cursor on that character. One press goes into EDIT (KEY-D19): `i` types before the character, `a` after it.
 Back in the read view, the cursor goes to the cell of the place the lens's or SOURCE view's cursor was on, or the next
 drawn cell on its line; where its line draws none after it, to its line. A cell that maps to nothing switches by the
@@ -428,30 +437,30 @@ previous one, on the nearest line that has one when its own line has none that w
 
 **Selecting by the text:** `alt+o` / `alt+i` grow and shrink a selection by the text's structure (`visual.grow`, EG-D7),
 its ends taken to cells as above. Each step grows past any node that draws no more than is selected (a list item draws
-what its paragraph does: its bullet maps to nothing). Text objects after `v` and `shift+v` select by the text
+what its paragraph does: its bullet maps to nothing). Text objects, SELECT's `i` and `o`, select by the text
 (`structure.ts`), those taken by whole lines in SOURCE view (a section, a list item, a fenced block, a function) by
 whole rows. On a cell mapping to nothing, a text object and `alt+o` select the whole rows of the top-level block whose
 lines hold it (a list, a table, a picture, a diagram); `alt+i` from there is the cursor alone again. Selecting to the
 note's top or bottom (`ctrl+shift+home` / `ctrl+shift+end`, `alt+shift+home` / `alt+shift+end`, `ctrl+shift+up` /
 `ctrl+shift+down`, `shift+cmd+up` / `shift+cmd+down`) goes onto the first or last row, on its first or last character
-with a place (past a heading's bar), where `g g` and `shift+g` go to its first non-blank: the selection starts or ends
-on the text. Where that row has none (a picture, a table's border), the cursor goes onto it as `g g` or `shift+g` does,
-the view showing it, and the selection's range starts or ends on the text all the same: a selection so made
-(`Selection.inward`) takes an end on a cell that maps to nothing as the nearest character inside it that has a place. In
-visual mode the note's other top and bottom keys (`ctrl+home` / `ctrl+end`, `ctrl+up` / `ctrl+down`, `cmd+up` /
-`cmd+down`) select as their `shift` forms do; `g g` and `shift+g` keep vim's ends, the row's first non-blank. A
-selection is drawn and copied by its range in the file (KEY-D14): every visible cell whose place falls between its ends,
-so one between two places in a wrapped table cell or a records table takes in that cell's text alone, not the other
-columns' text read in between. Copying gives those cells' drawn text: row by row, each row's trailing blanks dropped,
-the rows joined by line breaks, an empty row between two that have selected cells kept as an empty line, and a row of
-decoration (a code block's frame) left out, as is a row drawn empty for a line with text (a picture's own rows, a code
-block's closing frame). Empty rows on both sides of rows left out (a picture, a diagram, a code block's frame) make one
-gap, as many empty lines as their longest run: paragraph, diagram, paragraph copies as the first, one empty line, the
-second. Empty rows with nothing left out between them, such as two in a code block, stay as they are. A cell slipbox
-draws between two selected cells of its row (a wikilink's ` › `, a table's padding and inner border) is selected with
-them; one before the first or after the last on its row (a bullet, a table's outer border) isn't. A selection with an
-end on a cell that maps to nothing, but for one made by selecting to the note's top or bottom (above), and a line-wise
-one (`shift+v`, `ctrl+l`), go by their rows and columns. `ctrl+d` / `ctrl+u` stay in READ (KEY-D6).
+with a place (past a heading's bar), where `ctrl+f space g` and `ctrl+f space shift+g` go to its first non-blank: the
+selection starts or ends on the text. Where that row has none (a picture, a table's border), the cursor goes onto it as
+`ctrl+f space g` or `ctrl+f space shift+g` does, the view showing it, and the selection's range starts or ends on the
+text all the same: a selection so made (`Selection.inward`) takes an end on a cell that maps to nothing as the nearest
+character inside it that has a place. In SELECT the note's other top and bottom keys (`ctrl+home` / `ctrl+end`,
+`ctrl+up` / `ctrl+down`, `cmd+up` / `cmd+down`) select as their `shift` forms do. A selection is drawn and copied by its
+range in the file (KEY-D14): every visible cell whose place falls between its ends, so one between two places in a
+wrapped table cell or a records table takes in that cell's text alone, not the other columns' text read in between.
+Copying gives those cells' drawn text: row by row, each row's trailing blanks dropped, the rows joined by line breaks,
+an empty row between two that have selected cells kept as an empty line, and a row of decoration (a code block's frame)
+left out, as is a row drawn empty for a line with text (a picture's own rows, a code block's closing frame). Empty rows
+on both sides of rows left out (a picture, a diagram, a code block's frame) make one gap, as many empty lines as their
+longest run: paragraph, diagram, paragraph copies as the first, one empty line, the second. Empty rows with nothing left
+out between them, such as two in a code block, stay as they are. A cell slipbox draws between two selected cells of its
+row (a wikilink's ` › `, a table's padding and inner border) is selected with them; one before the first or after the
+last on its row (a bullet, a table's outer border) isn't. A selection with an end on a cell that maps to nothing, but
+for one made by selecting to the note's top or bottom (above), and a line-wise one (`ctrl+l l`), go by their rows and
+columns.
 
 **A drag** (KEY-D16, amended) goes by mode: in EDIT, the lens and SOURCE · EDIT, a drag, a double click or a triple
 click only selects, and `ctrl+c` copies it, a drag past a row's end taking its last character, as a desktop editor's
@@ -507,8 +516,8 @@ Notes open as buffers, shown in tabs, with one split (D141):
 Rows are re-derived on every re-layout (a resize, a reload), and the anchors are then refreshed from where they landed.
 So text an agent inserts above doesn't move you, and removing your heading later falls back to a current line, not a
 stale one. While typing, a cursor past a line's last character stays past it through a re-layout; going back to READ
-reads where typing stopped (`g i`'s place) before it lets go of that, so a re-layout still pending at `escape` (the
-index done, a grammar loaded, in the background) can't put it a character short.
+reads where typing stopped before it lets go of that, so a re-layout still pending at `escape` (the index done, a
+grammar loaded, in the background) can't put it a character short.
 
 **The cursor's place on a reload** (KEY-D4). A reload moves it by the reload's own change: the one stretch from the
 first character that differs to the last, as the reload finds it for its undo step. A place before that stretch stays
@@ -545,7 +554,7 @@ as a bullet does: on one, `i` and `a` go by the record's own line, and the curso
 
 Each window has back and forward stacks of `{note, top, cursor}`, 200 deep, kept in the workspace (50
 each way) so they go on after a restart. Following a link, jumping to a heading and opening a note
-all push onto them. The history list (`space h h`) shows the whole timeline and jumps anywhere in
+all push onto them. The history list (`ctrl+f v v`) shows the whole timeline and jumps anywhere in
 it, and under it the notes read lately in other tabs and sessions: a note opened in a tab of its own
 starts a timeline of its own, and is still found there. The status line's `‹` `›`, around the path, are back and
 forward with the mouse; the path, clicked, lists the window's timeline (see the status line, above).
@@ -557,33 +566,32 @@ or Elsewhere, the rest of the file system, one place for the machine (VV-D1–VV
 (`21.8`; D76, WSP-D1). The current vault is the one whose tabs are shown. **Choosing a file or folder of another vault
 asks to go into it** (VV-D4, D270; `switchVault` in `tui/workspace/vaults/vaults.ts`): `enter` or a double-click on
 another vault's row in the explorer, a file of another vault opened from the explorer or with `:e` (a path, a pointer;
-`intoOther`) or by its path (`space f e`, the switcher's), `o` in a peek (§ The peek), the git panel's `o` on a
-repository, a checkout or a branch's worktree (Open), a named folder picked from `space v v` or from the top bar's
-vault, clicked (WSP-D4), a folder link that leads out of the vault (revealed in its own vault, D81). The TUI becomes
-that vault's, as if started there — its config, its index (refreshed), its watcher, its reading positions and your
-workspace there, whose tabs come back, with the note open (at its heading). What git said of the vault left is
+`intoOther`) or by its path (`ctrl+f p e`, the switcher's), `o` in a peek (§ The peek), the git panel's `o` on a
+repository, a checkout or a branch's worktree (Open), a named folder picked from `ctrl+f p shift+v` or from the top
+bar's vault, clicked (WSP-D4), a folder link that leads out of the vault (revealed in its own vault, D81). The TUI
+becomes that vault's, as if started there — its config, its index (refreshed), its watcher, its reading positions and
+your workspace there, whose tabs come back, with the note open (at its heading). What git said of the vault left is
 forgotten — its files' states, the git panel's files, where its branch stood, those opened up — and the git panel's
-message box is emptied: a message typed in one vault is never committed in another. **Every way in asks first**
-(D270), `ctrl+o` back into the vault before too: `Go into kestrel? Your tabs there replace these` — Go
-(`vault.switch_go`, `g`), Stay (`vault.switch_stay`, `c`, `esc`) and, going to a file not from a
-peek, Peek at it (`vault.switch_peek`, `p`): read there, read-only, nothing switched. Staying keeps the trail, and from
-a peek its `o` asked, the peek. A vault made (`Give it .slipbox/`, `:init`) or made part of the one holding it is gone
-into unasked (`how.made`): that was what was asked. What waits on the switch, a folder link's folder revealed, git's
-word that the note isn't on the branch, a new note made in a nested vault typed into or a data file's section gone to by
-a link's `ctrl+click`, runs once it went and what it opens is in (`how.after`): the note it opens once that's shown —
-read on a disk thread, the keys waiting for both — never when its read is given up (`esc`) or fails (said); with none
-asked for, once the tab shown or the vault's own note is, read or not, so the folder revealed keeps the explorer. Past
-the tab shown, behind the tabs no key waits for, it's dropped once a key was taken since the switch: it would take the
-keys from what you're typing. Never in a vault left since, nor while quitting. Peeked at instead, it runs once the peek
-has the file: the section gone to there; a new note isn't typed into a peek, which is read-only.
-Leaving saves the one before as quitting does. Unsaved notes ask Save all and go, Discard and go, or Stay (VB-D4), the
-one question then; all saves must succeed before leaving. Release the outgoing buffers, parses, index and pending work;
-keep return history only as paths and positions, restoring from disk. The properties editor closes first, writing its
-edits into the note — or, while it asks, nothing switches. **Looking never moves you** (VV-D7): following a link into
-another vault, a backlink from one and another vault's search hit open a peek instead, going there a choice (§ The
-peek).
+message box is emptied: a message typed in one vault is never committed in another. **Every way in asks first** (D270),
+back (`ctrl+f b`) into the vault before too: `Go into kestrel? Your tabs there replace these` — Go (`vault.switch_go`,
+`g`), Stay (`vault.switch_stay`, `c`, `esc`) and, going to a file not from a peek, Peek at it (`vault.switch_peek`,
+`p`): read there, read-only, nothing switched. Staying keeps the trail, and from a peek its `o` asked, the peek. A vault
+made (`Give it .slipbox/`, `:init`) or made part of the one holding it is gone into unasked (`how.made`): that was what
+was asked. What waits on the switch, a folder link's folder revealed, git's word that the note isn't on the branch, a
+new note made in a nested vault typed into or a data file's section gone to by a link's `ctrl+click`, runs once it went
+and what it opens is in (`how.after`): the note it opens once that's shown — read on a disk thread, the keys waiting for
+both — never when its read is given up (`esc`) or fails (said); with none asked for, once the tab shown or the vault's
+own note is, read or not, so the folder revealed keeps the explorer. Past the tab shown, behind the tabs no key waits
+for, it's dropped once a key was taken since the switch: it would take the keys from what you're typing. Never in a
+vault left since, nor while quitting. Peeked at instead, it runs once the peek has the file: the section gone to there;
+a new note isn't typed into a peek, which is read-only. Leaving saves the one before as quitting does. Unsaved notes ask
+Save all and go, Discard and go, or Stay (VB-D4), the one question then; all saves must succeed before leaving. Release
+the outgoing buffers, parses, index and pending work; keep return history only as paths and positions, restoring from
+disk. The properties editor closes first, writing its edits into the note — or, while it asks, nothing switches.
+**Looking never moves you** (VV-D7): following a link into another vault, a backlink from one and another vault's search
+hit open a peek instead, going there a choice (§ The peek).
 
-**Back returns.** `back` (`ctrl+o`) from the first place in a vault goes to the vault before, at the note and place
+**Back returns.** Back (`ctrl+f b`) from the first place in a vault goes to the vault before, at the note and place
 you left; each switch is remembered, so a chain of them unwinds one by one. From a vault gone into from a tab kept from
 a peek, back goes into the vault it was kept in.
 
@@ -593,7 +601,7 @@ out to the common parent (§ Side panes); where the tree can't show the vault (i
 names not listed: a worktree in `.claude/worktrees/`), the zoom moves to the vault. Started in a folder outside every
 vault (`slipbox /srv/x`), Elsewhere's, or in `~`, home, nothing opens over the explorer: the launcher of D50 is gone.
 
-**The vaults** (`space v v`, `:folders`, `vault.open`; `slipbox vaults`) list every known vault, named or not,
+**The vaults** (`ctrl+f p shift+v`, `:folders`, `vault.open`; `slipbox vaults`) list every known vault, named or not,
 most recent first. Home's folders appear as home workspaces, and worktrees group under their repository. `/` starts
 filtering; `enter` goes into the selected vault or home folder. Pointer lookup remains independent (VB-D5).
 **Which copy** a folder's links open (`space v
@@ -615,7 +623,7 @@ go and come in one batch of the watcher's — broke links that pointed where the
 batch, its preview open (`old/plan.md moved to new/plan.md: 1 line of links broke — the relink, to look over`), nothing
 written unasked; typing, or with something else open, it's a message instead. **A folder named the old way**
 (`[[research:x]]`, `[t](research:x.md)`, when a folder this machine knows has that name) is no link: followed, it says
-so, with the pointer that is one; `space c a` writes it (a markdown link, its heading or block kept).
+so, with the pointer that is one; `ctrl+k a` writes it (a markdown link, its heading or block kept).
 
 **A named folder moved by hand** (`21.8`; D76): opened where it went — its id or remote at a new path, the one copy that
 was elsewhere gone — its workspaces, scratch, trash and reading positions come along, nothing asked; a message says so
@@ -640,22 +648,22 @@ like any file, and the TUI goes into it with the note open.
 
 ## Renames (plans `17.15`, `7.1`–`7.4`)
 
-`space f m` (`:rename <path>`, `:mv`) asks for the note's new path, the old one typed already — a folder there, or a
+`ctrl+f p r` (`:rename <path>`, `:mv`) asks for the note's new path, the old one typed already — a folder there, or a
 path ending in `/`, moves it into that folder ([links.md](links.md) § Renames and moves; DF-D4, DF-D21); the explorer's
 `r` for the selected note's, file's or folder's new name, `m` for a folder to move it to (18.x, below); `space v n` for
 the vault's new name; `space n h` for a new name of the heading the cursor is under (the outline's `r`, its selected
-heading's; `11.9`); `space l r` (`:relink`) relinks this note's links broken by a move it saw (`20.2`); `:convert-links`
-(`20.1`) makes every note's links plain paths (`:convert-links <note>`, one note's) — each link several notes answer to
-a row of its own at the top, `pick notes/x.md:3`: `enter` lists its notes, and the one picked comes back as part of the
-preview. Each shows its **preview** first (D143, D52, D63): a list of every line it changes, in every vault
-(`notes/index.md:3 [plan](plan.md) → [plan](roadmap.md)`), with the git trees that already have changes and the links
-skipped at the top; `enter` carries it out, `esc` leaves everything as it was. What it does is `slipbox mv`'s, `name`'s,
-`rename-heading`'s, `relink`'s and `convert-links`'s ([cli.md](../../docs/manual/cli.md) § Moving, copying and
+heading's; `11.9`); `ctrl+f k r` (`:relink`) relinks this note's links broken by a move it saw (`20.2`);
+`:convert-links` (`20.1`) makes every note's links plain paths (`:convert-links <note>`, one note's) — each link several
+notes answer to a row of its own at the top, `pick notes/x.md:3`: `enter` lists its notes, and the one picked comes back
+as part of the preview. Each shows its **preview** first (D143, D52, D63): a list of every line it changes, in every
+vault (`notes/index.md:3 [plan](plan.md) → [plan](roadmap.md)`), with the git trees that already have changes and the
+links skipped at the top; `enter` carries it out, `esc` leaves everything as it was. What it does is `slipbox mv`'s,
+`name`'s, `rename-heading`'s, `relink`'s and `convert-links`'s ([cli.md](../../docs/manual/cli.md) § Moving, copying and
 deleting). **Refused while a file it rewrites or moves is unsaved** (a moved folder's notes included). After it, the
 open notes it changed are reloaded, and a window on a renamed or moved note shows it under its new path, its history
 following — every note of a moved folder alike.
 
-**Undo** (`7.4`; D152): `space v shift+u` (the explorer's `shift+u`, `:undo-rename`) takes back the vault's last
+**Undo** (`7.4`; D152): `ctrl+f p shift+u` (the explorer's `shift+u`, `:undo-rename`) takes back the vault's last
 rename, move, naming, heading rename, relink, conversion to path links or replace in every note — made here or by the
 CLI (`slipbox mv`, `name`, `rename-heading`, `relink`, `convert-links`, `replace --all`) — as `slipbox undo` does
 ([cli.md](../../docs/manual/cli.md) § Moving, copying and deleting): its preview first
@@ -670,7 +678,7 @@ rename.
 The explorer makes and changes files by keys and by buttons, on the selected row — a note, a file, or a folder
 (D149):
 
-- **New:** `n` a note (`space f n` too, as everywhere), `shift+n` a folder, in the selected folder or beside the
+- **New:** `n` a note (`ctrl+f p n` too, as everywhere), `shift+n` a folder, in the selected folder or beside the
   selected file; the title's two buttons do the same (Nerd: a file and a folder with a plus; unicode `+`, `+▸`).
   which-key in a pane names its actions as help does ("New note here"), and a pane's own key sequence waits for its
   second key, whatever the note binds its first to.
@@ -683,7 +691,7 @@ The explorer makes and changes files by keys and by buttons, on the selected row
   that move together left as they are, what the walk doesn't list (pictures, hidden files) moving with its folder.
 - **Delete (`d`):** asks first (a yes-or-no question: `y`), saying how many links from other notes will break, then
   moves it to the vault's **trash** (in its state, never in the folder). `u` puts back what was deleted last;
-  `space v t` (`:trash`) lists the trash, `enter` restoring an item — refused when something is at its place again; its
+  `ctrl+f p t` (`:trash`) lists the trash, `enter` restoring an item — refused when something is at its place again; its
   last row, **Empty the trash…** (`up` from the first; `trash.empty`, `:empty-trash`, opens the list on it), asks —
   "Empty the trash? Its 3 items go for good: none can be restored." — and `y` removes, for good, the items the list
   showed (one deleted since stays), as `slipbox trash empty --yes` does after its listing (DF-D14). The trash keeps
@@ -721,14 +729,13 @@ The explorer makes and changes files by keys and by buttons, on the selected row
   into a vault's or a folder's, selected. In Elsewhere, `space v m` offers the folder opened a `.slipbox/` and goes into
   it (§ Going into a vault).
 
-Every one of these has a leader key too, so which-key lists them (`18.13`, D274): `space f` for a file, a note or not
-(new, rename or move by path, move, delete, copy, cut, `shift+y` a copy beside it), `space d` for a folder (new,
-rename, move, delete, copy, cut, paste), `space v` for a vault (make one, make it part of the vault holding it, rename
-it, the trash, restore). With the explorer focused they act on its selected row, elsewhere on the current file, its
-folder, or this vault — made part of the vault holding it, it's left for that vault, the file still open. Of `space f`,
-only rename, move, delete, copy and cut take the selected row (and new its folder); a copy beside, save, reload, Info,
-send and the rest act on the file open. What they do is the CLI's `rm`, `mv`, `cp`, `init` and `deinit`
-([cli.md](../../docs/manual/cli.md)).
+Every one of these has a key too, so which-key lists them (`18.13`, D274, PNL-D19): FIND's `ctrl+f p` for a file, a note
+or not (new, rename or move by path, move, delete, copy, cut, `shift+y` a copy beside it, the trash and restoring from
+it), `ctrl+f p f` for a folder (new, rename, move, delete, copy, cut, paste), `space v` for a vault (make one, make it
+part of the vault holding it, rename it). With the explorer focused, its own keys act on its selected row, and a
+which-key panel's entries on the note's window, where the focus goes (PNL-D7, PNL-D27); elsewhere they act on the
+current file, its folder, or this vault — made part of the vault holding it, it's left for that vault, the file still
+open. What they do is the CLI's `rm`, `mv`, `cp`, `init` and `deinit` ([cli.md](../../docs/manual/cli.md)).
 
 ## Following links
 
@@ -744,7 +751,7 @@ what it leads to, going there a choice (VV-D7; § The peek):
 | `[t](plan)`, no extension | the file as written, else the note `plan.md`, else the folder (zk's links, `21.2`) |
 | `[t](docs/)`, a folder | revealed in the explorer, unfolded and focused (out of the vault: going into its own) |
 | `[t](not-yet.md)`, `[t](not-yet)`, a note not written yet | the new-note prompt, its name typed: `enter` makes it |
-| a broken link whose file moved | says where it went (`17.12`): `space l r` relinks it — a move never resolves it |
+| a broken link whose file moved | says where it went (`17.12`): `ctrl+f k r` relinks it — a move never resolves it |
 | `[t](../other/x.md)` | another vault's note: a peek at it (`17.9`; VV-D7) |
 | `[t](slipbox://notes/x.md#h)` | its folder's copy here (`21.7`), at the heading; not here: said; two: picked |
 | `[t](slipbox://kestrel@agent/x.md)` | that branch's checkout or worktree; else git's file, read-only, `#h` unchecked |
@@ -761,12 +768,12 @@ what it leads to, going there a choice (VV-D7; § The peek):
 | footnote `[1]` | jumps to the definition |
 | tag `#dome/shutter` | lists the notes with the tag (its nested ones too, `#dome/shutter/…`); enter opens one |
 
-**Tags** (`1.6`): `space / t` (`:tags`) lists the vault's tags, each with how many notes carry it — a nested tag
+**Tags** (`1.6`): `ctrl+f t` (`:tags`) lists the vault's tags, each with how many notes carry it — a nested tag
 indented under its parent, whose count includes its children's — and picking one lists its notes; `:tag name` goes
 straight there. A note's tags are its frontmatter's `tags:` and the `#tags` in its text ([links.md](links.md) § Tags;
 D53).
 
-**Writing a link** (`21.5`; D83): `space l i` (`:link`) lists this vault's notes and files, the note itself not, and
+**Writing a link** (`21.5`; D83): `ctrl+k i` (`:link`) lists this vault's notes and files, the note itself not, and
 writes a link to the one picked as the vault's convention writes one (`21.4`; `slipbox link`) — a markdown link with the
 note's title as its text, or a wikilink by name where the name reaches the note from here, else by its path from the
 vault's top — a top-level note's path being its name, a relative path (`../plan`). Typing, it goes at the cursor;
@@ -783,10 +790,10 @@ rendered view, a line inside a paragraph that wraps lands on the paragraph, not 
 shows a link from another vault by its path (`21.9`): from home (`~/app/design/plan.md`), else absolute; following it
 peeks (§ The peek).
 
-`enter` follows the link under the cursor, or else the row's first link; `ctrl+enter` (`space l t`) follows it into
-a new tab, as a browser's ctrl+click does, and `ctrl+w f` (`space l s`) into the split; a link out of the vault peeks
+`enter` follows the link under the cursor, or else the row's first link; `ctrl+enter` (`ctrl+f k t`) follows it into
+a new tab, as a browser's ctrl+click does, and `ctrl+w f` (`ctrl+f k s`) into the split; a link out of the vault peeks
 there too. In SOURCE view and inside
-the lens, where rows are the markdown itself, `enter` and `space l f` / `s` read the link around the
+the lens, where rows are the markdown itself, `enter` and `ctrl+f k f` / `s` read the link around the
 cursor from the text (`[text](url)`, `![alt](path)`, `[[name]]`, `21.3`); in a text file, a URL or a path naming a
 file of the vault (`16.10`); a click there places the cursor for editing. A click follows a link
 only when it lands on the link: blank space past a row's end or below the note, which the cursor is
@@ -803,46 +810,46 @@ text, and keeps whichever count still finds that text.
 **Looking never moves you** (VV-D7; `tui/documents/navigation/peek.ts`): a link that leads out of the current vault —
 into another vault, a vault nested in this one among them, home, or a file outside every vault, by a path, a pointer or
 a wikilink — opens a peek, never a switch (D50's switch on following a link is gone). So does a backlink from another
-vault (`space l b`, `g r`), another vault's hit in the search widened with `ctrl+a`, and `ctrl+enter` or the split's
-follow on such a link. `:e` with a path or a pointer, the explorer and `space v v` still go there: choosing, not looking
-(VV-D4; § Going into a vault). A folder link out of the vault is revealed in its own vault, as before (D81), going into
-it, from a peek too.
+vault (`ctrl+f k b`, `ctrl+f g u`), another vault's hit in the search widened with `ctrl+a`, and `ctrl+enter` or the
+split's follow on such a link. `:e` with a path or a pointer, the explorer and `ctrl+f p shift+v` still go there:
+choosing, not looking (VV-D4; § Going into a vault). A folder link out of the vault is revealed in its own vault, as
+before (D81), going into it, from a peek too.
 
 - **The window:** the floating window (`3.20`) of kind `peek`, a virtual buffer of the file's text (`peek:<path>`, never
-  read from or written to the disk again, never a place remembered), read-only
-  (`a peek is read-only — o goes there, to edit it`). A note is rendered, a data or code file shown as its kind opens; a
-  binary file isn't peeked at, said so. A file reached through a link its place hasn't followed isn't read: the peek
-  holds `Not read here: … isn't followed in kestrel`, `t` keeps nothing, and `o` goes there, where opening it asks; a
-  link of the current vault's on the way asks first, as opening it would ([roots.md](roots.md) § Links followed only
-  when you say so). Its `elsewhere` holds its vault's name and the vault's graph and path there: the layout reads its
-  links and embeds in that graph, and `followLink` resolves them there (`tui/actions/actions.ts`). Its size: the
-  screen's width less an eighth (at least four columns) and four more for its margin, and the main area's height less a
-  tenth (at least a row) and two more, centred; `z` (`peek.fill`) the whole content area, no margin; again, back. Titled
-  `kestrel › docs/architecture.md`, `~ › todo.md` in home, `Elsewhere › /etc/hosts` outside every vault, the path cut
-  from the front when it doesn't fit (`peekTitle`), so the vault and the file's name stay; its bottom border
-  `o go there · t keep as a tab · z fill · ctrl+o back · esc closes` (`z smaller` while it fills the screen,
-  `ctrl+o back` while it has somewhere to go back to). The top bar keeps the current vault (the status line, while the
-  bar is hidden), the status line's path being the peek's (`kestrel: docs/architecture.md`).
-- **Keys:** the peek's keymap (`DEFAULT_PEEK_KEYS`, over the note's, not in visual mode): `o` `peek.go`, `t`
-  `peek.tab`, `z` `peek.fill`; `esc` closes it (a find first), `q` too, as every floating window. `/`, the moves, the
-  selection and `y` as in any rendered note. The keymap has no table of its own in the config: a key for its commands
-  is bound in `[keys]`.
+  read from or written to the disk again, never a place remembered), read-only (`a peek is read-only — o goes there, to
+  edit it`). A note is rendered, a data or code file shown as its kind opens; a binary file isn't peeked at, said so. A
+  file reached through a link its place hasn't followed isn't read: the peek holds `Not read here: … isn't followed in
+  kestrel`, `t` keeps nothing, and `o` goes there, where opening it asks; a link of the current vault's on the way asks
+  first, as opening it would ([roots.md](roots.md) § Links followed only when you say so). Its `elsewhere` holds its
+  vault's name and the vault's graph and path there: the layout reads its links and embeds in that graph, and
+  `followLink` resolves them there (`tui/actions/actions.ts`). Its size: the screen's width less an eighth (at least
+  four columns) and four more for its margin, and the main area's height less a tenth (at least a row) and two more,
+  centred; `z` (`peek.fill`) the whole content area, no margin; again, back. Titled `kestrel › docs/architecture.md`, `~
+  › todo.md` in home, `Elsewhere › /etc/hosts` outside every vault, the path cut from the front when it doesn't fit
+  (`peekTitle`), so the vault and the file's name stay; its bottom border `o go there · t keep as a tab · z fill · k /
+  S-k links · b back · esc closes` (`z smaller` while it fills the screen, `b back` while it has somewhere to go back
+  to, the links named while there's room). The top bar keeps the current vault (the status line, while the bar is
+  hidden), the status line's path being the peek's (`kestrel: docs/architecture.md`).
+- **Keys:** the peek's keymap (`DEFAULT_PEEK_KEYS`, over the note's): `o` `peek.go`, `t` `peek.tab`, `z` `peek.fill`,
+  `b` / `shift+b` back and forward inside it (PNL-D24), `k` / `shift+k` the next and previous link, and `f` finds in it
+  (PNL-D35); `esc` closes it (a find first), as every floating window. The moves, the selection and `ctrl+c` as in any
+  rendered note. The keymap has no table of its own in the config: a key for its commands is bound in `[keys]`.
 - **`o` (`peek.go`):** into its vault as a switch does (`switchVault`, at the cursor's place in the peek), the trail
-  kept, so `ctrl+o` comes back; asked first, as every switch is (D270), Stay leaving you in the peek; unsaved notes ask
-  to save all, discard or stay instead. Outside every vault, into Elsewhere,
-  the file editable there (VV-D3). On a tab kept from a peek, from the palette: the same, into that file's vault.
+  kept, so back (`ctrl+f b`) comes back; asked first, as every switch is (D270), Stay leaving you in the peek; unsaved
+  notes ask to save all, discard or stay instead. Outside every vault, into Elsewhere, the file editable there (VV-D3).
+  On a tab kept from a peek, from the palette: the same, into that file's vault.
 - **`t` (`peek.tab`):** a tab here of the file (`buffer`'s path-keyed buffer beside the vault), at the peek's place. A
   file of another vault is read-only whenever it's open here (`markElsewhere`: `read-only here: kestrel's — go into
   kestrel to edit it`), the workspace's tabs bringing it back so; its tab marked `kestrel: architecture.md`, its links
   read in its vault. One outside every vault is read-only too (`read-only here: Elsewhere's — o goes there, to edit
-  it`), marked `Elsewhere`; `o` goes into Elsewhere. Back (`ctrl+o`) from the vault gone into from such a tab goes into
-  the vault it was kept in, its tabs.
-- **Links inside it:** one to the peeked note's vault moves the peek there, the place left kept: `ctrl+o` back, and
+  it`), marked `Elsewhere`; `o` goes into Elsewhere. Back (`ctrl+f b`) from the vault gone into from such a tab goes
+  into the vault it was kept in, its tabs.
+- **Links inside it:** one to the peeked note's vault moves the peek there, the place left kept: `b` back, and `shift+b`
   forward, inside the peek (`peekStep`; a file gone since is dropped, said). One to the current vault closes the peek
   and opens there, in the tabs, as a link does. One to a third vault, or outside every vault, moves the peek there too.
   A wikilink by a name that vault has no note of, or a path not written yet, is said, never made: notes are written in
-  their own vault. In a file outside every vault, its paths are read from its folder (`b.md` as `./b.md`), its
-  wikilinks said to need a vault.
+  their own vault. In a file outside every vault, its paths are read from its folder (`b.md` as `./b.md`), its wikilinks
+  said to need a vault.
 - **Backlinks:** under a Markdown note, after a rule, `Linked from (n):` — each a link from the note's folder to the
   line linking here (`[~/notes/index.md:41](<../../../notes/index.md#L41>) — architecture`), followed as any link in
   the peek; a file's name holding `<`, `>`, `%`, `#` or a control character has them percent-encoded in the link, and
@@ -852,7 +859,7 @@ it, from a peek too.
   meanwhile `Linked from: reading kestrel's index…` — or, its vault without an index here, `Linked from: kestrel has no
   index here yet — building it; they're shown when it's done.` The list takes that line's place, the peek laid out
   again, if the same peek still shows the note (a rename that gave this TUI a new reach meanwhile changes nothing);
-  moved on, kept as a tab or closed, it's dropped. Back at a place (`ctrl+o`, forward), the list it showed there is
+  moved on, kept as a tab or closed, it's dropped. Back at a place (`b`, `shift+b`), the list it showed there is
   shown again at once, the cursor on its row, until the thread's comes again. The list shows first; the graph here is
   caught up after. At each peek the thread opens the vault afresh: the links it follows asked first whether they answer,
   as the walk wants them asked (VV-D6; what one thread asked, another doesn't know); its walk, its index caught up with
@@ -1036,7 +1043,7 @@ keys.
   folder given way, so each click goes a folder higher (#104). **Zooming** on purpose (`zoomTo`): `z` (`zoom_in`) on a
   folder or vault, a file's folder on a file; `-` (`zoom_out`, nvim-tree's and oil's key for the parent) a folder up,
   the folder left unfolded and selected; nothing above `/`, said. **By itself** (`zoomToHold`), only outward: going
-  somewhere outside the view — a note opened, followed to, gone back or forward to, revealed (`space shift+e`), a folder
+  somewhere outside the view — a note opened, followed to, gone back or forward to, revealed (`ctrl+f p v`), a folder
   link followed, a vault gone into — zooms the view out to the common parent of the view and the place, only their two
   paths unfolded (what was unfolded in the old view kept, every other folder folded), the trail at the place. Not for
   what the tree doesn't list (a hidden folder's file while hidden names aren't listed, `.git`'s always: `listedDown`),
@@ -1177,7 +1184,7 @@ keys.
   anything changed (a save, the watcher, a file operation, a branch switch, going into another vault — which drops the
   old vault's marks at once); asked while a question is still out, it's asked again once that one's answered, so a stage
   or a commit is never answered by a question from before it.
-- **History (left, `◷`, `space h h`):** the active window's timeline, newest first: each place's
+- **History (left, `◷`, `ctrl+f v v`):** the active window's timeline, newest first: each place's
   note name and line, the current one marked `here` and selected when the view opens. A click
   selects an entry; `enter` or a double-click jumps there, the places before it becoming back and
   those after it forward. Under it, **recent here**: the notes read in other windows and
@@ -1354,10 +1361,9 @@ keys.
   into, opened up or selected there (`still`: `Vaults.visits`, counted each time a vault is gone into, so one gone into
   again is another visit) — and a list opened once git answers never opens while something else has your keys since it
   was asked (`Overlays.busy`, where `Input.dispatchKey` sends them: a question, a key sequence begun, a window over the
-  note, typing in a note, the commit's message or a filter, a command of the note's waiting for its next key (an
-  operator, a count, `f`'s character), visual mode, resizing panes — not where they went as it was asked), where a key
-  meant for that would answer it: it says so, and you ask again. Nor is a worktree made by Open in a worktree gone into
-  then: `o` goes into it.
+  note, typing in a note, the commit's message or a filter, a which-key panel or the mark it waits for, resizing panes —
+  not where they went as it was asked), where a key meant for that would answer it: it says so, and you ask again. Nor
+  is a worktree made by Open in a worktree gone into then: `o` goes into it.
 - **Remove…** (`remove`): refused, said why, for a worktree with uncommitted files (`not removed: ~/x has 2
   uncommitted files — commit or discard them there first`) and for a branch not merged into its base (`… isn't merged
   into dev — 1 commit of its own; merge it first`); else asked — Remove it, keep the branch; Remove it and the branch
@@ -1417,10 +1423,10 @@ keys.
 - **Commit** (`26.3`): `c` (or Commit with the box empty) writes the message for what's staged in the floating editor,
   `shift+c` amends the last commit (its message to start from); `#` lines say what's staged and are left out (when a
   line of the message to start from begins with `#`, the guide's begin with `;`, or the next of git's marks:
-  `commentFor`, as `core.commentChar = auto`), `ctrl+s` commits (in the background: a hook can take a while), `esc` or
-  `q` leaves it, and the focus goes back where it was. An empty message, or a hook refusing, is said in git's words and
-  the editor stays. In a vault not trusted the commit's hooks don't run and it isn't signed — the repository's own
-  config could name what runs — and both the editor and a message say so.
+  `commentFor`, as `core.commentChar = auto`), `ctrl+s` commits (in the background: a hook can take a while), `esc`
+  leaves it, and the focus goes back where it was. An empty message, or a hook refusing, is said in git's words and the
+  editor stays. In a vault not trusted the commit's hooks don't run and it isn't signed — the repository's own config
+  could name what runs — and both the editor and a message say so.
 - **Filter (`/`, in the explorer, the history, the outline, Info and the footnotes; Problems' All tab, below):** a
   `› text` row at
   the top of the list, a rule under it (joined to the pane's border), then the list —
@@ -1449,11 +1455,11 @@ keys.
   walk, `20.10`; home's cap) and watcher, the background index — is `space v i`'s window: a vault isn't a file. Names
   are a column a third of the pane at most, values cut to it (no sideways scrolling). `/` filters (see Filter). `space
   n i`, the `ℹ` button, `slipbox stat` (its `root`, `name` and `properties` too). `e` edits the properties (below).
-- **The properties editor** (`3.20`; D151): `e` in the Info view, or `space n shift+p`, opens the note's frontmatter —
+- **The properties editor** (`3.20`; D151): `e` in the Info view, or `ctrl+k p`, opens the note's frontmatter —
   YAML or TOML, as the note has it — in a floating window over the others: framed, titled "Properties — note (YAML)", as
   tall as its text. Inside is a window like any — a view of a buffer that isn't a file — in SOURCE view, on the page's
   background as a window is (its frame darker; every floating window's alike), with every editing key there is; the keys
-  and commands act on it while it's open. `esc` (in normal mode), `q` or `:q` close it, writing its text back when it
+  and commands act on it while it's open. `esc` from READ, or `:q`, closes it, writing its text back when it
   changed, and a click outside its box does too (that click does nothing else: a tab or a pane under it isn't reached);
   `ctrl+s` (`:w`) writes it back and keeps it open, as does `:wa` (after a yes to a question below too). Quitting
   (`ctrl+q`, `:qa`, `:x`) closes it first, writing back — `:q!` doesn't. The write is one edit to the note — its text
@@ -1466,27 +1472,27 @@ keys.
 - **The scratch** (`8.3`; D229): `space s s` opens it as `[capture] open_in` says, or the UI settings' Scratch opens.
   `"float"`, the default: a floating window framed as the properties editor's, but of the scratch's own file and a
   window like any inside — rendered, the lens to edit it, `ctrl+k` its markdown — three quarters of the screen and in
-  the middle of it, its size fixed as entries come. `q` or `:q` close it, back where you were, what was typed saved (a
-  save refused, the file changed on disk meanwhile, keeps it open); `esc` ends a selection, a find and the lens, as in
-  any window, and never closes it (D268). `"right"`: the tab's window on the right, side by side — in a split already,
-  its other window takes it — and `q` there closes that window, saving it too. `space s r` opens it on the right
-  whatever the setting. The scratch's file is made, empty, when it isn't there yet: it opens to be typed in before
-  anything is captured. A capture in the TUI (`space s a`, a code cell's `space k s`) opens it on the new entry —
-  `**When:**`, `**At:**` its reference and `**Note:**`, a line each after a hard break; its lines, when there are some,
-  fenced between them, a blank line either side; a rule (`---`) before it when there's anything above — typing after
-  `**Note:**` in the lens (or the source, as `[editor] edit_in` says); on the right, the cursor goes there. A selection
-  in the rendered note is captured as written (`-`, not the `•` drawn): the words selected when its lines hold them so,
-  else those lines; a code file's with its language. A `**Note:**` left empty is dropped, with the hard break before it,
-  as the scratch closes, as the TUI adds the next entry, and from `space s y`'s copy (`dropEmptyAsks`). What `slipbox
-  capture` adds, the same shape, shows in an open scratch (the file is polled) and opens nothing.
-  - **Its entries** (D268): the lens opens on one whole (the part between two rules, § The lens). `space s e` copies
-    the entry under the cursor, an empty `**Note:**` left out; `space s x` deletes it with its rule (the one before
-    it, or the first's after it), one undo step, saved.
+  the middle of it, its size fixed as entries come. `ctrl+w q` or `:q` close it, back where you were, what was typed
+  saved (a save refused, the file changed on disk meanwhile, keeps it open); `esc` ends a selection, a find and the
+  lens, as in any window, and never closes it (D268). `"right"`: the tab's window on the right, side by side — in a
+  split already, its other window takes it — and `ctrl+w q` there closes that window, saving it too. `space s r` opens
+  it on the right whatever the setting. The scratch's file is made, empty, when it isn't there yet: it opens to be typed
+  in before anything is captured. A capture in the TUI (`space s a`, a code cell's `ctrl+k c s`) opens it on the new
+  entry — `**When:**`, `**At:**` its reference and `**Note:**`, a line each after a hard break; its lines, when there
+  are some, fenced between them, a blank line either side; a rule (`---`) before it when there's anything above — typing
+  after `**Note:**` in the lens (or the source, as `[editor] edit_in` says); on the right, the cursor goes there. A
+  selection in the rendered note is captured as written (`-`, not the `•` drawn): the words selected when its lines hold
+  them so, else those lines; a code file's with its language. A `**Note:**` left empty is dropped, with the hard break
+  before it, as the scratch closes, as the TUI adds the next entry, and from `ctrl+l y s`'s copy (`dropEmptyAsks`). What
+  `slipbox capture` adds, the same shape, shows in an open scratch (the file is polled) and opens nothing.
+  - **Its entries** (D268): the lens opens on one whole (the part between two rules, § The lens). `ctrl+l y shift+s`
+    copies the entry under the cursor, an empty `**Note:**` left out; `space s x` deletes it with its rule (the one
+    before it, or the first's after it), one undo step, saved.
   - **Its places** (D268): an entry's `**At:**` code span is a link (`ref`), underlined; followed (`enter`, a click),
     its file opens at its first line — the vault's top its paths' start — or where its lines are now when they moved.
     Each place with lines fenced after it is checked against its file (`stalePlaces`; read again when the file
     changes, at most every two seconds): its lines still there, nothing; found elsewhere, `lines 42–51 moved: now
-    44–53`, `space c a` offering to point the `**At:**` there; found nowhere, `changed since captured`; its file gone,
+    44–53`, `ctrl+k a` offering to point the `**At:**` there; found nowhere, `changed since captured`; its file gone,
     said. Each a warning on the `**At:**`, in the Problems panel and the bar. A review's diff isn't checked.
 - **Outline (right):** the current note's headings, indented, foldable (`h`/`l`). While not
   focused it follows the cursor's section, and `enter` jumps to the heading.
@@ -1499,7 +1505,7 @@ keys.
   long row is cut, so its count stays. `/` filters (see Filter). `space n f`, its button, `:footnotes`;
   `slipbox footnotes <note>` gives the same ([cli.md](../../docs/manual/cli.md)).
 - **Adding and changing footnotes** (`3.18`; D150): they're the note's own markdown, GFM's — `[^N]` where it's cited
-  and `[^N]: text` at the end, as Obsidian writes them. `space n shift+f` (or `a` in the footnotes view, or the `+` on
+  and `[^N]: text` at the end, as Obsidian writes them. `ctrl+k n` (or `a` in the footnotes view, or the `+` on
   its title) asks the text in a question and adds both: `[^N]`, the next free number — one past the highest numeric
   label — after the word the cursor is on — while typing, at the cursor; in a rendered window, that word found in its
   paragraph's source by how many times it came before, since a rendered row knows its source only by line (never
@@ -1524,12 +1530,12 @@ rules it meets. Each is generic: a place for buttons, whatever they open.
 
 - **The left rail** runs from under the top bar's rule to the frame's bottom rule, its first button level with the tab
   strip. It holds the left panel's views, the explorer's `≡`, the history's `◷` (ascii `~`) and source control's `±`
-  (ascii `+`), the panel opening beside it. Without it, `≡` is the top bar's and the history opens with `space h h`.
+  (ascii `+`), the panel opening beside it. Without it, `≡` is the top bar's and the history opens with `ctrl+f v v`.
   (The Problems panel, at the bottom, opens from the status line.)
 - **The right rail** runs from under the tab strip's rule, its first button level with the window header. It holds the
   right panel's views: the Info's `ℹ` (Nerd: an i in a circle; ascii `i`), under it the outline's `▤`, then the
   footnotes' superscript (Nerd: `x²`; unicode `¹`; ascii `^`); the panel opens beside it. Without it, `▤` sits at the
-  window header's right end, and the Info and the footnotes open with `space f i` and `space n f`.
+  window header's right end, and the Info and the footnotes open with `ctrl+f p i` and `space n f`.
 
 Every width (the panes, the note, the narrow cutoff) is shared out after the rails' columns.
 Zen mode hides both.
@@ -1606,7 +1612,7 @@ ghostty 1.2.0, TERM_PROGRAM herdsman 0.2.0, TERM xterm-ghostty, 236×60, inside 
 
 - The headings are the bug form's own labels (`.github/ISSUE_TEMPLATE/bug_report.yml`), so what's copied or posted
   reads as an issue the form made, and the address's fields are read back from it (below).
-- Every fact is text like the rest: cut a path or a name you'd rather not share. `u` undoes, as anywhere.
+- Every fact is text like the rest: cut a path or a name you'd rather not share. `ctrl+z` undoes, as anywhere.
 - `esc` leaves it; opened again, it's as you left it, the facts kept as edited. The draft is kept in memory only,
   never written to disk by slipbox, until `gh` has posted it or slipbox quits. (A copy you make is a copy: when no
   clipboard takes it, it's the state folder's `clipboard.txt`, as every copy's, and said.)
@@ -1679,15 +1685,14 @@ form's fields, by one rule, which also says where an added screen goes:
   open".
 
 `:report screen` or `:report where` (`help.report screen|where`), or the menu, adds one to the report, in full, in a
-```` ```text ```` fence longer than any run of backticks inside, so a note's own fences can't end it, under a first
-line of its own (`The screen, 236×60, as the report opened:`, `Where it was:`). It goes at the end of the `### What
-slipbox sees` section as § Reading it back finds it, before the next label wherever that section is; with no such
-section, a new one at the end of the text. A fence left open anywhere outside one makes that end unclear: it's
-refused, saying to close the fence first, so the screen never lands inside another field or another fence. It's one
-undo step: `u` takes it out. Added is its first line being in the text, outside any fence (the same words in a note's
-line, inside an added screen or place, don't count): deleted, it can be added again; there, the entry is gone and the
-command says so. Opened again, the window keeps what was added; the screen kept is the newer
-one.
+```` ```text ```` fence longer than any run of backticks inside, so a note's own fences can't end it, under a first line
+of its own (`The screen, 236×60, as the report opened:`, `Where it was:`). It goes at the end of the `### What slipbox
+sees` section as § Reading it back finds it, before the next label wherever that section is; with no such section, a new
+one at the end of the text. A fence left open anywhere outside one makes that end unclear: it's refused, saying to close
+the fence first, so the screen never lands inside another field or another fence. It's one undo step: `ctrl+z` takes it
+out. Added is its first line being in the text, outside any fence (the same words in a note's line, inside an added
+screen or place, don't count): deleted, it can be added again; there, the entry is gone and the command says so. Opened
+again, the window keeps what was added; the screen kept is the newer one.
 
 **Sending** (`ctrl+s`, `:w`: `help.report_send`; RPT-D3, RPT-D4). A menu, "Send the report — nothing has left yet",
 each entry with its key and run as its command (`help.report_send browser`, `help.report screen`, …); only those this
@@ -1791,10 +1796,10 @@ past theirs), so the content behind never runs up to the edge.
   `path:line`, the last query's answer the one shown; in a note, or where no server gives them, the vault's
   headings, slipbox's own symbols. `enter` opens the file there. A query starting with `/`, `~/`, `./` or `../` is a
   path instead (#104): its folder listed and completed as by path, below, each file's place previewed. Find in every
-  note (`ctrl+shift+f`, `space / g`) lists each line with the text or regex as `path:line` with the
+  note (`ctrl+shift+f`, `ctrl+f shift+f`) lists each line with the text or regex as `path:line` with the
   line, an open note searched as it is now. Its question takes the window's find toggles, said in it: `alt+r` and
   `alt+w` flip them there.
-- **A file by its path** (#104; `space f e`, `file.open_path`; `tui/shell/overlays/open-path.ts`): a list whose filter
+- **A file by its path** (#104; `ctrl+f p e`, `file.open_path`; `tui/shell/overlays/open-path.ts`): a list whose filter
   is a path, read as `:e` reads one — `~` home, a relative one from the vault's top. It's split at its last `/`: the
   folder before it is listed, its folders first, by name (hidden names as `files.hidden` lists them, or once the name
   begun starts with `.`), the entries holding the name begun after it, as every list matches (§ Filtering below).
@@ -1808,12 +1813,12 @@ past theirs), so the content behind never runs up to the edge.
   typed while another is read waits for it (`reading ~/x… once ~/y answers`), so one that doesn't answer holds one
   thread, never both. `reading ~/x…` until it comes; why when it can't be (`~/x: it isn't there`, `no answer in
   time`). `:e` reads `~/` as home too.
-- **Replace in every note** (`25.4`, D155; `ctrl+shift+h`, `space / shift+r`): what to find — the window's find, or a
+- **Replace in every note** (`25.4`, D155; `ctrl+shift+h`, `ctrl+f shift+r`): what to find — the window's find, or a
   selection on one line, typed already — then what with, then the rename's preview of each line it changes in every
   note and every file the explorer shows (`slipbox replace --all`'s, `--files` as the explorer has them). `enter` does
-  it, `esc` leaves everything; `space v shift+u` takes it back, as a rename. A match across lines is one row, each
+  it, `esc` leaves everything; `ctrl+f p shift+u` takes it back, as a rename. A match across lines is one row, each
   break a `⏎`. Refused while a file with a match is unsaved: what's open isn't what's on disk.
-- **Search** (`6.5`, `6.9`; `space / s`, `:search words`): the vault's notes ranked by the words as they're typed — as
+- **Search** (`6.5`, `6.9`; `ctrl+f s`, `:search words`): the vault's notes ranked by the words as they're typed — as
   `slipbox search` ranks them ([search.md](search.md); [cli.md](../../docs/manual/cli.md) § `search`) — each a row:
   `path:line`, the section's heading and the line, its words marked, `+n` for the file's other sections with some of
   them. `enter` opens it on that line (rendered, at the line's start; in SOURCE view, on the word). The index is the
@@ -1845,9 +1850,9 @@ past theirs), so the content behind never runs up to the edge.
   (bold), its explanation in normal text (wrapping to a second row), and its other bindings
   ("also", as keycaps). Explanations are the `desc` of each command in `core/application/commands/areas/*.ts`:
   a plain sentence saying what it does ("Moves the cursor to the end of the row").
-- **Keycaps:** key bindings are spelled out (`ctrl+d`, `shift+g`, `space l y`, `esc`) and each
+- **Keycaps:** key bindings are spelled out (`ctrl+f`, `shift+f3`, `ctrl+l y k`, `esc`) and each
   binding is its own keycap (`keycap` role; `keycap_selected` on the selected row), so the space
-  inside a sequence (`g g`) can't be mistaken for the gap between bindings. In help at most three
+  inside a sequence (`ctrl+l y k`) can't be mistaken for the gap between bindings. In help at most three
   show, in columns sized per section so they line up down it; the palette has two fixed columns
   (the first key, the first alias), aligned across the whole list; plain bindings come before variants
   (such as the selection-extending ones), and the rest are shown in the footer. On a narrow screen
@@ -1860,14 +1865,12 @@ Help and the palette list the same commands for different jobs, in the groups of
 test checks it);
 one no group claims would still be listed, under "Other", last:
 
-- **Help (`?`, `space ?`, `:help`)** is for learning the keys: every command with all its bindings (source
-  mode's own, `[keys.source]`, and visual mode's included), then what
-  works inside the explorer, inside the history, inside Problems, while filtering a panel, inside the outline,
-  inside Info, inside the footnotes, in resize mode, and with the mouse. Filtering keeps the groups; `enter`
-  runs a command (the other entries are reference only). Opened from a panel view or visual mode, it starts at
-  that section ("Inside the explorer", "Inside the history", "Inside Problems", "Inside the outline", "Inside
-  Info", "Inside the footnotes", "Selection & copy"), with its heading at the top. A new panel view gets its
-  own section.
+- **Help (`?`, `space ?`, `:help`)** is for learning the keys: every command with all its bindings, then what works
+  inside the explorer, inside the history, inside Problems, while filtering a panel, inside the outline, inside Info,
+  inside the footnotes, in resize mode, and with the mouse. Filtering keeps the groups; `enter` runs a command (the
+  other entries are reference only). Opened from a pane or with a selection, it starts at that section ("Inside the
+  explorer", "Inside the history", "Inside the git panel", "Inside Problems", "Inside the outline", "Inside Info",
+  "Inside the footnotes", "Selection & copy"), with its heading at the top. A new panel view gets its own section.
 - **The palette (`:`, `ctrl+shift+p`)** is for doing things. Empty, it lists the commands last run from the
   palette or help (the last 5, kept for the vault) and then every command by group (except the
   internal `esc` handler); typing ranks the best match first,
@@ -1880,17 +1883,23 @@ without moving runs the alias bare (`:theme` opens the theme picker, `:e` the no
 
 **The which-key popup** lists the next keys of a pending sequence, across the keymaps active in the current state. It is
 framed like the other popups: a bordered box on the overlay background, with the pending keys and the group's name as
-its title (`␣ l › links`), the hint (`backspace up · esc cancel`) in its bottom border, a blank row inside above and
+its title (`C-f › k › links`), the hint (`backspace up · esc cancel`) in its bottom border, a blank row inside above and
 below the entries, and the same margin; it sits centred just above the bottom of the content area. A prefix of one key,
-which no popup above it lists with its explanation (`z`, `[`, `]`, `g`, `y`, `ctrl+w`), has its explanation in the title
-too, after a colon: `z › scroll: the cursor's line to the middle (z), top (t), …` (DF-D31; `groupExplanation` in
-`tui/shell/input/input.ts`). The box widens to hold that title, as far as the screen allows (past the entries' 140
-columns), and a title still too long is cut with `…`. On a short screen the blank rows go first, then the explanations
-(the blank rows never show without them); entries that still don't fit are counted in the bottom border (`+3 more`), and
-with no room at all the popup isn't drawn. The entries are in at most three columns, as many as fit. Each column is
-sized to its own entries, so a long explanation in one never spreads the others apart. If the rows would lose
-explanations, try shortening the widest text columns (to twenty cells at minimum) to fit more columns and retain
-explanations. Each entry is `key → name` with a short, dimmed explanation underneath:
+which no popup above it lists with its explanation (`ctrl+w`), has its explanation in the title too, after a colon
+(DF-D31, PNL-D12; `groupExplanation` in `tui/shell/input/input.ts`). The box widens to hold that title, as far as the
+screen allows (past the entries' 140 columns), and a title still too long is cut with `…`. On a short screen the blank
+rows go first, then the explanations (the blank rows never show without them); entries that still don't fit are counted
+in the bottom border (`+3 more`), and with no room at all the popup isn't drawn. The entries are in at most three
+columns, as many as fit. Each column is sized to its own entries, so a long explanation in one never spreads the others
+apart. If the rows would lose explanations, try shortening the widest text columns (to twenty cells at minimum) to fit
+more columns and retain explanations. Each entry is `key → name` with a short, dimmed explanation underneath:
+
+**A which-key panel's popup** is the which-key popup, framed as the others are, with these differences: its border is in
+the panel's role (`panel_find`, `panel_select`, `panel_content`); its title names the panel and the level (`ctrl+f › g ›
+go to`); its bottom border says that the top level's other keys still work, beside the hint: `esc leaves · ? list` at
+the top, `top keys work · backspace up · esc leaves · ? list` in a subgroup, the box as wide as the hint as far as the
+screen allows. It stays while the panel is open, shrinks to the chip after the first action, and `?` shows it again (§
+Which-key panels). A pending sequence's popup (`space`, `ctrl+w`, `ctrl+t`) is as described here.
 
 - **For a command:** its `desc` in `core/application/commands/areas/*.ts`.
 - **For a group:** from `[groups]`: its explanation under its name, or, for a prefix of one key, in the popup's own
@@ -1904,14 +1913,15 @@ Groups read `+name`; clicking an entry presses its key, and the popup covers wha
 on its background do nothing). It also shows in resize mode (titled "resize", with "keys repeat ·
 any other key leaves").
 
-The leader's groups are named for what they act on (D274; `DEFAULT_GROUPS` in `tui/shell/input/keys/help.ts`):
-`space n` **+note**, what only a note has (a task ticked, its views and the lens, a heading renamed, footnotes,
-properties, a conflict resolved, export, the editor at its line); `space f` **+file**, any file, a note or not (the
-switcher and open by path, new, rename, move, delete, copy, cut, save, reload, Info, its problems, send, reveal in the
-explorer); `space /` **+find** (find and replace, in the note and in every note, search, a heading, the breadcrumb, the
-tags, the types, a line); `space d` **+directory**, a folder (the label alone says "directory": `space f` and `space d`
-read as file and directory, while titles and docs keep "folder"); `space v` **+vault**. A key moved between groups kept
-its letter. The palette has no leader key: `:` and `ctrl+shift+p` open it, and About and help list it.
+The leader's groups are named for what they act on (D274; `DEFAULT_GROUPS` in `tui/shell/input/keys/help.ts`), and hold
+the actions whose which-key panels are still to come (PNL-D13, PNL-D19): `space n` **+note**, the lens and the footnotes
+pane; `space f` **+file**, save, save all and this file's problems; `space v` **+vault** (its copies, its name,
+`.slipbox/` in or out, the Problems panel, reindex, info, the configuration reloaded, symlinks answered); `space g`
+**+git**; `space u` **+ui**; `space s` **+scratch**; `space w` and `space t`, the windows and tabs; `space q`, quitting.
+The groups whose actions a which-key panel holds went with them: `space /` to FIND, the folders of `space d` to `ctrl+f
+p f`, the links of `space l` to `ctrl+f k`, the code's `space c` and the cells' `space k` to CONTENT. A key moved
+between groups kept its letter. The palette has no leader key: `:` and `ctrl+shift+p` open it, and About and help list
+it.
 
 **The first steps' hint (FR1).** The first time slipbox starts on a machine with a note open, `showFirstSteps`
 (`app/notifications/first-steps.ts`, called from `run.ts` once the start's reads are settled) says how to begin: a
@@ -1979,24 +1989,23 @@ the two as they were read. Each stream is decoded as a stream, so a character cu
 prints is kept to 2 MB (the window says so when cut short), a filter's output to 32 MB; the window is a list — each line
 sanitized, filtered as typed — whose `enter` on a `path:line` of the vault opens it.
 
-**Spelling (`25.6`, D157; `space u s`, `[spell] enabled`).** A note's misspelt words are marked (`spell`: underlined) in
-every view — source, rendered and the lens — as `core/documents/diagnostics/spell.ts` finds them: its prose, word by
-word — not its front
-matter, code, HTML or maths, a link's address, a wikilink, a tag, a URL or an email, nor an abbreviation (`API`), an
-identifier (`camelCase`, `snake_case`, `x86`), a path or a dotted name (`file.ts`) — checked against its languages'
-dictionaries, a word any of them knows being right. Its languages are its front matter's `lang` (`lang: tr`,
-`lang: [tr, en]`), else `[spell] languages`; English and Turkish come with slipbox, any other is yours or the system's
-([configuration.md](../../docs/manual/configuration.md) § Spelling dictionaries); a language with none is said once.
-Hunspell, as WebAssembly, runs on a thread of its own (`core/documents/diagnostics/spell-thread.ts`, D232): it builds
-each dictionary there
-the first time, and checks there the words a note's checker has no answer for yet; the window is drawn again when the
-dictionaries are there, and again as answers come. A word not answered yet isn't marked: one just typed is marked a
-moment later, and the marks already shown stay meanwhile. Source rows mark a word by its offsets; a rendered row finds
-it among the prose of its spans (not code, a URL, a tag). A find's match or the selection shows over a mark. `] s` /
-`[ s` go to the next / previous one where the window shows it, `z =` lists the one under the cursor's suggestions — each
-language's best in turn, asked of the thread, the keys after waiting for them — and puts the one picked in its place (an
-edit, one undo step, left unsaved), `z g` adds it to your words (`~/.local/share/slipbox/spell/words.txt`, one a line,
-what `slipbox spell --add` writes): every dictionary loaded takes it at once. `slipbox spell` is the CLI's.
+**Spelling (`25.6`, D157; `ctrl+k s o`, `[spell] enabled`).** A note's misspelt words are marked (`spell`: underlined)
+in every view — source, rendered and the lens — as `core/documents/diagnostics/spell.ts` finds them: its prose, word by
+word — not its front matter, code, HTML or maths, a link's address, a wikilink, a tag, a URL or an email, nor an
+abbreviation (`API`), an identifier (`camelCase`, `snake_case`, `x86`), a path or a dotted name (`file.ts`) — checked
+against its languages' dictionaries, a word any of them knows being right. Its languages are its front matter's `lang`
+(`lang: tr`, `lang: [tr, en]`), else `[spell] languages`; English and Turkish come with slipbox, any other is yours or
+the system's ([configuration.md](../../docs/manual/configuration.md) § Spelling dictionaries); a language with none is
+said once. Hunspell, as WebAssembly, runs on a thread of its own (`core/documents/diagnostics/spell-thread.ts`, D232):
+it builds each dictionary there the first time, and checks there the words a note's checker has no answer for yet; the
+window is drawn again when the dictionaries are there, and again as answers come. A word not answered yet isn't marked:
+one just typed is marked a moment later, and the marks already shown stay meanwhile. Source rows mark a word by its
+offsets; a rendered row finds it among the prose of its spans (not code, a URL, a tag). A find's match or the selection
+shows over a mark. `ctrl+f g s` / `ctrl+f g shift+s` go to the next / previous one where the window shows it, `ctrl+k s
+c` lists the one under the cursor's suggestions — each language's best in turn, asked of the thread, the keys after
+waiting for them — and puts the one picked in its place (an edit, one undo step, left unsaved), `ctrl+k s a` adds it to
+your words (`~/.local/share/slipbox/spell/words.txt`, one a line, what `slipbox spell --add` writes): every dictionary
+loaded takes it at once. `slipbox spell` is the CLI's.
 
 **Wrapping off (`space u w`, `alt+z`, `ui.wrap = false`).** Each note is laid out at its natural width:
 first very wide, then at its widest real row (trailing spaces, rules and right-aligned
@@ -2034,11 +2043,11 @@ and a Mermaid diagram too wide to draw at its closest.
   all at one line), kept while the window shows the note — scrolled away, the lens opened and closed, a resize (then
   clamped) — and dropped when the window shows another note. It isn't saved in the workspace.
 - **The cursor drives it.** A move that leaves the cursor in a block's code keeps it 4 columns from either edge (a
-  quarter of a narrow block), as the window does with wrapping off: `l` `h`, the words, `$`, `f`, a click. `0` and
-  `home` go to the code's start, past its gutter; on the gutter or an indent, nothing is hidden and the block stays.
-  Moving off the block leaves its offset as it was. A move up or down keeps the cursor's column on the screen (its
-  goal is a screen column), so it goes straight through a scrolled block, and down a scrolled block's lines without
-  moving it — unless a shorter line pulls it back to show the cursor.
+  quarter of a narrow block), as the window does with wrapping off: `right` `left`, the words, `end`, a jump, a click.
+  `home` goes to the code's start, past its gutter; on the gutter or an indent, nothing is hidden and the block stays.
+  Moving off the block leaves its offset as it was. A move up or down keeps the cursor's column on the screen (its goal
+  is a screen column), so it goes straight through a scrolled block, and down a scrolled block's lines without moving it
+  — unless a shorter line pulls it back to show the cursor.
 - **The mouse.** A sideways wheel or trackpad over a block, or the wheel with `shift`, scrolls it 6 columns a notch
   without moving the cursor; elsewhere the wheel does what it did. A click or a drag on its bar moves it there. A block
   the mouse moved stays where it was left — a re-layout (a linter's answer, the watcher) doesn't bring it back to a
@@ -2067,25 +2076,24 @@ the sizes are worked out by `tui/documents/media/images.ts`; the rows laid out b
   window's, not the note's natural width — and its rows less the caption rows, however many its alt text
   wraps to, and the one-row gap for a drawable picture (LC-T1). Its rows are the window's as they are with find's row
   closed, so opening find doesn't size it again.
-- **At its own size.** A click on a picture — pressed on the cells it's drawn in, not the blank beside it, a quote's
-  bar or its scrollbar, and released without moving — puts the cursor on its first image row and shows it at its own
-  size; another click fits it to the window again. The press is the picture's before the cursor is placed, and never
-  counts toward a double-click; like any click, it ends a selection and visual mode. The release finds the picture
-  by its file, should the note have been laid out again since the press. One that moves becomes a selection, as a
-  drag from those rows always did. A drawing slipbox made is no such picture: a click on it places the cursor. `z p`
-  (`picture.size`, PIC-D3) does the same from its `▣` line, which the cursor reaches as any row, and `tab` as a
-  link. A picture whose two sizes are one (it fits whole) stays as it is, and the message says so. With the lens
-  open, a click changes its size and leaves the cursor, and the lens, where they are: on the picture's line, the lens
-  would show its markdown instead. Where no pictures are drawn (a terminal that draws none, `[render] images =
-  "never"`), `z p` says so rather than where to go; on the `▣` line of a picture not drawn (not found, not
-  fetched), why; with the lens open or in source mode, where it acts. The `z` group's which-key line names `p`, `h`
-  and `l`.
+- **At its own size.** A click on a picture — pressed on the cells it's drawn in, not the blank beside it, a quote's bar
+  or its scrollbar, and released without moving — puts the cursor on its first image row and shows it at its own size;
+  another click fits it to the window again. The press is the picture's before the cursor is placed, and never counts
+  toward a double-click; like any click, it ends a selection. The release finds the picture by its file, should the note
+  have been laid out again since the press. One that moves becomes a selection, as a drag from those rows always did. A
+  drawing slipbox made is no such picture: a click on it places the cursor. `ctrl+k v s` (`picture.size`, PIC-D3) does
+  the same from its `▣` line, which the cursor reaches as any row, and `tab` as a link. A picture whose two sizes are
+  one (it fits whole) stays as it is, and the message says so. With the lens open, a click changes its size and leaves
+  the cursor, and the lens, where they are: on the picture's line, the lens would show its markdown instead. Where no
+  pictures are drawn (a terminal that draws none, `[render] images = "never"`), `ctrl+k v s` says so rather than where
+  to go; on the `▣` line of a picture not drawn (not found, not fetched), why; with the lens open or in SOURCE view,
+  where it acts. CONTENT's `v` group names `s`, `left` and `right`.
 - **Scrolled sideways.** Wider than its room, it scrolls as a code block does (§ Code blocks that scroll), its frame
-  rows a block of their own — its `▣` rows aren't in it, but name it, so the cursor on them never moves its offset:
-  a sideways wheel or trackpad over it, or the wheel with `shift`, 6 columns a notch; its `▄` bar, on the row under
-  it, clicked or dragged; `z h` and `z l` (`picture.scroll_left`, `picture.scroll_right`, PIC-D3) a quarter of
-  its room a press, from its `▣` line. The sideways offset stays where it was left; cursor placement does not reset it.
-  Its rows are frame rows, blank under the picture: no `‹ ›` marks, nothing copied, nothing found.
+  rows a block of their own — its `▣` rows aren't in it, but name it, so the cursor on them never moves its offset: a
+  sideways wheel or trackpad over it, or the wheel with `shift`, 6 columns a notch; its `▄` bar, on the row under it,
+  clicked or dragged; `ctrl+k v left` and `ctrl+k v right` (`picture.scroll_left`, `picture.scroll_right`, PIC-D3) a
+  quarter of its room a press, from its `▣` line. The sideways offset stays where it was left; cursor placement does not
+  reset it. Its rows are frame rows, blank under the picture: no `‹ ›` marks, nothing copied, nothing found.
 - **How long.** It's the window's, by the picture's file as found (an SVG's own file, not its rasterised PNG; a
   picture on the internet by its address): kept while the window shows the note — scrolled away and back, the lens
   opened and closed, an edit or an agent's write that moves it, a resize — and dropped when the window shows
@@ -2101,11 +2109,10 @@ the sizes are worked out by `tui/documents/media/images.ts`; the rows laid out b
   bound by its width) holds nothing back, nor does a picture shown at another size by a click. The rest is the
   window's own, beside the rest after quick scrolling, and checked before Kitty's placeholders, which never wait for
   scrolling; for that rest, a step sideways is a picture's own offset or the window's, never a code block's.
-- **Wrapping off.** The window scrolls sideways as a whole (§ Screen layout). A picture is fitted to the window,
-  not to the note's natural width. One at its own size scrolls with the window, with no bar of its own: the
-  window's sideways extent reaches its right edge, the prose laid out as it was, and `z h` and `z l` then scroll the
-  window. Pictures are drawn, cropped, while the window is scrolled sideways, where they used to wait for its left
-  edge.
+- **Wrapping off.** The window scrolls sideways as a whole (§ Screen layout). A picture is fitted to the window, not to
+  the note's natural width. One at its own size scrolls with the window, with no bar of its own: the window's sideways
+  extent reaches its right edge, the prose laid out as it was, and `ctrl+k v left` and `ctrl+k v right` then scroll the
+  window. Pictures are drawn, cropped, while the window is scrolled sideways, where they used to wait for its left edge.
 - **The layout's key.** The window's own key, which places its cursor and top again, includes its pictures' key, so
   a toggle that leaves the note's rows as many is still seen. The lens keeps the note's render around it while its
   block is typed into; it's made again when the pictures' key changes, as when the width does.
@@ -2150,7 +2157,7 @@ cursor stays put. A virtual buffer (`3.20`: a note's properties, a commit's mess
 followed) is refused there too, whatever the save, `:w!` included, and said with its reason (`a.md not written: …`);
 `Saving.save` refuses it first, before a change on disk is asked about or the save rules touch its text.
 
-**Task checkboxes** (`4.11`) are the first write. `ctrl+l` (`space n t`), or a click on the checkbox, flips the task
+**Task checkboxes** (`4.11`) are the first write. `ctrl+l` (`ctrl+k t`), or a click on the checkbox, flips the task
 item holding the cursor — the innermost, from any of its rows; in SOURCE view and the lens, the one holding the
 cursor's line, found in the parse — as a one-byte edit to the file's bytes, so a BOM, CRLF endings and even invalid
 UTF-8 survive untouched. If the file changed on disk since it was shown, it is reloaded instead and nothing is written
@@ -2159,10 +2166,10 @@ unsaved ("done ✓ (unsaved)") — never on disk under them. In a read-only wind
 git — it's refused, said: that file is never written from there.
 
 **Handing off to another editor** (`4.1`, `4.2`, `4.12`; D145) comes in two kinds, both opening the note at
-the cursor's source line. `space n e` steps aside: the renderer suspends, the editor
+the cursor's source line. `ctrl+f p shift+e` steps aside: the renderer suspends, the editor
 (`[editor] command`, else `$VISUAL`, `$EDITOR`, `vi`, given `+line` or `file:line` when it's a
 known editor) runs in this terminal once the main screen is back, and when it exits slipbox resumes — its screen
-written back before anything else — and reloads the note if it changed. `space f s` sends the note to an editor
+written back before anything else — and reloads the note if it changed. `ctrl+f p s` sends the note to an editor
 already running elsewhere and doesn't wait; the watcher shows its saves as they land. From the properties editor,
 either closes it first (its text written back) and hands off its note at the top; from a hover, which isn't a file,
 nothing is handed off.
@@ -2172,7 +2179,7 @@ nvim since 0.9 listens on a socket in `$XDG_RUNTIME_DIR` (or `/tmp/nvim.$USER/�
 slipbox asks each for its working directory and current file, leaving out sockets nothing answers
 on. The one picked before for this vault is used while it answers (kept for the vault); else the
 only one running; else a picker, "Send to which nvim?", listing each by folder and file, the one
-working where the note lives first. `space f p` always opens it. The note goes over in two
+working where the note lives first. `ctrl+f p shift+s` always opens it. The note goes over in two
 commands, since nvim's `--remote` takes no `+line`: `--remote {file}`, then `--remote-send
 <C-\><C-N>:{line}<CR>` (the line alone, so a file name never becomes keys).
 
@@ -2184,20 +2191,20 @@ inside them, never through a shell, so a file name can't become a command; a tem
 
 ## SOURCE view (plan `4.13`)
 
-`space n v` and `ctrl+k` (`:source`) switch a window's note between its raw markdown and the rendered view, RENDER,
-keeping the mode (KEY-D21), and the header's Source and Render buttons (`view.mode_source`, `view.mode_read`) switch it
-as `ctrl+k` does (HDR-D2, KEY-D23); the status chip reads `SOURCE`. It is another layout of the same note
-(`core/rendering/layout/code/source.ts`; D146), so everything built on the layout works the same in both: the cursor
-keys, find and `*`, visual selection and copy, the mouse, wrapping, line numbers, the scrollbars. The cursor stays on
-its source line across the switch, and the outline and breadcrumb keep working. Their headings are the parse's while the
-text is saved; while it's being edited they're scanned from the text, each ATX heading line read the way the render
-reads it (a line with markup parsed alone), so their text and slugs — and a `#fragment` followed from SOURCE view — are
-the render's.
+`ctrl+k k`, or `ctrl+k` twice (`view.source`, `:source`), switches a window's note between its raw markdown and the
+rendered view, RENDER, keeping the mode, the cursor and the selection (KEY-D21, PNL-D10), and the header's Source and
+Render buttons (`view.mode_source`, `view.mode_read`) switch it as `ctrl+k k` does (HDR-D2, KEY-D23); the status chip
+reads `SOURCE`. It is another layout of the same note (`core/rendering/layout/code/source.ts`; D146), so everything
+built on the layout works the same in both: the cursor keys, find, selecting and copying, the mouse,
+wrapping, line numbers, the scrollbars. The cursor stays on its source line across the switch, and the outline and
+breadcrumb keep working. Their headings are the parse's while the text is saved; while it's being edited they're scanned
+from the text, each ATX heading line read the way the render reads it (a line with markup parsed alone), so their text
+and slugs — and a `#fragment` followed from SOURCE view — are the render's.
 
 **Its modes.** SOURCE view has the two modes RENDER has (KEY-D17). It opens in READ: the coloured source, typing
-nothing, its keys the read view's (KEY-D22), with a block cursor. EDIT types, with the terminal's bar cursor: READ's
-editing keys go into it in one press at the cursor's character, and `escape` goes back to READ, never out of SOURCE view
-(KEY-D19). A file with no rendered view opens here in READ, its Render button disabled (KEY-D18).
+nothing, its keys READ's, as in RENDER (PNL-D12), with a block cursor. EDIT types, with the terminal's bar cursor:
+READ's editing keys go into it in one press at the cursor's character, and `escape` goes back to READ, never out of
+SOURCE view (KEY-D19). A file with no rendered view opens here in READ, its Render button disabled (KEY-D18).
 
 A source line is a row, wrapped at the last space that fits (wrapping on) or kept whole (off); the text column is the
 window's full width, readable width aside. Highlighting is light and per line: frontmatter, headings, rules, quote bars,
@@ -2219,14 +2226,15 @@ from the frame and from a note's own rules; the top one is labelled with its lin
 block is a top-level node (a paragraph, a heading, a table, a code block, a quote) or a list's top-level item, each with
 the blank lines after it, so the blocks cover the note.
 
-**The session.** The lens is EDIT in RENDER (KEY-D17). `i` `a` `o` and the other editing keys of RENDER · READ open it
-on the cursor's block and type at once, where they say: `i` before the cursor's character, `a` after it (KEY-D4),
-`shift+i` / `shift+a` at the line's start or end, `o` / `shift+o` on a new line below or above, `g i` where typing last
+**The session.** The lens is EDIT in RENDER (KEY-D17). `i`, `a`, `o` and `shift+o`, READ's only plain letters (PNL-D12),
+open it on the cursor's block and type at once, where they say: `i` before the cursor's character, `a` after it
+(KEY-D4), `o` / `shift+o` on a new line below or above; `i`, then `home` or `end`, which go by the whole line while you
+type, types at the line's start or end, and stepping back to the last change (`ctrl+f v c`), then `a`, where typing last
 stopped (`[editor] edit_in = "lens"`, the default: D224). No second press: the lens has no Normal mode (KEY-D19). `space
 n l` (`:live`) and the header's Lens button (`view.mode_lens`) open it too, typing at the cursor. `escape` closes a
 popup, then the selection, then goes back to RENDER · READ, which closes the lens (KEY-D19); the header's Render button
-(`view.mode_read`) closes it too (KEY-D23). The chip reads `RENDER · EDIT` (KEY-D20). `ctrl+k` takes it to SOURCE · EDIT
-at the same place, typing on, and from SOURCE · EDIT opens it on the cursor's block (KEY-D21). With `edit_in =
+(`view.mode_read`) closes it too (KEY-D23). The chip reads `RENDER · EDIT` (KEY-D20). `ctrl+k k` takes it to SOURCE ·
+EDIT at the same place, typing on, and from SOURCE · EDIT opens it on the cursor's block (KEY-D21). With `edit_in =
 "source"`, an editing key switches the window to SOURCE · EDIT and types at once: SOURCE view has nothing to show first.
 Copying is `ctrl+c`. A new note opens in it, typing after the title (KEY-D18).
 
@@ -2322,14 +2330,14 @@ the only one (`16.16`, `16.17`; D112): Org and AsciiDoc files open as text.
   table's records are blocks of their own: in a CSV or TSV the lens is `lens_min_rows` records
   around the cursor, sliding a record at a time, never the whole table. A data file that doesn't
   parse opens in SOURCE view, the error said each time it opens (a link, `:e`, history); one that
-  stops parsing while edited goes there when insert mode ends (never mid-typing: an open quote is
-  normal while a value is typed), and `space n v` renders it again once it parses (`16.14`).
+  stops parsing while edited goes there when typing ends (never mid-typing: an open quote is
+  normal while a value is typed), and `ctrl+k k` renders it again once it parses (`16.14`).
 - **Text files open in SOURCE view**, highlighted by their language; no markdown headings are looked for in them. They
-  have no rendered view: `space n v` and the lens say so and stay in SOURCE view; the header's Read and Lens
+  have no rendered view: `ctrl+k k` and the lens say so and stay in SOURCE view; the header's Read and Lens
   buttons are disabled, a click saying so (HDR-D2). A window that was in SOURCE view only
   for such a file renders again when it opens a note (a link, `history.back`). **Code in a language the code view maps**
   (`24.9`: the 13 grammars with definitions; D125, D130) opens as a notebook instead — its comments and documentation
-  as prose, each definition a cell with buttons, its imports folded, every token as written — and `space n v` switches
+  as prose, each definition a cell with buttons, its imports folded, every token as written — and `ctrl+k k` switches
   it to SOURCE view and back; editing opens the lens on the cursor's line, doc comment or imports, or SOURCE view
   (`[editor] edit_in`), as for a note. `[render] code = false` opens it in SOURCE view.
   The same disabled buttons apply to data that doesn't parse and code configured as source.
@@ -2375,7 +2383,7 @@ the only one (`16.16`, `16.17`; D112): Org and AsciiDoc files open as text.
   - **Syntax errors** (syntax only: no types, no lint). Where the parser found an error or had to
     invent a missing token, the text is underlined (`syntax_error`), counted in the problems bar, and its line
     number is red when numbers show; the status line counts it (`✖ 1`), and the Problems panel's This file says
-    what it is. Never during insert mode — a half-typed line is always broken — and only for
+    what it is. Never while typing — a half-typed line is always broken — and only for
     the text as it is now: after an edit the marks come back when the new parse lands.
   - **Links in comments** (`16.10`): URLs, and paths with an extension that name a file of the
     vault — relative to the file, then to its vault's top, where a repo's paths start (a leading `/` too) —
@@ -2395,7 +2403,7 @@ the only one (`16.16`, `16.17`; D112): Org and AsciiDoc files open as text.
   its extension (the switcher lists paths), notes' too (`home.md`, `halley.toml`): the formats sit side by side, and
   the extension says which is which. Folders show whether or not anything in them is listed, so a new or empty one is
   there to open and create in.
-- **New notes and folders** (`ctrl+n`, `space f n`, `:new`; `space d n`, `:mkdir`; `n` and `shift+n` in
+- **New notes and folders** (`ctrl+n`, `ctrl+f p n`, `:new`; `ctrl+f p f n`, `:mkdir`; `n` and `shift+n` in
   the explorer): a name, from the current note's folder — or the explorer's selected folder when it
   has focus, or the vault's top with a leading `/` — and folders on the way are made. `.md` is added
   unless the name has a known extension (`.toml`, `.py`…). A note starts with its title (`# Name`),
@@ -2413,18 +2421,24 @@ the only one (`16.16`, `16.17`; D112): Org and AsciiDoc files open as text.
 ## Editing (plans `4.3`, `4.4`, `4.5`)
 
 Editing is EDIT, in the lens or SOURCE view, and it is typing alone: no Normal or Visual mode inside it (KEY-D2,
-KEY-D17). `i`, `a`, `o` and the other keys that start typing (in [keys.md](../../docs/manual/keys.md)) are READ's, in
-either view, and go into EDIT in one press at the cursor's character: from RENDER the lens opens (`[editor] edit_in =
-"lens"`, the default: D224), else SOURCE view (KEY-D3, KEY-D19). A level of indentation is the file's (`25.1`; D155):
-its `.editorconfig`, else its own lines, else its language ([configuration.md](../../docs/manual/configuration.md)
-§ Indentation: `.editorconfig`). `%` goes to the matching bracket (`core/documents/editing/brackets.ts`, `25.3`): of its
-kind, the pairs nested between counted, across lines, by the text alone — a bracket in a string or a comment counts too,
-as in vim. In SOURCE view the bracket at the cursor and its match are marked (`bracket_match`); while typing, the one
-just before the cursor. The buffer's `source` is the truth; every change is `NoteBuffer.edit`, one undo step each, but
-typing's: a step of typing closes when the cursor moves other than by typing, when a command runs, or at `escape`, as
-`ctrl+z` closes one; a palette command run while typing is its own step, apart from the typing around it (KEY-D26). The
-cursor is a place in the text found through the source layout's `srcMap` (`editing.ts`), so tabs, wide characters and
-wrapped rows edit exactly where they show.
+KEY-D17). `i`, `a`, `o` and `shift+o`, READ's only plain letters (PNL-D12; [keys.md](../../docs/manual/keys.md)), start
+typing: in either view, and go into EDIT in one press at the cursor's character: from RENDER the lens opens (`[editor]
+edit_in = "lens"`, the default: D224), else SOURCE view (KEY-D3, KEY-D19). A level of indentation is the file's (`25.1`;
+D155): its `.editorconfig`, else its own lines, else its language
+([configuration.md](../../docs/manual/configuration.md) § Indentation: `.editorconfig`). `ctrl+\` and `ctrl+shift+\` go
+to the matching bracket (`core/documents/editing/brackets.ts`, `25.3`; PNL-D20): of its kind, the pairs nested between
+counted, across lines, by the text alone — a bracket in a string or a comment counts too, as in vim. In SOURCE view the
+bracket at the cursor and its match are marked (`bracket_match`); while typing, the one just before the cursor. The
+buffer's `source` is the truth; every change is `NoteBuffer.edit`, one undo step each, but typing's: a step of typing
+closes when the cursor moves other than by typing, when a command runs, or at `escape`, as `ctrl+z` closes one; a
+palette command run while typing is its own step, apart from the typing around it (KEY-D26). The cursor is a place in
+the text found through the source layout's `srcMap` (`editing.ts`), so tabs, wide characters and wrapped rows edit
+exactly where they show.
+
+**SELECT does Visual mode's work** (PNL-D9). READ has no Visual mode: its text objects, growing and shrinking are
+SELECT's `i`, `o`, `g` and `shift+g`. `shift` with a move still selects, in every view and mode. Several cursors:
+§ Which-key panels § Several cursors. The palette commands KEY-D10 left without a key while typing (join, reflow,
+unwrap, toggle case, the surrounding marks, moving the line) are SELECT's `t` entries too.
 
 **Desktop keys while typing** (DF-D15, KEY-D6). Typing's keys are a desktop editor's (`editing.ts`, `insertKey`), and
 any key typing doesn't use goes on to the normal keys (KEY-D7). `ctrl+z` and `ctrl+y` undo and redo without leaving
@@ -2450,14 +2464,14 @@ Typing's keys besides:
 - **Selecting:** `shift` with a move selects as far as it moves (KEY-D6): `ctrl+shift+left` / `ctrl+shift+right` to the
   row's ends (by word, `alt+shift+left` / `alt+shift+right`), `ctrl+shift+up` / `ctrl+shift+down` to the note's top and
   bottom, as `ctrl+shift+home` / `ctrl+shift+end` and `alt+shift+home` / `alt+shift+end` (Windows Terminal keeps the
-  `ctrl+shift` pair for its scrolling), `alt+shift+up` / `alt+shift+down` by paragraph; `ctrl+l` the line; `alt+o` /
-  `alt+i` grow and shrink by the text's structure; select all (KEY-D12).
+  `ctrl+shift` pair for its scrolling), `alt+shift+up` / `alt+shift+down` by paragraph; `ctrl+l l` the line, and
+  SELECT's other entries (PNL-D9); `alt+o` / `alt+i` grow and shrink by the text's structure; select all (KEY-D12).
 - **Editing:** `ctrl+d` and `ctrl+delete` delete to the line's end; `ctrl+backspace` to its start, as `ctrl+u` does;
   `alt+delete` the word after; `ctrl+enter` / `ctrl+shift+enter` open a line below and above; `tab` / `shift+tab` indent
   and outdent the selection, and `ctrl+]` indents it, or the line with nothing selected; `ctrl+/` comments the
   selection.
 - **The clipboard:** with nothing selected, `ctrl+c` copies the line and `ctrl+x` cuts it.
-- **Finding:** `ctrl+f` find, `ctrl+r` find and replace, `f3` / `shift+f3` the next and previous match.
+- **Finding:** `ctrl+f f` find (FIND, PNL-D8), `ctrl+r` find and replace, `f3` / `shift+f3` the next and previous match.
 - **Completing:** `ctrl+n` and `alt+/` open the suggestions the list shows by itself, when it hasn't opened; where
   nothing would open by itself, the open files' words, as `ctrl+n` offers today. Where a language server has the file
   open and offers nothing for them (no answer, no items, or none the word typed keeps), the open files' words too, as VS
@@ -2472,8 +2486,9 @@ Typing's keys besides:
 - **Code:** `f12` the definition, `shift+f12` the references, `f2` rename, `ctrl+.` and `alt+.` the code actions,
   `alt+shift+f` format the file, `f8` / `shift+f8` the next and previous problem.
 - **Everything else:** `ctrl+p` the switcher, `ctrl+shift+p` and `f1` the palette, `ctrl+shift+o` a heading of the note,
-  `ctrl+shift+s` save all, `alt+z` wrap long lines, `ctrl+k` the source or the rendered view (KEY-D8), `ctrl+w` the
-  window keys, `ctrl+t` the tab keys, and any other key typing doesn't use goes on to the normal keys (KEY-D7).
+  `ctrl+shift+s` save all, `alt+z` wrap long lines, `ctrl+f`, `ctrl+l` and `ctrl+k` their which-key panels, as in READ,
+  `ctrl+k k` the source or the rendered view (PNL-D10), `ctrl+w` the window keys, `ctrl+t` the tab keys, and any other
+  key typing doesn't use goes on to the normal keys (KEY-D7).
 
 Keys are handled one at a time, in order (`Input.handleKey` queues them, a paste too), so a burst of typed keys or a
 paste never interleaves with a command still running.
@@ -2497,47 +2512,45 @@ typing starts there, and the selection's text is selected as typing selects it, 
 on after, as above. SOURCE view's is its characters, from the first to after the last, a line-wise one's lines whole.
 RENDER's is the selection's range where both its ends have a place (KEY-D14), else from the first character with a place
 among the cells it covers to the last, the last one's source whole (an entity, an escape: `&Eacute;` for `é`), so
-`ctrl+l`'s and `shift+v`'s rows take their lines. The lens opens on all the lines it takes, however many: taller than
-its maximum, it scrolls inside (§ The lens: live preview). Only these commands carry it: the others go into EDIT at the
-cursor, the selection let go as typing starts. A lens grown or shrunk after typing is laid out again first, for the
-blocks the step goes by. A command that ends typing's undo step (its own `endStep`: moving, joining, reflowing, the
-surrounding marks) leaves typing in a new one, as `ctrl+z` does (`settleTyping`): what's typed after it is one step, the
-command's before it; `App.run` closes typing's step before any command, so a command is a step apart from the typing
-around it (KEY-D26).
+`ctrl+l l`'s rows take their lines. The lens opens on all the lines it takes, however many: taller than its maximum, it
+scrolls inside (§ The lens: live preview). Only these commands carry it: the others go into EDIT at the cursor, the
+selection let go as typing starts. A lens grown or shrunk after typing is laid out again first, for the blocks the step
+goes by. A command that ends typing's undo step (its own `endStep`: moving, joining, reflowing, the surrounding marks)
+leaves typing in a new one, as `ctrl+z` does (`settleTyping`): what's typed after it is one step, the command's before
+it; `App.run` closes typing's step before any command, so a command is a step apart from the typing around it (KEY-D26).
 
 **The shell filter** (`:{range}!cmd`, `!` on a selection; § Commands run by your shell) acts in the view and the mode
 it's run from, never going into EDIT (KEY-D28): from READ, in either view, its lines change in place, the note shown as
-the view shows it, the cursor on the first, and `u` undoes it; from EDIT typing goes on after it. Run from RENDER it
-doesn't switch the window by `edit_in`. Vim's substitute (`:s`) does the same, save with `c` (KEY-D28's note): asking at
-each match, it switches a rendered note to the editing view by `edit_in`, whose cursor and highlights show the match it
-asks about, which the rendered view can't, and typing goes on there after it. The merge screen's `e`, for settling a
+the view shows it, the cursor on the first, and `ctrl+z` undoes it; from EDIT typing goes on after it. Run from RENDER
+it doesn't switch the window by `edit_in`. Vim's substitute (`:s`) does the same, save with `c` (KEY-D28's note): asking
+at each match, it switches a rendered note to the editing view by `edit_in`, whose cursor and highlights show the match
+it asks about, which the rendered view can't, and typing goes on there after it. The merge screen's `e`, for settling a
 conflict by hand, goes into EDIT at the conflict: from RENDER the lens typing (`edit_in`'s view); in SOURCE view, typing
 starts there.
 
 **Typing's keys in detail.** With nothing selected, `ctrl+c` copies the line with its break and `ctrl+x` cuts it (a last
 line without a break takes the break before it instead), the cursor on the line that takes its place, or on the line
 before when none does; `ctrl+v` then puts that whole line above the cursor's, the cursor keeping its character, as
-desktop editors paste a copied line, and over a selection the text alone. `ctrl+l` (`visual.select_line`) selects the
-line from its start to the next line's, and again the next line too; a selection grows to the lines it covers, which for
-one ending at a line's start, as for `tab` and `ctrl+/`, leaves that line out. In READ, in either view, it starts visual
-line mode and again goes a row down. `ctrl+enter` and `ctrl+shift+enter` open a line as `o` and `O` do (`openLine`): on
-an empty list item, `enter` ends the list, while they keep the item and open the next below it. `tab` / `shift+tab` and
-`ctrl+]` indent and outdent a selection's lines, a blank line left alone, and `ctrl+/` comments them, the same text
-staying selected. `ctrl+d`, `ctrl+delete` and `alt+delete` at a line's end join the next line, as `delete` does.
-`alt+up` / `alt+down` move as `{` / `}`: past any blank lines, then the paragraph, onto the blank line after it.
-`ctrl+\` and `ctrl+shift+\` match the bracket just after the cursor, else the one just before it; the read view keeps
-`%`'s rule for them, the bracket under the cursor, else the line's next (§ The cursor). A key typing passes on leaves
-typing on, unless it takes the focus from the window, which ends typing there: READ, the lens closing. A cursor it
-moves, or text it changes, is a move: the insert starts again there and the completion popup closes. Either is settled
-once the key has acted, wherever it acted from: the palette or find's prompt as it closes, a binding once its pause
-passes. The window keys that resize (`ctrl+w >` …) resize a step without resize mode, whose keys are typing's. `escape`
-and `ctrl+[` close the completion popup or end a snippet's stops, then let go of the selection and find's highlights
-together, then go back to READ (KEY-D19); `ctrl+c` copies. Two escapes in one read (`ESC ESC`, a quick double press from
-a terminal without the newer keyboard protocol, which sends `alt+escape` so too) are one `escape` (`keyName`), so they
-stop typing as one does; the protocol's `alt+escape` (`CSI 27;3u`) stays itself.
+desktop editors paste a copied line, and over a selection the text alone. SELECT's `l` (`visual.select_line`) selects
+the line from its start to the next line's, and again the next line too; a selection grows to the lines it covers, which
+for one ending at a line's start, as for `tab` and `ctrl+/`, leaves that line out. In READ, in either view, it selects
+whole rows. `ctrl+enter` and `ctrl+shift+enter` open a line as `o` and `O` do (`openLine`): on an empty list item,
+`enter` ends the list, while they keep the item and open the next below it. `tab` / `shift+tab` and `ctrl+]` indent and
+outdent a selection's lines, a blank line left alone, and `ctrl+/` comments them, the same text staying selected.
+`ctrl+d`, `ctrl+delete` and `alt+delete` at a line's end join the next line, as `delete` does. `alt+up` / `alt+down`
+move as `{` / `}`: past any blank lines, then the paragraph, onto the blank line after it. `ctrl+\` and `ctrl+shift+\`
+match the bracket just after the cursor, else the one just before it, in every view (PNL-D20; § The cursor). A key
+typing passes on leaves typing on, unless it takes the focus from the window, which ends typing there: READ, the lens
+closing. A cursor it moves, or text it changes, is a move: the insert starts again there and the completion popup
+closes. Either is settled once the key has acted, wherever it acted from: the palette or find's prompt as it closes, a
+binding once its pause passes. The window keys that resize (`ctrl+w >` …) resize a step without resize mode, whose keys
+are typing's. `escape` and `ctrl+[` close the completion popup or end a snippet's stops, then let go of the selection
+and find's highlights together, then go back to READ (KEY-D19); `ctrl+c` copies. Two escapes in one read (`ESC ESC`, a
+quick double press from a terminal without the newer keyboard protocol, which sends `alt+escape` so too) are one
+`escape` (`keyName`), so they stop typing as one does; the protocol's `alt+escape` (`CSI 27;3u`) stays itself.
 
 **Select all** (KEY-D12): `edit.select_all` selects the whole text, keeping the cursor at its end: while typing as
-typing selects, to the last line's end (a final line break ends that line); in the read view by the text, as visual mode
+typing selects, to the last line's end (a final line break ends that line); in the read view by the text, as SELECT
 selects by character, from the first character it draws to the last, the ends snapped inward as its own selections' are
 (§ The cursor), so it's drawn and copied by its range (KEY-D14); a read view that doesn't go by places (a data file's),
 from the first row's start to the last row's end. `cmd+a` runs it, the palette too, and `ctrl+a` when `[input] keyboard`
@@ -2548,23 +2561,23 @@ then no move's: the keymap's defaults leave it out, and typing passes it on. Wit
 keyboard), else `"pc"`; a PC reaching slipbox over SSH sets `"pc"` for `ctrl+a` to select all, and until then has
 `cmd+a`, the palette and `ctrl+home` then `shift+ctrl+end`. A change to it takes effect with the config's reload.
 
-**`cmd` keys** (KEY-D11): each `ctrl` key of the keymaps (the normal one, and a pane's, visual and source mode's) and of
-typing works with `cmd` in its place too. The dispatcher, after an overlay and a pane's filter, takes a `cmd` key that
-does nothing of its own there, neither typing's, resize mode's, nor bound or a sequence's start in the keymaps consulted
-(by default or in `[keys]`, as the keymaps would run or wait on it), as its `ctrl` twin, when the twin does something:
-`cmd+left` and the other arrows, `cmd+a`, and a user's `cmd` binding keep theirs, and a `cmd` key with no twin is not
-bound by its own name. A `cmd` key a Mac terminal sends as a `ctrl` key (Ghostty's `cmd+left` `^A`, `cmd+right` `^E`,
-`cmd+backspace` `^U`) arrives as that key there; sent as itself, it twins as any other: `cmd+backspace` is
-`ctrl+backspace`, which deletes to the line's start while typing, as `ctrl+u` does, and is bound nowhere else. `ctrl`
-keys standing for something else have no `cmd` version: `ctrl+a` and `ctrl+e` (the `cmd` arrows) and `ctrl+[`, `ctrl+h`,
-`ctrl+i`, `ctrl+m`, `ctrl+j` (a terminal's escape, backspace, tab, enter and line feed), so `cmd+[` isn't escape.
-Overlays (lists, prompts) take no twins. The terminal reports Cmd as `super` through the newer keyboard protocol slipbox
-turns on; a terminal that keeps a `cmd` key, or speaks no such protocol, never sends it, and its `ctrl` key works. Which
-keys kitty, Ghostty, WezTerm and iTerm2 keep is in [research/terminal-cmd-keys.md](../research/terminal-cmd-keys.md).
-Whether the terminal speaks the protocol is its answer to slipbox's question for it, not a sequence's form: the protocol
-keeps the arrows', `home`'s, `end`'s and the page keys' older form (`CSI 1;9D` is `cmd+left`). Without it, xterm's
-modifier codes 9 to 16 are Meta, which iTerm2 sends for Option with those keys (`CSI 1;10H` is option+shift+home):
-`alt`, never `cmd` (`keyName`).
+**`cmd` keys** (KEY-D11): each `ctrl` key of the keymaps (the normal one and a pane's) and of typing works with `cmd` in
+its place too. The dispatcher, after an overlay and a pane's filter, takes a `cmd` key that does nothing of its own
+there, neither typing's, resize mode's, nor bound or a sequence's start in the keymaps consulted (by default or in
+`[keys]`, as the keymaps would run or wait on it), as its `ctrl` twin, when the twin does something: `cmd+left` and the
+other arrows, `cmd+a`, and a user's `cmd` binding keep theirs, and a `cmd` key with no twin is not bound by its own
+name. A `cmd` key a Mac terminal sends as a `ctrl` key (Ghostty's `cmd+left` `^A`, `cmd+right` `^E`, `cmd+backspace`
+`^U`) arrives as that key there; sent as itself, it twins as any other: `cmd+backspace` is `ctrl+backspace`, which
+deletes to the line's start while typing, as `ctrl+u` does, and is bound nowhere else. `ctrl` keys standing for
+something else have no `cmd` version: `ctrl+a` and `ctrl+e` (the `cmd` arrows) and `ctrl+[`, `ctrl+h`, `ctrl+i`,
+`ctrl+m`, `ctrl+j` (a terminal's escape, backspace, tab, enter and line feed), so `cmd+[` isn't escape. Overlays (lists,
+prompts) take no twins. The terminal reports Cmd as `super` through the newer keyboard protocol slipbox turns on; a
+terminal that keeps a `cmd` key, or speaks no such protocol, never sends it, and its `ctrl` key works. Which keys kitty,
+Ghostty, WezTerm and iTerm2 keep is in [research/terminal-cmd-keys.md](../research/terminal-cmd-keys.md). Whether the
+terminal speaks the protocol is its answer to slipbox's question for it, not a sequence's form: the protocol keeps the
+arrows', `home`'s, `end`'s and the page keys' older form (`CSI 1;9D` is `cmd+left`). Without it, xterm's modifier codes
+9 to 16 are Meta, which iTerm2 sends for Option with those keys (`CSI 1;10H` is option+shift+home): `alt`, never `cmd`
+(`keyName`).
 
 A changed note is **unsaved** until `:w` / `ctrl+s` (D138): `• unsaved` by its path in the status line,
 `•` on its tab; undoing back to the saved text makes it clean again. Saving goes through
@@ -2574,7 +2587,7 @@ waits until something needs it (the rendered view), so typing never re-parses th
 unsaved, SOURCE view's outline comes from a quick scan of the text's headings.
 
 **Outside changes and conflicts** (`4.5`, `5.5`–`5.7`). A clean note that changes on disk reloads,
-and the reload is one more undo step: `u` brings back what was there before an agent rewrote it (and
+and the reload is one more undo step: `ctrl+z` brings back what was there before an agent rewrote it (and
 `:e!`, dropping your changes, is undoable the same way). A note with unsaved changes that changes on
 disk opens the **conflict prompt** (D139), which each choice answers with its key. While you're typing (into
 it or any note) it waits: a message says the file changed, and the prompt opens with the first key
@@ -2584,13 +2597,13 @@ changed that is still as the note was read or saved — its text, its BOM, wheth
 nothing (a folder it only now watches, a link followed, says each of its files came). It is neither reloaded nor asked
 about, and is left as a reload leaves it: no conflict kept or waiting over a change the file no longer has.
 
-- **(l) Load theirs** — the file's version; yours is one `u` away. While it's read (a key's read, on a slow disk a
+- **(l) Load theirs** — the file's version; yours is one `ctrl+z` away. While it's read (a key's read, on a slow disk a
   while), nothing asks again: the note is the file's once it's read, and is read again if the file changed after the
   read. `esc` giving the read up leaves both as they were, and what would have asked meanwhile asks then.
 - **(k) Keep yours** — the status line says `⚠ differs from disk`; autosave stays off for it, and
   saving asks first (**y** write over it, **n** not now, **d** see the diff). `esc` does the same. Answered, the
   prompt doesn't nag: after (k) Keep yours, later changes on disk don't open it again, since saving is where it asks;
-  `space n c` reopens it (D139).
+  `ctrl+f p c` reopens it (D139).
 - **(d) Diff** — yours → theirs, `-` and `+` lines with context; closing it returns to the prompt.
 - **(m) Merge** — a three-way merge by lines against the version you started from (`core/workspace/git/merge/merge.ts`):
   what only one side changed is taken, the same change once, and different changes to the same
@@ -2598,23 +2611,22 @@ about, and is left as a reload leaves it: no conflict kept or waiting over a cha
   The result is unsaved (one undo step); the file is theirs now, so `:w` writes it without asking.
   Autosave never writes the markers: with conflicts marked, it stays off until you save.
 
-`space n c` reopens the prompt. When a list or prompt is already open, a message says so instead.
+`ctrl+f p c` reopens the prompt. When a list or prompt is already open, a message says so instead.
 `:w` on a note whose file changed since it was loaded opens the prompt rather than writing over it;
 `:w!` writes over it.
 
 **Autosave** (`4.7`, `5.6`, `5.10`; D138, D140, D153): a changed note is saved after `[editor] autosave_ms` (30 s; `0`
-turns it off) without a key pressed — not while you're typing, not after (k) Keep yours until a saved, confirmed
-write, not over a file changed on disk (the conflict prompt comes instead), not with a merge's conflict markers in it,
-not a read-only one (passed by, not refused on every pass), and not while git holds its `index.lock` (a commit in
-progress: it tries again later; in a worktree or submodule, the lock in the git directory its `.git` file names).
-**Hand-offs save first** (`4.10`; D145): `space n e`, `space f s` and a capture into an open scratch write unsaved
-changes before the other side reads the file; `space s c` saves every
-unsaved note before it gathers the context bundle (`9.7`; D32), which it copies: the note, what it links to and what
-links to it, as `slipbox context` writes it ([cli.md](../../docs/manual/cli.md) § The scratch and the context bundle),
-as far as `[context]` says. One that can't be saved (it changed on disk meanwhile) stops it, nothing copied:
-`context: x.md changed on disk while unsaved — ␣ n c resolves it first`. An export (`space n o`, or `space n shift+o`
-for notes picked in order: `10.x`) saves them the same way before it reads the notes; [export.md](export.md) has the
-rest.
+turns it off) without a key pressed — not while you're typing, not after (k) Keep yours until a saved, confirmed write,
+not over a file changed on disk (the conflict prompt comes instead), not with a merge's conflict markers in it, not a
+read-only one (passed by, not refused on every pass), and not while git holds its `index.lock` (a commit in progress: it
+tries again later; in a worktree or submodule, the lock in the git directory its `.git` file names). **Hand-offs save
+first** (`4.10`; D145): `ctrl+f p shift+e`, `ctrl+f p s` and a capture into an open scratch write unsaved changes before
+the other side reads the file; `ctrl+l y a` saves every unsaved note before it gathers the context bundle (`9.7`; D32),
+which it copies: the note, what it links to and what links to it, as `slipbox context` writes it
+([cli.md](../../docs/manual/cli.md) § The scratch and the context bundle), as far as `[context]` says. One that can't be
+saved (it changed on disk meanwhile) stops it, nothing copied: `context: x.md changed on disk while unsaved — C-f p c
+resolves it first`. An export (`ctrl+f p w`, or `ctrl+f p shift+w` for notes picked in order: `10.x`) saves them the
+same way before it reads the notes; [export.md](export.md) has the rest.
 
 Quitting with unsaved changes is refused (`:q!` quits anyway); a signal still quits.
 
@@ -2629,10 +2641,10 @@ news, updated from each batch rather than rebuilt (`5.8`; D137).
   step. Its anchors keep your place, and the change is surfaced at once with `↻ reloaded` and a
   message (plan `5.4`). Other open notes re-lay out only if they link to it. A note with unsaved
   changes opens the conflict prompt instead ("Writing notes").
-- **Reloaded by hand** (`space f r`, `:reload`; DF-D6): a note without unsaved changes is read from disk again, as a
-  change is. One with unsaved changes whose file is as it was loaded asks `Discard your changes to <note>? It's loaded
-  from disk again: u brings them back.`: `y` loads the file as `:e!` does (one more undo step), `n` or `esc` keeps
-  your text, and autosave is left as it was (the conflict prompt's `esc` would turn it off for the note: (k) Keep
+- **Reloaded by hand** (`ctrl+f p shift+r`, `:reload`; DF-D6): a note without unsaved changes is read from disk again,
+  as a change is. One with unsaved changes whose file is as it was loaded asks `Discard your changes to <note>? It's
+  loaded from disk again: u brings them back.`: `y` loads the file as `:e!` does (one more undo step), `n` or `esc`
+  keeps your text, and autosave is left as it was (the conflict prompt's `esc` would turn it off for the note: (k) Keep
   yours). A file that did change, or was deleted, opens the conflict prompt.
 - **Deleted:** the buffer keeps showing the last version, marked `✖ deleted on disk`.
 - **Created or deleted notes:** these change link statuses, so every layout and the explorer
@@ -2755,33 +2767,34 @@ name it, never a vault's (D166).
 
 ## What's under the cursor (plans `19.12`, `19.13`)
 
-`shift+k` shows what's under the cursor in a floating window, rendered — a code file's language server's hover (its
-type, its docs; D161), or, on a note's link, where it lands (the heading's section, the block, the lines, the note's
-start); read-only, `esc` or `q` closes it. A heading or block that isn't there is said, as following says it — `No
-heading "pricing" in prd/route-sharing.md: the link opens the note at its top.` — above the note's start, where
-following opens it, the window titled with the note's path alone (DF-D26). `g d` goes to the definition — the server's;
-a single one opens at once, in this vault, or outside it in the vault that holds it, or Elsewhere, gone into as `:e`
-goes (VV-D4: a dependency's types outside the project among them), several are a list —
-and in a note it follows the link. `g r` lists the references, each `file:line` with the line's text, to pick from; in a
-note, its backlinks. `g y` goes to where its type is defined, `g shift+i` to what implements it (`19.13`; Helix's
-`goto-type-definition`, `goto-implementation` features): one at once, several to pick from. A file with no server says
-so, and `slipbox doctor` says which it would have; a server that doesn't find these, so too.
+`ctrl+k h` shows what's under the cursor in a floating window, in every view, rendered — a code file's language server's
+hover (its type, its docs; D161), or, on a note's link, where it lands (the heading's section, the block, the lines, the
+note's start); read-only, `esc` closes it. In the editing views it finds a link from the text, as following a link does.
+A heading or block that isn't there is said, as following says it — `No heading "pricing" in prd/route-sharing.md: the
+link opens the note at its top.` — above the note's start, where following opens it, the window titled with the note's
+path alone (DF-D26). `ctrl+f g d` (also `f12`) goes to the definition — the server's; a single one opens at once, in
+this vault, or outside it in the vault that holds it, or Elsewhere, gone into as `:e` goes (VV-D4: a dependency's types
+outside the project among them), several are a list — and in a note it follows the link. `ctrl+f g u` (also `shift+f12`)
+lists the references, each `file:line` with the line's text, to pick from; in a note, its backlinks. `ctrl+f g y` goes
+to where its type is defined, `ctrl+f g i` to what implements it (`19.13`; Helix's `goto-type-definition`,
+`goto-implementation` features): one at once, several to pick from. A file with no server says so, and `slipbox doctor`
+says which it would have; a server that doesn't find these, so too.
 
 **What a server changes** (`19.15`) is made through the buffers — never written behind them — each file's edits
 one undo step. A file no window shows is saved after (through the same atomic write as every save), so what an agent
 reads on disk is the edit's; one shown is left for its saving, `• unsaved`. Before each of these, and each hover or
 jump, the file's servers are told its text now rather than after the pause, so the answer is for the text as it is.
 
-- **`space c r`** renames the symbol under the cursor: the server's name for it typed already, then a preview of every
+- **`ctrl+k r`** renames the symbol under the cursor: the server's name for it typed already, then a preview of every
   line it changes in every file, before and after — `enter` makes it. In a note, it's the heading rename (`11.9`).
-- **`space c a`** lists the code actions for the cursor's line — every server's, the preferred ones first, each with
+- **`ctrl+k a`** lists the code actions for the cursor's line — every server's, the preferred ones first, each with
   its server — asked with the problems on that line as each server gave them. One chosen: resolved first when it came
   without its edit, its edit made, then its command run by its server, which may ask slipbox for an edit in turn
   (`workspace/applyEdit`), made the same way. In a note, slipbox's own fixes for the line come first, server or not:
   a fragile link named for sure (`[[Pie]]` → `[[Recipes/Baking/Pie]]`), saved at once.
-- **`space c f`** formats the file as its server does (the first that formats), one undo step; left unsaved. The server
-  is asked to indent as slipbox works the file's indentation out (`25.1`, § Editing): its `.editorconfig`, else its
-  own lines, else its language's — `tabSize` that step (a tab's width where it's tabs), `insertSpaces` unless it's
+- **`ctrl+k shift+f`** formats the file as its server does (the first that formats), one undo step; left unsaved. The
+  server is asked to indent as slipbox works the file's indentation out (`25.1`, § Editing): its `.editorconfig`, else
+  its own lines, else its language's — `tabSize` that step (a tab's width where it's tabs), `insertSpaces` unless it's
   tabs; never a fixed 2 (DF-D8).
 
 **Completion** (`19.16`) shows as a code file is typed, under the cursor (above it with no room below): at once after
@@ -2799,7 +2812,7 @@ it (a backspace takes it), and its mirrors follow what's typed. `tab` goes to th
 and an edit cutting across one. The stops follow the text, an import added above included. Typing through a snippet
 isn't one `.` repeats. Only the last ask's answer is shown: one arriving after a later ask is dropped. **Signature
 help** shows after `(` and `,` (as the server names them): the signature on a line above the cursor, the active
-parameter marked; `)` or leaving insert closes it. Both are insert mode's, and leaving it closes both. A paste closes
+parameter marked; `)` or leaving typing closes it. Both are typing's, and leaving it closes both. A paste closes
 the completion as a word ended does: the next `tab` or `enter` never writes over what was pasted.
 
 **A link's target** (`20.13`) in a note is completed by slipbox itself, server or not: right after `](`, the files the
@@ -2824,7 +2837,7 @@ is matched only among that one's matches, the longest such word's (a backspace's
 past a non-match: each word matches whole, and a capital only makes it match as typed, so nothing else can. With a word
 typed, the best 500 are shown, and every match is kept to narrow from. Same keys as above.
 
-**A word from the open files** (`25.5`): `ctrl+n` in insert mode with no popup showing completes the word before the
+**A word from the open files** (`25.5`): `ctrl+n` while typing with no popup showing completes the word before the
 cursor, as vim's does, server or not, in a note or a code file — the open files' words that start as it does, two
 letters or more, each once: this file's first, from the cursor on and then around from the top (`ctrl+p`: back from
 the cursor, then around from the end), then each other open file's, named beside it. Typed in lower case, any case
@@ -2898,7 +2911,7 @@ the status line), `esc` handing them back to the note and `q` closing it.
   count leaving its orphans out. A heading per kind, with its count, that folds: **Broken links** (the unresolved-link
   set: each link that reaches nothing, and why when there's a reason, such as an unknown folder), **Ambiguous links**
   (each that reaches several notes, and how many), **Fragile links** (each won by where it's written — the nearest or
-  the shortest of several of its name — and the path that names its note for sure, `space c a` writing it), **Lint**
+  the shortest of several of its name — and the path that names its note for sure, `ctrl+k a` writing it), **Lint**
   (`3.21`: the linter's findings, when one runs — see "The lint surface"), **Conflicts** (`5.12`, D154: during a merge,
   each file git says is unmerged, at its first `<<<<<<<` marker; `x` on one opens the merge screen, § Git), **Orphans**
   (`9.5`, D27: the notes no other note links to — another vault's links count, a note's own don't — each opened by
@@ -2917,9 +2930,9 @@ The same key, the panel open there and focused, closes it; open and not focused,
 ## Git (plans `5.11`–`5.14`, `26.x`)
 
 `space g g` opens the git panel (`git.view`, GIT-D12; § Side panes): its keys act on what's selected there, and what's
-about the cursor's line stays out of it (`] c`, `[ c`; a click on a change's sign in the gutter). What git knows of the
-vault is measured against each branch's own base, from where this branch left it (the merge base) — what an agent's
-worktree changed, ready to review (D154, GIT-D10):
+about the cursor's line stays out of it (`ctrl+f g g`, `ctrl+f g shift+g`; a click on a change's sign in the gutter).
+What git knows of the vault is measured against each branch's own base, from where this branch left it (the merge base)
+— what an agent's worktree changed, ready to review (D154, GIT-D10):
 
 - **`:changes`** (`git.changes`): the files this branch changed, committed or not, and the new ones — `M a.md`,
   `+ c.md`, `R notes/new.md  from notes/old.md`, coloured by state. `enter` shows a file's diff; `esc` there comes
@@ -2976,7 +2989,7 @@ rows are asked in the background (D154; § Side panes).
 **After a merge or a pull** (`20.21`; D66): HEAD moving on its branch isn't a switch — the tabs stay. Git's renames
 between the two commits are evidence of moves; when there are some, the folder is read again (the watcher may not have
 brought the merge's files yet, #40) and a message says so ("branch main moved on: git moved 2 files — …"), and each
-link broken by one says where its file went, in Problems (`space v p`) and when followed; `space l r` relinks a
+link broken by one says where its file went, in Problems (`space v p`) and when followed; `ctrl+f k r` relinks a
 note's.
 
 A jump to a line inside a rendered paragraph (a diff's line, a conflict, a finding, `:42` and `ctrl+g`) lands on that
@@ -3019,7 +3032,7 @@ asked of git (`git show :path`, with `23.6`'s guards where the vault isn't trust
 whenever git has news; a file git hasn't is every line added, one it ignores has no signs; line endings don't count,
 nor does a byte order mark (git's text has it, the buffer keeps it apart): a change's lines never carry it, and staging
 one keeps the index's.
-`] c` / `[ c` go to the next and previous change (around the ends); the palette's Preview the change
+`ctrl+f g g` / `ctrl+f g shift+g` go to the next and previous change (around the ends); the palette's Preview the change
 (`git.change_preview`) shows the one on the cursor's line as a diff in the floating window, and Undo the change
 (`git.change_undo`) undoes it — its lines as staged put back, one undo step, left unsaved. A click on a change's sign
 does both from a menu (§ Side panes).
@@ -3073,7 +3086,7 @@ way, in the floating window, as wide as the screen less its margins.
 - **The window:** a read-only buffer with a layout of its own (`NoteBuffer.drawn`), its text a line a row. It has no
   gutter, line numbers on or not, and no SOURCE view or lens: switching says "a diff is drawn one way". `enter` on a
   line closes it and opens the file there, when the file is there and in the vault; the conflict prompt's, a branch's
-  and another repository's go back instead. `esc`, `q` and `:q` go back to what opened it: the git panel, the changes'
+  and another repository's go back instead. `esc` and `:q` go back to what opened it: the git panel, the changes'
   list, the prompt. Two texts the same are said ("no differences from main"), and go back; two whose only change no
   line shows open on its rows (above), `enter` on one going to its line. The wheel over the floating
   window scrolls it, never the window or the side pane under it.
@@ -3148,7 +3161,7 @@ window's text, `enter` and the folds are the unified diff's, and a resize betwee
   `unscrolledCol` in `rendering/layout/ir.ts`), each text showing its own `‹` and `›`. The cursor stops on the texts up
   to the right's end, and moving it reveals its side. With `[render] code_wrap = "wrap"` each side wraps in its column,
   `↪` on its rows after the first; wrapping off, the rows are whole and the window scrolls.
-- **The code view's cells folded** (`cell.fold_unchanged`, `space k d`): every cell with no line changed against what's
+- **The code view's cells folded** (`cell.fold_unchanged`, `ctrl+k c d`): every cell with no line changed against what's
   staged (the gutter's signs, `26.1`) folds to its header and every one with one opens, the cursor on the first that
   changed; with every unchanged cell folded already, every cell opens. A file with no change says so and folds nothing.
   Only on that key: a diff doesn't fold the cells by itself.
@@ -3190,12 +3203,12 @@ unit), as in the diff window; the window is as tall as its rows.
   file and the hunk's lines (`path:from-to`), its diff fenced, and the note (`hunkEntry`).
 - `n` and `p` (`git.review_next`, `git.review_prev`) move; `enter` (`git.review_go`) ends the review and opens the file
   at the line under the cursor, else the hunk's first (refused on a deleted file, `x` bringing it back, and outside the
-  vault); `esc` and `q` end it. `tab` (`git.diff_view`) draws a note's hunk as its lines, or as its blocks again, as in
+  vault); `esc` ends it. `tab` (`git.diff_view`) draws a note's hunk as its lines, or as its blocks again, as in
   the diff window, for the rest of the review.
 
 After `y`, `x` or `c`, the review goes on to the next hunk not yet dealt with, after it and then from the start; with
 none left, it ends. Its end, however it comes, says what it did (`tallyText`): `review: 1 kept (staged), 1 reverted,
-1 note for the agent in the scratch — space s y copies it; 2 left as they were` — `space s y` named when a note was
+1 note for the agent in the scratch — C-l y s copies it; 2 left as they were` — `ctrl+l y s` named when a note was
 written, whatever the key is now. Nothing is committed.
 
 **The remote and stash** (`26.6`; GIT-D4; `core/workspace/git/branches/gitremote.ts`, `tui/workspace/git/gitremote.ts`):
@@ -3372,6 +3385,441 @@ or dash at its ends, `branch` when nothing's left — `~` home, a relative path 
 and `signs_at`. `git.worktrees` is your own config's alone (`USER_ONLY`: it says where slipbox makes folders, outside
 the vault). `[keys.git]`, the git panel's keymap, is a key table as `[keys.explorer]` is.
 
+## Which-key panels
+
+A **which-key panel** is a which-key popup that stays open as a mode (PNL-D3): `ctrl+f` opens FIND, the find-and-go
+panel; `ctrl+l` opens SELECT; `ctrl+k` opens CONTENT. While one is open its letters run its entries, and the status chip
+names it in the mode's place (KEY-D20). They are the keys of both views (PNL-D12): every entry works in RENDER and in
+SOURCE, in READ and in EDIT, unless its tree says otherwise. They are a different thing from the side panes, the git
+panel and the Problems panel among them; the docs call them which-key panels, never panels alone (PNL-D23). The tabs,
+windows and other panels come later (PNL-D1).
+
+### How a panel behaves
+
+- **It stays open after an action** (PNL-D3), so `ctrl+f n n n` steps through matches. An action that needs the panel
+  gone closes it: one that opens a box, a list or a prompt (find, rename, open a file, tags), or takes you out of the
+  view; so does one that finishes the job, after which you'll move or type: copy, cut, paste, deleting the selection,
+  and the cursor entries that place every cursor at once. Every copy leaves, in every panel, `ctrl+l y`'s included.
+  An entry whose list waits for the notes to be read (tags, backlinks) leaves once its list opens, as a list opened at
+  once does; the keys after it wait for the read, and `escape` gives it up.
+- **Every entry works while it's open**, not just the one pressed first.
+- **Levels** (PNL-D4): a key is looked up in the level you're in, then in each level above it. After `ctrl+f g h`, `h`
+  steps headings again, `n` is the top level's next match and `v` goes into history. A subgroup's letter shadows the top
+  level's while you're in it; `backspace` goes up a level, and does nothing at the top. Going into a subgroup shows its
+  list.
+- **A subgroup you pick from goes back to the top after the pick** (`ctrl+l i`, `ctrl+f p`, `ctrl+f k`): `ctrl+l i w c`
+  selects the word, then copies it. One inside a subgroup that stays goes back to that subgroup. A subgroup whose
+  actions repeat stays where it is (`ctrl+f g`, history, reading, `ctrl+l t`, `ctrl+l m`, `ctrl+k e`, `ctrl+k s`,
+  `ctrl+k v`).
+- **The letter rule** (PNL-D4): no subgroup that stays reuses its panel's top-level letters that work from anywhere:
+  `f`, `n`, `r`, `b`, `l` in `ctrl+f`; `l`, `g`, `c`, `x`, `v`, `d` in `ctrl+l`. A subgroup you pick from may reuse any
+  letter: `ctrl+l i c` is a class, the next `c` copies it; the subgroup the key is in decides, so one you pick from
+  inside one that stays may too. In `ctrl+k` no subgroup reuses `k`, `t`, `r` or `f`, one you pick from included.
+  Reading (`ctrl+f space`) hides the top level's `j`, `k` and `g` while you're in it; `backspace` reaches them.
+- **Keys outside the panel are ignored** (PNL-D3), each flashing one line in the message line ("find panel open: escape
+  leaves"), with two exceptions: an entry's own direct key works inside its panel (`ctrl+c` in SELECT, `ctrl+shift+f` in
+  FIND), and `ctrl+z` / `ctrl+y` undo and redo in every panel. `escape` leaves the whole panel, to the mode it was
+  opened from, READ or EDIT (PNL-D18). An entry that closes the panel leaves the mode as it left it: a copy opened from
+  READ stays in READ, SELECT's paste is in EDIT. A paste while a panel is open: SELECT pastes over its selection, then
+  leaves; FIND and CONTENT ignore it, with the panel's line (PNL-D18).
+- **Switching carries the work** (PNL-D5): another panel's chord switches to that panel, keeping the cursors and the
+  selection; `escape` then goes to the mode the first panel was opened from, not back (PNL-D18). From FIND to SELECT,
+  the match you're on is the selection and `m n` / `m f` follow the search; from SELECT to FIND, `ctrl+f i` finds inside
+  the selection.
+- **Counts** (PNL-D5): digits before an entry repeat it, or give it its number: `ctrl+l 5 l` selects five rows, `ctrl+f
+  3 n` goes three matches on, `ctrl+f 42 l` goes to line 42 without the box. The chip shows the number as it's typed,
+  and `backspace` takes its last digit off; no entry is a digit. In CONTENT only stepping takes one (`e e`, `s s`,
+  scrolling a picture); the other entries ignore it. Elsewhere too, an entry a count means nothing to ignores it
+  (PNL-T1).
+- **The list shrinks** to the chip after the first action (undo and redo too), so the text stays in view; `?` shows it
+  again, and hides it again (PNL-D6). A click on one of its entries is that key: opened from EDIT, typing and its
+  selection stay for it, as for the key pressed.
+- **A list from a subgroup that stays returns to it** (PNL-D6): a list or popup opened while you're there, by the
+  subgroup's own entry or one found a level up, brings you back to it when it closes: `ctrl+k s s c`, a pick, then `s c`
+  again fixes the next misspelt word; `ctrl+k e e a` comes back to `e`. A box or prompt you type into leaves the panel,
+  and so does `escape` in the list, to the mode the panel was opened from. A list opened anywhere else leaves it.
+- **Which window** (PNL-D7): with a side pane focused, a panel acts on the note's window and focus moves there; in an
+  editing floating window (the scratch, the properties editor) it acts on that window; a read-only popup (hover, the
+  problem window, a peek) closes, and the panel acts on the note beneath. The rule holds at each entry, not only as the
+  panel opens: a popup an entry showed closes at the next. The other floating windows (a diff, a review, the merge
+  screen, a commit message, a report) are acted on as the scratch is. Commands act on the floating window while one is
+  open (`src/tui/app/runtime/app.ts:436-440`), whatever has focus.
+- **Editing entries refuse a read-only, deleted or non-UTF-8 file first** (PNL-D7), with the reason, in every panel,
+  before any box or prompt opens. Note edits refuse them (`applyNoteEdits`, by `cannotEdit`), and so do the language
+  server's ([lsp.md](lsp.md)).
+- **The mode shows** (PNL-D3): the popup's border takes the panel's colour, and the chip names the panel. The roles are
+  `panel_find`, `panel_select` and `panel_content` (PNL-D23), each with a fallback in a 16-colour theme.
+- **Inside lists and prompts** no panel opens: their keys stay theirs. A list keeps `ctrl+k` as "previous item"
+  (`src/tui/shell/overlays/overlays.ts:313-317`); a prompt deletes to the line's end with it, as shells do, beside the
+  `ctrl+w` and `ctrl+u` it already takes; the explorer's, outline's and problems' filters keep moving up a row with it.
+  In the find box, `ctrl+l` puts a cursor on every match and closes the box (§ `ctrl+l`).
+
+**Built from data** (PNL-T1): each panel's tree is one table, a row per entry (`PanelRow`,
+`src/core/application/commands/panels.ts`): its key path from the chord (`g h`), the command it runs or the subgroup it
+opens, whether a subgroup stays, whether the entry leaves, what a count does to it (repeats it or gives its number),
+whether it edits the file, and its other keys (`also`). A panel (`PanelDef`) adds its name, chord, role, its top-level
+letters that work from anywhere, whether the letter rule holds in subgroups you pick from too (CONTENT), and what a
+paste does (SELECT). The dispatch (`KeyPanel`, `src/tui/shell/input/key-panel.ts`, which Input owns), the which-key
+popup, help (`?`) and the keys manual's test (`tests/docs.test.ts`) all read it, so a letter changed is one row changed.
+A test reads every table (`tests/tui/shell/input/panel-data.test.ts`) and fails when a level binds a key twice, a key is
+a digit or one the layer keeps (`ctrl+[` among them, as `escape`), an entry is under no subgroup, a subgroup that stays
+takes one of its panel's top-level letters, a row names a command missing from `COMMAND_SPECS`, or an "also" key isn't
+bound to the same command. A user's config remaps an entry by its path, in a table per panel (`[keys.find]`,
+`[keys.select]`, `[keys.content]`, PNL-D23): a path bound runs that command, keeping the entry's way; a new path is a
+new entry; `""` takes an entry out, a subgroup with what's under it; a path under no subgroup, a key the layer keeps, or
+an entry breaking the letter rule is said and left out. The rules are tested on a small test panel too, which `f9` opens
+only while `SLIPBOX_TEST_PANEL` is set (the terminal check's way in, no user's). Another panel's chord switches from
+inside one.
+
+### `ctrl+f`: find and go
+
+FIND (PNL-D8). In the three trees, "also" names other keys that do the same. A key a tree doesn't name keeps what it
+does: `ctrl+r` still opens replace in this note (KEY-D6), `ctrl+.` still offers code actions. Only `ctrl+o` and
+`ctrl+shift+n` are freed (PNL-D2).
+
+```text
+ctrl+f  find and go
+├─ f              find in this note
+├─ n / shift+n    next / previous match              also f3 / shift+f3
+├─ shift+f        find in all files                  also ctrl+shift+f
+├─ r              replace in this note
+├─ shift+r        replace in all files               also ctrl+shift+h
+├─ shift+s        substitute: s/old/new/
+├─ s              search the notes, ranked
+├─ w / shift+w    word under the cursor, forward / back
+├─ i              find inside the selection          from SELECT, the selection kept
+├─ h              a heading in this note             also ctrl+shift+o
+├─ l              go to line                         also ctrl+g
+├─ o              open a file                        also ctrl+p
+├─ j              jump to a label
+├─ b / shift+b    back / forward                     ctrl+o freed
+├─ t              tags
+├─ d              document types
+├─ space  reading ▸                                  stays open
+│  ├─ space / shift+space   a page down / up         also pagedown / pageup
+│  ├─ d / u                 half a page down / up    also alt+pagedown / alt+pageup
+│  ├─ j / k                 a row down / up          also down / up
+│  ├─ g / shift+g           top / bottom             also ctrl+home / ctrl+end
+│  ├─ shift+h / shift+m / shift+l   the cursor to the screen's top / middle / bottom row
+│  └─ z                     the cursor's line to the middle, then the top, then the bottom
+├─ g  go to ▸                                        stays open
+│  ├─ d              definition                      also f12
+│  ├─ y              the type's definition
+│  ├─ i              implementations
+│  ├─ u              uses                            also shift+f12
+│  ├─ m / shift+m    next / previous function
+│  ├─ a / shift+a    next / previous argument
+│  ├─ o / shift+o    next / previous block
+│  ├─ h / shift+h    next / previous heading
+│  ├─ t / shift+t    next / previous note of this type
+│  ├─ s / shift+s    next / previous misspelt word   also ctrl+k s s / ctrl+k s shift+s
+│  ├─ e / shift+e    next / previous problem         also f8 / shift+f8, ctrl+k e e / ctrl+k e shift+e
+│  ├─ g / shift+g    next / previous git change
+│  ├─ k / shift+k    next / previous link
+│  └─ p              heading path
+├─ v  history ▸                                      stays open
+│  ├─ v              places visited
+│  ├─ c / shift+c    older / newer change
+│  └─ '              the last list again
+├─ k  links ▸                                        back to the top after the pick
+│  ├─ f              follow                          also enter in RENDER · READ, f12
+│  ├─ t              follow into a new tab
+│  ├─ s              follow into the split           also ctrl+w f
+│  ├─ g              into the link's vault at once   also ctrl+click
+│  ├─ l              links from this note
+│  ├─ b              backlinks
+│  ├─ i              insert a link to a note         also ctrl+k i
+│  ├─ y              copy the link's target          also ctrl+l y k
+│  ├─ r              relink after moves
+│  ├─ c              convert links to plain paths
+│  └─ u              link URLs shown or hidden (switch)
+└─ p  files and paths ▸                              back to the top after the pick
+   ├─ e              open by path
+   ├─ shift+e        edit in your editor
+   ├─ n              new note or file
+   ├─ r              rename or move
+   ├─ m              move to a folder
+   ├─ shift+y        duplicate
+   ├─ d              delete (asks; to the trash)
+   ├─ u              restore the last deleted
+   ├─ t              the trash
+   ├─ shift+u        undo the last rename or move
+   ├─ y / x          copy / cut the file, to paste
+   ├─ i              file info
+   ├─ v              reveal in the explorer
+   ├─ shift+v        go into another vault
+   ├─ shift+r        reload from disk
+   ├─ z              reload, dropping your changes
+   ├─ o              save over a file changed on disk
+   ├─ c              resolve a conflict with the file
+   ├─ s / shift+s    send to your editor / choose the editor
+   ├─ w / shift+w    export the note / several notes as one document
+   └─ f  folders ▸
+      ├─ n              new folder                   ctrl+shift+n freed
+      ├─ r / m / d      rename / move / delete
+      ├─ y / x          copy / cut, to paste
+      └─ p              paste into it
+```
+
+- **Outside the panel:** `f3` / `shift+f3` keep stepping matches and `escape` clears the highlights. `home` goes to the
+  first non-blank character, then to the line's very start (§ The cursor).
+- **Find in all files:** the command once called "Find in every note" searches every note and every file the explorer
+  lists (`src/tui/actions/documents/actions-find.ts:95`), so its title is "Find in all files". Replace in every note
+  reaches the same files (`src/core/workspace/mutations/replace-files.ts:1`), so it's "Replace in all files" (PNL-D28).
+- **Find inside the selection** (`i`): a switch from SELECT keeps the selection up to `i` (PNL-D5). `i` lets it go, as
+  `:` does, and the find row's matches are those inside it, its ends included, whole lines for a line selection; the
+  first one inside it is the first you go to. Typing's selection ends between characters, so the one after it is
+  outside. On source rows its ends are kept as lines and offsets in the text, so a re-wrap keeps the stretch (PNL-D25).
+- **A peek's history:** a peek goes back and forward with its own `b` and `shift+b`, as it did with `ctrl+o`, which is
+  free (PNL-D24).
+- **A peek's other keys:** as FIND closes a peek (PNL-D7), what you'd do with FIND inside one has the peek's own keys,
+  FIND's letters (PNL-D35): `k` and `shift+k` go to the next and previous link (`ctrl+f g k`'s), `f` finds in it
+  (`ctrl+f f`'s), as `/` did. Not `tab`, which doesn't step through links again (PNL-D20). Its bottom border names
+  `k / S-k links` when the border has room, as it names `b`.
+- **With the explorer focused:** the entries act on the note's window, where the focus goes (PNL-D7); the explorer's
+  own keys act on its selection, as `space f` and `space d` did with its keys (D274, PNL-D27).
+- **Messages name the path:** a message naming a command's key says its own key, else its path in a panel
+  (`ctrl+f p c`), through `Input.keysFor` (`src/tui/shell/input/input.ts`) (PNL-D28). The palette does too: a command
+  with no key of its own shows its path in a panel, written as a message writes it (`C-f g k`); one with a key, the key
+  (PNL-D35).
+- **Replace's matches:** after the replace row closes, the search is kept (`src/tui/shell/overlays/overlays.ts:254`),
+  so `ctrl+f n` and `f3` step through them. With the row open, it steps with `down` / `ctrl+n` and `up` / `ctrl+p`,
+  `enter` replaces one, `alt+enter` all (`src/tui/documents/search/controls.ts:44`).
+- **Reading** (`ctrl+f space`) is reading with one hand on plain keys, the read view's vim keys' job, in both views. Its
+  key repeats the pattern of `ctrl+f f` and `ctrl+l l`: the subgroup's key is its main entry.
+- **Moved out:** copying the note's path and path:line are SELECT's (`ctrl+l y p`, `ctrl+l y r`). Copying, cutting and
+  pasting files and folders stay in `p`, beside the folder you paste into.
+- **Left out on purpose:** tabs and windows (their own panels, later); opening another worktree (git's panel, later);
+  the panes you open or focus, such as the explorer and the outline (with the windows); what acts inside one place (a
+  peek, a list's "open the pick where…", the review and merge screens); picture scrolling (CONTENT's `v`); vim's move to
+  a character and its repeat, which jump to a label (`j`) covers.
+
+### `ctrl+l`: SELECT
+
+SELECT (PNL-D9). The chip says `SELECT`, and `SELECT · 3 cursors` with more than one.
+
+```text
+ctrl+l  select
+├─ l              select the row; again, the next row too     ctrl+l again does the same
+├─ a              select all                                  also ctrl+a (PC keyboard), cmd+a
+├─ g / shift+g    grow / shrink the selection                 also alt+o / alt+i
+├─ s              swap the selection's ends
+├─ any move       extends the selection, at every cursor      arrows, home / end, page keys, words; shift too
+├─ c / x / v      copy / cut / paste, then leave              also ctrl+c / ctrl+x / ctrl+v
+├─ d              delete the selection, then leave            also delete
+├─ m  cursors ▸   stays open
+│  ├─ n / shift+n    add the next / previous match            nothing selected: the first takes the word
+│  ├─ j              skip: drop the last match added, add the next
+│  ├─ u              remove the last cursor added
+│  ├─ up / down      add a cursor on the row above / below    here arrows don't extend
+│  ├─ r              a cursor at the end of every selected row, then leave
+│  ├─ *              a cursor on every match in the note, then leave
+│  └─ f              a cursor on every match of the last search, then leave
+├─ i  inside ▸    select what's inside…; back to the top after the pick
+│  ├─ w              a word
+│  ├─ " ' `          quotes
+│  ├─ ( [ { <        brackets
+│  ├─ p              a paragraph
+│  ├─ h              a section: what's under its heading
+│  ├─ l              a list item's text
+│  ├─ k              a link's text
+│  ├─ o              a block: a fenced block's lines, or code's
+│  └─ f / c / a      a function's body / a class's / an argument
+├─ o  around ▸    the same, whole: the section with its heading, the link with its address…
+├─ y  copy… ▸     then leave
+│  ├─ p              the note's path
+│  ├─ r              path:line
+│  ├─ k              the link's target                        also ctrl+f k y
+│  ├─ e              the problem at the cursor                also ctrl+k e y
+│  ├─ w              the line's web link (git)
+│  ├─ c              the code cell                            also ctrl+k c y
+│  ├─ v  picture ▸   p its path, c its caption, i the image   also ctrl+k v p / c / i
+│  ├─ s / shift+s    the scratch / its entry
+│  ├─ a              the note's context for an agent
+│  ├─ n              the release notes address
+│  └─ m              as Markdown                              not in slipbox yet
+└─ t  transform ▸ stays open: change the selected text
+   ├─ j              join lines
+   ├─ u              toggle case
+   ├─ w / shift+w    reflow / unwrap
+   ├─ b / shift+b    change / delete the surrounding marks
+   ├─ alt+up / down  move the lines up / down                 typing's own key for it
+   └─ !              filter through a command
+```
+
+- **Entering** selects nothing new: the anchor is where the cursor is, or the selection you had carries on. Grow, `i`
+  and `m n` then start from the cursor, not from a whole row.
+- **Moves extend.** Every move extends from the anchor, at every cursor; `shift` + a move still works. A move is a key
+  whose `shift` form extends; `alt+b` / `alt+f` extend by word; a count before one repeats it (PNL-D30).
+- **Typing over the selection:** `escape` first, since the panel ignores letters. The selection stays after that first
+  `escape`; a second drops it. Typing after leaving the panel types when it was opened from EDIT; from READ, `i` goes
+  into EDIT first (PNL-D18). The everyday examples below that type start from EDIT.
+- **Both views.** SELECT is how you select in RENDER too; its copies give the text as you see it. In RENDER,
+  `m`'s entries switch to SOURCE view, keeping the cursors: the lens holds one block only.
+- **From READ**, the editing entries (`x`, `v`, `d`, the `t` subgroup, `ctrl+x`, `ctrl+v` and `delete`) carry the
+  selection into EDIT first, as the palette's commands do (KEY-D10, amended), then act (PNL-D21).
+- **A one-key mark** that `t b` or `t shift+b` asks for is read before the panel's keys, and `t` stays open after it: a
+  one-key mark isn't a prompt, which would close the panel (PNL-D18).
+- **From find:** in the find box, `ctrl+l` puts a cursor on every match and closes the box, so typing replaces them
+  all; it's built with several cursors (PNL-D31). From the `ctrl+f` panel, `ctrl+l` takes the match you're on, and
+  `m n` / `m f` follow the search.
+- **Everyday use:** `ctrl+l l l l x` cuts three rows; `ctrl+l i p c` copies a paragraph; `ctrl+l g g g c` grows the
+  selection three times, then copies; `ctrl+l i p t w` reflows a paragraph; `ctrl+l y r` copies path:line; `ctrl+l a v`
+  replaces the note with the clipboard; `ctrl+l m n n n`, `escape`, then typing changes three matches;
+  `ctrl+l l l l m r`, then typing, adds to the end of three rows; `ctrl+f f` "draft" `enter`, `ctrl+l m f`, then typing
+  replaces every "draft". `m f` leaves the panel, so changing the matches' case takes `ctrl+l` again:
+  `ctrl+l m f ctrl+l t u`.
+- **Left out:** indent, outdent and comment keep their keys. Copying as Markdown (`y m`) isn't in slipbox yet.
+
+### Several cursors
+
+New with SELECT (PNL-D9), in § Editing:
+
+- typing, `enter`, `tab`, `backspace` / `delete` and their `ctrl` / `alt` / `cmd` forms act at each cursor; so does
+  every move and its `shift` form, and SELECT's `l`, `g`, `i`, `o` and `t`;
+- cursors added on rows are plain; cursors added on matches select their match, so typing replaces each;
+- copy puts each cursor's text on its own line; paste puts one line at each cursor when the counts match, else the
+  whole clipboard at each;
+- an edit made at all the cursors undoes as one step; cursors that meet become one;
+- a move to one place (the note's top or bottom, go to line, a search result, following a link, select all) leaves one
+  cursor, and so does `escape` outside the panel, keeping the first, where you started; a second `escape` drops its
+  selection;
+- CONTENT's entries act at the first cursor, where you started;
+- outside SELECT, the chip's third segment says `3 cursors` while there are more than one, in EDIT too (PNL-D21);
+- `m r`, `m *`, `m f` and the find box's `ctrl+l` go into EDIT from READ, typing being what follows; anything but the
+  cursors that moves the window's cursor or changes its text (a click, a search, undo, a command not built for several,
+  such as `t !`) leaves one; `f`, `t`, `t b` and `t shift+b` read their key once, then act at each (PNL-D32).
+
+EG-T17's several selections keep what's left beside these cursors (splitting on a regex, keeping or dropping, aligning)
+as SELECT entries, settled in its task (PNL-D22).
+
+### `ctrl+k`: CONTENT
+
+CONTENT (PNL-D10): operations on the content at the cursor or in the file, notes and code alike.
+
+```text
+ctrl+k  content
+├─ k              source / rendered                       ctrl+k again does the same
+├─ t              toggle task
+├─ r              rename here: the heading, or the symbol in code   also f2
+├─ f              fold or unfold here: a cell, HTML details, a section once built
+├─ h              what's under the cursor
+├─ a              code actions                            also alt+.
+├─ shift+f        format the file                         also alt+shift+f
+├─ i              insert a link                           also ctrl+f k i
+├─ n              add a footnote
+├─ p              edit the properties
+├─ e  problems ▸  stays open
+│  ├─ e / shift+e    next / previous problem              also f8 / shift+f8, ctrl+f g e
+│  ├─ d              the problem in full
+│  ├─ y              copy the problem                     also ctrl+l y e
+│  └─ s              add it to the scratch
+├─ s  spelling ▸  stays open
+│  ├─ s / shift+s    next / previous misspelt word        also ctrl+f g s
+│  ├─ c              suggestions
+│  ├─ a              add the word to your words
+│  └─ o              spelling marks on or off
+├─ c  code cells ▸  back to the top after the pick
+│  ├─ y              copy the cell                        also ctrl+l y c
+│  ├─ u              where its definition is used
+│  ├─ p              the cell's problems
+│  ├─ s              add the cell to the scratch
+│  ├─ d              fold the cells that didn't change
+│  └─ b              boxes or bands (switch)
+└─ v  picture ▸   stays open
+   ├─ s              its own size, or fitted
+   ├─ left / right   scroll it left / right
+   └─ p / c / i      copy its path / caption / the image   also ctrl+l y v
+```
+
+- **`k`** switches the view, keeping the mode (KEY-D21), the cursor and the selection, by their place in the file.
+  From the lens it goes to SOURCE · EDIT (KEY-D21).
+- **`r`** is `f2`'s command as it is: the symbol under the cursor wherever the language server finds it, and in a note
+  its heading (`src/core/application/commands/areas/motion.ts:334-337`). "Rename the heading" stays in the palette and
+  the command line. `r` over a link renames the section's heading, not the linked note. With unsaved changes it saves,
+  then shows the preview.
+- **`f`** is a new command: it folds or unfolds the cell, the HTML details, the code view's run of imports, a diff's
+  unchanged lines or, once built, the section the cursor is in, the innermost when they nest, and says "nothing to fold
+  here" otherwise. "In" goes by source lines, a body included. When the body the cursor is on folds away, the cursor
+  moves to the header, as it does for cells (`src/tui/documents/views/code.ts:118-126`); in the lens it stays, and a
+  diff's lines only open (PNL-D33). Folding the cells that didn't change acts on the whole note, so it stays in `c`.
+- **`h`** finds a link from the text in the editing views too, as following a link does.
+- **Views:** in SOURCE view, `f`, `c` and `v` switch to RENDER first, as SELECT's `m` switches to SOURCE view; in the
+  lens they act on what the lens holds, whose layout has its cells and details.
+- **Pictures:** every `v` entry acts on the picture whose rows hold the cursor.
+- **Leaving:** the entries that open a box, a list or a prompt (rename, what's under the cursor, code actions, insert a
+  link, a footnote, the properties, the cell's problems, where its definition is used), and those after which you'll
+  move or type (switching the view, toggling a task, folding, formatting, the copies). Inside `e` and `s`, a list or
+  popup returns to the subgroup.
+- **Toggling a task** has no direct key yet: `ctrl+k t` and the palette do it (PNL-D10's note).
+- **Everyday use:** `ctrl+k e e a` goes to the next problem, then offers code actions, and comes back to `e`;
+  `ctrl+k s s c`, a pick, then `s c` fixes spelling word by word; `ctrl+k v s right right` shows a picture at its own
+  size, scrolled right; `ctrl+k k` switches to SOURCE view and back.
+- **Problems:** `e` holds the problem at the cursor and stepping through problems; the problems panel, later, will hold
+  the lists and their switches, and share `c p`.
+- **Beside SELECT's `t`:** SELECT changes the selected text, or the row when nothing is selected; CONTENT acts on one
+  thing at the cursor, or on the whole file. Sorting lines would go to SELECT, promoting a heading to CONTENT.
+- **Left out:** the views but `k`: the lens and its size (the views' panel, later); the problems list, this file's
+  problems, all lint findings and the problems bar and marks switches (the problems panel); the outline and footnotes
+  panes (with the windows); running a command and stopping it (a place of their own, later); export (`ctrl+f p w`);
+  editing a cell, since any block opens the lens and the cell's edit button keeps the command; code blocks that scroll
+  or wrap, a switch for notes' code blocks and diffs, not cells (Settings, beside wrapping long lines).
+
+### One action in two panels
+
+An action sits in a second panel only when it's a step in a job that panel does, or acts on something with a subgroup
+there; being related isn't enough (PNL-D11). It's the same command in both places, keeps its last letter where the
+subgroup allows, and each tree marks the other place. The pairs: insert a link (`ctrl+f k i`, `ctrl+k i`); next /
+previous problem (`ctrl+f g e`, `ctrl+k e e`); next / previous misspelt word (`ctrl+f g s`, `ctrl+k s s`); copying a
+link's target (`ctrl+f k y`, `ctrl+l y k`), the problem (`ctrl+k e y`, `ctrl+l y e`), the cell (`ctrl+k c y`,
+`ctrl+l y c`) and a picture's path, caption or image (`ctrl+k v p` / `c` / `i`, `ctrl+l y v p` / `c` / `i`). The
+problem's and the cell's copies take `y` in CONTENT, since their `ctrl+l y` letter clashes (`e`) or names the subgroup
+(`c`).
+
+### READ's keys
+
+READ keeps, in both views: `i`, `a`, `o` and `shift+o` into EDIT (PNL-D12); `enter` following the link under the cursor,
+in RENDER · READ and SOURCE · READ (PNL-D20); `escape`; the three panels' chords; typing's keys that don't edit
+(KEY-D6); the function keys and `ctrl` keys that stay beside the panels (PNL-D2); `space`, for the app's keys that wait
+for their panels (below); `?`. Each of vim's other keys went, its work in a which-key panel or a direct key (PNL-D12;
+the table, key by key, is workstreams/archive/key-panels/design.md § READ's keys).
+
+`u`, `shift+u`, `g t` and `g shift+t` go because a direct key does each one's work (PNL-D12); `ctrl+d` and `ctrl+u`
+because KEY kept them in the read view for its phase alone (KEY-D6). `q` goes as they do (PNL-D20), in a floating window
+too: it closes on `esc`, and the scratch, which `esc` never closes, on `ctrl+w q` (PNL-D34). The commands only those
+keys ran go with them, and a binding naming one says what does its work now; a user's own binding of a removed key is
+theirs, and read (PNL-D34). `:` stays until running a command has a place of its own, as `?` stays; `tab` doesn't step
+through links again, `ctrl+f g k` does (PNL-D20).
+
+### The app's keys that wait for their panels
+
+They stay as they are until their panel is designed (PNL-D13), 44 rows of the key table:
+
+- windows and panes: resize mode (`space w r`); the explorer, the outline and footnotes (`space e`, `space o`,
+  `space n f`);
+- git: the panel (`space g g`), the change's preview, undo, stage and unstage (`space g enter`, `space g d`,
+  `space g s`, `space g u`), this branch's commits (`space g l`), the line's web link (`space g w`);
+- Settings: UI settings, theme, glyphs, readable width, zen mode, the cursor row's highlight, line numbers, mouse
+  (`space u u`, `space u t`, `space u g`, `space u shift+w`, `space u z`, `space u l`, `space u n`, `space u m`);
+- problems: the problems bar and marks (`space u d`, `space u shift+d`), the Problems panel (`space v p`), this file's
+  problems (`space f q`);
+- the scratch: open it, on the right, add, delete an entry, clear it (`space s s`, `space s r`, `space s a`,
+  `space s x`, `space s d`);
+- the views: the lens (`space n l`), its size (`+`, `-`, `=` in the palette since KEY-D10);
+- the notes folder: reindex, folder info, give or take `.slipbox/`, symlinks answered, which copy a folder's links open,
+  the vault's name (`space v r`, `space v i`, `space v m`, `space v shift+m`, `space v l`, `space v shift+v`,
+  `space v n`);
+- slipbox itself: background work, about, reload the configuration, messages, all keys and commands, report a problem
+  (`space b`, `space a`, `space v c`, `space m`, `?` and `space ?`, `space r`).
+
+A `space` chord whose action one of the three panels holds goes with that panel's task, D274's groups shrinking with
+them; `space k e`, editing the cell, goes with the `space k` group, the cell's edit button and the palette keeping its
+command (PNL-D19). Another 28 rows of the key table have a direct key and no panel entry; they stay until their panels
+too: the window chords but resize mode (`space w v`, `s`, `h` / `l`, `j` / `k`, `w`, `shift+h` / `shift+l`, `shift+j` /
+`shift+k`, `x`, `q`, `o`, `=`, `>` / `<`, `+` / `-`); the tab chords (`space t c`, `t`, `n`, `p`, `1…9`, `shift+h`,
+`shift+l`, `q`, `m`, `o`, `shift+q`); save and save all (`space f w`, `space f shift+w`); wrapping long lines
+(`space u w`); quitting (`space q q`). Each side pane keeps its single-key shortcuts (PNL-D13).
+
 ## Modes and dispatch
 
 A window is in READ or EDIT, in either view (KEY-D17); the floating editors, the scratch and the properties editor, open
@@ -3381,35 +3829,40 @@ a key reaches what owns it:
 | Layer | Owns keys | Examples |
 | --- | --- | --- |
 | overlay | every key | switcher, palette, pickers, prompts, the conflict prompt |
+| panel | its tree's keys at its level and above, digits, its entries' direct keys, undo, redo, `escape` | FIND |
 | filter | typed text, and moving through the matches | `/` in the explorer or the history |
 | typing | text, and typing's own keys; any other key goes on (KEY-D7) | EDIT: the lens, SOURCE · EDIT |
-| a character | the next key, as a character | `f`, `t` while reading; a surrounding mark (KEY-D10) |
+| a character | the next key, as a character | a surrounding mark, while typing or in SELECT (KEY-D10, PNL-D18) |
 | resize | its own keys; any other key leaves it, then runs | `space w r`, then `h j k l` |
-| pending | the next key of a sequence | `space l …`, `ctrl+w …`, `g g` |
+| pending | the next key of a sequence | `space l …`, `ctrl+w …`, `ctrl+t …` |
 | pane | keys of the focused side pane | explorer, history, git panel, outline |
-| visual | selection keys and text objects; movement extends; READ only, in both views | `v`, `shift+v` |
 | floating | a peek's, a review's, the merge screen's, a diff's own keys | `o`, `y`, `t`, `tab` |
-| normal | everything else; in READ, a count before a move | cursor, links, tabs |
+| normal | everything else | cursor, links, tabs |
 
 Every binding names a registry command (D11), and config remaps all of them. Editing keys do nothing in READ, in either
 view; the keys that start typing are READ's (KEY-D3, KEY-D19). `[keys.source]` is no longer read, a file setting it told
-so: its keys are typing's own or the normal keymap's. The conventions that settle collisions between keys (D99, D106,
-D128) are the user's to read: [keys.md](../../docs/manual/keys.md) § Conventions.
+so: its keys are typing's own or the normal keymap's; nor is `[keys.visual]`, Visual mode gone (PNL-D12). The
+conventions that settle collisions between keys (D99, D106, D128) are the user's to read:
+[keys.md](../../docs/manual/keys.md) § Conventions.
 
-**Dispatch order:** a paste first, then an overlay, then a pane's filter while typing in it, then a `cmd` key with
-nothing of its own taken as its `ctrl` twin (§ Editing), then a key awaited as a character (while typing, a surrounding
-mark: `escape` cancels it, and another key that isn't a character cancels it and goes on), then jump labels while they
-show (run from the palette while typing, a label isn't text), then — with no sequence pending — typing's keys (the
-completion popup's and a snippet's first), a key typing doesn't own going on to the layers below; then — in READ — a
-count before the rest, then resize mode's keys (any other key leaves resize mode and runs as usual), then a pending
-sequence (where `esc` cancels and `backspace` goes up a level; so `ctrl+w h` while typing reaches the window keys, not
-the text), then the focused pane's keymap (explorer, git panel or outline), then visual mode's — else, in a peek, a
-review, the merge screen or a diff window, its own keys (`DEFAULT_PEEK_KEYS`, `DEFAULT_REVIEW_KEYS`,
-`DEFAULT_MERGE_KEYS`, `DEFAULT_DIFF_KEYS`) —, then the normal keymap. A key typing doesn't own is one with `ctrl`, `alt`
-or `cmd` that typing's keys don't name, or a function key; printable characters, `space`, `enter`, `tab`, `backspace`,
-`delete`, `escape` and the moves are typing's. Only keymaps at or above the one holding a binding can make a key a
-prefix: visual mode's `y` doesn't wait for the normal keymap's `y y`. When a key is both a binding and a prefix, slipbox
-waits `input.which_key_delay_ms` for the next key, then runs the binding.
+**Dispatch order:** a paste first, then an overlay (a list or prompt opened from a which-key panel sits above it), then
+a pane's filter while typing in it, then a `cmd` key with nothing of its own taken as its `ctrl` twin (§ Editing), then
+a key awaited as a character, a panel open or not (while typing, a surrounding mark, or the mark SELECT's `t b` asks
+for: `escape` cancels it, and another key that isn't a character cancels it and goes on; PNL-D18), then jump labels
+while they show (EG-D3; run from the palette while typing, or from a panel's entry, a label isn't text), then — with a
+panel open — the panel: its tree at the level you're in, then each level above, a digit as a count, an entry's direct
+key, `ctrl+z` / `ctrl+y`, `escape`; any other key flashes the panel's line and does nothing. Then — with no sequence
+pending — typing's keys (the completion popup's and a snippet's first), a key typing doesn't own going on to the layers
+below; then resize mode's keys (any other key leaves resize mode and runs as usual), then a pending sequence (where
+`esc` cancels and `backspace` goes up a level; so `ctrl+w h` while typing reaches the window keys, not the text), then
+the focused pane's keymap (explorer, git panel or outline) — else, in a peek, a review, the merge screen or a diff
+window, its own keys (`DEFAULT_PEEK_KEYS`, `DEFAULT_REVIEW_KEYS`, `DEFAULT_MERGE_KEYS`, `DEFAULT_DIFF_KEYS`) —, then the
+normal keymap, where the three chords open their panels from READ and EDIT alike. A paste while a panel is open goes to
+SELECT, which pastes over its selection and leaves; FIND and CONTENT ignore it (PNL-D18). A key typing doesn't own is
+one with `ctrl`, `alt` or `cmd` that typing's keys don't name, or a function key; printable characters, `space`,
+`enter`, `tab`, `backspace`, `delete`, `escape` and the moves are typing's. Only keymaps at or above the one holding a
+binding can make a key a prefix. When a key is both a binding and a prefix, slipbox waits `input.which_key_delay_ms` for
+the next key, then runs the binding.
 
 ## Known limits
 
@@ -3552,26 +4005,26 @@ among the background tasks (`reading the vault…`, beside `Indexing`), `listing
 `⚠ disk not answering` on the status line while the watcher's look, or the TUI's look each second, doesn't answer.
 
 **A key's own read** (SD-D4). Opening a note — as a tab, by a link, from a list, at the start — zooming into or
-unfolding a folder, `:e!` and a reload by hand (`space f r`) read on a disk thread. The key waits, and the keys after it
-wait their turn (`Input.handleKey`), as for a big note's parse (§ Known limits); the screen draws, `reading <note>…` in
-the window the note will be in. `esc` is taken at once, out of turn: it gives the read up and leaves you where you were.
-Past its deadline the read is said (`<note> didn't answer: not opened`), nothing opened. The keys typed meanwhile are
-dropped when the read is given up, fails or opens nothing. A list's preview and a peek read without holding the keys,
-`reading…` in the preview or the peek until it comes; a newer selection, or another peek, drops its answer, the read
-itself withdrawn while it waits for a thread, else left to finish, its thread not started afresh; they're read in the
-background, on one thread at most. A step back or forward in a peek stays where it is until the place is read; a place
-gone since is said and let go of. A click while a read waits is dropped, as during a big note's parse. When the
-session's tabs are brought back, the tab shown is read first — a vault gone into with a file named, the tab with it —
-the keys waiting for it alone; then the rest in order, one at a time, in the background, on one thread at most. None of
-them readable, the vault's own note opens, as when none was kept. A key that needs notes not parsed yet — a rename's or
-a move's plan, the tags, the problems, the link forms, a backlinks list — waits for their texts the same way (`reading
-notes…`), and nothing is planned from notes not read. The open's check of the way for a link not followed is made with
-its read, a preview's and a peek's with theirs (`answerOpen`, `key-jobs.ts`): a link of the vault's that keeps an open
-or a peek asks its question then, as opening it here would, and the file is read again once answered; a note open
-already has its way checked again before a key shows it, since a link followed may lead elsewhere now; a preview says it
-isn't followed. What a key does once its note is open — its line found, a new note typed into — waits for it. git's keys
-ask their stats (git's index, `HEAD`, the note's) and whether a file is there before opening it the same way; the stats
-are asked again once, in the background, when all a git read reads is in, before it's shown.
+unfolding a folder, `:e!` and a reload by hand (`ctrl+f p shift+r`) read on a disk thread. The key waits, and the keys
+after it wait their turn (`Input.handleKey`), as for a big note's parse (§ Known limits); the screen draws, `reading
+<note>…` in the window the note will be in. `esc` is taken at once, out of turn: it gives the read up and leaves you
+where you were. Past its deadline the read is said (`<note> didn't answer: not opened`), nothing opened. The keys typed
+meanwhile are dropped when the read is given up, fails or opens nothing. A list's preview and a peek read without
+holding the keys, `reading…` in the preview or the peek until it comes; a newer selection, or another peek, drops its
+answer, the read itself withdrawn while it waits for a thread, else left to finish, its thread not started afresh;
+they're read in the background, on one thread at most. A step back or forward in a peek stays where it is until the
+place is read; a place gone since is said and let go of. A click while a read waits is dropped, as during a big note's
+parse. When the session's tabs are brought back, the tab shown is read first — a vault gone into with a file named, the
+tab with it — the keys waiting for it alone; then the rest in order, one at a time, in the background, on one thread at
+most. None of them readable, the vault's own note opens, as when none was kept. A key that needs notes not parsed yet —
+a rename's or a move's plan, the tags, the problems, the link forms, a backlinks list — waits for their texts the same
+way (`reading notes…`), and nothing is planned from notes not read. The open's check of the way for a link not followed
+is made with its read, a preview's and a peek's with theirs (`answerOpen`, `key-jobs.ts`): a link of the vault's that
+keeps an open or a peek asks its question then, as opening it here would, and the file is read again once answered; a
+note open already has its way checked again before a key shows it, since a link followed may lead elsewhere now; a
+preview says it isn't followed. What a key does once its note is open — its line found, a new note typed into — waits
+for it. git's keys ask their stats (git's index, `HEAD`, the note's) and whether a file is there before opening it the
+same way; the stats are asked again once, in the background, when all a git read reads is in, before it's shown.
 
 **Every answer checked** (SD-D5). A request carries what it was read for, and its answer is taken only while that
 holds: the watcher's `sync`s, the graph's `builds` and the vault open, a buffer's version and stamp, the tree's
@@ -3821,8 +4274,8 @@ existing last export directory. Code and data files have no Export row.
 ### Compact status and task lifetimes (VB-D1, VB-D3)
 
 When space is short, the view shortens to `R` or `S`, then the mode to its first letter (`R`, `E`), before the file
-name, the two segments told apart by their place and colours; Visual mode's `VISUAL` and `V-LINE` stay (KEY-D24).
-Without a window the mode segment says `READ`. In zen the content starts below the permanent bar, reserving its row. The
-outline button remains on the top bar if no header or right rail carries it. An upgrade remains after dismissing its
-offer, but clears when skipped, installed or no longer newer. Cancelling an index warns that search and backlinks may be
-incomplete and offers reindex as the retry.
+name, the two segments told apart by their place and colours, and a panel's name to its first letter, `F`, `S` or `C`
+(KEY-D24). Without a window the mode segment says `READ`. In zen the content starts below the permanent bar, reserving
+its row. The outline button remains on the top bar if no header or right rail carries it. An upgrade remains after
+dismissing its offer, but clears when skipped, installed or no longer newer. Cancelling an index warns that search and
+backlinks may be incomplete and offers reindex as the retry.

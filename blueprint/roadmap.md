@@ -788,13 +788,13 @@ view, § The cursor).*
 
 ## Which-key panels, and READ without vim keys
 
-*Not a phase. Settled 2026-12-06 with the maintainer, letters and open points included, and approved for building; not
-built yet, after KEY-T7.*
+*Not a phase. Settled 2026-12-06 with the maintainer, letters and open points included, and approved for building;
+built, and consolidated 2026-12-09 (design/tui.md § Which-key panels, § Modes and dispatch).*
 
-- [ ] **[Which-key panels, and READ without vim keys](workstreams/key-panels/README.md)** (PNL): which-key popups that
-  stay open as modes, each on its own `ctrl` chord: `ctrl+f` to find and go, `ctrl+l` to select, with several cursors,
-  `ctrl+k` for the content's operations; READ without vim keys but `i`, `a`, `o` and `shift+o`. The second of two
-  phases; the other panels later, each with its own design.
+- [x] **[Which-key panels, and READ without vim keys](workstreams/archive/key-panels/README.md)** (PNL): which-key
+  popups that stay open as modes, each on its own `ctrl` chord: `ctrl+f` to find and go, `ctrl+l` to select, with
+  several cursors, `ctrl+k` for the content's operations; READ without vim keys but `i`, `a`, `o` and `shift+o`. The
+  second of two phases; the other panels later, each with its own design.
 
 ## Later
 
