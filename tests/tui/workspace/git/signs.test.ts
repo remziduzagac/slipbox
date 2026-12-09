@@ -47,7 +47,7 @@ describe("changes against what's staged, in the gutter (26.1)", () => {
     return { ch: c.rows[y]![x], fg: c.styles[y]![x]!.fg };
   };
 
-  test("unsaved edits signed — changed, added, deleted below; ] c and [ c go to them; a preview; one undone", async () => {
+  test("unsaved edits signed — changed, added, deleted below; ctrl+f g g and g shift+g go to them; a preview; one undone", async () => {
     const root = repo({ "g1.md": "one\ntwo\nthree\nfour\nfive\n" });
     if (!root) return;
     const h = await harness({ root, open: "g1.md", width: 100, height: 30 });
@@ -61,6 +61,10 @@ describe("changes against what's staged, in the gutter (26.1)", () => {
     expect(signAt(h, "new")).toEqual({ ch: "▎", fg: roles.git_sign_add.fg! });
     expect(signAt(h, "four")).toEqual({ ch: "▁", fg: roles.git_sign_delete.fg! });
     expect(signAt(h, "three").ch).toBe(" ");
+    // On a line with no change, the key it names is the one that goes to the next: READ's ] c went (PNL-T6).
+    await h.keys("ctrl+home");
+    await h.app.run("git.change_preview");
+    expect(h.app.messages.at(-1)?.text).toBe("no change on this line — ctrl+f g g goes to the next");
     const line = () => lineOf(h.app.view!, offsetOf(h.app, h.app.view!));
     await h.keys("ctrl+home", "ctrl+f", "g", "g", "escape");
     expect(line()).toBe(2);

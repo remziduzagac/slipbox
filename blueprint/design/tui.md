@@ -2643,7 +2643,7 @@ news, updated from each batch rather than rebuilt (`5.8`; D137).
   changes opens the conflict prompt instead ("Writing notes").
 - **Reloaded by hand** (`ctrl+f p shift+r`, `:reload`; DF-D6): a note without unsaved changes is read from disk again,
   as a change is. One with unsaved changes whose file is as it was loaded asks `Discard your changes to <note>? It's
-  loaded from disk again: C-z brings them back.`: `y` loads the file as `:e!` does (one more undo step), `n` or `esc`
+  loaded from disk again: ctrl+z brings them back.`: `y` loads the file as `:e!` does (one more undo step), `n` or `esc`
   keeps your text, and autosave is left as it was (the conflict prompt's `esc` would turn it off for the note: (k) Keep
   yours). A file that did change, or was deleted, opens the conflict prompt.
 - **Deleted:** the buffer keeps showing the last version, marked `✖ deleted on disk`.

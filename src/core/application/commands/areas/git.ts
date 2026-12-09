@@ -90,7 +90,7 @@ export const GIT_SPECS: CommandSpec[] = [
     id: "git.review_revert",
     title: "Revert this change (review)",
     cli: I,
-    desc: "In a review: the change's lines back as staged, the file saved at once (u in it brings them back); unsaved typing, skipped",
+    desc: "In a review: the change's lines back as staged, the file saved at once (undo in it brings them back); unsaved typing, skipped",
   },
   {
     id: "git.review_note",
@@ -212,13 +212,13 @@ export const GIT_SPECS: CommandSpec[] = [
     id: "git.change_next",
     title: "Next change against what's staged",
     cli: I,
-    desc: "Moves to the next line the gutter marks changed against git's index, around the end (]c)",
+    desc: "Moves to the next line the gutter marks changed against git's index, around the end (vim's ]c)",
   },
   {
     id: "git.change_prev",
     title: "Previous change against what's staged",
     cli: I,
-    desc: "Moves to the change before the cursor, around the start ([c)",
+    desc: "Moves to the change before the cursor, around the start (vim's [c)",
   },
   {
     id: "git.change_preview",
