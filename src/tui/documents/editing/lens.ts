@@ -42,7 +42,7 @@ export class Lens {
     return this.app.config.render.code;
   }
 
-  /** Initial presentation, explaining only an unavailable READ view. */
+  /** Initial presentation, explaining only an unavailable RENDER. */
   opensInSource(buf: NoteBuffer): boolean {
     if (this.app.canRender(buf)) return !this.renderByDefault(buf);
     this.saySourceWhy(buf);

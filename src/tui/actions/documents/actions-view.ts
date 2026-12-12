@@ -36,7 +36,7 @@ export function viewActions(): Record<string, Run> {
     "cursor.home": motion((a, v) => C.home(lay(a, v), v.cur)),
     "cursor.line_end": motion((a, v) => C.lineEnd(lay(a, v), v.cur)),
     "cursor.first_nonblank": motion((a, v) => C.firstNonBlank(lay(a, v), v.cur)),
-    // The note's top and bottom. Selecting to them (ctrl+shift+home / end) in the read view: onto the first or last row,
+    // The note's top and bottom. Selecting to them (ctrl+shift+home / end) in RENDER: onto the first or last row,
     // the selection on the text (KEY-D14).
     "cursor.top": (a, arg) => withView(a, (v) => toEdge(a, v, "top", arg === "extend")),
     "cursor.bottom": (a, arg) => withView(a, (v) => toEdge(a, v, "bottom", arg === "extend")),
@@ -59,7 +59,7 @@ export function viewActions(): Record<string, Run> {
         const to = bracketNear(v.buf.source, at);
         if (to < 0) return a.message("info", "no bracket at the cursor to match");
         if (!read) return void (letGo(v) && E.placeAt(a, v, to)); // not a selecting move: the selection let go
-        // A bracket the read view doesn't draw (a link's): the next drawn cell (KEY-D14).
+        // A bracket RENDER doesn't draw (a link's): the next drawn cell (KEY-D14).
         const cell = cellOfOffset(a, v, to, "next");
         if (cell) extendOrMove(a, v, cell, false);
       }),
@@ -134,7 +134,7 @@ export function viewActions(): Record<string, Run> {
         else a.views.select(v, { ...v.cur }, true);
       }),
     // cmd+a, and ctrl+a with a PC's keyboard (KEY-D12): the whole text, the cursor at its end; while typing as typing
-    // selects; in the read view by the text, from its first drawn character to its last (KEY-D14), so it's copied by its
+    // selects; in RENDER by the text, from its first drawn character to its last (KEY-D14), so it's copied by its
     // range; where the view doesn't read by place, by character from the first row's start to the last row's end.
     "edit.select_all": (a) =>
       withView(a, (v) => {
@@ -246,7 +246,7 @@ function extendOrMove(a: App, v: View, to: C.Pos, extend: boolean, keepGoal?: bo
 /**
  * The note's top and bottom (`ctrl+home`, `ctrl+end`…): the first row's first non-blank (KEY-D6); the bottom READ's
  * as typing's `ctrl+end` is the note's end, its last character (PNL-D35), and the last line's first non-blank while
- * typing. Selecting (`extend`, their `shift` forms) in the read view, `edgeCell`.
+ * typing. Selecting (`extend`, their `shift` forms) in RENDER, `edgeCell`.
  */
 function toEdge(a: App, v: View, edge: "top" | "bottom", extend: boolean): void {
   const layout = lay(a, v);
@@ -271,7 +271,7 @@ function lastChar(a: App, v: View): C.Pos {
 }
 
 /**
- * Where selecting to the note's top or bottom goes in the read view: its first or last row, on that row's first or last
+ * Where selecting to the note's top or bottom goes in RENDER: its first or last row, on that row's first or last
  * character with a place; where the row has none (a heading's bar, a picture, a table's border), as gg and G go there,
  * the selection's end standing for the nearest character inside it (`Selection.inward`).
  */

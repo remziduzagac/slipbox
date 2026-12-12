@@ -97,7 +97,7 @@ export const FIND_PANEL: PanelDef = {
     { path: "shift+b", run: "history.forward", count: "repeat" },
     { path: "t", run: "tag.list" },
     { path: "d", run: "type.list" },
-    // Reading with one hand on plain keys, the read view's vim keys' job, in both views (PNL-D8).
+    // Reading with one hand on plain keys, the job of READ's vim keys, in both views (PNL-D8).
     { path: "space", group: "reading", stays: true },
     { path: "space space", run: "cursor.page_down", count: "repeat", also: ["pagedown"] },
     { path: "space shift+space", run: "cursor.page_up", count: "repeat", also: ["pageup"] },

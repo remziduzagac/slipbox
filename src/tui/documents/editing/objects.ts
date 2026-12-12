@@ -10,7 +10,7 @@ import { offsetOfCell, readsByPlace, selectBlock, selectText } from "./reading-t
 import { STRUCTURE_OBJECTS } from "./structure.ts";
 
 /** Whether `view` selects text objects: by its text, in SOURCE view, the lens and the code view, whose rows are its
- *  lines, or where the read view's cells have their places. */
+ *  lines, or where RENDER's cells have their places. */
 export function selectsObjects(app: App, view: View): boolean {
   return !!(view.source || view.live || app.isCodeDocument(view.buf) || readsByPlace(app, view));
 }
@@ -31,7 +31,7 @@ export function selectInRead(app: App, view: View, from: number, to: number, lin
 
 /**
  * The text object `kind` (`i` inside, `a` around) `ch` at the cursor selected, `count` of them (`2aw`); said when there's
- * none. On a cell of the read view that maps to nothing, its block.
+ * none. On a cell of RENDER that maps to nothing, its block.
  */
 export async function selectObject(app: App, view: View, kind: "i" | "a", ch: string, count = 1): Promise<void> {
   if (!selectsObjects(app, view))
