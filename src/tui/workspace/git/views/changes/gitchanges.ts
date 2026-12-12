@@ -53,11 +53,15 @@ export function changeAtCursor(app: App, view: View): GitChange | null {
   return null;
 }
 
-/** The change on the cursor's line, or why there's none (said). */
+/** The change on the cursor's line, or why there's none (said, with the key to the next: its panel path). */
 function changeHere(app: App, view: View): GitChange | null {
   if (!changesHere(app, view)) return null;
   const c = changeAtCursor(app, view);
-  if (!c) app.message("info", "no change on this line — ] c goes to the next");
+  if (!c)
+    app.message(
+      "info",
+      `no change on this line — ${app.input.keyFor("git.change_next", "ctrl+f g g")} goes to the next`,
+    );
   return c;
 }
 

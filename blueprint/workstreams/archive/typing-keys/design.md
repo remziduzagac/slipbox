@@ -231,7 +231,7 @@ and `ctrl+[`, `ctrl+h`, `ctrl+i`, `ctrl+m`, `ctrl+j` (a terminal's escape, backs
 `cmd+[` isn't escape. Overlays (lists, prompts) take no twins. The terminal reports Cmd as `super` through the newer
 keyboard protocol slipbox turns on; a terminal that keeps a `cmd` key, or speaks no such protocol, never sends it, and
 its `ctrl` key works. Which keys kitty, Ghostty, WezTerm and iTerm2 keep is in
-[research/terminal-cmd-keys.md](../../research/terminal-cmd-keys.md). Whether the terminal speaks the protocol is its
+[research/terminal-cmd-keys.md](../../../research/terminal-cmd-keys.md). Whether the terminal speaks the protocol is its
 answer to slipbox's question for it, not a sequence's form: the protocol keeps the arrows', `home`'s, `end`'s and the
 page keys' older form (`CSI 1;9D` is `cmd+left`). Without it, xterm's modifier codes 9 to 16 are Meta, which iTerm2
 sends for Option with those keys (`CSI 1;10H` is option+shift+home): `alt`, never `cmd` (`keyName`).

@@ -11,7 +11,7 @@ Pure data, framework-agnostic, defined in `rendering/layout/ir.ts` (D6, D8):
 ```ts
 Layout { lines: Line[]; links: LayoutLink[]; headings: LayoutHeading[]; width; clipped?; embedded? }
 Line   { spans: Span[]; src; fill?; heading?; srcMap?; decor?; lens?; footnoteDef?; scroll? }
-Span   { text; role; attrs; bg?; link?; src?; task? }
+Span   { text; role; attrs; bg?; link?; src?; at?; map?; ends?; task? }
 ```
 
 - **`role`** is a semantic theme role (`h2`, `code_inline`, `wikilink`, `syn_keyword`…). The IR
@@ -30,6 +30,35 @@ Span   { text; role; attrs; bg?; link?; src?; task? }
   = "scroll"`; D233): where its code starts (`x`, moved over by a container that indents the block), how many columns
   of it show (`w`), the block's widest line (`total`), and the block's label row and last row (`part`), which don't
   move. Such a row holds its line whole, wider than the layout.
+
+**Places in the source** (KEY-D4). Each cell a rendered row draws from the file's text knows its place in the source:
+its line and its column in that line (UTF-16 units, as the parse counts them), the offset D98's anchors gain. Cells
+drawn by slipbox (a border, a bullet, an icon, a picture's cells, a link's hidden address) map to nothing.
+
+**The places are carried on spans** (KEY-D14, from KEY-T4's research,
+[research/rendered-offsets.md](../research/rendered-offsets.md)). A span keeps its source line (`src`) and gains `at`,
+the column of its first unit in that line, where its text is the line's as written; else `map`, a column per unit (-1
+for none), and, where a character's source is longer than one unit (an entity), `ends`, the column after it. A column in
+a line, not an offset in the file, so the block cache's moves by lines leave it right. The render takes the note's lines
+in its options, and every place that slices or rebuilds a span moves its placement (`wrap.ts`, `breakHard`). The rows on
+screen get a map each, a place per cell, built from their spans when they are drawn and kept with the row, since a
+selection is drawn by its range in the file on every frame ([tui.md](tui.md) § The cursor): a cache, not the layout's
+shape. Front matter is placed from the YAML library's node ranges, never by searching the line's text, tried first on
+the reference set's Notion export. A test over the reference set checks every placed character by more than its equality
+to the file: each placed column inside its node's range in the parse, the same character reached through SOURCE view's
+`srcMap`, and a character changed at the place changing that cell alone.
+
+**What is placed, and what maps to nothing.** The render's lines are the parse's text (`parsedLines`): in a hostile
+note, its runs `tame` swapped for look-alikes at the same columns, each look-alike taking its character's place. Inline
+code over several lines is a span per line, the line break drawn as a space. A callout's title is placed after
+`[!kind]`, its body on the lines below. Front matter: a key, and a value whose drawn text is its scalar's as written
+(plain, or quoted without escapes, on one line), from the node ranges of `yaml`'s document parse; a key written twice,
+the pair drawn, its last. Front matter over 64 KB, drawn as text a line a row, is placed from each line's start. Nothing
+for: the space a soft break draws, a task's box, a wikilink's ` › ` and the space before its `^block`, a numbered
+footnote's number, a code block's label, a cut key's `…`, a front matter value drawn otherwise (a list joined, an
+object, a number or a date written another way, a block scalar, a string with escapes), TOML front matter, an embedded
+note's rows (another file's), an HTML `<img>`'s alt text, a records table's labels (repeated for each record), and a
+data file's fields, whose readers keep their lines but not their columns.
 
 Both faces draw the same IR: `tui/shell/screen/draw.ts` paints it through a `Canvas`, and `rendering/layout/ansi.ts`
 turns it into a string for `slipbox render`.
@@ -294,10 +323,12 @@ ordinary blank lines inside details without a second Markdown parse. Original po
 translated node and disclosure range. Theme and disclosure overrides are explicit layout cache inputs; translated
 trees are held weakly by original parse tree and theme. Ordinary Markdown trees keep their identity.
 
-The TUI's Html controller owns weak per-buffer overrides, cleared when a buffer's version changes. Enter on a summary
-runs html.details_toggle; the palette exposes Toggle HTML details. Fragment, outline and explicit source-line placement
-expand containing disclosures before laying out and landing on original source lines. Source/lens editing still uses
-the original parse and source, not translated text. A linked graphic's click and Enter run link.follow.
+The TUI's Html controller owns weak per-buffer overrides, each by the offset where its details' first line starts, which
+follows the text's edits: details opened or closed by hand stay so across edits, an undo's too. Enter on a summary runs
+html.details_toggle; the palette exposes Toggle HTML details; `ctrl+k f` opens or closes the details the cursor is in,
+from its body too, and from the lens (PNL-D10). Fragment, outline and explicit source-line placement expand containing
+disclosures before laying out and landing on original source lines. Source/lens editing still uses the original parse
+and source, not translated text. A linked graphic's click and Enter run link.follow.
 
 Assembly keeps a separate original-HTML node view only for chapters with HTML, including embedded HTML. Markdown
 serializes those runs directly from original source ranges; semantic formats consume translated nodes. HTML images

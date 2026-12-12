@@ -51,10 +51,13 @@ change the same files through a CLI (D33).
   defaults carried over from the user's nvim; the line under the cursor stays rendered (D7, D89, D96, D97).
 - Themes are built in, Tokyo Night by default; light themes genuinely work; a theme switches live, with a preview, and
   no restart; a mode follows the terminal's own colours; `NO_COLOR` gives something readable (D91–D95).
-- Each window has READ or SOURCE as its view, with LENS toggled inside READ. Its header shows the radio pair and
-  lens toggle, alongside the file and breadcrumb; its status chip shows view and vim mode together, in their own
-  theme colours. Successful switches are silent; refusals explain why. Breadcrumb and header visibility remain
-  independent (HDR-D1, HDR-D3, VB-D1).
+- Each window has RENDER or SOURCE as its view, the view the read view was called RENDER wherever users see it, its
+  commands' ids kept (KEY-D17); the lens is EDIT in RENDER. Its header shows the view buttons, Render, Lens and Source,
+  alongside the file and breadcrumb; its status chips show the view and the mode, `RENDER` or `SOURCE` beside `READ` or
+  `EDIT`, in their own theme colours (VB-D1, KEY-D20). Successful switches are silent; refusals explain why. Breadcrumb
+  and header visibility remain independent (HDR-D1, HDR-D3, VB-D1).
+- The read view's cursor and selection are on the file's characters, for growing and shrinking and text objects; copying
+  gives what you see (KEY-D4, KEY-D5, PNL-D9).
 - The top bar is permanent, including zen: palette, explorer zoom, workspace and git, work count (including zero)
   and running version. Each item is a separate target; narrowing preserves zoom and workspace longest. Work opens
   live progress and supported controls; About shows version/channel, recorded predecessor and upgrade information.
@@ -87,17 +90,17 @@ How: design/rendering.md; design/tui.md § Screen layout, § Positions.
 ## Files beyond markdown, and code
 
 - slipbox opens any text file, in three groups: notes, rendered; data and config files, rendered as documents with
-  their source a key away; text and source, in source mode. Binary files don't open, and stay link targets (D107).
+  their source a key away; text and source, in SOURCE view. Binary files don't open, and stay link targets (D107).
 - Markdown is the only note format: `.org` and `.adoc` open as text (D112).
 - A data file's edits are always on its text: its comments, key order and formatting survive (D108).
 - Source files are parsed by tree-sitter grammars, loaded when first needed: highlighting, an outline, and links in
   comments only (D109, D121–D123).
-- Code reads as a document, every token as written; every file keeps its source mode (D125, D130).
+- Code reads as a document, every token as written; every file keeps its SOURCE view (D125, D130).
 - Notes of a kind (an agent skill's `SKILL.md`, an ADR) are known by where they are: their frontmatter's rules checked,
   their order and status read, with nothing written or kept (D133).
 
 - `render.notes`, `render.code` and `render.data` are boolean opening defaults, true by default. False opens SOURCE
-  without disabling supported READ or the lens. Legacy code values and `editor.edit_in = "live"` stay readable
+  without disabling supported RENDER or the lens. Legacy code values and `editor.edit_in = "live"` stay readable
   (VB-D2).
 
 How: design/tui.md § Files beyond notes; design/rendering.md § Data files; design/code-view.md;
@@ -154,9 +157,11 @@ How: design/tui.md § Screen layout, § Following links, § The peek, § Side pa
 
 - An in-app editor for small edits; a hand-off for anything substantial, to `$EDITOR` in this terminal or to an
   editor already running (D134, D145).
-- The editor is vim-shaped and consistent with the other modes: source mode is another layout of the note, and the
-  lens edits the block under the cursor in place within the rendered note; undo survives a reload from disk (D146,
-  D147).
+- Each view, RENDER and SOURCE, has two modes: READ, the default, and EDIT, which types; EDIT has no mode inside it, its
+  keys a desktop editor's (KEY-D2, KEY-D17); READ has no vim keys (PNL-D12): Visual mode's work goes to SELECT, several
+  cursors with it, and `shift` with a move still selects in every view and mode (PNL-D9). Every file opens in READ, a
+  new note in EDIT (KEY-D18). SOURCE view is another layout of the note, and the lens edits the block under the cursor
+  in place within the rendered note; undo survives a reload from disk (D146, D147).
 - Agents write while you read: a note without unsaved changes reloads silently; an outside change to one with unsaved
   changes is said when it lands, and prompts (Load, Keep, Diff, Merge); nothing is resolved automatically. Autosave
   runs after a long idle delay, and quitting with unsaved notes names them (D137–D140). A branch switch is one change
@@ -168,7 +173,7 @@ How: design/tui.md § Screen layout, § Following links, § The peek, § Side pa
 - The explorer makes, renames, moves, copies and deletes notes and folders, by buttons and keys; a delete goes to a
   trash, and can be restored (D149).
 
-How: design/tui.md § Editing, § Source mode, § The lens, § Writing notes, § External changes, § Files in the explorer.
+How: design/tui.md § Editing, § SOURCE view, § The lens, § Writing notes, § External changes, § Files in the explorer.
 
 ## Agents and the CLI
 
@@ -214,7 +219,7 @@ How: docs/manual/cli.md § The scratch and the context bundle.
 - slipbox runs the linters you already use (markdownlint-cli2 for notes, a project's linters where it has their
   config) and ships no rules of its own (D160, D163, D164).
 - Settings are in the formats other tools already read, with nothing slipbox-only to learn (D165).
-- Problems from every source (syntax, lint, servers, linters) look alike, in source mode, the lens and the rendered
+- Problems from every source (syntax, lint, servers, linters) look alike, in SOURCE view, the lens and the rendered
   view (D167).
 
 How: design/lsp.md; design/tui.md § The lint surface, § Problems where they are, § What's under the cursor.
@@ -249,10 +254,14 @@ How: design/export.md.
 
 ## Keys and configuration
 
-- Keys keep vim's meaning where slipbox has the action, then the `ctrl` keys desktop editors share, and everything else
-  is under the leader, `space`; every binding is a named command, and can be remapped (D11, D106).
-- Every `ctrl+` chord has another route; plain `q` never quits, and `ctrl+c` only copies (D99). What macOS terminals
-  send for a Mac's own keys is bound (D128).
+- Keys are the `ctrl` keys desktop editors share, then three which-key panels, each on its own `ctrl` chord, that stay
+  open as modes (`ctrl+f` find and go, `ctrl+l` SELECT, `ctrl+k` CONTENT); READ's plain letters are `i`, `a`, `o` and
+  `shift+o`; the leader, `space`, keeps the actions whose panels are still to come (PNL-D2, PNL-D12, PNL-D13). While
+  typing, keys are a desktop editor's, every key typing doesn't use reaching READ's command; a key means the same in
+  both where both have it (KEY-D6, KEY-D7). Every binding is a named command, and can be remapped (D11, D106).
+- Every `ctrl+` chord has another route, which may be the palette; plain `q` never quits, and `ctrl+c` only copies
+  (D99). What macOS terminals send for a Mac's own keys is bound (D128). The `ctrl` keys have `cmd` versions (KEY-D11);
+  select all's `ctrl+a` follows a keyboard setting (KEY-D12).
 - Configuration is TOML: the user's, then each vault's `.slipbox/config.toml`, deeper over broader. slipbox runs
   correctly with no config at all (D12, D62).
 

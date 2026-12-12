@@ -30,7 +30,7 @@ what replaced them.
 - **Conflict prompt**: what a note with unsaved changes opens when it changes on disk: Load, Keep, Diff, Merge.
   [tui.md](tui.md) § Editing.
 - **Context bundle**: a note, what it links to and what links to it, as one document for an agent (`slipbox context`,
-  `space s c`). [cli.md](../../docs/manual/cli.md) § The scratch and the context bundle.
+  `ctrl+l y a`). [cli.md](../../docs/manual/cli.md) § The scratch and the context bundle.
 - **Convention**: how a vault's links are written: their style, path and extension, from your setting, the vault's
   tool, its notes, else slipbox's own. [links.md](links.md) § Conventions.
 - **Copy**: one copy of a named folder on this machine (a clone, a synced folder); its **default copy** is the one its
@@ -50,7 +50,7 @@ what replaced them.
 - **Elsewhere**: no-vault as users read it: every file outside home and every vault, one place for the machine, with
   its own tabs and no index (VV-D3). The code's mode `folder`. [roots.md](roots.md) § Elsewhere.
 - **The explorer's zoom**: the part of the file system the explorer shows, one tree zoomed in and out along its
-  breadcrumb (VV-D5); distinct from a window's READ or SOURCE view (VB-D1). [tui.md](tui.md) § Side panes.
+  breadcrumb (VV-D5); distinct from a window's RENDER or SOURCE view (VB-D1, KEY-D17). [tui.md](tui.md) § Side panes.
 - **Face**: a front end on the core: the TUI or the CLI. [how-it-works.md](how-it-works.md) § One core, two faces.
 - **The fixture vault**: `tests/fixtures/vault/`, the cases the samples lack. [testing.md](testing.md) § The fixture
   vault.
@@ -81,8 +81,8 @@ what replaced them.
   [rendering.md](rendering.md) § The layout IR.
 - **The leader**: `space`, the key that starts the leader groups (`space n`, `space g`, …).
   [keys.md](../../docs/manual/keys.md) § Notation.
-- **The lens**: live preview: the blocks around the cursor shown as their markdown between two rules, the rest of the
-  note rendered. [tui.md](tui.md) § The lens.
+- **The lens**: live preview: the blocks around the cursor shown as their markdown between two rules, typed into, the
+  rest of the note rendered: EDIT in RENDER. [tui.md](tui.md) § The lens.
 - **The lint surface**: your markdownlint-cli2, run on notes, its findings read as problems.
   [tui.md](tui.md) § The lint surface.
 - **The lookup**: the record of named folders, their copies and defaults (`folders.json`).
@@ -91,8 +91,9 @@ what replaced them.
   code.
 - **The merge screen**: git's conflicts in a file settled a card at a time, yours and theirs against the base
   (GIT-D5). [tui.md](tui.md) § Git.
-- **Mode**: vim's NORMAL, INSERT, VISUAL or V-LINE, distinct from the window's view (VB-D1).
-  [tui.md](tui.md) § Screen layout.
+- **Mode**: a window's READ, the default, which types nothing, or EDIT, which types, in either view (KEY-D17), and the
+  which-key panels' FIND, SELECT and CONTENT (PNL-D3). Distinct from the window's view (VB-D1). [tui.md](tui.md)
+  § Screen layout.
 - **Named folder**: a vault a pointer can name, by its `.slipbox/` name, else its repository's remote.
   [roots.md](roots.md) § Named folders.
 - **No-vault**: the design's word for Elsewhere (VV-D3).
@@ -142,13 +143,16 @@ what replaced them.
   code's, `core/workspace/vaults/vault.ts` and `vault.init`. [roots.md](roots.md) § Vaults and markers.
 - **Vault marker**: `.git`, `.slipbox/`, `.obsidian/` or `.zk/` (`walk.root_markers`).
   [roots.md](roots.md) § Vaults and markers.
-- **View**: a window's READ or SOURCE presentation; the lens is a toggle within READ (VB-D1). The code's `View`
+- **View**: a window's RENDER or SOURCE presentation (KEY-D17); the lens is EDIT in RENDER. The code's `View`
   still holds a buffer with its own cursor, top row, selection and find; a **tab** holds one, or two in a split.
   [tui.md](tui.md) § Buffers, views, tabs, windows.
 - **The walk**: the listing of a vault's files, shared by the index and the watcher. [roots.md](roots.md) § The walk.
 - **Where you are**: explorer zoom, workspace and git, a section of the permanent top bar (VB-D3, VB-D6, D269).
   [tui.md](tui.md) § Screen layout.
 - **Which-key**: the popup listing the keys a pending sequence can take next. [tui.md](tui.md) § Screen layout.
+- **Which-key panel**: a which-key popup that stays open as a mode, opened by its own `ctrl` chord: `ctrl+f` FIND,
+  `ctrl+l` SELECT, `ctrl+k` CONTENT. Not "panel" alone (PNL-D23): the git panel and the Problems panel are side
+  panes. [tui.md](tui.md) § Which-key panels.
 - **Wikilink**: `[[name]]` or `[[path#heading|text]]`, a link by name or path, within its vault.
   [links.md](links.md) § Wikilinks.
 - **Window header**: the row atop each window: in a split its file’s name, the breadcrumb, the mode’s buttons,
@@ -168,8 +172,13 @@ Older decisions use these; the design doesn't.
 
 - **collection**, **instance**: a named folder, and its copies (D59, D79).
 - **home vault**, **single-file mode**: gone; a plain folder stood in (D58), then home and Elsewhere (VV-D2, VV-D3).
-- **the launcher**: the named folders' list opened over a plain folder (D50, D79): gone; `space v v` lists them from
-  anywhere (VV-D5).
+- **insert mode**, **Normal mode** in the editing views, **READ** for the rendered view, **READ·LENS**, the lens as
+  a toggle: typing is EDIT, with no mode inside it; the rendered view is RENDER, the lens EDIT in RENDER; a window's
+  modes are READ and EDIT (KEY-D2, KEY-D17, KEY-D20).
+- **Visual mode**, `VISUAL`, `V-LINE`, READ's vim keys: SELECT does Visual mode's work, a which-key panel does
+  the rest (PNL-D9, PNL-D12).
+- **the launcher**: the named folders' list opened over a plain folder (D50, D79): gone; `ctrl+f p shift+v` lists them
+  from anywhere (VV-D5).
 - **plain folder**, **loose file**: a folder, a file, outside every vault, opened by its path: Elsewhere now, and a
   file of it is Elsewhere's, never opened beside a vault's notes (VV-D3); `~` is home (VV-D2).
 - **the roots beside the tree**, **pinned roots** (`:pin-root`): the explorer's other roots (D65, D77): gone; the

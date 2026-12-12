@@ -1,7 +1,7 @@
-// A which-key panel open (PNL-T1; design: blueprint/workstreams/key-panels/design.md § How a panel behaves): a which-key
-// popup that stays open as a mode, its tree's keys running its entries until `escape`. Input hands it each key while it's
-// open, after a key awaited as a character and the jump labels; its trees are data
-// (src/core/application/commands/panels.ts), the user's remapping merged in by Settings.
+// A which-key panel open (PNL-T1; design: blueprint/design/tui.md § How a panel behaves): a which-key popup that stays
+// open as a mode, its tree's keys running its entries until `escape`. Input hands it each key while it's open, after a
+// key awaited as a character and the jump labels; its trees are data (src/core/application/commands/panels.ts), the
+// user's remapping merged in by Settings.
 
 import {
   FIND_PANEL,

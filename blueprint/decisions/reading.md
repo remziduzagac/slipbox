@@ -126,6 +126,9 @@ slipbox has the same problem between its sidebar, content and splits.
 
 ## D97: The line under the cursor stays rendered (2.7, 2026-09-25)
 
+> **Amended in part by KEY-D4 (2026-12-01):** the read view's cursor gets a place in the source, for moving and
+> selecting; nothing is typed into the rendered text, and nothing under the cursor un-renders.
+
 **Decision:** The rendered view never un-renders the row under the cursor to show its source (render-markdown's
 `anti_conceal = false`). Editing what is rendered is the lens's job (D147).
 
@@ -136,6 +139,9 @@ raw while reading is worse than not being able to edit in place.
 
 ## D98: Reload anchoring: source lines, by heading (3.5, 2026-09-25)
 
+> **Amended by KEY-D4 (2026-12-01):** the cursor's anchor gains its offset in the line, its line and column kept as the
+> fallback.
+>
 > **Amended by D213 (2026-10-11):** a gone occurrence falls back to the slug's first heading before the line.
 
 **Decision:** A buffer stores source lines, never rendered rows. A view's anchor is
@@ -151,6 +157,13 @@ reading position does not move you.
 
 ## D99: Keys go to modes in a fixed order; conventions settle collisions (3.11, 2026-09-25)
 
+> **Amended by PNL-D3, PNL-D5 and PNL-D12 (2026-12-06):** a which-key panel's layer joins the order, after an overlay;
+> the visual layer leaves with Visual mode, and READ's counts with its vim keys, a count typed in a panel instead.
+>
+> **Amended by KEY-D6 (2026-12-01):** vim's meaning first, the desktop editors' `ctrl` keys next, holds while reading;
+> while typing, the desktop editor's keys, a key meaning the same in both. The palette is the other route for typing's
+> chords.
+>
 > **Amended by D105 (2026-09-28):** editing's layers join the order; editing keys live only where text is editable.
 >
 > **Amended by D106 (2026-09-29):** vim's keys first: `g` keys where vim has them, the desktop editors' `ctrl`
@@ -248,6 +261,12 @@ check, which makes postponing Mermaid and LaTeX cheaper than it looked.
 
 ## D105: Editing's modes and keys (3.11, 2026-09-28)
 
+> **Amended by PNL-D3, PNL-D5 and PNL-D12 (2026-12-06):** a which-key panel's layer joins, after an overlay; the visual
+> layer goes with Visual mode, and READ's counts go to the panels.
+>
+> **Amended by KEY-D7 (2026-12-01):** the operator and source layers go from the editing view; typing passes on what it
+> doesn't use.
+
 **Decision:** D99's five layers, revised with editing (phase 3, D144). The layers, in dispatch order:
 overlay (the conflict prompt among them) → filter → insert → a character (the next key after `f`, `t`, `r`) → in source
 mode and the lens, counts and an operator's motion around the rest → resize → pending → pane → visual → source (source
@@ -263,6 +282,14 @@ their motions, each needing a layer that owns its keys before the reading ones; 
 editable text.
 
 ## D106: Vim's keys first, the desktop editors' `ctrl` keys next, the leader for the rest (3.11, 2026-09-29)
+
+> **Amended by PNL-D2, PNL-D12 and PNL-D13 (2026-12-06):** READ keeps no vim keys either, but `i`, `a`, `o` and
+> `shift+o`: reading's keys are the which-key panels', FIND, SELECT and CONTENT, each on a `ctrl` chord. The leader
+> keeps only the actions whose panels are still to come, and `ctrl+o` loses its vim meaning, freed once FIND lists Back.
+>
+> **Amended by KEY-D6 (2026-12-01):** vim's meaning first, the desktop editors' `ctrl` keys next, holds while reading;
+> while typing, the desktop editor's keys, a key meaning the same in both. The palette is the other route for typing's
+> chords.
 
 **Decision:** A key keeps its vim meaning where slipbox has the action (`H` `M` `L`, `zz`, `ctrl+o`, `gt`, `gf`,
 `:q`), `?` aside, which is help. The `ctrl` keys VS Code and Obsidian share come next (`ctrl+f`, `ctrl+p`, `ctrl+s`,
@@ -556,6 +583,9 @@ that draws images (D126). The way to pictures D104 planned, `mermaid-cli`, runs 
 
 ## D128: What macOS terminals send for a Mac's own keys is bound (3.11, 2026-10-08)
 
+> **Amended by KEY-D12 (2026-12-01):** `ctrl+a` and `ctrl+e` stay a line's start and end on a Mac's keyboard; on a PC's,
+> `ctrl+a` selects all (`[input] keyboard`).
+
 **Decision:** D99's "no emacs keys" holds, but for what macOS terminals send for a Mac's own keys: `alt+b` /
 `alt+f` for option+← / option+→, by words; `ctrl+a` / `ctrl+e` for cmd+← / cmd+→, a line's start and end. The source
 switch they displaced from `ctrl+e` keeps `space n v`. The keys are docs/manual/keys.md.
@@ -759,6 +789,10 @@ issue proposed), which leaves every new path to remember it; a frame after a mes
 keep drawing if something were said on every frame.
 
 ## D274: The `space` groups by what they act on: a note's, any file's, finding's (#104, 2026-11-09)
+
+> **Amended by PNL-D13 and PNL-D19 (2026-12-06):** the groups shrink as the which-key panels take their actions: `space
+> /`, `space l`, `space c`, `space k`, `space d` and `space h` went with them, and the actions left in `space n`, `space
+> f` and `space v` wait for their panels.
 
 **Decision:** The leader's groups are named for what they act on. `space n` (+note) keeps what only a note has: a task
 ticked, its views and the lens, a heading renamed, footnotes, properties, a conflict resolved, export, the editor at

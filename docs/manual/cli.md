@@ -764,7 +764,7 @@ slipbox spell --add Aeropress
 
 - `--lang <a,b>`: these languages instead.
 - `--suggest`: each word's suggestions too.
-- `--add <word>`: put a word in your own list, as `z g` does in the screen. It takes the word alone, no note.
+- `--add <word>`: put a word in your own list, as `ctrl+k s a` does in the screen. It takes the word alone, no note.
 
 With `--json`, the data is `{path, languages[], missing[], words[{line, column, word, suggestions[]?}]}`. `missing`
 lists the languages with no dictionary. With `--add`, the data is `{added, file}`.

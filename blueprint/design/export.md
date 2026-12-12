@@ -131,11 +131,11 @@ lower retained output memory; these single-run timings are evidence of the trade
   human line: `exported notes/report.md to notes/report.docx (Word (.docx))`, with `, 2 files beside it` where there
   are some.
 
-**The TUI**: `space n o` (`:export`) for a note, `space n shift+o` (`:export-notes`) for several.
+**The TUI**: `ctrl+f p w` (`:export`) for a note, `ctrl+f p shift+w` (`:export-notes`) for several.
 
-- `space n o` exports the explorer's selected note when the explorer has focus, else the note on screen; a file that
+- `ctrl+f p w` exports the explorer's selected note when the explorer has focus, else the note on screen; a file that
   isn't a note is said, not exported.
-- `space n shift+o` lists the vault's notes to pick, in the order wanted: the one on screen (or the explorer's) is
+- `ctrl+f p shift+w` lists the vault's notes to pick, in the order wanted: the one on screen (or the explorer's) is
   picked already, each pick shows its number, and picking one again takes it out. The list filters as you type, and
   keeps what's typed and where you were between picks. Its first row, whatever's typed, is "Export these 3 notes…".
 - Then a list of the formats; `:export docx` (or `word`, completed) skips it.
@@ -159,7 +159,7 @@ lower retained output memory; these single-run timings are evidence of the trade
   rep.docx? It isn't an export." (`n`: the window again) (D243). A note of any vault is refused, the window kept (an
   earlier Markdown export aside, replaced as every earlier export is) (DF-D3).
 - Unsaved notes are saved first, as every hand-off does (`4.10`), since the export reads the notes from disk. One that
-  can't be saved stops it, said as `space s c` says it: `export: x.md changed on disk while unsaved — ␣ n c resolves
+  can't be saved stops it, said as `ctrl+l y a` says it: `export: x.md changed on disk while unsaved — C-f p c resolves
   it first`.
 - While it's written, `exporting to rep.docx…`; then `exported rep.md to rep.docx (Word (.docx))` as soon as the file
   is in place, or why it wasn't. A cleanup that fails after that, once the export has reached publication, says
