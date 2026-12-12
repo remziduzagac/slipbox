@@ -1,0 +1,217 @@
+// The which-key panels' trees, as data (PNL-T1; design: blueprint/workstreams/key-panels/design.md § Built from data): a
+// table per panel, a row per entry. The panel layer (src/tui/shell/input/key-panel.ts), the which-key popup, help and
+// the keys manual's test read them, so a letter changed is a row changed. A user's config remaps an entry by its path,
+// in a table per panel: `[keys.find]`, `[keys.select]`, `[keys.content]` (PNL-D23).
+
+import { canonSeq } from "./registry.ts";
+
+/** An entry of a panel's tree: a command it runs, or a subgroup it opens. */
+export interface PanelRow {
+  /** Its keys from the panel's top level, as the config writes them: `g h`. */
+  path: string;
+  /** The command it runs, with its arguments; none for a subgroup. */
+  run?: string;
+  /** A subgroup's name, for the popup's title and its row: `go to`. */
+  group?: string;
+  /** A subgroup whose actions repeat, which stays after one (`ctrl+f g`); else one you pick from, which goes back to the
+   *  top after the pick (PNL-D4). */
+  stays?: boolean;
+  /** An entry that closes the panel once it has run: it finishes the job (a copy) or takes you out of the view
+   *  (PNL-D3). One that opens a box, a list or a prompt closes it anyway. */
+  leaves?: boolean;
+  /** What a count before it does (PNL-D5): runs it that many times, or gives it its number as its argument
+   *  (`ctrl+f 42 l`). Without, a count means nothing to it and is ignored. */
+  count?: "repeat" | "number";
+  /** It edits the file: refused first, with the reason, on one that can't be edited (PNL-D7). */
+  edits?: boolean;
+  /** Its direct keys: the same command bound to them in the normal keymap. They work inside the panel too (PNL-D3). */
+  also?: string[];
+}
+
+/** A which-key panel: a which-key popup that stays open as a mode (PNL-D3). */
+export interface PanelDef {
+  /** Its id, and its key table's name: `[keys.<id>]`. */
+  id: string;
+  /** The mode's name on the status chip: `FIND`. */
+  name: string;
+  /** Its chord, which opens it from READ and EDIT: in the popup's title. */
+  chord: string;
+  /** What the popup's title calls its top level. */
+  title: string;
+  /** Its colour role, for the chip and the popup's border. */
+  role: "panel_find" | "panel_select" | "panel_content";
+  /** Top-level letters no subgroup that stays may take, so they work from anywhere in the panel (PNL-D4's letter
+   *  rule). */
+  anywhere: string[];
+  /** The letter rule holds in subgroups you pick from too (`ctrl+k`). */
+  strict?: boolean;
+  /** A paste while it's open (PNL-D18): `"paste"` pastes as its `v` does, then leaves; without, it's ignored with the
+   *  panel's line. */
+  paste?: "paste";
+  rows: PanelRow[];
+}
+
+/** Keys the panel layer keeps for itself: no entry may take one. Digits are a count (PNL-D5); `ctrl+[` is `escape`. */
+const RESERVED = new Set(["?", "backspace", "escape", "ctrl+[", "ctrl+z", "ctrl+y"]);
+const isDigit = (key: string) => /^[0-9]$/.test(key);
+
+/** The letter rule (PNL-D4), by the subgroup a key is in: one that stays — in a strict panel, any — may not take a
+ *  top-level letter that works from anywhere. One you pick from may, inside one that stays too: after the pick you're
+ *  back where the letter works. */
+const takesAnywhere = (def: PanelDef, group: PanelRow, key: string) =>
+  (!!group.stays || !!def.strict) && def.anywhere.includes(key);
+
+/** `ctrl+f`, finding and going (PNL-D8). Its rows come with PNL-T2. */
+export const FIND_PANEL: PanelDef = {
+  id: "find",
+  name: "FIND",
+  chord: "ctrl+f",
+  title: "find and go",
+  role: "panel_find",
+  anywhere: ["f", "n", "r", "b", "l"],
+  rows: [],
+};
+
+/** `ctrl+l`, SELECT (PNL-D9): a paste while it's open pastes as `v` does (PNL-D18). Its rows come with PNL-T3. */
+export const SELECT_PANEL: PanelDef = {
+  id: "select",
+  name: "SELECT",
+  chord: "ctrl+l",
+  title: "select",
+  role: "panel_select",
+  anywhere: ["l", "g", "c", "x", "v", "d"],
+  paste: "paste",
+  rows: [],
+};
+
+/** `ctrl+k`, CONTENT (PNL-D10): no subgroup reuses `k`, `t`, `r` or `f`, one you pick from included. Its rows come
+ *  with PNL-T5. */
+export const CONTENT_PANEL: PanelDef = {
+  id: "content",
+  name: "CONTENT",
+  chord: "ctrl+k",
+  title: "content",
+  role: "panel_content",
+  anywhere: ["k", "t", "r", "f"],
+  strict: true,
+  rows: [],
+};
+
+export const PANELS: readonly PanelDef[] = [FIND_PANEL, SELECT_PANEL, CONTENT_PANEL];
+
+/**
+ * A small panel for the tests (unit and terminal: `SLIPBOX_TEST_PANEL`, on `f9`), on today's commands: a move that
+ * repeats, one that takes its number, a copy that leaves, an editing entry with a prompt, a subgroup that stays (with a
+ * list and a one-key mark in its kin), one you pick from. No user reaches it.
+ */
+export const TEST_PANEL: PanelDef = {
+  id: "test",
+  name: "TEST",
+  chord: "f9",
+  title: "test",
+  role: "panel_find",
+  anywhere: ["j", "k"],
+  rows: [
+    { path: "j", run: "cursor.down", count: "repeat" },
+    { path: "k", run: "cursor.up", count: "repeat" },
+    { path: "h", run: "cursor.left", count: "repeat" },
+    { path: "l", run: "cursor.goto_line", count: "number" },
+    { path: "c", run: "copy.selection", leaves: true, also: ["ctrl+c"] },
+    { path: "r", run: "find.replace", edits: true },
+    { path: "g", group: "go to", stays: true },
+    { path: "g h", run: "cursor.heading_next", count: "repeat" },
+    { path: "g shift+h", run: "cursor.heading_prev", count: "repeat" },
+    { path: "g o", run: "outline.pick" },
+    { path: "t", group: "text", stays: true },
+    { path: "t d", run: "edit.surround_delete", edits: true },
+    { path: "p", group: "pick" },
+    { path: "p t", run: "cursor.top" },
+    { path: "p b", run: "cursor.bottom" },
+  ],
+};
+
+/** The row at `path`, a subgroup's or an entry's. */
+export function rowAt(rows: readonly PanelRow[], path: string): PanelRow | undefined {
+  return rows.find((r) => r.path === path);
+}
+
+/**
+ * What's wrong with a panel's tree (design.md § Built from data): a key bound twice at a level; a key the layer keeps
+ * (a digit, `?`, `backspace`, `escape`, undo, redo); an entry under no subgroup; a subgroup that stays — or, in a strict
+ * panel, any subgroup — taking one of the top level's letters that work from anywhere; a command that isn't one; an
+ * "also" key the normal keymap doesn't bind to the same command. Empty when it's sound.
+ */
+export function checkPanel(
+  def: PanelDef,
+  rows: readonly PanelRow[],
+  commands: ReadonlySet<string>,
+  boundTo: (key: string) => string | undefined,
+): string[] {
+  const out: string[] = [];
+  const say = (path: string, what: string) => out.push(`${def.id}: ${path}: ${what}`);
+  const seen = new Set<string>();
+  for (const r of rows) {
+    const keys = r.path.split(" ");
+    const last = keys[keys.length - 1]!;
+    if (seen.has(r.path)) say(r.path, "bound twice at its level");
+    seen.add(r.path);
+    if (isDigit(last) || RESERVED.has(last)) say(r.path, `${last} is the panel's own key`);
+    if (!r.run === !r.group) say(r.path, "runs a command or opens a subgroup, not both or neither");
+    const parents = keys.slice(0, -1).map((_, i) => keys.slice(0, i + 1).join(" "));
+    const groups = parents.map((p) => rowAt(rows, p));
+    if (groups.some((g) => !g?.group)) say(r.path, "is under no subgroup");
+    else if (groups.length && takesAnywhere(def, groups.at(-1)!, last))
+      say(r.path, `takes ${last}, a top-level letter that works from anywhere`);
+    const id = r.run?.split(" ")[0];
+    if (id && !commands.has(id)) say(r.path, `runs ${id}, which isn't a command`);
+    for (const k of r.also ?? [])
+      if (boundTo(k) !== r.run) say(r.path, `also ${k}, which the keymap binds to ${boundTo(k) ?? "nothing"}`);
+  }
+  return out;
+}
+
+/**
+ * A panel's tree with a user's table merged, by an entry's path (`[keys.find]`): a path bound to a command runs it,
+ * keeping the entry's way (whether it stays, leaves, counts); a new path is a new entry, which stays; `""` takes the
+ * entry out, a subgroup with what's under it. A path under no subgroup, ending in a key the panel keeps, or breaking the
+ * letter rule (`takesAnywhere`), is reported and left out.
+ */
+export function mergePanelRows(
+  def: PanelDef,
+  user: Record<string, string>,
+  leader = "space",
+): { rows: PanelRow[]; problems: string[] } {
+  let rows = def.rows.map((r) => ({ ...r }));
+  const problems: string[] = [];
+  for (const [k, v] of Object.entries(user)) {
+    const path = canonSeq(k, leader);
+    const keys = path.split(" ");
+    const last = keys[keys.length - 1]!;
+    if (v === "") {
+      rows = rows.filter((r) => r.path !== path && !r.path.startsWith(`${path} `));
+      continue;
+    }
+    if (isDigit(last) || RESERVED.has(last)) {
+      problems.push(`[keys.${def.id}] ${k}: ${last} is the panel's own key`);
+      continue;
+    }
+    const parent = keys.slice(0, -1).join(" ");
+    const group = parent ? rowAt(rows, parent) : undefined;
+    if (parent && !group?.group) {
+      problems.push(`[keys.${def.id}] ${k}: ${parent} isn't a subgroup of the panel`);
+      continue;
+    }
+    if (group && takesAnywhere(def, group, last)) {
+      problems.push(`[keys.${def.id}] ${k}: takes ${last}, a top-level letter that works from anywhere`);
+      continue;
+    }
+    const at = rowAt(rows, path);
+    if (at?.group) {
+      problems.push(`[keys.${def.id}] ${k}: a subgroup, not an entry`);
+      continue;
+    }
+    if (at) at.run = v;
+    else rows.push({ path, run: v });
+  }
+  return { rows, problems };
+}

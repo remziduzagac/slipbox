@@ -352,9 +352,10 @@ export function openPalette(a: App, typed = ""): void {
 export function openHelp(a: App): void {
   const commands: ListItem[] = inSpecOrder(a.registry.list()).map((c) => {
     // Every keymap's keys: the normal one, visual mode's, a peek's, a review's, the merge screen's, a diff's and the
-    // problem window's.
+    // problem window's; and the which-key panels' (`ctrl+f g h`, PNL-T1).
     const plain = [
       ...a.keymap.keysFor(c.id),
+      ...a.input.panel.keysFor(c.id),
       ...a.visualKeys.keysFor(c.id),
       ...a.peekKeys.keysFor(c.id),
       ...a.reviewKeys.keysFor(c.id),
