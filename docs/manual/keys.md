@@ -256,8 +256,8 @@ joins three lines.
 
 ### Several cursors: `ctrl+l m`
 
-Cursors added in the source view, as many as you need: what you type, the moves, and the keys under `ctrl+l` that
-select or change text act at each. In the rendered view, `ctrl+l m` switches to the source view first. The chip says
+Cursors added in SOURCE view, as many as you need: what you type, the moves, and the keys under `ctrl+l` that
+select or change text act at each. In the rendered view, `ctrl+l m` switches to SOURCE view first. The chip says
 `SELECT · 3 cursors` while the which-key panel is open, and `3 cursors` after it, in EDIT too.
 
 | What | Keys |

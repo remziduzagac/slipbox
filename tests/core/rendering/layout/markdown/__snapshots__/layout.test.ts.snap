@@ -123,7 +123,7 @@ house style that writing-guide describes.
 │ broken-config.json                 │ that doesn't parse                      │
 ├────────────────────────────────────┼─────────────────────────────────────────┤
 │ logs/dome-log.org,                 │ formats slipbox doesn't read as notes:  │
-│ handbook/safety-card.adoc          │ text files, source mode                 │
+│ handbook/safety-card.adoc          │ text files, SOURCE view                 │
 ├────────────────────────────────────┼─────────────────────────────────────────┤
 │ outreach/, outreach/school-visits/ │ vaults nested in this one: links across │
 │                                    │ vaults, by path (below)                 │

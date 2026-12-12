@@ -27,7 +27,7 @@ export { MODES, type ViewMode, viewMode } from "../../shell/input/modes.ts";
 
 /** What's said of a data file that doesn't parse, each place it's said: one wording, so one click can tell it said it. */
 export function unparsedText(buf: NoteBuffer): string {
-  return `${buf.name} doesn't parse — ${buf.parsed.error}: source mode`;
+  return `${buf.name} doesn't parse — ${buf.parsed.error}: SOURCE view`;
 }
 
 /** The lens, live preview and source mode. */
@@ -366,7 +366,7 @@ export class Lens {
     if (why === "unparsed") return { level: "warn", text: unparsedText(buf) };
     return {
       level: "info",
-      text: `${buf.name} ${buf.kind.group === "text" ? "has no rendered view" : "has no rendered view yet"}: source mode`,
+      text: `${buf.name} ${buf.kind.group === "text" ? "has no rendered view" : "has no rendered view yet"}: SOURCE view`,
     };
   }
 

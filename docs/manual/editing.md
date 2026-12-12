@@ -311,7 +311,7 @@ What a selection replaces or deletes isn't copied. So `ctrl+v` over it puts what
 
 ### Several cursors
 
-`ctrl+l m` adds cursors in the source view: `ctrl+l m n n n` puts one on each of the next three matches of the word
+`ctrl+l m` adds cursors in SOURCE view: `ctrl+l m n n n` puts one on each of the next three matches of the word
 under the cursor, `ctrl+l m down` one on the row below, `ctrl+l l l l m r` one at the end of each of three rows. In the
 find box, `ctrl+l` puts one on every match. Then what you type, `enter`, `backspace`, the moves and their `shift` forms
 act at each, and so does `ctrl+l` while it's open. `esc` closes `ctrl+l` with the matches still selected, so typing

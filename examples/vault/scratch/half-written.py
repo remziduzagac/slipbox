@@ -1,4 +1,4 @@
-# A file mid-edit: syntax errors on purpose (slipbox marks them in source mode).
+# A file mid-edit: syntax errors on purpose (slipbox marks them in SOURCE view).
 
 def ready(frames:
     return [f for f in frames if f.ok]

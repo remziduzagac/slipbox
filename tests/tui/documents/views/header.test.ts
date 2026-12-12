@@ -211,7 +211,7 @@ describe("modes a window can't switch to are disabled (HDR-D2)", () => {
     for (const which of ["read", "lens"] as const) {
       click(h, which);
       expect(viewMode(v)).toBe("source");
-      expect(lastMessage(h)).toMatchObject({ level: "info", text: "plain.txt has no rendered view: source mode" });
+      expect(lastMessage(h)).toMatchObject({ level: "info", text: "plain.txt has no rendered view: SOURCE view" });
     }
   });
 
@@ -247,7 +247,7 @@ describe("modes a window can't switch to are disabled (HDR-D2)", () => {
     click(bad, "lens");
     expect(viewMode(bad.app.view!)).toBe("source");
     expect(lastMessage(bad)?.level).toBe("warn");
-    expect(lastMessage(bad)?.text).toMatch(/^broken-config\.json doesn't parse — .+: source mode$/);
+    expect(lastMessage(bad)?.text).toMatch(/^broken-config\.json doesn't parse — .+: SOURCE view$/);
   });
 
   test("data that stops parsing while typed in the lens: Lens kept, Render by the last parse; Source once typing ends", async () => {

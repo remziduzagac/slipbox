@@ -170,7 +170,7 @@ export const WINDOW_HEADER: Check[] = [
       for (const l of ["Render", "Lens"] as const)
         s.expect(modeButton(s, l)!.style.fg !== enabled, `${l} disabled in a text file: drawn as an enabled one`);
       await clickMode(s, "Render");
-      await s.message("requirements.txt has no rendered view: source mode");
+      await s.message("requirements.txt has no rendered view: SOURCE view");
       await s.status("SOURCE");
       // Data that doesn't parse: Source alone, a click warning why.
       await s.restart({ startAt: "home/work/infra/k8s/broken-ingress.yaml" });

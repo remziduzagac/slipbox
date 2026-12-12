@@ -47,7 +47,7 @@ some deliberately break the house style that [writing-guide](handbook/writing-gu
 | `uploader/main.go`, `stacker/src/main.rs` | Go and Rust: types, methods, traits, `impl`, raw strings, doc comments |
 | `software/halley/dome.lua` | Lua: `local function`, `function t.m`, long strings and comments |
 | `scratch/half-written.py`, `broken-config.json` | a syntax error in code; a data file that doesn't parse |
-| `logs/dome-log.org`, `handbook/safety-card.adoc` | formats slipbox doesn't read as notes: text files, source mode |
+| `logs/dome-log.org`, `handbook/safety-card.adoc` | formats slipbox doesn't read as notes: text files, SOURCE view |
 | `outreach/`, `outreach/school-visits/` | vaults nested in this one: links across vaults, by path (below) |
 
 ## Nested vaults

@@ -54,7 +54,7 @@ Add a simple binding to your own config. This example makes `g m` open the comma
 "g m" = "palette.open"
 ```
 
-Save the file. Return to a note in reading mode and press `g`, then `m`. The command palette should open; `esc`
+Save the file. Return to a note in READ and press `g`, then `m`. The command palette should open; `esc`
 closes it. This is a sequence of keys, not a simultaneous chord. Remove the binding and save to restore the default.
 
 Check [Keyboard and mouse shortcuts](../manual/keys.md) before replacing a binding you already use. The
