@@ -7,7 +7,7 @@ created: "2026-12-01"
 
 # KEY-T8: The docs, the screenshots, and consolidation
 
-KEY-D1 to KEY-D26.
+KEY-D1 to KEY-D28.
 
 ## Description
 
@@ -18,7 +18,7 @@ KEY-D1 to KEY-D26.
 - The screenshots that show the lens, SOURCE view or the status line's chip retaken (`bun run shots`), each PNG looked
   at.
 - Consolidation, with the maintainer's approval: design.md's sections into the root's design, the requirements' changes
-  into `blueprint/requirements.md`, KEY-D1 to KEY-D26 into the root's decisions, a dated note under each decision
+  into `blueprint/requirements.md`, KEY-D1 to KEY-D28 into the root's decisions, a dated note under each decision
   notes.md § The decisions it reopens names, the roadmap's line ticked, and the workstream moved to `archive/`.
 
 ## Acceptance criteria

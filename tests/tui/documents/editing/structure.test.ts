@@ -36,7 +36,12 @@ async function open(name: string, text: string, config?: (c: Config) => void) {
     const offset = offsetOf(h.app, v);
     return v.buf.source.slice(offset, offset + n);
   };
-  return { h, v, at, here, root };
+  /** `v`, the keys after it, then `y`: what the selection took, as the copy's register holds it. */
+  const yanked = async (...keys: string[]) => {
+    await h.keys("v", ...keys, "y");
+    return h.app.vim.register?.text;
+  };
+  return { h, v, at, here, root, yanked };
 }
 
 const NOTE = `# Plan
@@ -64,96 +69,66 @@ x = 1
 \`\`\`
 `;
 
-describe("a note's text objects, after the operators and in visual mode (EG-D6)", () => {
-  test("d a h deletes the section around the cursor, its heading with it; d i h keeps the heading", async () => {
-    const { h, v, at } = await open("n.md", NOTE);
+describe("a note's text objects, in visual mode in SOURCE · READ (EG-D6)", () => {
+  test("v a h selects the section around the cursor, its heading with it; v i h without the heading", async () => {
+    const { at, yanked } = await open("n.md", NOTE);
     at("Last words");
-    await h.keys("d", "i", "h");
-    expect(v.buf.source.endsWith("```\n\n## Notes\n")).toBe(true);
-    await h.keys("u");
+    expect(await yanked("i", "h")).toBe(NOTE.slice(NOTE.indexOf("## Notes\n") + "## Notes\n".length));
     at("nested one");
-    await h.keys("d", "a", "h");
-    expect(v.buf.source).toBe(NOTE.slice(0, NOTE.indexOf("## Steps")) + NOTE.slice(NOTE.indexOf("## Notes")));
-    // `.` does it again, on the section the cursor is in now.
-    await h.keys(".");
-    expect(v.buf.source).toBe(NOTE.slice(0, NOTE.indexOf("## Steps")));
+    expect(await yanked("a", "h")).toBe(NOTE.slice(NOTE.indexOf("## Steps"), NOTE.indexOf("## Notes")));
   });
-  test("c i k changes a link's text, its target kept", async () => {
-    const { h, v, at } = await open("n.md", NOTE);
+  test("i k a link's text; a k the link, off one the next on the line", async () => {
+    const { at, yanked } = await open("n.md", NOTE);
     at("text](");
-    await h.keys("c", "i", "k", "N", "E", "W", "escape");
-    expect(v.buf.source).toContain("Intro with a [NEW](a.md) here.");
-    // Off a link, the next on the line: from the line's start.
+    expect(await yanked("i", "k")).toBe("link text");
     at("Intro");
-    await h.keys("d", "a", "k");
-    expect(v.buf.source).toContain("Intro with a  here.");
+    expect(await yanked("a", "k")).toBe("[link text](a.md)");
   });
-  test("y a l copies a list item's lines; c i l changes its text, its marker and task box kept", async () => {
-    const { h, v, at } = await open("n.md", NOTE);
+  test("a l a list item's lines; i l its text, its marker and task box left out", async () => {
+    const { h, at, yanked } = await open("n.md", NOTE);
     at("second");
-    await h.keys("y", "a", "l");
-    expect(h.app.vim.register).toEqual({ text: "- second\n  - nested one\n", linewise: true });
+    expect(await yanked("a", "l")).toBe("- second\n  - nested one\n");
+    expect(h.app.vim.register?.linewise).toBe(true);
     at("first step");
-    await h.keys("c", "i", "l", "d", "o", "n", "e", "escape");
-    expect(v.buf.source).toContain("- [ ] done\n- second");
+    expect(await yanked("i", "l")).toBe("first step");
   });
-  test("v i o selects a fenced block's lines, by whole lines; d deletes them, the fences kept", async () => {
+  test("v i o selects a fenced block's lines, by whole lines, the fences left out", async () => {
     const { h, v, at } = await open("n.md", NOTE);
     at("return a");
     await h.keys("v", "i", "o");
     expect(v.visual).toBe("line");
     expect(h.app.views.selectionText(v)).toBe("function add(a: number, b: number) {\n  return a + b;\n}");
-    await h.keys("d");
-    expect(v.buf.source).toContain("```ts\n```\n");
   });
   test("in a fenced block, f c a are its code's; o is the fence", async () => {
-    const { h, v, at } = await open("n.md", NOTE);
+    const { at, yanked } = await open("n.md", NOTE);
+    const fn = "function add(a: number, b: number) {\n  return a + b;\n}\n";
     at("b: number");
-    await h.keys("d", "a", "a");
-    expect(v.buf.source).toContain("function add(a: number) {");
+    expect(await yanked("a", "a")).toBe(", b: number");
     at("return a");
-    await h.keys("d", "a", "f");
-    expect(v.buf.source).toContain("```ts\n```\n");
-    await h.keys("u", "u");
+    expect(await yanked("a", "f")).toBe(fn);
     // `o` on code in a fence: the fence's lines, not the function's block.
     at("return a");
-    await h.keys("y", "i", "o");
-    expect(h.app.vim.register?.text).toBe("function add(a: number, b: number) {\n  return a + b;\n}\n");
+    expect(await yanked("i", "o")).toBe(fn);
   });
   test("a fenced block in a list item: its code read without the item's indent, Python's too", async () => {
     const text = "- an item\n\n  ```py\n  def f(a, b):\n      return a\n  ```\n";
-    const { h, v, at } = await open("n.md", text);
+    const { at, yanked } = await open("n.md", text);
     at("return");
-    await h.keys("d", "i", "f");
-    expect(v.buf.source).toBe("- an item\n\n  ```py\n  def f(a, b):\n  ```\n");
-    await h.keys("u");
+    expect(await yanked("i", "f")).toBe("      return a\n");
     at("b)");
-    await h.keys("c", "i", "a", "c", "escape");
-    expect(v.buf.source).toContain("  def f(a, c):\n");
+    expect(await yanked("i", "a")).toBe("b");
   });
   test("a fenced block in a quote: its code read without the `>`, the body's line taken whole", async () => {
-    const { h, v, at } = await open("q.md", "> ```py\n> def f(a, b):\n>     return a\n> ```\n");
+    const { at, yanked } = await open("q.md", "> ```py\n> def f(a, b):\n>     return a\n> ```\n");
     at("return");
-    await h.keys("d", "i", "f");
-    expect(v.buf.source).toBe("> ```py\n> def f(a, b):\n> ```\n");
+    expect(await yanked("i", "f")).toBe(">     return a\n");
   });
   test("no object there: said, nothing changed", async () => {
     const { h, v, at } = await open("n.md", NOTE);
     at("Intro");
-    await h.keys("d", "a", "f");
+    await h.keys("v", "a", "f");
     expect(v.buf.source).toBe(NOTE);
     expect(h.app.messages.at(-1)?.text).toBe("no af here");
-  });
-  test("in the lens too: d a h", async () => {
-    const root = makeVault();
-    writeFileSync(join(root, "n.md"), NOTE);
-    const h = await harness({ root, open: "n.md", width: 100, height: 40 });
-    await h.keys("space", "n", "l");
-    const v = h.app.view!;
-    expect(v.live).toBe(true);
-    placeAt(h.app, v, NOTE.indexOf("Last words"));
-    await h.keys("d", "a", "h");
-    expect(v.buf.source).toBe(NOTE.slice(0, NOTE.indexOf("## Notes")));
   });
 });
 
@@ -198,22 +173,17 @@ impl Box {
 }
 `;
 
-describe("code's text objects, by its grammar (EG-D6)", () => {
-  test("TypeScript: d a f takes the function with its export; c i a an argument; y i c a class's inside", async () => {
-    const { h, v, at } = await open("a.ts", TS);
+describe("code's text objects, by its grammar, in visual mode (EG-D6)", () => {
+  test("TypeScript: a f takes the function with its export; i a an argument; i c a class's inside", async () => {
+    const { h, v, at, yanked } = await open("a.ts", TS);
     at("helper");
-    await h.keys("d", "a", "f");
-    expect(v.buf.source).toBe(TS.slice(TS.indexOf("\nclass")));
-    await h.keys("u");
+    expect(await yanked("a", "f")).toBe(TS.slice(0, TS.indexOf("\nclass")));
     at("b)");
-    await h.keys("c", "i", "a", "c", "escape");
-    expect(v.buf.source).toContain("return helper(a, c);");
+    expect(await yanked("i", "a")).toBe("b");
     at("x: string");
-    await h.keys("d", "a", "a");
-    expect(v.buf.source).toContain("  open() {");
+    expect(await yanked("a", "a")).toBe("x: string");
     at("return x");
-    await h.keys("y", "i", "c");
-    expect(h.app.vim.register?.text).toBe("  open() {\n    if (x) {\n      return x;\n    }\n  }\n");
+    expect(await yanked("i", "c")).toBe("  open(x: string) {\n    if (x) {\n      return x;\n    }\n  }\n");
     // A count: the block around the one around the cursor.
     at("return x");
     await h.keys("v", "a", "o");
@@ -222,46 +192,35 @@ describe("code's text objects, by its grammar (EG-D6)", () => {
     at("return x");
     await h.keys("v", "2", "a", "o");
     expect(h.app.views.selectionText(v)).toBe("{\n    if (x) {\n      return x;\n    }\n  }");
+    expect(v.buf.source).toBe(TS); // READ types nothing
   });
-  test("Python: d a f takes the decorated function; d i f its body's lines; c i a an argument", async () => {
-    const { h, v, at } = await open("a.py", PY);
+  test("Python: a f takes the decorated function; i f its body's lines; i a an argument; a o an if", async () => {
+    const { at, yanked } = await open("a.py", PY);
     at("return b");
-    await h.keys("d", "a", "f");
-    expect(v.buf.source.startsWith("\n\nclass Box:")).toBe(true);
-    await h.keys("u");
+    expect(await yanked("a", "f")).toBe(PY.slice(0, PY.indexOf("\n\nclass")));
     at("return b");
-    await h.keys("d", "i", "f");
-    expect(v.buf.source.startsWith("@cached\ndef first(a, b=2):\n\n\nclass")).toBe(true);
-    await h.keys("u");
+    expect(await yanked("i", "f")).toBe("    if a:\n        return a\n    return b\n");
     at("x):");
-    await h.keys("c", "i", "a", "y", "escape");
-    expect(v.buf.source).toContain("def open(self, y):");
+    expect(await yanked("i", "a")).toBe("x");
     // `a o`: the `if` with its header line.
     at("return a");
-    await h.keys("d", "a", "o");
-    expect(v.buf.source).toContain("def first(a, b=2):\n    return b\n");
+    expect(await yanked("a", "o")).toBe("    if a:\n        return a\n");
   });
-  test("Rust: d a f takes the function with its attribute; d a c an impl; c i a an argument", async () => {
-    const { h, v, at } = await open("a.rs", RS);
+  test("Rust: a f takes the function with its attribute; a c an impl; i a an argument", async () => {
+    const { at, yanked } = await open("a.rs", RS);
     at("helper");
-    await h.keys("d", "a", "f");
-    expect(v.buf.source.startsWith("\nstruct Box")).toBe(true);
-    await h.keys("u");
+    expect(await yanked("a", "f")).toBe(RS.slice(0, RS.indexOf("\nstruct")));
     at("x\n");
-    await h.keys("d", "a", "c");
-    expect(v.buf.source).not.toContain("impl Box");
-    await h.keys("u");
+    expect(await yanked("a", "c")).toBe(RS.slice(RS.indexOf("impl Box")));
     at("b: u8");
-    await h.keys("c", "i", "a", "c", ":", "space", "u", "1", "6", "escape");
-    expect(v.buf.source).toContain("fn first(a: i32, c: u16) -> i32 {");
+    expect(await yanked("i", "a")).toBe("b: u8");
   });
   test("a key whose text changed waits for the pass of the text as it is", async () => {
-    const { h, v, at } = await open("a.ts", TS);
+    const { h, at, yanked } = await open("a.ts", TS);
     at("class Box");
     await h.keys("shift+o", ...[..."function made(z: number) {}"].map((c) => (c === " " ? "space" : c)), "escape");
     // No pause for the pass to run by itself: the object is the new function's.
-    await h.keys("d", "a", "f");
-    expect(v.buf.source).toBe(TS);
+    expect(await yanked("a", "f")).toBe("function made(z: number) {}\n");
   });
 });
 
@@ -282,12 +241,10 @@ describe("syntax jumps (EG-D6)", () => {
     await h.keys("]", "f", "]", "f");
     expect(h.app.messages.at(-1)?.text).toBe("no function after the cursor");
   });
-  test("a count goes that many; after an operator, a motion: d ] f deletes up to the next function", async () => {
-    const { h, v, here } = await open("a.ts", `function a() {}\nfunction b() {}\nfunction c() {}\n`);
+  test("a count goes that many", async () => {
+    const { h, here } = await open("a.ts", `function a() {}\nfunction b() {}\nfunction c() {}\n`);
     await h.keys("2", "]", "f");
     expect(here(10)).toBe("function c");
-    await h.keys("g", "g", "d", "]", "f");
-    expect(v.buf.source).toBe("function b() {}\nfunction c() {}\n");
   });
   test("in a note, ] o and [ o go from fence to fence; ] f to a function in one", async () => {
     const { h, here } = await open("n.md", NOTE);

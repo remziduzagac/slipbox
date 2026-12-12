@@ -32,6 +32,33 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
 
 ### Changed
 
+- **Breaking:** a window is in one of two modes, READ or EDIT, in either view, and vim's normal mode is gone from
+  editing. Every file opens in READ, SOURCE view too, where keys are commands and nothing types; a new note, the
+  properties editor and the scratch's floating editor open typing. `i`, `a`, `o`, their capitals and `g i` type at
+  once: on a rendered note the lens opens typing (no second press), and `esc` goes back to READ, closing the lens or
+  staying in SOURCE view. `ctrl+k` and the header's buttons switch the view and keep the mode. The status line says the
+  view, then the mode: `RENDER │ READ`, `RENDER │ EDIT` for the lens, `SOURCE │ EDIT`; the header's Read button is
+  Render. In READ, `ctrl+x` and `ctrl+v` change nothing, and say so, and a drag copies; while you type, a drag only
+  selects. What a vim user does instead of each key gone, all while typing:
+  - `x`, `d`, `c` or `y` with a move or a text object, `s`, `shift+s`: select (`shift` with a move, `ctrl+l`,
+    `alt+o`), then `delete`, `ctrl+x` or `ctrl+c`, or type over it. In READ, `v` and a text object select, and `y`
+    copies.
+  - `shift+d`, `shift+c`: `ctrl+d` or `ctrl+delete`, then type.
+  - `p`, `shift+p`: `ctrl+v`. `u` and `ctrl+r` while typing: `ctrl+z` and `ctrl+y`; `u` still undoes in READ.
+  - `>`, `<`: `tab` / `shift+tab` with a selection, or `ctrl+]`. `g c`: `ctrl+/`.
+  - `y s`: with `editor.auto_pairs` on, type the mark over a selection. `d s`, `c s`: **Delete the surrounding marks**
+    and **Change the surrounding marks** in the palette.
+  - `shift+j`, `g q`, `g shift+q`, `~`: **Join lines**, **Reflow paragraphs**, **Unwrap paragraphs** and **Toggle
+    case** in the palette, which start typing first when run from READ. `:reflow` and `:unwrap` stay.
+  - The lens's `+`, `-` and `=`: **Grow the lens**, **Shrink the lens** and **Lens to its own size** in the palette.
+  - `.`, `r`, the register, and a count before an edit: none.
+
+  `s` and `g w` put jump labels in SOURCE view's READ too. The lens has one look, green, and no column counting rows
+  from the cursor. In the lens, an arrow past its top or bottom rule moves the lens on, as `j` and `k` did, and you keep
+  typing. A shell filter (`:%!sort`) or a substitute (`:%s/a/b/`) run on a rendered note leaves it rendered, where `u`
+  undoes it; each opened the lens. A substitute with `c` still does, to show each match it asks about.
+  The merge screen's `e` starts typing at the conflict, in SOURCE view too. `[keys.source]` and `ui.relative_numbers`
+  are gone: each is named and ignored, with a warning, and `[keys]` binds a key for both views.
 - **Breaking:** off macOS, `ctrl+a` selects everything, in the rendered note and while you type; it went to the row's
   start, and `ctrl+shift+a` no longer selects to it. To keep both, set `input.keyboard = "mac"`. Over SSH, `ctrl+a`
   stays the row's start, as the host can't tell the keyboard: from a PC, set `input.keyboard = "pc"`. The row's start is
@@ -73,8 +100,8 @@ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); wh
   so does `ctrl+backspace` where the terminal sends it as `ctrl+h`.
 - A selection on a rendered note takes in the note's text between its ends: in a table cell that wraps over several
   rows, that cell's text alone, not the other columns' beside it.
-- On a rendered note, `i` and `a` open the lens with its cursor on the character yours was on, not just on its line: the
-  second `i` types before it, the second `a` after it. `ctrl+k` opens SOURCE view on that character too. The cursor
+- On a rendered note, `i` and `a` start typing in the lens on the character yours was on, not just on its line: `i`
+  before it, `a` after it. `ctrl+k` opens SOURCE view on that character too. The cursor
   stays on its character when the window changes width, when you come back from the lens or SOURCE view, and when the
   note changes on disk only above it or only below it. On a bullet, a table's border, a picture or the column names
   beside a table drawn as records, these keys go by the line, as before.

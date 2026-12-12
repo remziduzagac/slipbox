@@ -60,7 +60,8 @@ export const LANGUAGE_SERVERS: Check[] = [
       );
       // Fixed and typed in: gone once the server says so again.
       await s.ex("35");
-      await s.keys("f", '"', "d", "a", '"', "i");
+      // READ changes no text (KEY-D17): from the quote, typing, its seven characters ("3600" and a space) deleted.
+      await s.keys("f", '"', "i", ...Array(7).fill("delete"));
       await s.type("3600 ");
       await s.keys("escape");
       await s.see("ttlSeconds: 3600 }");

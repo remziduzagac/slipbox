@@ -296,9 +296,10 @@ describe("HTML in the TUI", () => {
           .lines.map((l) => l.spans.map((s) => s.text).join(""))
           .join("\n"),
       ).toContain('<h2 id="inside">');
-      await h.app.run("view.mode_source");
+      await h.app.run("view.mode_source"); // typing goes on (KEY-D23)
+      expect(v.insert).toBe(true);
       h.app.placeAtLine(v, 8, 4);
-      await h.keys("i", "X", "escape");
+      await h.keys("X", "escape");
       const expected = source.split("\n");
       expected[7] = "<p>XBody text</p>";
       expect(v.buf.source).toBe(expected.join("\n"));

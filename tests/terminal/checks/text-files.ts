@@ -220,7 +220,7 @@ export const TEXT_FILES: Check[] = [
 
   {
     area: "reading",
-    name: "unicode: Japanese in source mode — w, b and e a character each, ciw the whole run, typed and saved",
+    name: "unicode: Japanese in SOURCE view — w, b and e a character each, v i w the whole run; typed over and saved",
     covers: { cases: ["unicode"], commands: ["view.source"] },
     options: { home: true, startAt: "home/hobbies/photography/trips/京都/2026-08-24-伏見稲荷.md" },
     run: async (s) => {
@@ -232,16 +232,18 @@ export const TEXT_FILES: Check[] = [
       await moveTo(s, ["w"], (_, c) => c === 3, "w to the next character");
       await moveTo(s, ["e"], (_, c) => c === 5, "e to the next character's end");
       await moveTo(s, ["b"], (_, c) => c === 3, "b back a character");
-      // iw takes the whole run: 千本鳥居は, up to the comma, replaced by what's typed.
+      // iw takes the whole run: 千本鳥居は, up to the comma, selected by v i w and copied by y.
       await moveTo(s, ["0"], (_, c) => c === 1, "0 again");
-      await s.keys("c", "i", "w");
-      await s.status("INSERT");
+      await s.keys("v", "i", "w", "y");
+      await s.until(() => s.clipboard() === "千本鳥居は", 3000, "v i w y copying the run");
+      // Typing, the run selected a character at a time and typed over.
+      await s.keys("i", ..."千本鳥居は".split("").map(() => "shift+right"));
       await s.type("鳥居の道");
       await s.keys("escape", "ctrl+s");
       await s.file(
         "~/hobbies/photography/trips/京都/2026-08-24-伏見稲荷.md",
         (t) => t.split("\n")[9]!.startsWith("鳥居の道、本当は千本もない。"),
-        "ciw replaced the run, saved",
+        "the run typed over, saved",
       );
       await s.see("鳥居の道、本当は千本もない。");
     },
@@ -290,7 +292,7 @@ export const TEXT_FILES: Check[] = [
       await leader(s, "n", "v");
       await s.status("SOURCE");
       await s.keys("G", "o");
-      await s.status("INSERT");
+      await s.status("EDIT");
       await s.type("Checked through the symlink.");
       await s.keys("escape", "ctrl+s");
       await s.file(

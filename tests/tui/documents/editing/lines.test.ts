@@ -19,17 +19,20 @@ describe("word count, save all, the change list, moving lines", () => {
     await h.keys("j");
     await down();
     expect(v.buf.source).toBe("a\nc\nb\nd\n");
+    expect(v.insert).toBe(true); // from READ into EDIT (KEY-D10)
     await up();
     await up();
     expect(v.buf.source).toBe("b\na\nc\nd\n");
     await up(); // at the top: nothing
     expect(v.buf.source).toBe("b\na\nc\nd\n");
-    await h.keys("shift+v", "j");
+    // V's lines in READ: carried into EDIT, selected while typing, and kept on lines b and a as they move.
+    await h.keys("escape", "shift+v", "j");
     await down();
     await down();
     expect(v.buf.source).toBe("c\nd\nb\na\n");
-    expect(v.visual).toBe("line"); // still selected, lines b and a
-    await h.keys("escape", "u");
+    // To the last line's end: SOURCE view draws no line after the final line break.
+    expect([v.insert, h.app.views.selectionText(v)]).toEqual([true, "b\na"]);
+    await h.keys("escape", "escape", "u");
     expect(v.buf.source).toBe("c\nb\na\nd\n"); // one step undone
     await h.app.run("view.source"); // back to the render: the command switches to editing first
     expect(v.source).toBe(false);

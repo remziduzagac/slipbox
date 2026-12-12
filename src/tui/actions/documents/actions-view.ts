@@ -1,5 +1,5 @@
 // The commands that move and view (`cursor.*`, `scroll.*`, `picture.*`, `visual.*`, `view.*`, `lens.*`): the cursor's
-// motions, with vim's counts in source mode; scrolling; a picture's size; visual mode and select all; the view's mode
+// motions, with READ's counts; scrolling; a picture's size; visual mode and select all; the view, keeping the mode;
 // and the lens's size.
 
 import { type Run, lay, withView } from "../actions.ts";
@@ -9,7 +9,6 @@ import { editable } from "../../documents/editing/editable.ts";
 import { bracketFrom, matchBracket } from "../../../core/documents/editing/brackets.ts";
 import * as E from "../../documents/editing/editing.ts";
 import * as V from "../../shell/input/vim.ts";
-import { visualOp, visualSurround } from "./actions-edit.ts";
 import { cellOfOffset, offsetOfCell, readsByPlace, selectText } from "../../documents/editing/reading-text.ts";
 import type { ViewMode } from "../../documents/editing/lens.ts";
 import type { Layout } from "../../../core/rendering/layout/ir.ts";
@@ -40,14 +39,12 @@ export function viewActions(): Record<string, Run> {
     "cursor.screen_top": motion((a, v) => C.firstNonBlank(lay(a, v), a.views.screenRow(v, "top"))),
     "cursor.screen_middle": motion((a, v) => C.firstNonBlank(lay(a, v), a.views.screenRow(v, "middle"))),
     "cursor.screen_bottom": motion((a, v) => C.firstNonBlank(lay(a, v), a.views.screenRow(v, "bottom"))),
-    // % (25.3): from the bracket at the cursor, or the line's next one, to its match — by the text. In the read view
-    // (KEY-D5) from the character the cursor's cell draws, onto the match's cell; on a cell that maps to nothing,
-    // nothing.
+    // % (25.3): from the bracket at the cursor, or the line's next one, to its match — by the text. In RENDER (KEY-D5)
+    // from the character the cursor's cell draws, onto the match's cell; on a cell that maps to nothing, nothing.
     "cursor.match_bracket": (a) =>
       withView(a, (v) => {
         const read = !editable(v) && readsByPlace(a, v);
-        if (!editable(v) && !read)
-          return a.message("info", "% goes by the text: in source mode (space n v) or live preview");
+        if (!editable(v) && !read) return a.message("info", "% goes by the text: in SOURCE view (ctrl+k)");
         const at = read ? offsetOfCell(a, v) : E.offsetOf(a, v);
         if (at === null) return;
         const text = v.buf.source;
@@ -157,10 +154,10 @@ export function viewActions(): Record<string, Run> {
       withView(a, (v) => {
         const text = a.views.selectionText(v);
         if (text) a.copy(text);
-        // In source mode the text is the markdown itself: it's what p puts back, too.
+        // In SOURCE view the text is the markdown itself: it's what a paste puts back where the clipboard can't.
         if (text && editable(v))
           a.vim.register = { text: v.visual === "line" ? `${text}\n` : text, linewise: v.visual === "line" };
-        // The cursor goes to the selection's start, as vim's does: p and P then put where expected.
+        // The cursor goes to the selection's start, as vim's does.
         const [start] = C.ordered(v.sel?.anchor ?? v.cur, v.cur);
         Object.assign(v, { visual: null, sel: null });
         if (editable(v)) a.moveCursor(v, start);
@@ -196,13 +193,16 @@ export function viewActions(): Record<string, Run> {
         );
         if (to) a.moveCursor(v, to);
       }),
-    "view.source": (a) => withView(a, (v) => switchMode(a, v, v.source ? "rendered" : "source")),
+    // ctrl+k (KEY-D21): the other view, keeping the mode: READ stays READ, the lens goes to SOURCE · EDIT, and SOURCE ·
+    // EDIT comes back to the lens on the cursor's block.
+    "view.source": (a) => withView(a, (v) => switchMode(a, v, v.source ? rendered(v) : "source")),
     "view.live": (a) => withView(a, (v) => switchMode(a, v, v.live ? "rendered" : "live")),
-    // The header's buttons (HDR-D2): a mode set, not toggled; in the mode the window is in, nothing.
-    "view.mode_read": (a) => withView(a, (v) => switchMode(a, v, "rendered")),
-    "view.mode_lens": (a) => withView(a, (v) => switchMode(a, v, v.live ? "rendered" : "live")),
+    // The header's buttons (KEY-D23): Render and Source switch the view as ctrl+k does; Lens opens the lens; in the view
+    // the window is in, nothing, but Render clicked in the lens closes it.
+    "view.mode_read": (a) => withView(a, (v) => switchMode(a, v, v.source ? rendered(v) : "rendered")),
+    "view.mode_lens": (a) => withView(a, (v) => switchMode(a, v, "live")),
     "view.mode_source": (a) => withView(a, (v) => switchMode(a, v, "source")),
-    // The lens's size by hand: a block more or less, kept as it moves; `=` lets it size itself.
+    // The lens's size by hand, from the palette: a block more or less, kept as it moves; reset lets it size itself.
     "lens.grow": (a) => lensStep(a, 1),
     "lens.shrink": (a) => lensStep(a, -1),
     "lens.reset": (a) =>
@@ -210,15 +210,6 @@ export function viewActions(): Record<string, Run> {
         if (!v.live) return a.message("info", "the lens isn't open — space n l opens it");
         Object.assign(v, { lensSize: undefined, liveBase: undefined, layoutKey: "" });
       }),
-    // Visual mode's operators, on the selection (source mode).
-    "visual.delete": (a) => visualOp(a, "d"),
-    "visual.change": (a) => visualOp(a, "c"),
-    "visual.indent": (a) => visualOp(a, ">"),
-    "visual.outdent": (a) => visualOp(a, "<"),
-    "visual.comment": (a) => visualOp(a, "gc"),
-    "visual.reflow": (a) => visualOp(a, "gq"),
-    "visual.unwrap": (a) => visualOp(a, "gQ"),
-    "visual.surround": (a) => visualSurround(a),
   };
 }
 
@@ -228,6 +219,11 @@ export function viewActions(): Record<string, Run> {
  */
 function switchMode(a: App, v: View, mode: ViewMode): void {
   a.lens.setViewMode(v, mode);
+}
+
+/** RENDER in the mode a SOURCE window is in: the lens from EDIT, else RENDER · READ (KEY-D21). */
+function rendered(v: View): ViewMode {
+  return v.insert ? "live" : "rendered";
 }
 
 /** Where a vertical move lands on a row: the layout column drawn at the goal's screen column (Code.layoutCol). */
@@ -245,8 +241,8 @@ function motion(target: (a: App, v: View) => C.Pos, opts: { keepGoal?: boolean }
 }
 
 /**
- * The cursor moved, the selection extended when asked (`shift` with a move). Where the text is editable, a selection
- * so made is a visual one, as a drag's is (DF-D15): `d`, `x` and `c` act on it, and `esc` leaves it.
+ * The cursor moved, the selection extended when asked (`shift` with a move). In SOURCE · READ a selection so made is a
+ * visual one, as a drag's is: `y` and `ctrl+c` copy it, and `esc` leaves it.
  */
 function extendOrMove(a: App, v: View, to: C.Pos, extend: boolean, keepGoal?: boolean): void {
   a.moveCursor(v, to, { extend, keepGoal });

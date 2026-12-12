@@ -112,9 +112,11 @@ describe("editing: insert mode, undo, save (step 3b)", () => {
     expect(h.app.views.selectionText(v)).toBe("fou");
     await h.app.input.paste("NEW"); // the terminal's own paste replaces it too
     expect(v.buf.source).toBe("ONE-+\n\nNEW\n");
-    await h.keys("shift+left", "escape"); // esc stops typing; the selection goes with it
-    expect(v.insert).toBe(false);
+    await h.keys("shift+left", "escape"); // esc lets go of the selection, typing going on (KEY-D19)
+    expect(v.insert).toBe(true);
     expect(v.sel).toBeNull();
+    await h.keys("escape"); // the next back to READ
+    expect(v.insert).toBe(false);
     expect(v.buf.source).toBe("ONE-+\n\nNEW\n");
   });
   test("ctrl+z and ctrl+y while typing undo and redo, and typing goes on; what's typed after an undo is a step of its own (DF-D15)", async () => {
@@ -137,8 +139,6 @@ describe("editing: insert mode, undo, save (step 3b)", () => {
     expect(h.app.transient!.text).toBe("nothing to redo");
     await h.keys("escape", "u");
     expect(v.buf.source).toBe("alpha beta\n");
-    await h.keys("."); // what was typed since the undo, again, as typed from the cursor (on the last a): i ?
-    expect(v.buf.source).toBe("alpha bet?a\n");
   });
   test("the page keys while typing move a page, the view with it; with shift they select (DF-D15)", async () => {
     const { h, v } = await setup(`${Array.from({ length: 90 }, (_, i) => `line ${i + 1}`).join("\n")}\n`);
@@ -171,7 +171,7 @@ describe("editing: insert mode, undo, save (step 3b)", () => {
     await h.keys("i");
     expect(v.source).toBe(true);
     expect(v.insert).toBe(true);
-    expect(statusRow(h.frame())).toContain("INSERT");
+    expect(statusRow(h.frame())).toContain(" SOURCE │ EDIT ");
     await type("big ");
     expect(v.buf.source).toBe("# T\n\nhello big world\n");
     await h.keys("escape");
@@ -216,13 +216,13 @@ describe("editing: insert mode, undo, save (step 3b)", () => {
     await h.keys("a");
     expect(h.app.cursorLine(v)).toBe(1);
   });
-  test("backspace joins lines, x deletes a character (in source), numbered lists count on", async () => {
+  test("backspace joins lines, delete deletes a character (in source), numbered lists count on", async () => {
     const { h, type, v } = await setup("ab\ncd\n1. first\n");
     await h.keys("space", "n", "v");
     h.app.moveCursor(v, { row: 1, col: 0 });
     await h.keys("i", "backspace", "escape");
     expect(v.buf.source).toBe("abcd\n1. first\n");
-    await h.keys("x");
+    await h.keys("i", "delete", "escape");
     expect(v.buf.source).toBe("acd\n1. first\n"); // the b, the cursor having stepped back onto it
     await h.keys("j", "shift+a", "enter");
     await type("second");

@@ -3,9 +3,10 @@
 Settled with the maintainer on 2026-12-01, item by item, each with a recommendation and its alternatives; KEY-D14 on
 2026-12-02, from KEY-T4's research; KEY-D15 and KEY-D16 on 2026-12-04, for KEY-T7; KEY-D17 to KEY-D22 on 2026-12-06, the
 maintainer's model of views and modes, which KEY-T7 builds; KEY-D23 to KEY-D26 the same day, the maintainer's answers to
-the design's open points for KEY-T7, each the recommended one. Each says what was chosen, what was offered beside it,
-and why; the design settles what they leave to it. An entry is never rewritten; a dated note goes under it
-(blueprint/README.md § How things are recorded).
+the design's open points for KEY-T7, each the recommended one; KEY-D27 and KEY-D28 on 2026-12-07, the maintainer's
+answers to KEY-T7's open points. Each says what was chosen, what was offered beside it, and why; the design settles what
+they leave to it. An entry is never rewritten; a dated note goes under it (blueprint/README.md § How things are
+recorded).
 
 ## KEY-D1: Two phases; this is the first (2026-12-01)
 
@@ -462,3 +463,41 @@ preview), which keeps the lens open on the new note's cursor block.
 after it one new step, and toggling case never ending typing's step.
 
 **Changes:** of the root's design, an undo step as an insert session (design/tui.md § Editing).
+
+## KEY-D27: An arrow past the lens's rule slides it on, typing on (2026-12-07)
+
+**Decision:** In the lens, which always types (KEY-D19), `up` past its top rule or `down` past its bottom rule moves the
+cursor to the line beyond, and the lens slides on to that line's block, as it follows the cursor everywhere; typing goes
+on. A line a press, at the column the arrows keep. The page keys still stop at its rules.
+
+**Why:** The maintainer's answer to KEY-T7's open point: built as the root's design has it ("in insert mode the arrows
+stop at its rules"), the lens couldn't be left by an arrow, only by a jump, a click or `escape`; `j` and `k` slid it on
+before Normal mode went.
+
+**Not chosen:** the arrows stopping at its rules, as KEY-T7 built them and insert mode's did.
+
+**Changes:** of the root's design, "In insert mode the arrows stop at its rules" (design/tui.md § The lens: live
+preview, Moving while it's open).
+
+## KEY-D28: The shell filter stays in READ; the merge screen's `e` opens the lens typing (2026-12-07)
+
+**Decision:** The shell filter (`:{range}!cmd`, `!` on a selection) acts in the view and the mode it's run from: run
+from READ it stays in READ, in either view, so from RENDER · READ the note shows the result rendered and `u` undoes it,
+as SOURCE · READ already did; from EDIT typing goes on after it. The merge screen's `e`, for settling a conflict by
+hand, keeps opening the lens typing.
+
+**Why:** The maintainer's answer to KEY-T7's open point: run from RENDER the filter opened the lens, which now always
+types (KEY-D19), so a `u` right after it typed "u".
+
+**Not chosen:** the filter switching a rendered note to the editing view by `edit_in`, as KEY-T7 built it.
+
+**Changes:** none of the root's design, which doesn't say where a filter runs (design/tui.md § Commands run by your
+shell).
+
+> **Note (2026-12-08):** The maintainer's answer to the point this left open: vim's substitute (`:s`) acts in the view
+> and the mode it's run from too, so from RENDER · READ the note shows the result rendered and `u` undoes it. Only `:s`
+> with `c` still switches a rendered note to the editing view by `edit_in`, the lens typing by default: asking at each
+> match needs the match on screen, and the rendered view can't show it, its markup hidden (a match in a link's address
+> has no place there) and its cursor on a row, not a character. Not chosen: `:s` switching by `edit_in`, with or
+> without `c`, as KEY-T7 built it. Of the root's design it changes the paragraph on vim's `:s` (design/tui.md § Screen
+> layout), which follows replacing's switch to editing.

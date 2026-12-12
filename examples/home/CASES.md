@@ -1748,9 +1748,10 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 
 ### status
 
-- status line: mode chips (READ SOURCE LENS INSERT VISUAL V-LINE FILES OUTLINE RESIZE), pending keys, markers (unsaved,
-  differs from disk, reloaded, deleted), link under cursor with status, words, tab N/M, L:col, percentage, narrow
-  dropping order — `notes/projects/kestrel-v2-3.md`, `work/kestrel/docs/qa/render-torture.md` (The status line)
+- status line: view and mode chips (RENDER SOURCE, READ EDIT VISUAL V-LINE; FILES OUTLINE RESIZE), pending keys,
+  markers (unsaved, differs from disk, reloaded, deleted), link under cursor with status, words, tab N/M, L:col,
+  percentage, narrow dropping order — `notes/projects/kestrel-v2-3.md`, `work/kestrel/docs/qa/render-torture.md`
+  (The status line)
 - where you are, the top bar's middle: a vault by name or path, home `~` and a folder of it by name (`~ › household`),
   Elsewhere, a worktree's `name@branch`, a detached head, ahead/behind, a merge or rebase under way; centred, cut to
   fit in order, clear of the chip and the right end; the vault clicked lists the named folders, the branch the
@@ -2590,19 +2591,6 @@ A long note: headings, paragraphs, pages to move through; the daily note has the
 - `visual.yank` — Copy selection and leave visual mode — `notes/daily/2026-09-22.md`, `notes/projects/kestrel-v2-3.md`
   (catalog.ts)
 - `visual.exit` — Leave visual mode — `notes/daily/2026-09-22.md`, `notes/projects/kestrel-v2-3.md` (catalog.ts)
-- `visual.delete` — Delete the selection — `notes/daily/2026-09-22.md`, `notes/projects/kestrel-v2-3.md`
-  (catalog.ts)
-- `visual.change` — Change the selection — `notes/daily/2026-09-22.md`, `notes/projects/kestrel-v2-3.md`
-  (catalog.ts)
-- `visual.indent` — Indent the selection — `notes/daily/2026-09-22.md`, `notes/projects/kestrel-v2-3.md`
-  (catalog.ts)
-- `visual.outdent` — Outdent the selection — `notes/daily/2026-09-22.md`, `notes/projects/kestrel-v2-3.md`
-  (catalog.ts)
-- `visual.comment` — Comment or uncomment the selection — `work/kestrel/src/sync/queue.ts`, `notes/inbox.md`
-  (catalog.ts)
-- `visual.reflow` — Reflow the selection — `work/product/drafts/2.3-retro.md` (catalog.ts)
-- `visual.unwrap` — Unwrap the selection — `work/product/drafts/2.3-retro.md` (catalog.ts)
-- `visual.surround` — Surround the selection — `notes/weekly/2026-W39.md` (catalog.ts)
 - `visual.grow` — Grow the selection — `notes/projects/sync-rewrite.md`, `work/kestrel/src/sync/queue.ts` (catalog.ts)
 - `visual.shrink` — Shrink the selection back — `notes/projects/sync-rewrite.md`, `work/kestrel/src/sync/queue.ts`
   (catalog.ts)
@@ -2733,52 +2721,17 @@ Notes being written today: lists, tasks, tables, quotes, code to change.
   `notes/daily/2026-10-05.md` (catalog.ts)
 - `edit.open_above` — Open a line above — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
   `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.delete_char` — Delete the character — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.op_delete` — Delete (operator) — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.op_change` — Change (operator) — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.op_yank` — Yank (operator) — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.op_indent` — Indent (operator) — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.op_outdent` — Outdent (operator) — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.op_comment` — Comment or uncomment (operator) — `work/kestrel/src/sync/queue.ts`,
-  `work/kestrel/api/kestrel_api/sync.py`, `notes/inbox.md` (catalog.ts)
-- `edit.comment_line` — Comment or uncomment the line — `work/kestrel/tools/greeter/greeter.go`,
-  `work/kestrel/kestrel.toml` (catalog.ts)
-- `edit.op_reflow` — Reflow (operator) — `work/product/drafts/2.3-retro.md` (catalog.ts)
-- `edit.op_unwrap` — Unwrap (operator) — `work/product/drafts/2.3-retro.md` (catalog.ts)
 - `edit.reflow` — Reflow paragraphs — `work/product/drafts/2.3-retro.md` (catalog.ts)
 - `edit.unwrap` — Unwrap paragraphs — `work/product/drafts/2.3-retro.md` (catalog.ts)
-- `edit.surround_add` — Surround (operator) — `notes/weekly/2026-W39.md` (catalog.ts)
 - `edit.surround_delete` — Delete the surrounding marks — `notes/weekly/2026-W39.md` (catalog.ts)
 - `edit.surround_change` — Change the surrounding marks — `notes/weekly/2026-W39.md` (catalog.ts)
-- `edit.delete_to_end` — Delete to the line's end — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.change_to_end` — Change to the line's end — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.substitute` — Substitute the character — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.substitute_line` — Substitute the line — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.replace_char` — Replace the character — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
 - `edit.join` — Join lines — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`, `notes/daily/2026-10-05.md`
   (catalog.ts)
-- `edit.paste_after` — Put after — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.paste_before` — Put before — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
 - `edit.cut` — Cut — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`, `notes/daily/2026-10-05.md`
   (catalog.ts)
 - `edit.paste` — Paste — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`, `notes/daily/2026-10-05.md`
   (catalog.ts)
 - `edit.toggle_case` — Toggle case — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
-  `notes/daily/2026-10-05.md` (catalog.ts)
-- `edit.repeat` — Repeat the last change — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`,
   `notes/daily/2026-10-05.md` (catalog.ts)
 - `edit.undo` — Undo — `notes/daily/2026-10-06.md`, `notes/projects/kestrel-v2-3.md`, `notes/daily/2026-10-05.md`
   (catalog.ts)
@@ -3187,9 +3140,9 @@ The same notes, one per tab.
   (catalog.ts)
 - `view.live` — Lens / rendered — `work/kestrel/docs/qa/render-torture.md`, `work/kestrel/docs/qa/theme-showcase.md`
   (catalog.ts)
-- `view.mode_read` — Read view — `work/kestrel/docs/qa/render-torture.md`, `work/kestrel/config/app.toml`
-  (catalog.ts; the window header's Read)
-- `view.mode_lens` — Toggle lens — `work/kestrel/docs/qa/render-torture.md`, `work/kestrel/config/app.toml`
+- `view.mode_read` — Render view — `work/kestrel/docs/qa/render-torture.md`, `work/kestrel/config/app.toml`
+  (catalog.ts; the window header's Render)
+- `view.mode_lens` — Open the lens — `work/kestrel/docs/qa/render-torture.md`, `work/kestrel/config/app.toml`
   (catalog.ts; the window header's Lens)
 - `view.mode_source` — Source view — `work/kestrel/docs/qa/render-torture.md`, `work/kestrel/config/app.toml`
   (catalog.ts; the window header's Source)

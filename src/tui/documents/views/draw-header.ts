@@ -88,7 +88,7 @@ function drawModeButtons(
       ? m.mode === "source"
         ? "view_source"
         : m.mode === "live"
-          ? "view_lens"
+          ? "mode_insert" // the lens is RENDER in EDIT: typing's colour (KEY-D20; `view_lens` no longer drawn)
           : "view_read"
       : disabled
         ? "topbar_button_disabled"

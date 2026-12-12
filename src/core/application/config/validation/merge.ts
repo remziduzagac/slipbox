@@ -10,8 +10,15 @@ import { LANGUAGE_FIELDS, LINTER_FIELDS, SERVER_FIELDS, TYPE_FIELDS, checkFields
 /** Settings that were, and why they aren't: said once, never an unknown key's warning. */
 const RETIRED: Record<string, string> = {
   "ui.top_bar": "the top bar is always shown",
+  "ui.relative_numbers":
+    "the lens's counters and SOURCE view's relative line numbers went with Normal mode; a count still goes before a move in READ",
   rename: "renames no longer write a note's old name into it; links reach notes by their paths",
 };
+
+/** Where `[keys.source]`'s keys went, when SOURCE view lost Normal mode for READ and EDIT (KEY-T7). */
+const SOURCE_KEYS_GONE =
+  "SOURCE view reads in READ, with the keys of [keys], and types in EDIT; Normal mode's editing keys went with it " +
+  "(select with shift and a move, then delete, ctrl+x or type over it)";
 
 /** Values your config may still say vault for, each read as the word that took its place (DF-D22). */
 const OLD_VALUES: Record<string, Record<string, string>> = {
@@ -21,7 +28,7 @@ const OLD_VALUES: Record<string, Record<string, string>> = {
 };
 
 /** The tables whose values name commands: a command renamed is read by its id now there (D274). */
-const COMMAND_TABLES = new Set(["keys", "keys.visual", "keys.source", "aliases"]);
+const COMMAND_TABLES = new Set(["keys", "keys.visual", "aliases"]);
 
 /** The word that took an old one's place where `path` takes it, else the value as given. */
 function renewed(path: string, value: string): string {
@@ -67,7 +74,6 @@ const ENUMS: Record<string, readonly string[]> = {
   "diagnostics.marks": ["off", "error", "warning", "info"],
   "diagnostics.severity": ["error", "warning", "info", "hint"],
   "ui.lines": ["light", "heavy"],
-  "ui.relative_numbers": ["lens", "source", "both", "off"],
   "files.show": ["auto", "notes", "renderable", "all"],
   "editor.edit_in": ["source", "lens", "live"],
   "links.style": ["auto", "markdown", "wiki"],
@@ -211,17 +217,21 @@ export function merge<T>(base: T, over: Record<string, unknown>, file: string, p
       }
       continue;
     }
+    // SOURCE view's Normal mode went (KEY-T7): its table is said once, with where its keys are now.
+    if (prefix === "keys" && key === "source") {
+      warnings.push(`config: ${file}: [keys.source] is no longer read — ${SOURCE_KEYS_GONE}`);
+      continue;
+    }
     // String maps: key bindings (with context sub-tables), aliases, group names, dictionaries by language.
     if (
       prefix === "keys" ||
       prefix === "aliases" ||
       prefix === "groups" ||
       prefix === "spell.dictionaries" ||
-      /^keys\.(visual|source|explorer|git|outline|footnotes|info|resize)$/.test(prefix)
+      /^keys\.(visual|explorer|git|outline|footnotes|info|resize)$/.test(prefix)
     ) {
       const table =
-        prefix === "keys" &&
-        ["visual", "source", "explorer", "git", "outline", "footnotes", "info", "resize"].includes(key);
+        prefix === "keys" && ["visual", "explorer", "git", "outline", "footnotes", "info", "resize"].includes(key);
       if (table && !isPlainObject(value))
         warnings.push(`config: ${file}: ${path} must be a table of key = "command" (a mode's own keys)`);
       else if (typeof value === "string") out[key] = renewed(prefix, value);

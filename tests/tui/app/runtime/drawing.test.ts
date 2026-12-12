@@ -110,7 +110,7 @@ describe("what drawing reads, off the screen's thread (SD-T11)", () => {
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, "**At:** `held/m.md:1-2`\n\n```\n- one\n- two\n```\n\n**Note:** n\n");
     const hold = holding();
-    await h.keys("space", "s", "s");
+    await h.keys("space", "s", "s", "escape"); // typing as it opens (KEY-D25): READ, so space is the leader
     expect(h.app.view?.buf.abs).toBe(path);
     expect(h.frame()).toContain("held/m.md:1-2");
     await untilHeld(hold, "the place's file");

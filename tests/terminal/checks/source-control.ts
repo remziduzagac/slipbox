@@ -1062,6 +1062,8 @@ const MERGE: Check[] = [
       await s.notSee("Merge — ridge.md");
       await s.status(/ridge\.md.* unsaved/);
       s.expect(s.read(`${TRAIL}/ridge.md`).includes("<<<<<<< HEAD"), "nothing written yet");
+      // The lens it opened types (KEY-D17): READ first, for the leader's keys.
+      await s.keys("escape");
       await leader(s, "s", "y");
       await s.until(
         () =>

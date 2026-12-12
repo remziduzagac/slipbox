@@ -538,7 +538,7 @@ export const SLOW_DISK: Check[] = [
     covers: { cases: ["notes"], commands: [] },
     options: {
       startAt: "home/notes/index.md",
-      // Source mode: `x` deletes the character under the cursor.
+      // SOURCE view: `i` types at the cursor's character, `delete` takes it.
       config: "[render]\nnotes = false\n",
       // Each stat and read of its notes takes a second on a disk thread — an open's way, its read, whether it may be
       // written: some five — its listing none to speak of.
@@ -558,10 +558,11 @@ export const SLOW_DISK: Check[] = [
       s.term.key("enter");
       await s.see(`reading ${SLOW}/far.md…`, 2500);
       s.term.key("j");
-      s.term.key("x");
-      // `j` down a line, `x` its first character: "beta" becomes "eta".
+      s.term.key("i");
+      s.term.key("delete");
+      // `j` down a line, `i` typing there, `delete` its first character: "beta" becomes "eta".
       await s.see(/\beta line/, 20_000);
-      s.expect(!s.text().includes("beta line"), "`x` deleted a character of the line `j` moved to, once it was read");
+      s.expect(!s.text().includes("beta line"), "`delete` took a character of the line `j` moved to, once it was read");
       // Another, given up: the window left on far.md, nothing opened.
       await s.keys("ctrl+p");
       await s.type("near");

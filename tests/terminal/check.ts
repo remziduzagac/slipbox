@@ -226,25 +226,37 @@ export const leader = (s: Session, ...keys: string[]) => s.keys("space", ...keys
 /** The floating scratch's bottom border, how it closes (#43, D268: q alone): on screen while it's open. */
 export const SCRATCH_FLOATING = " q closes, saved ";
 
-/** The modes the status line's chip names (draw-status.ts, a test holding the two the same): a note's, a panel's. */
+/** What the status line's chip names (draw-status.ts): a window's mode, or what has the keys besides (a panel's). */
 export const MODES = new Set(
-  "READ SOURCE LENS INSERT VISUAL V-LINE RESIZE FILES GIT PROBLEMS OUTLINE FOOTNOTES INFO".split(" "),
+  "READ EDIT VISUAL V-LINE RESIZE JUMP FILES GIT PROBLEMS OUTLINE FOOTNOTES INFO".split(" "),
 );
 
+/** The status line's chip in RENDER or SOURCE view: ` RENDER │ READ `, ` SOURCE │ EDIT ` (KEY-D20). */
+export const CHIP = {
+  /** RENDER in READ: the rendered note, read. */
+  read: /^ RENDER [│|] READ /,
+  /** The lens: RENDER in EDIT. */
+  lens: /^ RENDER [│|] EDIT /,
+  /** SOURCE view in READ. */
+  sourceRead: /^ SOURCE [│|] READ /,
+  /** SOURCE view, typing. */
+  sourceEdit: /^ SOURCE [│|] EDIT /,
+  /** Typing, in either view. */
+  edit: /^ (?:RENDER|SOURCE) [│|] EDIT /,
+};
+
 /**
- * The mode a status line shows: its chip, at its start (` FILES `), or null while the chip is something else — the keys
- * pending (` ␣ `, ` SPC ` in ASCII, as the leader's which-key popup is up; ` F ` waiting for its character), an
- * operator's, a prompt over the line.
+ * The mode a status line shows (KEY-D20): after the view (` RENDER │ `, ` SOURCE │ `; none without a window), the mode
+ * (` READ `, ` EDIT `, ` VISUAL `, ` V-LINE `), or what has the keys when a third segment names it (` FILES `,
+ * ` RESIZE `); null while that third is something else — the keys pending (` ␣ `, ` SPC ` in ASCII, as the leader's
+ * which-key popup is up; ` F ` waiting for its character), a count — or a prompt is over the line.
  */
 export function modeOf(statusLine: string): string | null {
-  const pair = /^ (READ(?:[·-]LENS)?|SOURCE) [│|] (NORMAL|INSERT|VISUAL|V-LINE) (.*)$/.exec(statusLine);
-  if (pair) {
-    const context = /^ (\S+) /.exec(pair[3]!)?.[1];
-    if (context && context !== "‹" && context !== "<") return MODES.has(context) ? context : null;
-    return pair[2] !== "NORMAL" ? pair[2]! : pair[1]!.includes("LENS") ? "LENS" : pair[1]!;
-  }
-  const chip = /^ (\S+) /.exec(statusLine)?.[1];
-  return chip && MODES.has(chip) ? chip : null;
+  const chip = /^ (?:(?:RENDER|SOURCE) [│|] )?(READ|EDIT|VISUAL|V-LINE)(?: +(\S+))?/.exec(statusLine);
+  if (!chip) return null;
+  const third = chip[2];
+  if (third && third !== "‹" && third !== "<") return MODES.has(third) ? third : null;
+  return chip[1]!;
 }
 
 /** The mode on the status line now (`modeOf`). */

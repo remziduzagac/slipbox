@@ -1,4 +1,4 @@
-// Editing: source mode, normal mode, vim's grammar, motions, repeat, visual, typing, the lens, tasks, copy, create,
+// Editing: SOURCE view, READ's vim grammar, motions, visual, typing, the lens, tasks, copy, create,
 // save and quit, pinned tabs, conflicts, reload, autosave, the scratch, the hand-off to an editor (TT-T4).
 
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -105,7 +105,7 @@ export const EDITING: Check[] = [
   ...(["kitty", "legacy"] as const).map(
     (keyboard): Check => ({
       area: "editing",
-      name: `source Escape: INSERT, VISUAL and NORMAL act without another key (${keyboard})`,
+      name: `source Escape: EDIT, VISUAL and READ act without another key (${keyboard})`,
       covers: {
         cases: ["source-mode", "editing", "selection"],
         commands: ["view.source", "edit.insert", "visual.char", "visual.exit"],
@@ -115,37 +115,37 @@ export const EDITING: Check[] = [
         await ready(s);
         await source(s);
         await s.keys("i");
-        await s.status("SOURCE │ INSERT");
+        await s.status("SOURCE │ EDIT");
         await s.type("escape probe");
         await s.send("\x1b");
-        await s.until(() => !s.statusLine().includes("INSERT"), 1500, "raw Escape leaves INSERT before another key");
-        await s.status("SOURCE │ NORMAL");
+        await s.until(() => !s.statusLine().includes("EDIT"), 1500, "raw Escape leaves EDIT before another key");
+        await s.status("SOURCE │ READ");
         await s.keys("v");
         await s.status("SOURCE │ VISUAL");
         await s.keys("escape");
         s.expect(!s.statusLine().includes("VISUAL"), "Escape leaves VISUAL before another key");
         await s.keys("escape");
-        await s.status("SOURCE");
-        s.expect(!/INSERT|VISUAL/.test(s.statusLine()), "Escape in NORMAL keeps SOURCE in normal mode");
+        await s.status("SOURCE │ READ");
+        s.expect(!/EDIT|VISUAL/.test(s.statusLine()), "Escape in READ keeps SOURCE view, reading");
       },
     }),
   ),
   {
     area: "editing",
-    name: "source editor: relative gutter and terminal bar while typing",
+    name: "source editor: the terminal's bar while typing, its own cursor again for the outside editor and at quit",
     covers: { cases: ["source-mode", "editing"], commands: ["view.source", "edit.insert", "note.edit"] },
     options: {
       open: MEETING,
-      config: '[ui]\nrelative_numbers = "both"\n[editor]\ncommand = "sh -c \'echo CURSOR-EDITOR-PROBE\'"\n',
+      config: "[editor]\ncommand = \"sh -c 'echo CURSOR-EDITOR-PROBE'\"\n",
     },
     run: async (s) => {
       await ready(s);
       await source(s);
       await s.keys("j", "j", "i");
-      await s.status("INSERT");
+      await s.status("EDIT");
       s.expect(s.term.output.includes("\x1b[6 q"), "typing uses a steady terminal bar");
       await s.keys("escape");
-      s.expect(!s.statusLine().includes("INSERT"), "Escape restores normal mode");
+      s.expect(!s.statusLine().includes("EDIT"), "Escape: READ again");
       const start = s.term.output.length;
       await leader(s, "n", "e");
       await s.until(
@@ -155,7 +155,7 @@ export const EDITING: Check[] = [
       );
       const beforeEditor = s.term.output.slice(start).split("CURSOR-EDITOR-PROBE")[0]!;
       s.expect(/\x1b\[(?:0)? q/.test(beforeEditor), "suspend restores cursor before the outside editor");
-      await s.status("NORMAL");
+      await s.status("SOURCE │ READ");
       await s.quit();
       s.expect(/\x1b\[(?:0)? q/.test(s.term.output), "quit restores the terminal cursor style");
     },
@@ -377,10 +377,10 @@ export const EDITING: Check[] = [
   },
   {
     area: "editing",
-    name: "typing: as in a desktop editor — shift+arrows select, typing replaces, ctrl+z and ctrl+y while typing, pagedown; shift+right then d in normal mode (DF-D15)",
+    name: "typing: as in a desktop editor — shift+arrows select, typing replaces, ctrl+z and ctrl+y while typing, pagedown; in READ shift+right selects, d changes nothing (DF-D15)",
     covers: {
       cases: ["selection", "editing"],
-      commands: ["view.source", "edit.insert", "cursor.right", "visual.delete", "file.save"],
+      commands: ["view.source", "edit.insert", "cursor.right", "file.save"],
     },
     options: at("~/notes/projects/kestrel-v2-3.md"),
     run: async (s) => {
@@ -389,7 +389,7 @@ export const EDITING: Check[] = [
       await source(s);
       await line(s, 19); // "Two things carried the release, …"
       await s.keys("0", "i");
-      await s.status("INSERT");
+      await s.status("EDIT");
       // shift+right three times, as a terminal sends it: "Two" selected; typing replaces it.
       for (let i = 0; i < 3; i++) await s.keys("shift+right");
       await s.type("TWO");
@@ -399,19 +399,19 @@ export const EDITING: Check[] = [
       await s.keys("ctrl+z");
       await s.see("Two things carried");
       await s.notSee("TWO things carried");
-      await s.status("INSERT");
+      await s.status("EDIT");
       await s.keys("ctrl+y");
       await s.see("TWO things carried");
-      await s.status("INSERT");
+      await s.status("EDIT");
       // pagedown moves a page while typing, still typing: what's typed lands there.
       await moveTo(s, ["pagedown"], (l) => l > 39, "pagedown a page down while typing");
-      await s.status("INSERT");
+      await s.status("EDIT");
       const paged = pos(s).line;
       await s.keys("home");
       await s.type("PAGED ");
       await s.keys("escape");
       await s.status("SOURCE");
-      // Not typing: shift+right selects (a visual selection), d deletes it.
+      // Not typing: shift+right selects (a visual selection), and d changes nothing (KEY-D17); typing, delete deletes it.
       await line(s, 19);
       await s.keys("0", "w");
       await moveTo(
@@ -421,7 +421,11 @@ export const EDITING: Check[] = [
         "shift+right over things",
       );
       await s.status("VISUAL");
-      await s.keys("d");
+      await s.keys("d", "escape");
+      await s.status("SOURCE │ READ");
+      await s.see("TWO things carried");
+      await line(s, 19);
+      await s.keys("0", "w", "i", ..."things".split("").map(() => "shift+right"), "delete", "escape");
       await s.see("TWO  carried the release");
       await s.keys("ctrl+s");
       await s.file(
@@ -438,7 +442,7 @@ export const EDITING: Check[] = [
     },
   },
 
-  // --- source mode, normal mode, vim's grammar -------------------------------------------------
+  // --- SOURCE view, READ's vim grammar ------------------------------------------------------------
   {
     area: "editing",
     name: "source mode: i a I A o O type; esc; u, ctrl+y, U; ctrl+z, ctrl+y while typing; ctrl+s writes",
@@ -463,7 +467,7 @@ export const EDITING: Check[] = [
       await leader(s, "n", "v");
       await s.status("SOURCE");
       await s.keys("i");
-      await s.status("INSERT");
+      await s.status("EDIT");
       await s.type("[i]");
       await s.keys("escape");
       await s.keys("a");
@@ -506,67 +510,49 @@ export const EDITING: Check[] = [
   },
   {
     area: "editing",
-    name: "normal mode: x d c y > < D C s S r ~ J p P, as vim leaves the text",
+    name: "no Normal mode: x d d p in READ change nothing; typing deletes, replaces and copies a selection, ctrl+d, Join and Toggle case",
     covers: {
       cases: ["editing", "source-mode"],
-      commands: [
-        "cursor.bottom",
-        "edit.open_below",
-        "edit.delete_char",
-        "edit.op_delete",
-        "edit.op_change",
-        "edit.op_yank",
-        "edit.paste_after",
-        "edit.paste_before",
-        "edit.op_indent",
-        "edit.op_outdent",
-        "edit.delete_to_end",
-        "edit.change_to_end",
-        "edit.substitute",
-        "edit.substitute_line",
-        "edit.replace_char",
-        "edit.toggle_case",
-        "edit.join",
-      ],
+      commands: ["cursor.bottom", "edit.open_below", "palette.open", "edit.join", "edit.toggle_case", "file.save"],
     },
     options: { open: MEETING },
     run: async (s) => {
       await ready(s);
       const before = s.read(MEETING);
       await leader(s, "n", "v");
-      await s.status("SOURCE");
-      await s.keys("shift+g", "o");
+      await s.status("SOURCE │ READ");
+      // Normal mode's editing keys, gone with it (KEY-D2, KEY-D17): in READ they change nothing (the text at the end).
+      await s.keys("shift+g", "x", "d", "d", "p", "shift+p");
+      /** A command of the palette's (f1), picked, typing on. */
+      const pick = async (name: string) => {
+        await s.keys("f1");
+        await s.type(name);
+        await s.keys("enter");
+        await s.status("SOURCE │ EDIT");
+      };
+      // What each did, while typing (the design's list): a selection deleted, typed over; the line copied and put
+      // above; to the line's end deleted; the next line joined; the selection's case toggled.
+      await s.keys("o");
+      await s.status("SOURCE │ EDIT");
       await s.type("alpha beta gamma delta");
-      await s.keys("escape", "0", "x"); // lpha beta gamma delta
-      await s.keys("d", "w"); // beta gamma delta
-      await s.keys("c", "w");
+      await s.keys("home", ..."alpha ".split("").map(() => "shift+right"), "delete"); // beta gamma delta
+      await s.keys(..."beta".split("").map(() => "shift+right"));
       await s.type("BETA"); // BETA gamma delta
-      await s.keys("escape", "y", "y", "p", "shift+p"); // three of it, the cursor on the middle one
-      await s.keys(">", ">", "<", "<");
-      await s.keys("w", "shift+d"); // "BETA ", its space kept
-      await s.keys("0", "w", "shift+c"); // w onto the next line's first word
-      await s.type("end");
-      await s.keys("escape", "0", "s");
-      await s.type("S"); // Snd
-      await s.keys("escape", "shift+s");
-      await s.type("whole line");
-      await s.keys("escape", "0", "r", "W", "~"); // whole line
-      await s.keys("k", "shift+j"); // joined to "BETA ": after its own space, no other
-      await s.keys("ctrl+s");
-      // The exact text vim leaves after the same keys.
-      await s.file(
-        MEETING,
-        (t) => t === `${before}BETA gamma delta\nBETA whole line\n`,
-        "the exact result of those keys",
-      );
+      await s.keys("ctrl+c", "ctrl+v", "up"); // the line again above it, the cursor on it
+      await s.keys("home", ..."BETA ".split("").map(() => "right"), "ctrl+d"); // "BETA ", its space kept
+      await pick("Join lines"); // after its own space, no other
+      await s.keys("home", ..."BETA".split("").map(() => "shift+right"));
+      await pick("Toggle case");
+      await s.keys("escape", "escape", "ctrl+s");
+      await s.file(MEETING, (t) => t === `${before}beta BETA gamma delta\n`, "the exact result of those keys");
     },
   },
   {
     area: "editing",
-    name: "visual mode in source: V > and V < indent and outdent, V d deletes, v c changes",
+    name: "selecting in SOURCE view: in READ, V and d change nothing; while typing, ctrl+l's lines indented, outdented, deleted",
     covers: {
       cases: ["selection", "source-mode"],
-      commands: ["visual.line", "visual.indent", "visual.outdent", "visual.delete", "visual.char", "visual.change"],
+      commands: ["visual.line", "file.save"],
     },
     options: { open: MEETING },
     run: async (s) => {
@@ -575,42 +561,42 @@ export const EDITING: Check[] = [
       const lines = before.split("\n"); // its last element is the empty string after the last line break
       const last = lines.length - 2; // the last line's index
       await leader(s, "n", "v");
-      await s.status("SOURCE");
-      await s.keys("shift+g", "shift+v", "k", ">", "ctrl+s");
+      await s.status("SOURCE │ READ");
+      // Visual mode selects and copies, and changes nothing (KEY-D17).
+      await s.keys("shift+g", "shift+v", "k");
+      await s.status("SOURCE │ V-LINE");
+      await s.keys("d", "x", ">", "escape"); // nothing changed: the lines compared below
+      await s.status("SOURCE │ READ");
+      // Typing: ctrl+l twice, the last two lines; tab indents them, kept selected, shift+tab outdents, delete deletes.
+      await s.keys("shift+g", "i", "up", "ctrl+l", "ctrl+l", "tab", "ctrl+s");
       await s.file(
         MEETING,
         (t) => {
           const l = t.split("\n");
           return [last - 1, last].every((i) => l[i] !== lines[i] && /^\s/.test(l[i]!) && l[i]!.trim() === lines[i]);
         },
-        "V k > indenting the last two lines",
+        "tab indenting the two lines ctrl+l selected",
       );
-      await s.keys("shift+g", "shift+v", "k", "<", "ctrl+s");
-      await s.file(MEETING, (t) => t === before, "V k < outdenting them again");
-      await s.keys("shift+g", "shift+v", "d");
-      await s.keys("shift+g", "0", "v", "l", "c");
-      await s.type("X");
-      await s.keys("escape", "ctrl+s");
-      const expected = [...lines.slice(0, last - 1), `X${lines[last - 1]!.slice(2)}`, ""].join("\n");
-      await s.file(MEETING, (t) => t === expected, "V d deleting the last line, v l c X changing two characters");
+      await s.keys("shift+tab", "ctrl+s");
+      await s.file(MEETING, (t) => t === before, "shift+tab outdenting them again, still selected");
+      // The last line has no line after it for ctrl+l to reach: its text goes, the line left empty, as in a desktop editor.
+      await s.keys("delete", "escape", "ctrl+s");
+      const expected = [...lines.slice(0, last - 1), "", ""].join("\n");
+      await s.file(MEETING, (t) => t === expected, "delete taking the two lines away");
     },
   },
   {
     area: "editing",
-    name: "vim grammar: counts, F, text objects (iW, vi(), *, cgn and ., typing's alt+backspace and ctrl+u",
+    name: "READ's vim grammar in SOURCE view: counts, F, v i ( and v i W copied, *; typing's alt+backspace and ctrl+u",
     covers: {
       cases: ["editing"],
       commands: [
         "view.source",
         "cursor.word_next",
         "cursor.find_char",
-        "edit.delete_char",
         "visual.char",
-        "visual.delete",
-        "edit.op_delete",
+        "visual.yank",
         "find.word_next",
-        "edit.op_change",
-        "edit.repeat",
         "edit.open_below",
         "file.save",
       ],
@@ -620,117 +606,113 @@ export const EDITING: Check[] = [
       await ready(s);
       const before = s.read(OCT5);
       await source(s);
-      // "Mon, Tue, Wed, …": 2w onto Tue, F, back to the comma, x.
+      // "Mon, Tue, Wed, …": 4w onto Wed, F back to the comma before it, v y copies it.
       await line(s, 16);
-      await s.keys("0", "2", "w", "shift+f", ",", "x");
-      // "`queue.drain(batch)`": vi( d empties the brackets, diW takes the whole of it.
+      await s.keys("0", "4", "w"); // each comma a word of its own, as in vim
+      await s.until(() => pos(s).col === "Mon, Tue, ".length + 1, 3000, "4w onto Wed");
+      await s.keys("shift+f", ",", "v", "y");
+      await s.until(() => s.clipboard() === ",", 3000, "F, then v y: the comma copied");
+      // "`queue.drain(batch)`": v i ( selects inside the brackets, v i W the whole of it; y copies each.
       await line(s, 37);
-      await s.keys("0", "f", "(", "v", "i", "(", "d", "d", "i", "shift+w");
-      // "The retry change is in. The retry ceiling …": * to the second, cgn changes it, . the third. (What's typed
-      // isn't a match itself: a search is case-blind, and gn takes a match under the cursor.)
+      await s.keys("0", "f", "(", "v", "i", "(", "y");
+      await s.until(() => s.clipboard() === "batch", 3000, "v i ( y: inside the brackets copied");
+      await s.keys("v", "i", "shift+w", "y");
+      await s.until(() => s.clipboard() === "`queue.drain(batch)`", 3000, "v i W y: the whole of it copied");
+      // "The retry change is in. The retry ceiling …": * to the second.
       await line(s, 48);
-      await s.keys("0", "w", "*", "c", "g", "n");
-      await s.type("attempt");
-      await s.keys("escape", ".");
-      // A line typed, its last word taken by alt+backspace (ctrl+w: the window keys), the rest by ctrl+u; then 3x.
+      await s.keys("0", "w");
+      const first = pos(s).col;
+      await s.keys("*");
+      await s.until(() => pos(s).line === 48 && pos(s).col > first, 3000, "* to the next retry on the line");
+      // A line typed, its last word taken by alt+backspace (ctrl+w: the window keys), the rest by ctrl+u.
       await s.keys("o");
       await s.type("typo word");
       await s.keys("alt+backspace"); // typo
       await s.type("fixed");
       await s.keys("ctrl+u"); // what was typed on the line
       await s.type("final");
-      await s.keys("escape", "0", "3", "x", "ctrl+s"); // al
-      // What vim gives for the same keys.
-      let expected = withLine(
+      await s.keys("escape", "ctrl+s");
+      // Nothing changed but the line typed: READ's keys only moved, selected and copied.
+      const expected = withLine(
         before,
-        16,
-        "Mon Tue, Wed, Thu, Fri: one big thing a day, and the big thing for Monday is this note.",
-      );
-      expected = withLine(
-        expected,
-        37,
-        "The queue's drain call is  and the thing it returns is the batch minus whatever was skipped.",
-      );
-      expected = withLine(
-        expected,
         48,
-        "The retry change is in. The attempt ceiling is in. The attempt alert is not, and I keep forgetting that.\nal",
+        "The retry change is in. The retry ceiling is in. The retry alert is not, and I keep forgetting that.\nfinal",
       );
       await s.file(OCT5, (t) => t === expected, "the exact result of those keys");
     },
   },
   {
     area: "editing",
-    name: "repeat: . after an o begun in the render opens the same line again; . after a terminal's paste in normal mode puts it again, not the x before",
+    name: "o in the render types a line under the cursor's at once, in the lens; a terminal's paste goes nowhere in READ, types in EDIT",
     covers: {
       cases: ["editing", "lens"],
-      commands: ["edit.open_below", "edit.repeat", "view.source", "edit.delete_char", "file.save"],
+      commands: ["edit.open_below", "edit.append_line_end", "view.source", "file.save"],
     },
     options: at(OCT5),
     run: async (s) => {
       await ready(s);
       const before = s.read(OCT5);
-      await s.status("READ");
+      await s.status("RENDER │ READ");
       await findText(s, "Ask Aiko to look");
-      // The first o opens the lens (editor.edit_in's default), the second a line under the cursor's.
+      // One o: the lens, a line under the cursor's, typed into (KEY-D3).
       await s.keys("o");
-      await s.status("LENS");
-      await s.keys("o");
-      await s.status("INSERT");
+      await s.status("RENDER │ EDIT");
       await s.type("xy");
-      await s.keys("escape");
-      await s.keys("j", "j", ".", "ctrl+s");
-      const repeated = before
-        .replace("Ask Aiko to look at the preview image.\n", "Ask Aiko to look at the preview image.\nxy\n")
-        .replace("not Friday evening.\n", "not Friday evening.\nxy\n");
-      await s.file(OCT5, (t) => t === repeated, "the o repeated below the week's review");
-      // A paste as the terminal sends it (bracketed), in normal mode: put after the cursor, like p; . puts it again.
-      await s.keys("escape");
-      await s.notSee("source · line");
+      await s.keys("escape", "ctrl+s");
+      await s.status("RENDER │ READ");
+      const typed = before.replace(
+        "Ask Aiko to look at the preview image.\n",
+        "Ask Aiko to look at the preview image.\nxy\n",
+      );
+      await s.file(OCT5, (t) => t === typed, "a line typed under Aiko's, the lens closed");
+      await s.notSee("editing · line");
+      // A paste as the terminal sends it (bracketed): in READ, nowhere (KEY-D17); typing, at the cursor.
       await source(s);
       await moveTo(s, ["shift+g"], (l) => l > 70, "the last line");
-      await s.keys("0", "x"); // hat is the day.
-      await s.paste("ZZ"); // hZZat is the day.
-      s.expect(!s.statusLine().includes("INSERT"), "still in normal mode after the paste");
-      await s.keys(".", "ctrl+s");
-      await s.file(
-        OCT5,
-        (t) => t === repeated.replace("That is the day.", "hZZZZat is the day."),
-        "the paste put again, the x not repeated",
-      );
+      await s.paste("ZZ"); // nowhere: the line's start has no ZZ at the end
+      await s.keys("shift+a");
+      await s.paste("ZZ");
+      await s.keys("escape", "ctrl+s");
+      await s.file(OCT5, (t) => t === typed.replace("That is the day.", "That is the day.ZZ"), "the paste typed");
     },
   },
 
   // --- lines, changes, cut, comments, spelling --------------------------------------------------
   {
     area: "editing",
-    name: "moving lines: from the palette, from the render; V's lines together, one undo step",
+    name: "moving lines: from the palette, from the render; ctrl+l's lines together, one undo step",
     covers: {
       cases: ["editing"],
-      commands: ["edit.move_line_down", "edit.move_line_up", "visual.line", "edit.undo", "file.save"],
+      commands: ["edit.move_line_down", "edit.move_line_up", "palette.open", "edit.undo", "file.save"],
     },
     options: at(SEPT1),
     run: async (s) => {
       await ready(s);
       const before = s.read(SEPT1);
       await findText(s, "Lunch: walk");
-      // From the render, the command opens the lens first (editor.edit_in); again, it moves the line. Its keys went:
-      // alt+shift+up and down select by paragraph (KEY-D6, KEY-D10).
+      // From the render, the command starts typing in the lens (editor.edit_in) and moves the line at once (KEY-D10).
+      // Its keys went: alt+shift+up and down select by paragraph (KEY-D6, KEY-D10).
       await s.ex("Move line down");
-      await s.status("LENS");
-      await s.ex("Move line down");
+      await s.status("RENDER │ EDIT");
       const is =
         (...want: string[]) =>
         () =>
           order(s).join(" ") === want.join(" ");
       await s.until(is("Morning", "Afternoon", "Lunch", "Evening", "Tomorrow"), 3000, "Lunch moved below Afternoon");
-      await s.keys("shift+v", "j");
+      await s.keys("ctrl+l", "ctrl+l");
       // From a selection the palette has its lines' range typed ('<,'>), and a command's name after it is matched.
-      await s.keys(":");
+      await s.keys("f1");
       await s.type("Move line up");
       await s.keys("enter");
-      await s.until(is("Morning", "Lunch", "Evening", "Afternoon", "Tomorrow"), 3000, "V j: two lines moved up");
-      await s.keys("escape", "u");
+      await s.until(
+        is("Morning", "Lunch", "Evening", "Afternoon", "Tomorrow"),
+        3000,
+        "ctrl+l twice: two lines moved up",
+      );
+      // escape lets the selection go, then closes the lens; u in READ undoes the two lines' move, a step of its own.
+      await s.keys("escape", "escape");
+      await s.status("RENDER │ READ");
+      await s.keys("u");
       await s.until(is("Morning", "Afternoon", "Lunch", "Evening", "Tomorrow"), 3000, "u: the two lines' move undone");
       await s.keys("ctrl+s");
       await s.file(
@@ -771,7 +753,7 @@ export const EDITING: Check[] = [
       // gi: typing again where it last stopped — the end of line 73, wherever the cursor is now.
       const end = "Ride tomorrow if the rain holds. Or not.".length + 1;
       await s.keys("g", "g", "g", "i");
-      await s.status("INSERT");
+      await s.status("EDIT");
       await moveTo(s, [], (l, c) => l === 73 && c === end, "gi at the end of the last change");
       await s.type("!");
       await s.keys("escape", "ctrl+s");
@@ -786,24 +768,26 @@ export const EDITING: Check[] = [
   },
   {
     area: "editing",
-    name: "cut and paste: ctrl+x cuts the cursor's line, ctrl+v puts it under the line the cursor is on",
+    name: "cut and paste: in READ ctrl+x and ctrl+v change nothing; typing, ctrl+x cuts the cursor's line and ctrl+v puts it above the cursor's",
     covers: { cases: ["copy", "editing"], commands: ["edit.cut", "edit.paste", "file.save"] },
     options: at(SEPT1),
     run: async (s) => {
       await ready(s);
       const before = s.read(SEPT1);
       await findText(s, "Lunch: walk");
-      // On the render, with nothing selected, the first opens the lens; the second cuts.
-      await s.keys("ctrl+x");
-      await s.status("LENS");
-      await s.keys("ctrl+x");
+      // In READ a cut and a paste change nothing, and say so (KEY-D17).
+      await s.keys("ctrl+x", "ctrl+v");
+      await s.message("READ types nothing — i, a or o types here");
+      await s.status("RENDER │ READ");
+      // Typing: the cursor's line cut whole; a line down, put above it, as a line.
+      await s.keys("i", "ctrl+x");
       await s.notSee("Lunch: walk");
       await s.until(() => s.clipboard().includes("- Lunch: walk"), 3000, "the cut line on the clipboard");
-      await s.keys("ctrl+v");
+      await s.keys("down", "ctrl+v");
       await s.until(
         () => order(s).join(" ") === "Morning Afternoon Lunch Evening Tomorrow",
         3000,
-        "the line put under Afternoon",
+        "the line put above Evening",
       );
       await s.keys("ctrl+s");
       await s.file(
@@ -817,10 +801,10 @@ export const EDITING: Check[] = [
   },
   {
     area: "editing",
-    name: "comments: ctrl+/ comments a line out and back in; g c with a motion; V's lines with g c",
+    name: "comments: ctrl+/ comments a line out and back in, and ctrl+l's lines together, while typing",
     covers: {
       cases: ["editing"],
-      commands: ["view.live", "edit.comment_line", "edit.op_comment", "visual.line", "visual.comment", "file.save"],
+      commands: ["view.live", "file.save"],
     },
     options: at(SEPT1),
     run: async (s) => {
@@ -828,20 +812,25 @@ export const EDITING: Check[] = [
       const before = s.read(SEPT1);
       await findText(s, "Lunch: walk");
       await leader(s, "n", "l");
-      await s.status("LENS");
+      await s.status("RENDER │ EDIT");
       // A note's comments are HTML's.
       await s.keys("ctrl+/");
       await s.see("<!-- - Lunch: walk -->");
       await s.keys("ctrl+/");
       await s.notSee("<!-- - Lunch: walk -->");
       await s.see("- Lunch: walk");
-      await s.keys("g", "c", "j");
+      // ctrl+l twice, the line and the next: both out, then both in.
+      await s.keys("ctrl+l", "ctrl+l", "ctrl+/");
       await s.see("<!-- - Lunch: walk -->");
       await s.see("<!-- - Afternoon: write it up -->");
-      await s.keys("shift+v", "j", "g", "c");
+      await s.keys("ctrl+/");
       await s.notSee("<!-- - Afternoon: write it up -->");
       await s.notSee("<!-- - Lunch: walk -->");
-      await s.keys("ctrl+/", "ctrl+s"); // gc left visual mode, on the first of its lines
+      // The selection let go, the lens closed; on Lunch again, one line out.
+      await s.keys("escape", "escape");
+      await s.status("RENDER │ READ");
+      await findText(s, "Lunch: walk");
+      await s.keys("i", "ctrl+/", "ctrl+s");
       await s.file(
         SEPT1,
         (t) => t === before.replace("- Lunch: walk\n", "<!-- - Lunch: walk -->\n"),
@@ -849,7 +838,7 @@ export const EDITING: Check[] = [
       );
       // Rendered again, the comment isn't drawn.
       await s.keys("escape");
-      await s.notSee("source · line");
+      await s.notSee("editing · line");
       await s.notSee("Lunch: walk");
       await s.see("Afternoon: write it up");
     },
@@ -1165,75 +1154,84 @@ export const EDITING: Check[] = [
   // --- the lens -------------------------------------------------------------------------------
   {
     area: "editing",
-    name: "lens: space n l edits in place; + - = its size; esc esc closes it",
+    name: "lens: space n l types in place; the palette grows, shrinks and resizes it; esc closes it",
     covers: {
       cases: ["lens"],
-      commands: ["view.live", "lens.grow", "lens.shrink", "lens.reset", "edit.append_line_end", "file.save"],
+      commands: ["view.live", "palette.open", "lens.grow", "lens.shrink", "lens.reset", "file.save"],
     },
     options: { open: HANDBOOK },
     run: async (s) => {
       await ready(s);
       await s.keys("]", "]", "j", "j");
       await leader(s, "n", "l");
-      await s.status("LENS");
-      await s.see("source · line");
-      // Its size by hand: + a block more, - one less, = its own size.
-      const lines = () => /source · lines? (\d+)(?:–(\d+))?/.exec(s.text())?.slice(1).map(Number) ?? [];
+      await s.status("RENDER │ EDIT");
+      await s.see("editing · line");
+      // Its size by hand, from the palette (KEY-D10): a block more, one less, its own size; typing all along.
+      const lines = () => /editing · lines? (\d+)(?:–(\d+))?/.exec(s.text())?.slice(1).map(Number) ?? [];
       const size = () => {
         const [a, b] = lines();
         return (b ?? a!) - a! + 1;
       };
+      const pick = async (name: string) => {
+        await s.keys("f1");
+        await s.type(name);
+        await s.keys("enter");
+      };
       const before = size();
-      await s.type("+");
-      await s.until(() => size() > before, 3000, "+ to grow the lens");
+      await pick("Grow the lens");
+      await s.until(() => size() > before, 3000, "Grow the lens");
       const grown = size();
-      await s.type("-");
-      await s.until(() => size() < grown, 3000, "- to shrink it");
-      await s.type("-");
-      await s.until(() => size() < before, 3000, "- again, smaller than it opened");
-      await s.type("=");
-      await s.until(() => size() === before, 3000, "= its own size again");
-      // Its mode: typing says "editing".
-      await s.keys("shift+a");
-      await s.see("editing · line");
+      await pick("Shrink the lens");
+      await s.until(() => size() < grown, 3000, "Shrink the lens");
+      await pick("Shrink the lens");
+      await s.until(() => size() < before, 3000, "Shrink the lens again, smaller than it opened");
+      await pick("Lens to its own size");
+      await s.until(() => size() === before, 3000, "Lens to its own size");
+      await s.status("RENDER │ EDIT");
+      await s.keys("end");
       await s.type(" (lens)");
-      await s.keys("escape");
-      await s.see("source · line");
       await s.keys("ctrl+s");
       await s.file(HANDBOOK, (t) => t.includes(" (lens)"), "the lens edit saved");
       await s.keys("escape");
-      await s.notSee("source · line");
-      await s.status("READ");
+      await s.notSee("editing · line");
+      await s.status("RENDER │ READ");
     },
   },
   {
     area: "editing",
-    name: "lens: a link followed from it opens the lens on the new note — its text drawn, typing lands there; ctrl+o back to the first",
+    name: "lens: a link followed from it opens the new note in READ — its text drawn, i types there; ctrl+o back to the first",
     covers: {
       cases: ["lens"],
-      commands: ["view.live", "link.follow", "edit.insert", "file.save", "history.back"],
+      commands: ["palette.open", "link.follow", "edit.insert", "file.save", "history.back"],
     },
     options: at(OCT5),
     run: async (s) => {
       const W41 = "~/notes/weekly/2026-W41.md";
       await ready(s);
       const before = { oct5: s.read(OCT5), w41: s.read(W41) };
+      // Onto the link's text in the render, then the lens there, typing.
       await findText(s, "is due by Friday noon");
-      await leader(s, "n", "l");
-      await s.status("LENS");
+      await s.keys("0", "f", "w", "i");
+      await s.status("RENDER │ EDIT");
       await s.see("The [week's review](../weekly/2026-W41.md) is due by Friday noon");
-      // Onto the link (its text: the status line names a link only in the rendered view).
-      await s.keys("0", "f", "w");
       await s.until(() => pos(s).line === 73 && pos(s).col === 6, 3000, "the cursor on the link's text");
+      // Followed from the palette (enter types a line break here): the weekly note in READ (KEY-D25).
+      await s.keys("f1");
+      await s.type("Follow link");
       await s.keys("enter");
-      // The weekly note's own text, in the lens still — none of the daily's left on screen.
       await s.see("Week 41, 5 October onwards");
       await s.notSee("Wrote  it  down  twice");
-      await s.status("LENS");
       await opened(s, "weekly/2026-W41.md");
-      // Typing on its line 9 changes that line. Down to it by j, one line at a time (:9 would be a jump, which ctrl+o
-      // goes back from first).
-      for (let n = pos(s).line; n < 9; n++) await moveTo(s, ["j"], (l) => l === n + 1, `j to line ${n + 1}`);
+      await s.status("RENDER │ READ");
+      // Typing on its line 9 changes that line. Down to it by j, a row at a time (:9 would be a jump, which ctrl+o goes
+      // back from first); a blank row between blocks says the line above it.
+      await s.retry(
+        () => s.keys("j"),
+        () => pos(s).line >= 9,
+        "j down to line 9",
+        500,
+      );
+      s.expect(pos(s).line === 9, `j onto line 9, not ${pos(s).line}`);
       await s.keys("0", "i", "Z", "escape", "ctrl+s");
       await s.file(
         W41,
@@ -1244,7 +1242,7 @@ export const EDITING: Check[] = [
       // Back: the daily note's own text again.
       await s.keys("ctrl+o");
       await opened(s, "daily/2026-10-05.md");
-      await s.see("The [week's review](../weekly/2026-W41.md)");
+      await s.see("The week's review is due by Friday noon");
       await s.notSee("Week 41, 5 October onwards");
     },
   },
@@ -1306,7 +1304,7 @@ export const EDITING: Check[] = [
       await s.see("new note in handbook/");
       await s.type("checklist");
       await s.keys("enter");
-      await s.status("INSERT");
+      await s.status("EDIT");
       await s.type("First item");
       await s.keys("escape", "ctrl+s");
       await s.file("handbook/checklist.md", (t) => t === "# checklist\n\nFirst item\n", "the new note saved");
@@ -1361,13 +1359,14 @@ export const EDITING: Check[] = [
       // back in the note.
       await leader(s, "s", "a");
       await s.see(SCRATCH_FLOATING);
-      await s.status(/INSERT .*scratch/);
+      await s.status(/EDIT .*scratch/);
       await s.type("check the date");
       await s.keys("escape", "q");
       await s.notSee(SCRATCH_FLOATING);
       await s.status(/home\.md/);
       await leader(s, "s", "s");
       await s.see(SCRATCH_FLOATING);
+      await s.keys("escape"); // it opens typing (KEY-D25): READ, for the keys
       await leader(s, "s", "y");
       await s.message("copied");
       // What space s a added: when, home's third row, with its path and line, and the note on it (D268).
@@ -1418,7 +1417,7 @@ export const EDITING: Check[] = [
       await leader(s, "s", "a");
       await s.message("added to the scratch");
       await s.see(/home\.md:\d+/);
-      await s.status(/INSERT .*scratch/);
+      await s.status(/EDIT .*scratch/);
       await s.type("ask why");
       await s.keys("escape");
       await s.see("ask why");
@@ -1466,7 +1465,7 @@ export const EDITING: Check[] = [
   {
     area: "editing",
     name: "safety: a note's control sequences, read, in source mode and edited in the lens, never reach the terminal",
-    covers: { cases: ["safety"], commands: ["view.source", "view.live", "edit.append_line_end"] },
+    covers: { cases: ["safety"], commands: ["view.source", "view.live"] },
     options: at("~/notes/research/terminal-escapes-in-logs.md"),
     run: async (s) => {
       await ready(s);
@@ -1481,8 +1480,8 @@ export const EDITING: Check[] = [
       await s.see("sets the window title");
       await findText(s, "sets the window title");
       await leader(s, "n", "l");
-      await s.status("LENS");
-      await s.keys("shift+a");
+      await s.status("RENDER │ EDIT");
+      await s.keys("end");
       await s.type(" (seen)");
       await s.keys("escape");
       await s.see("(seen)");

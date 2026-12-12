@@ -98,9 +98,6 @@ export interface Config {
     cursorline: boolean;
     /** Source line numbers in a left gutter. */
     line_numbers: boolean;
-    /** The lens's counters: in a column of its own, each row's distance from the cursor's (the cursor's 0), vim's
-     * counts read off it (`5j`, `d3k`): "lens", or "off". */
-    relative_numbers: "lens" | "source" | "both" | "off";
     /** Wrap long lines to the pane; off, notes keep their natural width and scroll sideways. */
     wrap: boolean;
     /** Cap the text column at `readable_max` columns, centred. */
@@ -280,13 +277,11 @@ export interface Config {
   };
   /**
    * key sequence → command spec, e.g. `"leader l n" = "link.next"`; `""` unbinds a default.
-   * Sub-tables `visual`, `source`, `explorer`, `git`, `outline`, `footnotes`, `info` and `resize` hold the
-   * keymaps of those contexts.
+   * Sub-tables `visual`, `explorer`, `git`, `outline`, `footnotes`, `info` and `resize` hold the keymaps of those
+   * contexts.
    */
   keys: Record<string, string> & {
     visual?: Record<string, string>;
-    /** Source mode's own keys, before the reading ones (`x` deletes a character there). */
-    source?: Record<string, string>;
     explorer?: Record<string, string>;
     /** The git panel's own keys (GIT-D12): staging, discarding, committing, the remote's, the branches'. */
     git?: Record<string, string>;

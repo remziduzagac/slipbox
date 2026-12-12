@@ -1,5 +1,5 @@
 // docs/guides/lens.md: the tour's Coffee note read, in the lens, typed in, and beside its whole source; Inbox in
-// source mode beside its rendered self.
+// SOURCE view beside its rendered self.
 
 import type { Session } from "../session.ts";
 import { GUIDE, type Shot } from "../shot.ts";
@@ -19,13 +19,13 @@ async function at(s: Session, text: string): Promise<void> {
 /** What the lens said as it opened, gone: the page under it in the picture, not the message. */
 const unsaid = (s: Session) => s.notSee("the lens: the markdown", 8000);
 
-/** The lens opened on Brewing's sentence: its section as Markdown, Beans still rendered under it. */
+/** The lens opened on Brewing's sentence, typing: its section as Markdown, Beans still rendered under it. */
 async function lensOnBrewing(s: Session): Promise<void> {
   await s.status("coffee.md");
   await at(s, "A ratio of 1 to 16");
   await s.keys("i");
-  await s.status("LENS");
-  await s.see("source · lines");
+  await s.status("RENDER │ EDIT");
+  await s.see("editing · lines");
 }
 
 export const SHOTS: Shot[] = [
@@ -55,10 +55,9 @@ export const SHOTS: Shot[] = [
     name: "lens-typing",
     options: COFFEE,
     take: async (s) => {
-      // As the guide has it: to the sentence's end, `a`, a sentence added; not saved.
+      // As the guide has it: to the sentence's end, a sentence added; not saved.
       await lensOnBrewing(s);
-      await s.keys("end", "a");
-      await s.status("INSERT");
+      await s.keys("end");
       await s.type(" Try a little finer tomorrow.");
       await s.see("editing · lines");
       await unsaid(s);

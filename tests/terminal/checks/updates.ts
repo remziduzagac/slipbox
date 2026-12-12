@@ -19,7 +19,7 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { VERSION } from "../../../src/version.ts";
-import { type Check, open } from "../check.ts";
+import { CHIP, type Check, open } from "../check.ts";
 import { type Releases, releasesBuilt } from "../releases.ts";
 import { type Session, Skipped, sleep } from "../session.ts";
 import { lastMessage } from "../support/links.ts";
@@ -195,11 +195,9 @@ export const UPDATES: Check[] = [
     name: "updates: a restart asks first about notes unsaved — Cancel restarts nothing, Save and restart saves them (from source)",
     covers: { commands: ["app.restart"] },
     async run(s) {
-      // The first i opens the lens (editor.edit_in's default), the second types.
+      // i types in the lens (editor.edit_in's default).
       await s.keys("i");
-      await s.status("LENS");
-      await s.keys("i");
-      await s.status("INSERT");
+      await s.status(CHIP.lens);
       await s.type("Unsaved here. ");
       await s.keys("escape");
       await restart(s);

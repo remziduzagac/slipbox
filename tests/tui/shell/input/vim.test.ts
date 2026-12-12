@@ -6,7 +6,7 @@ import { makeSandbox, makeVault, harness, rowStarting } from "../../../tui-harne
 // The model harness applies the file-local timeout and sandbox policy.
 makeSandbox();
 
-describe("vim-shaped normal mode in source (step 3c)", () => {
+describe("READ in SOURCE view: vim's moves, find and replace (KEY-D17)", () => {
   const setup = async (text: string) => {
     const root = makeVault();
     writeFileSync(join(root, "v.md"), text);
@@ -23,58 +23,6 @@ describe("vim-shaped normal mode in source (step 3c)", () => {
     const at = (row: number, col: number) => h.app.moveCursor(v, { row, col });
     return { h, v, keys, at, text: () => v.buf.source };
   };
-  test("d with motions, doubled, counts; u undoes each", async () => {
-    const { keys, at, text } = await setup("one two three four\nline two\nline three\n");
-    at(0, 0);
-    await keys("dw");
-    expect(text()).toBe("two three four\nline two\nline three\n");
-    await keys("d2w");
-    expect(text()).toBe("four\nline two\nline three\n");
-    await keys("d$");
-    expect(text()).toBe("\nline two\nline three\n");
-    await keys("u", "u", "u");
-    expect(text()).toBe("one two three four\nline two\nline three\n");
-    await keys("dd");
-    expect(text()).toBe("line two\nline three\n");
-    await keys("u", "2dd");
-    expect(text()).toBe("line three\n");
-    await keys("u", "dj");
-    expect(text()).toBe("line three\n");
-    await keys("u", "j", "dG");
-    expect(text()).toBe("one two three four\n");
-  });
-  test('text objects: ciw, di", da(, dap; c types in place, one undo step with its typing', async () => {
-    const { keys, at, text } = await setup('say "hello there" (a (b) c) now\n\npara one\npara two\n\nend\n');
-    at(0, 7); // inside "hello"
-    await keys("ciw", "HI", "escape");
-    expect(text().split("\n")[0]).toBe('say "HI there" (a (b) c) now');
-    await keys("u");
-    expect(text().split("\n")[0]).toBe('say "hello there" (a (b) c) now');
-    await keys('di"');
-    expect(text().split("\n")[0]).toBe('say "" (a (b) c) now');
-    await keys("u");
-    at(0, 22); // on the b: the inner parentheses
-    await keys("da(");
-    expect(text().split("\n")[0]).toBe('say "hello there" (a  c) now');
-    at(0, 19); // on the a: the outer ones
-    await keys("da(");
-    expect(text().split("\n")[0]).toBe('say "hello there"  now');
-    at(2, 0);
-    await keys("dap");
-    expect(text()).toBe('say "hello there"  now\n\nend\n');
-  });
-  test("yank and put: yy p puts a line under; yw P puts before; x and p swap characters", async () => {
-    const { keys, at, text } = await setup("alpha beta\ngamma\n");
-    at(0, 0);
-    await keys("yy", "j", "p");
-    expect(text()).toBe("alpha beta\ngamma\nalpha beta\n");
-    at(1, 0);
-    await keys("yw", "P");
-    expect(text()).toBe("alpha beta\ngammagamma\nalpha beta\n");
-    at(0, 0);
-    await keys("x", "p");
-    expect(text().split("\n")[0]).toBe("lapha beta");
-  });
   test("find's toggles: plain text by default, alt+r regex, alt+w whole words; clickable, shown", async () => {
     const root = makeVault();
     writeFileSync(join(root, "f.md"), "a.b axb a.b foo_a.b\n");
@@ -153,9 +101,10 @@ describe("vim-shaped normal mode in source (step 3c)", () => {
     const h = await harness({ root, open: "s.md", width: 100, height: 30 });
     const v = h.app.view!;
     const ex = (cmd: string) => h.keys(":", ...[...cmd], "enter");
+    await h.keys("ctrl+k"); // SOURCE · READ (from RENDER · READ :s stays there: replace.test.ts)
     await ex("s/cat/dog/"); // the cursor's line, its first match
     expect(v.buf.source).toBe("one dog cat\n\ntwo cat\n\nthree cat cat\n");
-    expect(v.source).toBe(true); // on the markdown
+    expect([v.source, v.insert ?? false]).toEqual([true, false]); // on the markdown, in READ
     await h.keys("u");
     await ex("%s/(c)at/\\1ow/"); // the first on each line; \1 a group
     expect(v.buf.source).toBe("one cow cat\n\ntwo cow\n\nthree cow cat\n");
@@ -188,31 +137,17 @@ describe("vim-shaped normal mode in source (step 3c)", () => {
     await ex("s/nothing/x/");
     expect(h.frame()).toContain("not found: nothing");
   });
-  test("cgn changes the search's next match, and . the one after; dgn deletes one", async () => {
-    const root = makeVault();
-    writeFileSync(join(root, "g.md"), "foo bar foo baz foo end foo\n");
-    const h = await harness({ root, open: "g.md", width: 100, height: 30 });
-    const v = h.app.view!;
-    await h.keys("space", "n", "v", "/", "f", "o", "o", "enter");
-    await h.keys("c", "g", "n", "shift+x", "escape");
-    expect(v.buf.source).toBe("X bar foo baz foo end foo\n");
-    await h.keys(".");
-    expect(v.buf.source).toBe("X bar X baz foo end foo\n");
-    await h.keys("d", "g", "n");
-    expect(v.buf.source).toBe("X bar X baz  end foo\n");
-    await h.keys("u", "u", "u", "/", "z", "z", "z", "enter", "c", "g", "n");
-    expect(h.frame()).toContain("not found: zzz");
-  });
-  test("keys are handled in order, one at a time: a fast j then . doesn't interleave", async () => {
+  test("keys are handled in order, one at a time: a fast j then i doesn't interleave", async () => {
     const root = makeVault();
     writeFileSync(join(root, "v.md"), "# Vim\n\nthe quick brown fox\njumps over the lazy dog\n");
     const h = await harness({ root, open: "v.md", width: 100, height: 30 });
-    await h.keys("space", "n", "v", "j", "j", "w", "2", "d", "w");
-    // Both at once, not awaiting the first: as a terminal delivers "j." typed fast.
-    await Promise.all([h.app.input.handleKey("j"), h.app.input.handleKey(".")]);
-    expect(h.app.view!.buf.source).toBe("# Vim\n\nthe fox\njumpthe lazy dog\n");
+    await h.keys("space", "n", "v", "j", "j", "w");
+    // Both at once, not awaiting the first: as a terminal delivers "ji" typed fast.
+    await Promise.all([h.app.input.handleKey("j"), h.app.input.handleKey("i")]);
+    await h.keys("shift+z");
+    expect(h.app.view!.buf.source).toBe("# Vim\n\nthe quick brown fox\njumpZs over the lazy dog\n");
   });
-  test("f F t T and ; , — as motions, with counts, and after an operator", async () => {
+  test("f F t T and ; , — as motions, with counts, in both views", async () => {
     const { keys, at, text, v, h } = await setup("call(a, b, c) done\n");
     at(0, 0);
     await keys("f", "(");
@@ -227,13 +162,7 @@ describe("vim-shaped normal mode in source (step 3c)", () => {
     expect(v.cur.col).toBe(11);
     await keys("shift+f", "a");
     expect(v.cur.col).toBe(5);
-    at(0, 5);
-    await keys("d", "t", ")");
-    expect(text()).toBe("call() done\n");
-    await keys("u");
-    at(0, 0);
-    await keys("c", "f", "(", "fn(", "escape");
-    expect(text()).toBe("fn(a, b, c) done\n");
+    expect(text()).toBe("call(a, b, c) done\n"); // READ types nothing
     // In the render too.
     await keys("space", "n", "v", "0", "f", "d");
     expect(h.app.view!.source).toBe(false);
@@ -243,75 +172,5 @@ describe("vim-shaped normal mode in source (step 3c)", () => {
         .lines[h.app.view!.cur.row]!.spans.map((x) => x.text)
         .join("")[h.app.view!.cur.col],
     ).toBe("d");
-  });
-  test("an operator with a search: d/foo covers up to the match; dn to the next", async () => {
-    const { keys, at, text } = await setup("keep this part and stop here, then more stop\n");
-    at(0, 5);
-    await keys("d", "/", "stop", "enter");
-    expect(text()).toBe("keep stop here, then more stop\n");
-    at(0, 0);
-    await keys("d", "n"); // to the next match after the cursor: the first stop
-    expect(text()).toBe("stop here, then more stop\n");
-  });
-  test(". repeats a change that typed: cw, i and o with their text", async () => {
-    const { keys, at, text } = await setup("one two three\n");
-    at(0, 0);
-    await keys("c", "w", "1", "escape", "w", ".");
-    expect(text()).toBe("1 1 three\n");
-    await keys("i", "<", "escape", "w", ".");
-    expect(text()).toBe("1 <<1 three\n"); // w went from < onto the 1
-    await keys("o", "x", "escape", ".");
-    expect(text()).toBe("1 <<1 three\nx\nx\n");
-  });
-  test(". repeats a counted change with its count", async () => {
-    const { keys, at, text, h } = await setup("a b c d\ne f g h\n");
-    at(0, 0);
-    await keys("2", "d", "w");
-    expect(text().split("\n")[0]).toBe("c d");
-    expect(h.app.vim.lastChange).toEqual(["2", "d", "w"]);
-    at(1, 0);
-    await keys(".");
-    expect(text().split("\n")[1]).toBe("g h");
-  });
-  test("., D, C, s, S, r, J, ~, >>, <<", async () => {
-    const { keys, at, text } = await setup("a1 a2 a3\nb\n  c\nd\n");
-    at(0, 0);
-    await keys("dw", ".");
-    expect(text().split("\n")[0]).toBe("a3");
-    await keys("u", "u");
-    at(0, 3);
-    await keys("D");
-    expect(text().split("\n")[0]).toBe("a1 ");
-    await keys("u");
-    at(0, 0);
-    await keys("C", "new", "escape");
-    expect(text().split("\n")[0]).toBe("new");
-    await keys("s", "N", "escape", "r", "W"); // on the w: N, then W
-    expect(text().split("\n")[0]).toBe("neW");
-    at(1, 0);
-    await keys("J"); // the cursor lands on the joining space, as in vim
-    expect(text().split("\n")[1]).toBe("b c");
-    at(1, 0);
-    await keys("~");
-    expect(text().split("\n")[1]).toBe("B c");
-    await keys(">>");
-    expect(text().split("\n")[1]).toBe("  B c");
-    await keys("<<", "<<");
-    expect(text().split("\n")[1]).toBe("B c");
-    at(2, 0);
-    await keys("S", "dd", "escape");
-    expect(text().split("\n")[2]).toBe("dd");
-  });
-  test("visual d and >, and cw changing only to the word's end", async () => {
-    const { keys, at, text } = await setup("one two three\nfour\nfive\n");
-    at(0, 4);
-    await keys("v", "e", "d");
-    expect(text().split("\n")[0]).toBe("one  three");
-    at(1, 0);
-    await keys("shift+v", "j", ">");
-    expect(text()).toBe("one  three\n  four\n  five\n");
-    at(0, 0);
-    await keys("cw", "ONE", "escape");
-    expect(text().split("\n")[0]).toBe("ONE  three");
   });
 });

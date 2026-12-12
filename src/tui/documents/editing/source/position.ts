@@ -68,6 +68,9 @@ export function placeAt(app: App, view: View, at: number, past = false, again = 
   }
   if (row < 0) row = layout.lines.findLastIndex((l) => l.src <= src && !l.decor);
   if (row < 0) row = Math.max(0, layout.lines.length - 1);
+  // A line with no row of its own (the empty one after a final line break, which SOURCE view doesn't draw): after the
+  // end of the row before it, never at that row's start.
+  const own = layout.lines[row]?.src === src;
   // Among its wrapped rows, the one that holds it (a row's end belongs to the next row).
   while (
     layout.lines[row + 1]?.src === src &&
@@ -77,7 +80,7 @@ export function placeAt(app: App, view: View, at: number, past = false, again = 
     row++;
   const line = layout.lines[row]!;
   const cs = cells(line);
-  const k = line.srcMap ? cs.findIndex((c) => c.at! >= within) : -1;
+  const k = line.srcMap && own ? cs.findIndex((c) => c.at! >= within) : -1;
   let col: number;
   if (k < 0) {
     // After the row's last character: past it (insert), or on it (normal).

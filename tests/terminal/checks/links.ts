@@ -407,7 +407,7 @@ export const LINKS: Check[] = [
   },
   {
     area: "links-and-files",
-    name: "links: a target's completion kept while it's typed — hidden past a match, keys as with no popup, back on a backspace; an indent keeps it, a paste closes it; . repeats a completed one (20.13)",
+    name: "links: a target's completion kept while it's typed — hidden past a match, keys as with no popup, back on a backspace; an indent keeps it, a paste closes it; a completed one and a line after it typed (20.13)",
     covers: { cases: ["links"], commands: ["view.source", "file.save"] },
     options: { home: true, startAt: "home/notes/index.md" },
     run: async (s) => {
@@ -426,8 +426,8 @@ export const LINKS: Check[] = [
       // Back to a match: the list again, its target moved by the indent.
       await s.keys("backspace", "backspace");
       await s.see(inbox);
-      // A wikilink's the same; its target ended, it closes.
-      await s.keys("escape", "o");
+      // A wikilink's the same; its target ended, it closes. (escape closes a list, a second goes to READ: KEY-D19.)
+      await s.keys("escape", "escape", "o");
       for (const k of "[[inb") await s.keys(k);
       const wiki = /inbox +inbox\.md/;
       await s.see(wiki);
@@ -438,7 +438,7 @@ export const LINKS: Check[] = [
       await s.keys("]");
       await s.notSee(wiki);
       // A paste while the list shows: the list closed, and tab never takes back what was pasted.
-      await s.keys("escape", "o");
+      await s.keys("escape", "escape", "o");
       for (const k of "[x](inb") await s.keys(k);
       await s.see(inbox);
       await s.paste(") and more");
@@ -446,21 +446,21 @@ export const LINKS: Check[] = [
       await s.keys("tab");
       await s.see("[x](inb) and more");
       // A paste into a target whose list was closed: none opened, and enter is a new line.
-      await s.keys("escape", "o");
+      await s.keys("escape", "escape", "o");
       for (const k of "[x](") await s.keys(k);
       await s.keys("ctrl+e");
       await s.paste("inbo");
       await s.keys("enter");
-      // `.` after a link completed and a line more: the same again, the item, then the line.
-      await s.keys("escape", "o");
+      // A link completed and a line more (`.` went with Normal mode, KEY-D10): the item, then the line.
+      await s.keys("escape", "escape", "o");
       for (const k of "[[inb") await s.keys(k);
       await s.see(wiki);
-      await s.keys("tab", "enter", "x", "escape", ".", "ctrl+s");
+      await s.keys("tab", "enter", "x", "escape", "ctrl+s");
       await s.file(
         "~/notes/index.md",
         // The lines after the indent above are indented as it is.
-        (t) => t.includes("[x](inbo\n") && /\[\[inbox\n\s*x\n\s*\[\[inbox\n\s*x(\n|$)/.test(t),
-        "the paste kept as pasted, and the completed link repeated as typed",
+        (t) => t.includes("[x](inbo\n") && /\[\[inbox\n\s*x(\n|$)/.test(t),
+        "the paste kept as pasted, and the completed link and its line as typed",
       );
     },
   },
@@ -492,8 +492,8 @@ export const LINKS: Check[] = [
       await s.notSee(interviews);
       await s.keys("backspace", "backspace", "backspace");
       await s.see(interviews);
-      // A capital matches as typed: past a match nothing, and back.
-      await s.keys("escape", "o");
+      // A capital matches as typed: past a match nothing, and back. (escape closes the list, a second goes to READ.)
+      await s.keys("escape", "escape", "o");
       for (const k of "[x](SKILL") await s.keys(k);
       // The popup cuts a long path short.
       const skill = "research/agent-skills/draft-checklist/S";
@@ -503,7 +503,7 @@ export const LINKS: Check[] = [
       await s.keys("backspace", "backspace");
       await s.see(skill);
       // More match `t` than are shown, tquokka not among them: `q` finds it among every match of `t`.
-      await s.keys("escape", "o");
+      await s.keys("escape", "escape", "o");
       for (const k of "[[tq") await s.keys(k);
       await s.see(/tquokka +tt\/tquokka\.md/);
     },
@@ -523,13 +523,13 @@ export const LINKS: Check[] = [
       await s.keys("shift+g", "o");
       // Another line's target, the cursor gone there from a list kept: its own list, made then.
       for (const k of "[b](shaksh") await s.keys(k);
-      await s.keys("escape", "o");
+      await s.keys("escape", "escape", "o");
       for (const k of "[a](zzzzzz") await s.keys(k);
       indexed("~/hobbies/cooking");
       await s.keys("up");
       await s.see("~/hobbies/cooking/Recipes/Weeknight/");
       // Another target on the same line, the cursor gone there at a jump: likewise.
-      await s.keys("escape", "o");
+      await s.keys("escape", "escape", "o");
       for (const k of "[d](bike-fit") await s.keys(k);
       await s.keys("home");
       for (const k of "[c](zz") await s.keys(k);
@@ -537,14 +537,14 @@ export const LINKS: Check[] = [
       await s.keys("end");
       await s.see("~/hobbies/cycling/gear/");
       // A paste that leaves the cursor in another target on the line, then a key there: likewise.
-      await s.keys("escape", "o");
+      await s.keys("escape", "escape", "o");
       for (const k of "[f](zz") await s.keys(k);
       indexed("~/work/product/design");
       await s.paste(") [g](share");
       await s.keys("left");
       await s.see("~/work/product/design/share-flow.md");
       // The link ended, the next one's list made anew.
-      await s.keys("escape", "o");
+      await s.keys("escape", "escape", "o");
       indexed("~/work/product/handbook");
       for (const k of "[e](glossary") await s.keys(k);
       await s.see("~/work/product/handbook/glossary.md");

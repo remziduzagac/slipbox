@@ -42,26 +42,26 @@ export const FILE_SPECS: CommandSpec[] = [
     id: "view.live",
     title: "Lens / rendered",
     cli: I,
-    desc: "Shows the note rendered, except the block the cursor is in: the lens, its markdown to edit in place",
+    desc: "Opens the lens on the cursor's block, its markdown typed in place; in the lens, closes it to RENDER · READ",
   },
   // The window header's buttons (HDR-D2): each sets a mode; in that mode already, nothing.
   {
     id: "view.mode_read",
-    title: "Read view",
+    title: "Render view",
     cli: I,
-    desc: "Shows this window's file rendered (code as a document), as the header's Read does; the cursor stays on its line",
+    desc: "Shows this window's file rendered (code as a document), as the header's Render does, keeping READ or EDIT",
   },
   {
     id: "view.mode_lens",
-    title: "Toggle lens",
+    title: "Open the lens",
     cli: I,
-    desc: "Toggles the lens in READ, from SOURCE too, as the header's Lens does: the block the cursor is in as its markdown",
+    desc: "Opens the lens from either view, typing at the cursor, as the header's Lens does: its block as its markdown",
   },
   {
     id: "view.mode_source",
     title: "Source view",
     cli: I,
-    desc: "Shows this window's file as written, as the header's Source does; the cursor stays on its line",
+    desc: "Shows this window's file as written, as the header's Source does, keeping READ or EDIT",
   },
   {
     id: "lens.grow",
@@ -75,7 +75,12 @@ export const FILE_SPECS: CommandSpec[] = [
     cli: I,
     desc: "Drops the lens's block farthest from the cursor; the lens keeps the size",
   },
-  { id: "lens.reset", title: "Lens to its own size", cli: I, desc: "Lets the lens size itself again, after + or -" },
+  {
+    id: "lens.reset",
+    title: "Lens to its own size",
+    cli: I,
+    desc: "Lets the lens size itself again, after it was grown or shrunk",
+  },
   {
     id: "file.send",
     title: "Send to your running editor",

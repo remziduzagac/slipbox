@@ -270,7 +270,7 @@ describe("slipbox's own folders read off the screen's thread (SD-T9)", () => {
     hold.release();
     await until(() => offered().some((d) => farNote.endsWith(d.replace(/^~/, ""))), "the other vault's note offered");
     // The next completion offers what was read at once, held again.
-    await h.keys("escape", "o");
+    await h.keys("escape", "escape", "o"); // the list, then READ (KEY-D19)
     hold.again();
     for (const k of "[y](") await h.keys(k);
     expect(offered().some((d) => d.endsWith("faraway.md"))).toBe(true);
@@ -314,7 +314,7 @@ describe("slipbox's own folders read off the screen's thread (SD-T9)", () => {
     await untilHeld(hold, "the other vaults' notes");
     expect(asked).toEqual([true]);
     // Another list while that read is out: nothing more asked yet, and a key's own read finds a thread free.
-    await h.keys("escape", "o");
+    await h.keys("escape", "escape", "o"); // the list, then READ (KEY-D19)
     for (const k of "[y](") await h.keys(k);
     expect(asked).toEqual([true]);
     expect((await threads.stat([join(h.app.loc.root, "index.md")], "key"))[0]).not.toBeNull();
@@ -325,7 +325,7 @@ describe("slipbox's own folders read off the screen's thread (SD-T9)", () => {
     expect(asked).toEqual([true, true]);
     await answered;
     // A list closed before its answer: nothing built for it, and nothing more asked.
-    await h.keys("escape", "o");
+    await h.keys("escape", "escape", "o"); // the list, then READ (KEY-D19)
     hold.again();
     for (const k of "[z](") await h.keys(k);
     await untilHeld(hold, "the other vaults' notes, read again");

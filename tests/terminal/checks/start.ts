@@ -1,6 +1,6 @@
 // Start and clean quit.
 
-import type { Check } from "../check.ts";
+import { CHIP, type Check } from "../check.ts";
 
 export const START: Check[] = [
   {
@@ -22,16 +22,15 @@ export const START: Check[] = [
     covers: { cases: ["opening"], commands: ["app.quit"] },
     options: { firstSteps: true },
     run: async (s) => {
-      // The first start on this machine: a note open, and the way to begin, as the rendered view has it (`i` twice).
-      await s.see("To begin: i i types");
-      await s.see("? keys · : commands");
+      // The first start on this machine: a note open, and the way to begin: `i` types at once (KEY-D3).
+      await s.see("To begin: i types · space menu · ? keys");
       // Gone at the first key (an unbound one, which says how to type from READ).
       await s.keys("x");
       await s.notSee("To begin:");
-      await s.see("x is not bound — type with i i, ? lists keys");
-      // From the lens, one `i` types.
-      await s.keys("i");
-      await s.status(/READ.LENS/);
+      await s.see("x is not bound — type with i, ? lists keys");
+      // From SOURCE view's READ, the same.
+      await s.keys("ctrl+k");
+      await s.status(CHIP.sourceRead);
       await s.keys("&");
       await s.see("& is not bound — type with i, ? lists keys");
       await s.keys("ctrl+q");
