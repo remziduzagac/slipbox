@@ -943,10 +943,10 @@ merge screen too. `git.diff = "source"` opens a note's diff as its lines ([Confi
 - Each group of changes is under `@@ line N`, with up to three unchanged lines around it.
 - The unchanged lines between groups, and before and after them, fold to one row that says how many there are:
   `▸ 12 unchanged lines`. `enter` on it opens it.
-- A line too long for the window is never cut. The rows scroll sideways, as a [code block](reading.md#code-blocks)
-  too wide does: move the cursor along the line (`$`, `0`, `w`), or use a sideways wheel or the wheel with `shift`
-  held. A `‹` or `›` at an edge says the line goes on that way. With `render.code_wrap = "wrap"` the long lines wrap
-  instead, and with wrapping off the whole window scrolls sideways.
+- A line too long for the window is never cut. The rows scroll sideways, as a [code block](reading.md#code-blocks) too
+  wide does: move the cursor along the line (`home`, `end`, `alt+right`), or use a sideways wheel or the wheel with
+  `shift` held. A `‹` or `›` at an edge says the line goes on that way. With `render.code_wrap = "wrap"` the long lines
+  wrap instead, and with wrapping off the whole window scrolls sideways.
 
 #### Side by side
 

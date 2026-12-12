@@ -10,6 +10,19 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const dir = mkdtempSync(join(tmpdir(), "slipbox-bench-"));
+// Removed as the process exits: after the apps' last save (the session's timer, once a case moved the cursor), and when a
+// case stops the bench; and on Ctrl+C, a kill or a closed terminal, which end it without "exit" unless handled.
+const cleanUp = () => rmSync(dir, { recursive: true, force: true });
+process.on("exit", cleanUp);
+for (const [signal, code] of [
+  ["SIGINT", 130],
+  ["SIGTERM", 143],
+  ["SIGHUP", 129],
+] as const)
+  process.on(signal, () => {
+    cleanUp();
+    process.exit(code);
+  });
 process.env.XDG_STATE_HOME = join(dir, "state");
 process.env.XDG_CACHE_HOME = join(dir, "cache");
 process.env.XDG_CONFIG_HOME = join(dir, "config");
@@ -97,6 +110,12 @@ async function time(fn: () => Promise<void> | void): Promise<number> {
   return performance.now() - t;
 }
 
+/** A case's setup reached the state it times, or the bench stops: keys change, and a case timing another thing reads
+ *  as a result. */
+function reached(app: InstanceType<typeof App>, what: string, ok: (v: NonNullable<typeof app.view>) => boolean): void {
+  if (!app.view || !ok(app.view)) throw new Error(`bench: the setup didn't reach ${what}`);
+}
+
 const rows: [string, string][] = [];
 async function bench(name: string, run: () => Promise<number[]>): Promise<void> {
   if (!want(name)) return;
@@ -139,40 +158,43 @@ for (const note of ["k1.md", "k20.md"]) {
     for (let k = 0; k < 3; k++) xs.push(await time(() => makeApp(note).then(() => {})));
     return xs;
   });
-  await bench(`j in ${note} (read mode)`, async () => {
+  await bench(`down in ${note} (READ)`, async () => {
     const { key } = await makeApp(note);
     const xs: number[] = [];
-    for (let k = 0; k < 20; k++) xs.push(await time(() => key("j")));
+    for (let k = 0; k < 20; k++) xs.push(await time(() => key("down")));
     return xs;
   });
-  await bench(`type a key, source mode, ${note}`, async () => {
-    const { key } = await makeApp(note);
-    for (const k of ["space", "n", "v", "shift+g", "o"]) await key(k);
+  await bench(`type a key, SOURCE view, ${note}`, async () => {
+    const { key, app } = await makeApp(note);
+    for (const k of ["ctrl+k", "k", "ctrl+end", "o"]) await key(k);
+    reached(app, "SOURCE view, typing", (v) => !!v.source && !!v.insert);
     await key("x");
     const xs: number[] = [];
     for (let k = 0; k < 20; k++) xs.push(await time(() => key("x")));
     return xs;
   });
-  await bench(`type a key, source mode mid-note, ${note}`, async () => {
+  await bench(`type a key, SOURCE view mid-note, ${note}`, async () => {
     const { key, app } = await makeApp(note);
-    for (const k of ["space", "n", "v"]) await key(k);
+    for (const k of ["ctrl+k", "k", "ctrl+f", "l"]) await key(k); // ctrl+f l: go to a line
     const half = Math.floor(app.view!.buf.lineStarts().length / 2);
     for (const k of [...String(half)]) await key(k);
-    for (const k of ["shift+g", "o"]) await key(k);
+    for (const k of ["enter", "o"]) await key(k);
+    reached(app, "SOURCE view, typing", (v) => !!v.source && !!v.insert);
     await key("x");
     const xs: number[] = [];
     for (let k = 0; k < 20; k++) xs.push(await time(() => key("x")));
     return xs;
   });
   await bench(`type a key, the lens, ${note}`, async () => {
-    const { key } = await makeApp(note);
-    for (const k of ["space", "n", "l", "shift+g", "o"]) await key(k);
+    const { key, app } = await makeApp(note);
+    for (const k of ["ctrl+end", "o"]) await key(k);
+    reached(app, "the lens, typing", (v) => !!v.live && !!v.insert);
     await key("x");
     const xs: number[] = [];
     for (let k = 0; k < 20; k++) xs.push(await time(() => key("x")));
     return xs;
   });
-  await bench(`leave insert in the lens, ${note}`, async () => {
+  await bench(`leave EDIT in the lens, ${note}`, async () => {
     const { key } = await makeApp(note);
     await key("space");
     await key("n");
@@ -308,5 +330,3 @@ if ([FIRST, FROM_CACHE, NO_CACHE].some(want)) {
     await bench(NO_CACHE, async () => unshared);
   }
 }
-
-rmSync(dir, { recursive: true, force: true });

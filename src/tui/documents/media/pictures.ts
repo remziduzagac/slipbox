@@ -91,7 +91,7 @@ export class Pictures {
     // On a picture's ▣ line whose picture isn't drawn: why.
     if (view && imageLinkAt(this.app.currentLayout(view), view.cur.row))
       return "this picture isn't drawn: its file isn't found or isn't a picture, or it's on the internet, not fetched (enter)";
-    return NO_PICTURE;
+    return `no picture here: put the cursor on a picture's ▣ line (${this.app.input.keyFor("link.next", "ctrl+f g k")} goes from link to link)`;
   }
 
   /** The pictures a window shows at their own size (PIC-D4), by their files: its own while it shows its note. */
@@ -447,8 +447,6 @@ export const DRAWING_ROWS = 60;
 const TEXT_EM = 0.8;
 /** How long a view rests from quick scrolling before its pictures are drawn again (12.7). */
 export const PICTURES_REST_MS = 120;
-
-const NO_PICTURE = "no picture here: put the cursor on a picture's ▣ line (tab goes from link to link)";
 
 /** An SVG's name in the cache: its text's hash. */
 function svgHash(svg: string): string {

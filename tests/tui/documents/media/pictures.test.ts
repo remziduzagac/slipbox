@@ -221,7 +221,7 @@ describe("fitted to its window (PIC-D1)", () => {
   });
 });
 
-describe("at its own size, by a click or z p (PIC-D3)", () => {
+describe("at its own size, by a click or ctrl+k v s (PIC-D3)", () => {
   test("a click on it: the cursor to its ▣ line, the picture at its own size, scrolled sideways under a bar of its own; the text as it was", async () => {
     const { h, v } = await open();
     const before = layoutOf(h);
@@ -246,7 +246,7 @@ describe("at its own size, by a click or z p (PIC-D3)", () => {
     expect(rowsOf(layoutOf(h)).p.own).toBeUndefined();
     expect(layoutOf(h).lines.length).toBe(before.lines.length);
   });
-  test("z p from its ▣ line does the same; elsewhere it says how", async () => {
+  test("ctrl+k v s from its ▣ line does the same; elsewhere it says how", async () => {
     const { h, v } = await open();
     const { caption } = rowsOf(layoutOf(h));
     h.app.moveCursor(v, { row: caption[0]!, col: 0 });
@@ -256,9 +256,12 @@ describe("at its own size, by a click or z p (PIC-D3)", () => {
     expect(rowsOf(layoutOf(h)).p.own).toBeUndefined();
     h.app.moveCursor(v, { row: 0, col: 0 });
     await h.keys("ctrl+k", "v", "s", "escape");
-    expect(h.app.messages.at(-1)!.text).toContain("no picture here");
+    // Where to go, by the key that goes there: tab stepped through links until it didn't (PNL-D20).
+    expect(h.app.messages.at(-1)!.text).toBe(
+      "no picture here: put the cursor on a picture's ▣ line (ctrl+f g k goes from link to link)",
+    );
   });
-  test("where no pictures are drawn, z p on a ▣ line says why, not where to go", async () => {
+  test("where no pictures are drawn, ctrl+k v s on a ▣ line says why, not where to go", async () => {
     const root = makeVault();
     writeFileSync(join(root, "p.md"), "# P\n\n![a screenshot](shot.png)\n");
     writeFileSync(join(root, "shot.png"), "x");

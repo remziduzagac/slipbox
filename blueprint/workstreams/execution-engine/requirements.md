@@ -142,7 +142,7 @@ How: design/tui.md § Parity with the CLI; docs/manual/cli.md; docs/manual/versi
 - The explorer makes, renames, moves, copies and deletes notes and folders, by buttons and keys; a delete goes to a
   trash, and can be restored (D149).
 
-How: design/tui.md § Editing, § Source mode, § The lens, § Writing notes, § External changes, § Files in the explorer.
+How: design/tui.md § Editing, § SOURCE view, § The lens, § Writing notes, § External changes, § Files in the explorer.
 
 Editable text, revision/history, save baselines and conflict transitions belong to the engine. The TUI keeps modal
 editing, the lens, views and human conflict prompts. Connected edits join shared undo history as identified steps;
@@ -168,7 +168,7 @@ Previously (exact parent text at local `9b3854c`; recheck before consolidation):
 - The explorer makes, renames, moves, copies and deletes notes and folders, by buttons and keys; a delete goes to a
   trash, and can be restored (D149).
 
-How: design/tui.md § Editing, § Source mode, § The lens, § Writing notes, § External changes, § Files in the explorer.
+How: design/tui.md § Editing, § SOURCE view, § The lens, § Writing notes, § External changes, § Files in the explorer.
 ```
 
 ## MODIFIED requirements.md § Non-goals

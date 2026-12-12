@@ -671,9 +671,9 @@ describe("code as a notebook (24.x, 24.13)", () => {
     expect(go.app.view!.source).toBeFalsy();
     const css = await open({}, "site.css", "a {\n  color: red;\n}\n");
     expect(css.app.view!.source).toBe(true);
-    // Folding in a file with no code view: said.
+    // Folding in a file with no rendered view: nothing to fold, and no switch asked of it.
     await css.keys("ctrl+k", "f");
-    expect(css.app.messages.at(-1)!.text).toStartWith("site.css has no rendered view");
+    expect([css.app.messages.at(-1)!.text, css.app.view!.source]).toEqual(["nothing to fold here", true]);
   });
 
   test("a header says what it is in its language's word, in every glyph set: `function: resolve`, `class: Graph`", async () => {

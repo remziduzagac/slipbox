@@ -489,3 +489,85 @@ describe("a selection by its range in the file (KEY-D14)", () => {
     void v;
   });
 });
+
+describe("left and right on a selection in READ, as typing's (§ Selection)", () => {
+  test("left goes to its start and right to its end, by characters either way, letting it go; shift still grows it", async () => {
+    const { h, v } = await open();
+    const start = NOTE.indexOf("Second paragraph");
+    onText(h, "Second paragraph");
+    await h.keys("shift+right", "shift+right", "shift+right");
+    const end = { ...v.cur };
+    await h.keys("left");
+    expect([at(h), v.sel]).toEqual([start, null]);
+    onText(h, "Second paragraph");
+    await h.keys("shift+right", "shift+right", "shift+right", "right");
+    expect([v.cur, v.sel]).toEqual([end, null]);
+    // Made backwards: right goes to where it was anchored, its end.
+    onText(h, "one two three");
+    await h.keys("shift+left", "shift+left", "right");
+    expect([at(h), v.sel]).toEqual([NOTE.indexOf("one two three"), null]);
+    // With shift, a move grows or shrinks it still: READ's takes the cursor's cell.
+    onText(h, "one two three");
+    await h.keys("shift+right", "shift+right");
+    expect(selected(h)).toBe("one");
+    await h.keys("shift+left");
+    expect(selected(h)).toBe("on");
+  });
+
+  test("a selection by whole rows: left to its first row's start, right to its last row's end", async () => {
+    const { h, v } = await open();
+    const rows = h.app.currentLayout(v).lines.map(lineText);
+    const first = rows.findIndex((t) => t.includes("item one"));
+    onText(h, "one with words");
+    await h.keys("ctrl+l", "l", "down", "escape");
+    expect(selected(h)).toBe("• item one with words\n• item two");
+    await h.keys("left");
+    expect([v.cur, v.sel]).toEqual([{ row: first, col: 0 }, null]);
+    onText(h, "one with words");
+    await h.keys("ctrl+l", "l", "down", "escape", "right");
+    expect([v.cur.row, rows[first + 1]!.trimEnd().length - 1, v.sel]).toEqual([first + 1, v.cur.col, null]);
+  });
+});
+
+describe("a text object after a selection by whole rows (PNL-D9)", () => {
+  test("takes its own kind: a word is the word, in RENDER and in SOURCE view; a list item still whole rows", async () => {
+    const { h, v } = await open();
+    onText(h, "words one two");
+    await h.keys("ctrl+l", "l", "i", "w", "escape");
+    expect([selected(h), v.visual]).toEqual(["words", "char"]);
+    // A list item is taken by whole rows, after one or not.
+    onText(h, "one with words");
+    await h.keys("ctrl+l", "l", "i", "w", "o", "l", "escape");
+    expect(v.visual).toBe("line");
+    await h.keys("escape", "ctrl+k", "k");
+    expect(v.source).toBe(true);
+    onText(h, "words one two");
+    await h.keys("ctrl+l", "l", "i", "w", "escape");
+    expect([selected(h), v.visual]).toEqual(["words", "char"]);
+  });
+
+  test("an object taken by whole lines keeps whole rows, after them or not: a paragraph, brackets' inside on lines of their own", async () => {
+    const { h, v } = await open("first para\nsecond para\n\nafter\n\nf(\n  a,\n  b\n)\n");
+    await h.keys("ctrl+k", "k");
+    expect(v.source).toBe(true);
+    // After whole rows, the review's case: copied as whole lines, a linewise paste.
+    await h.keys("ctrl+home", "ctrl+l", "l", "i", "p", "escape", "ctrl+c");
+    expect([v.visual, h.app.vim.register?.linewise, h.app.vim.register?.text]).toEqual([
+      "line",
+      true,
+      expect.stringMatching(/^first para\nsecond para\n?$/),
+    ]);
+    // With nothing selected before, the same.
+    await h.keys("escape", "ctrl+home", "ctrl+l", "i", "p", "escape");
+    expect(v.visual).toBe("line");
+    // The inside of brackets on lines of their own: its lines whole.
+    await h.keys("escape");
+    h.app.moveCursor(v, { row: 6, col: 2 });
+    await h.keys("ctrl+l", "l", "i", "(", "escape", "ctrl+c");
+    expect([v.visual, h.app.vim.register?.linewise, h.app.vim.register?.text]).toEqual([
+      "line",
+      true,
+      expect.stringMatching(/^ {2}a,\n {2}b\n?$/),
+    ]);
+  });
+});

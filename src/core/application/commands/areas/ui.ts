@@ -97,7 +97,7 @@ export const UI_SPECS: CommandSpec[] = [
     id: "ui.problem_marks",
     title: "Problems marked in the text",
     cli: I,
-    desc: "Underlines where each problem is, in source mode and the rendered view",
+    desc: "Underlines where each problem is, in SOURCE view and RENDER",
   },
   {
     id: "ui.code_cells",

@@ -114,6 +114,10 @@ function folds(app: App, view: View, layout: Layout): Fold[] {
  */
 export function foldHere(app: App, view: View): void {
   if (diffFold(app, view)) return;
+  // A file with no rendered view (CSS, plain text) has no folds: none is asked of it, as the cell entries ask none of a
+  // file with no cells, and it says what it says anywhere with none. Data that doesn't parse says why, from the switch.
+  if (view.source && view.buf.kind.group !== "data" && !app.canRender(view.buf))
+    return app.message("info", "nothing to fold here");
   if (!toRendered(app, view)) return;
   const line = app.cursorLine(view);
   const here = folds(app, view, foldLayout(app, view))

@@ -175,6 +175,7 @@ Older decisions use these; the design doesn't.
 - **insert mode**, **Normal mode** in the editing views, **READ** for the rendered view, **READ·LENS**, the lens as
   a toggle: typing is EDIT, with no mode inside it; the rendered view is RENDER, the lens EDIT in RENDER; a window's
   modes are READ and EDIT (KEY-D2, KEY-D17, KEY-D20).
+- **the read view**: the rendered view, which is RENDER; READ is a mode, in either view (KEY-D17).
 - **Visual mode**, `VISUAL`, `V-LINE`, READ's vim keys: SELECT does Visual mode's work, a which-key panel does
   the rest (PNL-D9, PNL-D12).
 - **the launcher**: the named folders' list opened over a plain folder (D50, D79): gone; `ctrl+f p shift+v` lists them

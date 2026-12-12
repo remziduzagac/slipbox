@@ -256,8 +256,8 @@ joins three lines.
 
 ### Several cursors: `ctrl+l m`
 
-Cursors added in the source view, as many as you need: what you type, the moves, and the keys under `ctrl+l` that
-select or change text act at each. In the rendered view, `ctrl+l m` switches to the source view first. The chip says
+Cursors added in SOURCE view, as many as you need: what you type, the moves, and the keys under `ctrl+l` that
+select or change text act at each. In the rendered view, `ctrl+l m` switches to SOURCE view first. The chip says
 `SELECT · 3 cursors` while the which-key panel is open, and `3 cursors` after it, in EDIT too.
 
 | What | Keys |
@@ -302,8 +302,9 @@ Without the which-key panel, `shift` with a move selects, in every view and mode
 | … by page | `shift+pageup` / `shift+pagedown` |
 | clear the selection, or else close the floating editor, clear find, or go back to the note | `esc` |
 
-A selection works the same in READ as while you type: a move with `shift` grows it, and a move without lets it go.
-`ctrl+l` carries it on, every move selecting, and so does a drag with the mouse.
+A selection works the same in READ as while you type: a move with `shift` grows it, and a move without lets it go,
+`left` and `right` going to its start and end. `ctrl+l` carries it on, every move selecting, and so does a drag with the
+mouse.
 
 ### Copy, cut and paste
 
@@ -980,8 +981,8 @@ code alike. The status line's chip says `CONTENT`.
   list or a window opened from one comes back to it when it closes: `ctrl+k e e a`, a fix picked, and `e` is open
   again.
 - **A count** before a step repeats it: `ctrl+k 2 s s` goes to the misspelt word after next. Other keys ignore one.
-- **In SOURCE view**, folding, the code cells' keys and the picture's switch to the rendered view first. In the lens
-  they act on what it shows.
+- **In SOURCE view**, folding, the code cells' keys and the picture's switch to the rendered view first. A file with no
+  rendered view, such as CSS, has nothing to fold, and folding says so. In the lens they act on what it shows.
 - **With several cursors**, its keys act at the first, and the others go.
 
 | What | Keys | Also |
