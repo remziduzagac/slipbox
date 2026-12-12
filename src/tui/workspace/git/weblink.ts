@@ -1,4 +1,4 @@
-// A line's web link (EG-D18): `space g y` copies it, `space g w` opens it in your browser — the platform's opener, as a
+// A line's web link (EG-D18): `ctrl+l y w` copies it, `space g w` opens it in your browser — the platform's opener, as a
 // problem report's form opens (RPT-D3), never over SSH, where it's copied instead. The cursor's line, or the
 // selection's lines as a range, at the commit checked out, on the forge the branch's remote names (its upstream's,
 // else origin): GitHub's or GitLab's. The lines are the commit's: mapped through the changes since, as blame maps a
@@ -38,7 +38,7 @@ export function linesHere(app: App, view: View): { from: number; to: number } {
 const said = (r: { from: number; to: number }) => (r.from === r.to ? `line ${r.from}` : `lines ${r.from}–${r.to}`);
 
 /**
- * `space g y` / `space g w` (`git.web_copy`, `git.web_open`): the web link to the cursor's line, or the selection's
+ * `ctrl+l y w` / `space g w` (`git.web_copy`, `git.web_open`): the web link to the cursor's line, or the selection's
  * lines, copied or opened. Said instead: no remote, one that isn't GitHub's or GitLab's, a file or a line not committed.
  */
 export async function webLinkHere(app: App, view: View, how: "copy" | "open"): Promise<void> {

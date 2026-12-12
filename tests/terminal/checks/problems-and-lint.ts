@@ -151,7 +151,7 @@ export const PROBLEMS_AND_LINT: Check[] = [
       await s.keys("q");
       await s.notSee("2 problems at equipment/instrument-inventory.md:143");
       await s.status(/L143:/);
-      await leader(s, "s", "y");
+      await s.keys("ctrl+l", "y", "s");
       await s.until(
         () => {
           const scratch = s.clipboard();

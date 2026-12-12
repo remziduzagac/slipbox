@@ -227,7 +227,7 @@ describe("problems where they are (EG-D5)", () => {
         "probe.md:5:1 warning: a *second* one_here (fake)",
     );
     await h.keys("s");
-    expect(h.app.messages.at(-1)?.text).toMatch(/^2 problems added to the scratch.* — space s y copies it$/);
+    expect(h.app.messages.at(-1)?.text).toMatch(/^2 problems added to the scratch.* — C-l y s copies it$/);
     const scratch = readFileSync(h.app.scratch.location().path, "utf8");
     expect(scratch).toContain("**At:** `probe.md:5:1-7`\n\n```text\nerror: Cannot find name 'Another'.\n");
     expect(scratch).toContain("**At:** `probe.md:5:1-2`\n\n```text\nwarning: a *second* one_here (fake)\n```");

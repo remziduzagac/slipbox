@@ -51,7 +51,7 @@ describe("scratch (space s)", () => {
     );
     expect(at()).toEqual(["scratch", "scratch", 14, true]);
     // Copied with nothing said yet: the empty note isn't in it.
-    await h.keys("escape", "space", "s", "y");
+    await h.keys("escape", "ctrl+l", "y", "s");
     expect(h.copied.at(-1)).toEndWith("```\nBack\n```\n");
     // Nothing said: q closes it, and the empty note goes.
     await h.keys("q");
@@ -66,7 +66,7 @@ describe("scratch (space s)", () => {
       "scratch",
       true, // typing as it opens (KEY-D25)
     ]);
-    await h.keys("escape", "space", "s", "y");
+    await h.keys("escape", "ctrl+l", "y", "s");
     expect(h.copied.at(-1)).toBe(text);
   });
 

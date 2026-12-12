@@ -216,7 +216,7 @@ While you type, the chip reads `EDIT` and most keys put text in. These keys don'
 | `alt+up` / `alt+down` | To the previous / next paragraph |
 | `ctrl+\`, `ctrl+shift+\` | To the match of the bracket just after the cursor, or else of the one just before it |
 | `shift` with any of these moves | Selects ([below](#selecting-while-you-type)) |
-| `ctrl+l` | Selects the line, and again the next one too |
+| `ctrl+l` | The select keys: `ctrl+l l` selects the line, again the next one too ([Keys](keys.md#select-ctrll)) |
 | `cmd+a`, and `ctrl+a` on a PC | Selects everything ([`input.keyboard`](configuration.md): which keyboard you have) |
 | `alt+o` / `alt+i` | Grows the selection by the text's structure / shrinks it back |
 | `ctrl+z` / `ctrl+y` | Undoes / redoes, and you go on typing |
@@ -332,7 +332,10 @@ text, so they work while you type.
 
 - `shift` with an arrow key extends a selection. So does `alt+shift` with one, by word or paragraph, and
   `ctrl+shift` with one, to the row's or the note's ends.
-- `ctrl+l` selects the cursor's row; again, the next row too.
+- `ctrl+l` opens the select keys, a which-key panel: while it's open, every move selects. `ctrl+l l` selects the
+  cursor's row; again, the next row too. `ctrl+l i` and `ctrl+l o` select inside or around a text object, `ctrl+l t`
+  changes the selected text, and `ctrl+l y` copies the note's path, a link and more
+  ([Select](keys.md#select-ctrll)).
 - Dragging with the mouse extends a selection too.
 - A double click selects a word, and a triple click the row.
 - `v` and `shift+v` start selecting by character or by whole rows ([The vim keys](#the-vim-keys)).

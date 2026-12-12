@@ -169,10 +169,7 @@ describe("git's review, merge screen, pull and rebase (GIT-D3, GIT-D5, GIT-D6)",
         // None left: the review's end, what it did said.
         expect(h.app.floating).toBeNull();
         expect(
-          await said(
-            h,
-            "review: 1 kept (staged), 1 reverted, 1 note for the agent in the scratch — space s y copies it",
-          ),
+          await said(h, "review: 1 kept (staged), 1 reverted, 1 note for the agent in the scratch — C-l y s copies it"),
         ).toBe(true);
         // Nothing committed.
         expect(git(root, "log", "--oneline").split("\n").length).toBe(1);

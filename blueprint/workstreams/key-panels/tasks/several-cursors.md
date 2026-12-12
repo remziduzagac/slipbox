@@ -7,13 +7,14 @@ created: "2026-12-06"
 
 # PNL-T4: Several cursors
 
-PNL-D9, PNL-D21, PNL-D22.
+PNL-D9, PNL-D21, PNL-D22, PNL-D31.
 
 ## Description
 
 - A view's cursors as a list, the first where you started; SELECT's `m` entries: adding the next or previous match,
   skipping, removing the last cursor added, adding one on the row above or below, one at the end of every selected
-  row, one on every match in the note or of the last search.
+  row, one on every match in the note or of the last search. In the find box, `ctrl+l` putting a cursor on every match
+  and closing the box (PNL-D31).
 - design.md § Several cursors: typing and its keys at each cursor, moves and their `shift` forms at each, SELECT's `l`,
   `g`, `i`, `o` and `t` at each; plain cursors on rows, selecting cursors on matches; copy and paste by line; one undo
   step; cursors that meet becoming one; a move to one place leaving one cursor; `escape` outside the panel leaving the

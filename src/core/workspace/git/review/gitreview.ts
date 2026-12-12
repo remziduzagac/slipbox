@@ -94,7 +94,7 @@ export interface Tally {
 }
 
 /** What the review says at its end: what was kept, reverted and noted — and, a note written, the key that copies it. */
-export function tallyText(t: Tally, copyKey = "space s y"): string {
+export function tallyText(t: Tally, copyKey = "C-l y s"): string {
   const done = [
     t.kept ? `${t.kept} kept (staged)` : "",
     t.reverted ? `${t.reverted} reverted` : "",

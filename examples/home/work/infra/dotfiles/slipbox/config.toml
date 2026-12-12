@@ -414,13 +414,16 @@ sidebar_vault = { bold = true, underline = true }
 "leader ; a x" = "edit.toggle_case"
 "leader ; h j" = "edit.cut"
 "leader ; h k" = "edit.paste"
+"leader ; h l" = "edit.delete"
+"leader ; h m" = "select.inside"
+"leader ; h n" = "select.around"
 # reflow, past the letters: wrapped to a width and joined back
 "leader ; 5 c" = "edit.reflow"
 "leader ; 5 d" = "edit.unwrap"
 # surround: a pair of marks taken out or changed
 "leader ; 6 b" = "edit.surround_delete"
 "leader ; 6 c" = "edit.surround_change"
-# the row selected, as a desktop editor's ctrl+l
+# the row selected, as ctrl+l l and a desktop editor's ctrl+l
 "leader ; 7 a" = "visual.select_line"
 "leader ; a z" = "edit.undo"
 "leader ; a A" = "edit.redo"
@@ -437,6 +440,7 @@ sidebar_vault = { bold = true, underline = true }
 "leader ; s c" = "outline.pick"
 "leader ; L a" = "palette.open"
 "leader ; L b" = "panel.find"
+"leader ; L c" = "panel.select"
 "leader ; d f" = "file.open"
 "leader ; e a" = "ui.list"
 "leader ; y a" = "theme.pick"

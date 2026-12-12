@@ -1,11 +1,9 @@
 // READ's key grammar (KEY-D22), in either view: a count before a move, and visual mode's counts and text objects.
 import type { App, View } from "../../../app/runtime/app.ts";
-import * as E from "../../../documents/editing/editing.ts";
 import { keyChar } from "../keys.ts";
 import { takeCount } from "./state.ts";
-import { ONCE, textObject } from "./motions.ts";
-import { STRUCTURE_OBJECTS } from "../../../documents/editing/structure.ts";
-import { offsetOfCell, readsByPlace, selectBlock, selectText } from "../../../documents/editing/reading-text.ts";
+import { ONCE } from "./motions.ts";
+import { selectObject, selectsObjects } from "../../../documents/editing/objects.ts";
 /** What a key alone runs, by the keymaps in force (a floating window's own over the note's). */
 export type Binding = (key: string) => string | null | undefined;
 
@@ -76,37 +74,13 @@ export async function visualKey(
     s.visualObject = null;
     const ch = key === "escape" ? null : keyChar(key);
     if (ch === null) return;
-    // RENDER: from the character the cursor's cell draws; on a cell that maps to nothing, its block (KEY-D5).
-    const read = !view.source && !view.live;
-    const at = read ? offsetOfCell(app, view) : E.offsetOf(app, view);
-    if (at === null) {
-      if (!selectBlock(app, view)) app.message("info", `no ${kind}${ch} here`);
-      return;
-    }
-    const structure = STRUCTURE_OBJECTS.has(ch);
-    const r = structure
-      ? await app.structure.object(view, at, kind, ch, takeCount(app))
-      : textObject(view, at, kind, ch, takeCount(app));
-    if (!r) return app.message("info", `no ${kind}${ch} here`);
-    // Its ends onto the cells drawing them, snapped inward from what the read view doesn't draw (KEY-D14).
-    if (read) {
-      if (!selectText(app, view, r.from, r.to, view.visual === "line" || (structure && r.linewise)))
-        app.message("info", `${kind}${ch} here draws nothing to select`);
-      return;
-    }
-    // A section, a fenced block's lines, a list item's: by whole lines, as they're taken (EG-D6).
-    if (structure && r.linewise) view.visual = "line";
-    E.placeAt(app, view, r.from);
-    app.views.select(view, { ...view.cur }, view.visual === "line");
-    E.placeAt(app, view, Math.max(r.from, E.prevBoundary(view.buf.source, r.to)));
-    app.moveCursor(view, view.cur);
-    return;
+    return selectObject(app, view, kind, ch, takeCount(app));
   }
   if (!app.pending.length && (/^[1-9]$/.test(key) || (key === "0" && s.count))) {
     s.count += key;
     return;
   }
-  if (!app.pending.length && (key === "i" || key === "a") && (view.source || view.live || readsByPlace(app, view))) {
+  if (!app.pending.length && (key === "i" || key === "a") && selectsObjects(app, view)) {
     s.visualObject = key;
     return;
   }

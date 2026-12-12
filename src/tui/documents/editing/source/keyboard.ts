@@ -20,7 +20,7 @@ import {
   deleteWordForward,
 } from "./deleting.ts";
 import { commentLine, commentSelection, indentLine, indentSelection } from "./lines.ts";
-import { copyLine, cutLine, openLine, pasteLine, selectLine } from "./line-actions.ts";
+import { copyLine, cutLine, openLine, pasteLine } from "./line-actions.ts";
 
 /**
  * Keys while typing (EDIT): text goes in; the arrows and friends move; `escape` goes back to READ. As in a desktop editor
@@ -31,9 +31,8 @@ export async function insertKey(app: App, view: View, key: string): Promise<void
   const move = selectingMove(key);
   const moving = move ?? key;
   // A move closes typing's undo step (KEY-D26): what's typed after it is a step of its own. The selection's growing and
-  // shrinking moves too, and ctrl+l's line; an escape that typing goes on after closes it without moving.
-  const moves =
-    MOVING.has(moving) || !!WORD_KEYS[moving] || BRACKET_KEYS.has(moving) || GROWING.has(key) || key === "ctrl+l";
+  // shrinking moves too; an escape that typing goes on after closes it without moving.
+  const moves = MOVING.has(moving) || !!WORD_KEYS[moving] || BRACKET_KEYS.has(moving) || GROWING.has(key);
   const closes = moves || key === "escape" || key === "ctrl+[";
   const from = closes ? offsetOf(app, view) : 0;
   await typingKey(app, view, key, move);
@@ -139,7 +138,6 @@ const TYPING_CHORDS = new Set([
   "ctrl+/",
   "ctrl+_",
   "ctrl+[",
-  "ctrl+l",
   "ctrl+n",
   "alt+/",
   "alt+o",
@@ -211,7 +209,7 @@ function selectionKey(app: App, view: View, key: string): boolean {
     case "alt+delete":
       deleteTypedSelection(app, view);
       return true;
-    // Its lines in or out a level, or commented (KEY-D6); ctrl+l takes the next line too.
+    // Its lines in or out a level, or commented (KEY-D6).
     case "tab":
     case "ctrl+]":
       indentSelection(app, view, 1);
@@ -222,9 +220,6 @@ function selectionKey(app: App, view: View, key: string): boolean {
     case "ctrl+/":
     case "ctrl+_":
       commentSelection(app, view);
-      return true;
-    case "ctrl+l":
-      selectLine(app, view);
       return true;
     case "ctrl+c":
     case "ctrl+x": {
@@ -394,8 +389,6 @@ function insertKeyNow(app: App, view: View, key: string): void {
       return copyLine(app, view);
     case "ctrl+x":
       return cutLine(app, view);
-    case "ctrl+l":
-      return selectLine(app, view);
     case "enter":
       return newline(app, view);
     case "ctrl+enter":

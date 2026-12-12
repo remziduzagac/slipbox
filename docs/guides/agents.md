@@ -190,8 +190,8 @@ Elsewhere. You and the agent both add to it. You read it, and paste it into the 
    slipbox capture --ref ideas/coffee.md:5 "Check the ratio"   # the place, and a note on it
    ```
 
-5. Press `space s y` to copy the whole scratch, to paste into a prompt. In the scratch, `space s e` copies just the
-   entry under the cursor, and `space s x` deletes it once it's dealt with.
+5. Press `ctrl+l y s` to copy the whole scratch, to paste into a prompt. In the scratch, `ctrl+l y shift+s` copies just
+   the entry under the cursor, and `space s x` deletes it once it's dealt with.
 
 An entry's **At:** is a link back to its place: `enter` on it opens the file at those lines. If the lines have moved or
 changed since, the scratch says so ([Going back to a place](../manual/scratch-and-context.md#going-back-to-a-place)).
@@ -236,7 +236,7 @@ A note's context is one Markdown document that holds:
 - the notes and files it links to
 - the notes linking to it
 
-1. On a note, press `space s c`. slipbox copies its context. A message says what went in:
+1. On a note, press `ctrl+l y a`. slipbox copies its context. A message says what went in:
    `copied the context of ideas/coffee.md: 2 files (0 linked, 1 linking to it), …`.
 2. Paste it into the agent's prompt.
 

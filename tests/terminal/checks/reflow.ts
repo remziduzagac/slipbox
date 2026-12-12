@@ -9,7 +9,7 @@ import { findText, ready } from "./editing.ts";
 const RETRO = "~/work/product/drafts/2.3-retro.md";
 
 /** Its paragraph, task item and quote at 120 columns: each one line in the note, two here, the link kept whole. */
-const AT_120: [string, string][] = [
+export const AT_120: [string, string][] = [
   [
     "What went well: the [staged rollout](../releases/2.3-plan.md) held at 10% until the stalled-queue rate fell under 0.1%,",
     "and `sync_queue_stalled_total` told us before any rider did.",
@@ -46,7 +46,7 @@ const QUOTE_AT_40 = [
 const oneLine = (lines: string[]) => lines.map((l, i) => (i ? l.replace(/^(?:> |\s+)/, "") : l)).join(" ");
 
 /** The note with these blocks' lines in place of each one line. */
-const wrapped = (text: string, blocks: string[][]) =>
+export const wrapped = (text: string, blocks: string[][]) =>
   blocks.reduce((t, b) => t.replace(oneLine(b), b.join("\n")), text);
 
 /** SOURCE view, by its key (`ctrl+k`, which toggles it). */

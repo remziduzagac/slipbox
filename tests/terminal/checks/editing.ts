@@ -568,15 +568,15 @@ export const EDITING: Check[] = [
       await s.status("SOURCE │ V-LINE");
       await s.keys("d", "x", ">", "escape"); // nothing changed: the lines compared below
       await s.status("SOURCE │ READ");
-      // Typing: ctrl+l twice, the last two lines; tab indents them, kept selected, shift+tab outdents, delete deletes.
-      await s.keys("shift+g", "i", "up", "ctrl+l", "ctrl+l", "tab", "ctrl+s");
+      // Typing: ctrl+l l l, the last two lines; tab indents them, kept selected, shift+tab outdents, delete deletes.
+      await s.keys("shift+g", "i", "up", "ctrl+l", "l", "l", "escape", "tab", "ctrl+s");
       await s.file(
         MEETING,
         (t) => {
           const l = t.split("\n");
           return [last - 1, last].every((i) => l[i] !== lines[i] && /^\s/.test(l[i]!) && l[i]!.trim() === lines[i]);
         },
-        "tab indenting the two lines ctrl+l selected",
+        "tab indenting the two lines ctrl+l l l selected",
       );
       await s.keys("shift+tab", "ctrl+s");
       await s.file(MEETING, (t) => t === before, "shift+tab outdenting them again, still selected");
@@ -700,16 +700,12 @@ export const EDITING: Check[] = [
         () =>
           order(s).join(" ") === want.join(" ");
       await s.until(is("Morning", "Afternoon", "Lunch", "Evening", "Tomorrow"), 3000, "Lunch moved below Afternoon");
-      await s.keys("ctrl+l", "ctrl+l");
+      await s.keys("ctrl+l", "l", "l", "escape");
       // From a selection the palette has its lines' range typed ('<,'>), and a command's name after it is matched.
       await s.keys("f1");
       await s.type("Move line up");
       await s.keys("enter");
-      await s.until(
-        is("Morning", "Lunch", "Evening", "Afternoon", "Tomorrow"),
-        3000,
-        "ctrl+l twice: two lines moved up",
-      );
+      await s.until(is("Morning", "Lunch", "Evening", "Afternoon", "Tomorrow"), 3000, "ctrl+l l l: two lines moved up");
       // escape lets the selection go, then closes the lens; u in READ undoes the two lines' move, a step of its own.
       await s.keys("escape", "escape");
       await s.status("RENDER │ READ");
@@ -820,8 +816,8 @@ export const EDITING: Check[] = [
       await s.keys("ctrl+/");
       await s.notSee("<!-- - Lunch: walk -->");
       await s.see("- Lunch: walk");
-      // ctrl+l twice, the line and the next: both out, then both in.
-      await s.keys("ctrl+l", "ctrl+l", "ctrl+/");
+      // ctrl+l l l, the line and the next: both out, then both in.
+      await s.keys("ctrl+l", "l", "l", "escape", "ctrl+/");
       await s.see("<!-- - Lunch: walk -->");
       await s.see("<!-- - Afternoon: write it up -->");
       await s.keys("ctrl+/");
@@ -1368,7 +1364,7 @@ export const EDITING: Check[] = [
       await leader(s, "s", "s");
       await s.see(SCRATCH_FLOATING);
       await s.keys("escape"); // it opens typing (KEY-D25): READ, for the keys
-      await leader(s, "s", "y");
+      await s.keys("ctrl+l", "y", "s");
       await s.message("copied");
       // What space s a added: when, home's third row, with its path and line, and the note on it (D268).
       const entry =
@@ -1376,7 +1372,7 @@ export const EDITING: Check[] = [
       await s.until(() => entry.test(s.clipboard()), 3000, "the scratch holding home.md:line and its note");
       // An entry of its own: copied, deleted — esc never closes the scratch, q does.
       await s.keys("escape");
-      await leader(s, "s", "e");
+      await s.keys("ctrl+l", "y", "shift+s");
       await s.message("copied the entry");
       await leader(s, "s", "x");
       await s.message("entry deleted");
@@ -1386,7 +1382,7 @@ export const EDITING: Check[] = [
       await leader(s, "s", "d");
       await s.see("Clear the scratch?"); // a question: its own window
       await s.type("y");
-      await leader(s, "s", "y");
+      await s.keys("ctrl+l", "y", "s");
       await s.message("the scratch is empty");
     },
   },
@@ -1432,7 +1428,7 @@ export const EDITING: Check[] = [
     run: async (s) => {
       await ready(s);
       await open(s, "kenji-mori");
-      await leader(s, "s", "c");
+      await s.keys("ctrl+l", "y", "a");
       await s.message("copied the context of people/kenji-mori.md");
       await s.until(() => s.clipboard().startsWith("# Context: people/kenji-mori.md\n"), 3000, "the bundle copied");
       s.expect(s.clipboard().includes("`projects/variable-star-survey.md:1-"), "what it links to, with its lines");

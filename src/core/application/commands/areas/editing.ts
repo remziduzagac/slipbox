@@ -124,6 +124,12 @@ export const EDITING_SPECS: CommandSpec[] = [
     desc: "Cuts the selection — or, nothing selected, the cursor's line — to the clipboard, while typing (ctrl+x)",
   },
   {
+    id: "edit.delete",
+    title: "Delete the selection",
+    cli: I,
+    desc: "The selection taken out, not copied; with none, the character after the cursor, as delete does while typing",
+  },
+  {
     id: "edit.paste",
     title: "Paste",
     cli: I,
