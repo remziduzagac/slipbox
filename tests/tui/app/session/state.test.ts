@@ -9,7 +9,7 @@ makeSandbox();
 describe("state (3.4, 3.15)", () => {
   test("the cursor position per note survives leaving and returning", async () => {
     const h = await harness({ open: "samples/handbook/operations-handbook.md", height: 20 });
-    await h.keys("ctrl+d", "ctrl+d", "w");
+    await h.keys("alt+pagedown", "alt+pagedown", "alt+right");
     const cur = { ...h.app.view!.cur };
     await h.app.run("file.open index.md");
     await h.app.run("file.open samples/handbook/operations-handbook.md");
@@ -33,7 +33,7 @@ describe("state (3.4, 3.15)", () => {
   test("session restore: tabs, splits with orientation, cursors", async () => {
     const root = makeVault();
     const h = await harness({ root, open: "notes/alpha.md" });
-    await h.keys("ctrl+t", "c", "ctrl+w", "s", "j", "j");
+    await h.keys("ctrl+t", "c", "ctrl+w", "s", "down", "down");
     const cur = { ...h.app.view!.cur };
     h.app.quit();
     const again = await harness({ root, open: null, config: (c) => (c.ui.restore_session = true) });
@@ -44,7 +44,7 @@ describe("state (3.4, 3.15)", () => {
   });
   test("ctrl+q quits and saves; q alone never quits", async () => {
     const h = await harness();
-    await h.keys("q");
+    await h.keys("ctrl+w", "q");
     expect(h.quit.called).toBe(false);
     await h.keys("ctrl+q");
     expect(h.quit.called).toBe(true);
@@ -55,7 +55,7 @@ describe("review cycle 1 (TUI)", () => {
   test("session restore keeps the scroll position, with the breadcrumb on", async () => {
     const root = makeVault();
     const h = await harness({ root, open: "samples/handbook/operations-handbook.md", width: 160, height: 40 });
-    for (let i = 0; i < 60; i++) await h.keys("j");
+    for (let i = 0; i < 60; i++) await h.keys("down");
     h.frame();
     const top = h.app.view!.top;
     expect(top).toBeGreaterThan(0);

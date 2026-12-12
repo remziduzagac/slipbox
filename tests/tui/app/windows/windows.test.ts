@@ -11,7 +11,7 @@ describe("windows (ctrl+w, space w)", () => {
     const t = h.app.tab!;
     expect(t.views).toHaveLength(2);
     expect(t.orientation).toBe("side");
-    await h.keys("ctrl+d");
+    await h.keys("alt+pagedown");
     expect(t.views[1]!.top).toBeGreaterThan(0);
     expect(t.views[0]!.top).toBe(0);
     await h.keys("ctrl+w", "h");

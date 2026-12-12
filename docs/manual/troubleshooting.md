@@ -110,7 +110,7 @@ the arrow and page keys.
 | `ctrl+shift+f` | `ctrl+f shift+f` | find in every note |
 | `ctrl+shift+h` | `ctrl+f shift+r` | find and replace in every note |
 | `ctrl+t c` | `space t c` | a new tab |
-| `ctrl+tab` | `g t` | the next tab |
+| `ctrl+tab` | `space t n` | the next tab |
 | `ctrl+q` | `space q q`, or `:qa` | quit |
 
 Where keys get lost:
@@ -319,8 +319,8 @@ a name you'd rather not share.
 
 The screen as it was, as text, and where you were (the file, the cursor's line and its text) are kept, but they're in
 the report only when you add them. `ctrl+s` offers to, or `:report screen` and `:report where`. Added, it's there in
-full under "What slipbox sees", for you to read first; `u` takes it out again. A picture on the screen isn't text, and
-isn't in it.
+full under "What slipbox sees", for you to read first; `ctrl+z` takes it out again. A picture on the screen isn't text,
+and isn't in it.
 
 `ctrl+s` then sends it the way you choose. slipbox itself sends nothing:
 

@@ -29,15 +29,15 @@ export const FEATURE_CHECKS: Scenario[] = [
       await s.ex("3");
       await s.status("L3:1");
       await s.keys("alt+o");
-      await s.status("VISUAL");
-      await s.keys("alt+o", "alt+i", "y");
+      await s.status(/ selected /);
+      await s.keys("alt+o", "alt+i", "ctrl+c", "escape");
       await s.until(() => s.clipboard() === "alpha", 3000, "the grown selection shrunk back to alpha");
       await s.ex("3");
       await s.keys("alt+o");
-      await s.status("VISUAL");
+      await s.status(/ selected /);
       await s.keys("alt+i");
       await s.until(
-        () => !s.statusLine().includes("VISUAL") && /L3:1\b/.test(s.statusLine()),
+        () => !/ selected /.test(s.statusLine()) && /L3:1\b/.test(s.statusLine()),
         3000,
         "the word shrunk to its original cursor",
       );
@@ -83,7 +83,7 @@ export const FEATURE_CHECKS: Scenario[] = [
         const row = s.screen()[s.rowOf(title)];
         return row !== undefined && Bun.stringWidth(row.slice(0, row.indexOf(title))) === col;
       };
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type("Distinct");
       await s.see("› Distinct");
       await s.until(intact, 3000, "the important title to retain its cells below search");

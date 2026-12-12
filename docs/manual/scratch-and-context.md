@@ -18,7 +18,7 @@ Each vault has its own scratch, kept in slipbox's own state folder. It is outsid
 | `space s r` | Opens the scratch in the window on the right |
 | `ctrl+l y s` | Copies the whole scratch |
 | `ctrl+l y shift+s` | In the scratch: copies the entry under the cursor |
-| `space s x` | In the scratch: deletes the entry under the cursor (`u` brings it back) |
+| `space s x` | In the scratch: deletes the entry under the cursor (`ctrl+z` brings it back) |
 | `space s d` | Clears the scratch, after asking |
 | `ctrl+l y a` | Copies the note's context for an agent: the note, what it links to, what links to it |
 
@@ -28,7 +28,7 @@ you have gathered.
 It's a window like any other. The scratch is rendered, the lens edits it, and `ctrl+k k` shows its Markdown. Every key
 you move and edit with works there.
 
-- `q` closes it and takes you back where you were. What you typed is saved.
+- `ctrl+w q` closes it and takes you back where you were. What you typed is saved.
 - `esc` stops typing and leaves the lens, as it always does. It never closes the scratch, so pressing it once too
   often doesn't shut what you're writing in.
 
@@ -63,9 +63,9 @@ backslash ends a line without starting a paragraph, so the three sit on consecut
 between them, as the file has them, even when you selected them in the rendered note. Lines from a code file carry its
 language, so they're highlighted.
 
-`esc` then `q` takes you back to the note. If you close it without typing, the empty **Note:** goes. So you can add a
-few places quickly and write one note at the last. A line divides each entry from the one before, and the lens opens
-on one entry whole.
+`esc` then `ctrl+w q` takes you back to the note. If you close it without typing, the empty **Note:** goes. So you can
+add a few places quickly and write one note at the last. A line divides each entry from the one before, and the lens
+opens on one entry whole.
 
 ### Going back to a place
 

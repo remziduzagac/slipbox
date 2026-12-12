@@ -285,8 +285,8 @@ const EDITS = /^edit\.(join|toggle_case|reflow|unwrap|move_line_up|move_line_dow
 /** Those that go to one place, which leave one cursor whether it moved or not: the note's top and bottom, a line, the
  *  screen's rows, a jump label, select all, a search's next match. */
 const ONE = /^(cursor\.(jump|top|bottom|goto_line|screen_)|edit\.select_all\b|find\.(next|prev|word_next|word_prev)\b)/;
-/** Those that ask for a key first (`f`, the surrounding marks): run once, the key then used at each (`markAtEach`). */
-const ASKS = /^(cursor\.find_char|edit\.surround_(change|delete))\b/;
+/** Those that ask for a key first (the surrounding marks): run once, the key then used at each (`markAtEach`). */
+const ASKS = /^edit\.surround_(change|delete)\b/;
 /** CONTENT's commands (design.md § Several cursors): one thing at the cursor, at the first cursor, where you started —
  *  but the switches, which act on no place. */
 const FIRST = new Set(CONTENT_PANEL.rows.flatMap((r) => (r.run && !r.run.startsWith("ui.") ? [r.run] : [])));

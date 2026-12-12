@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tildePath } from "../../../../src/core/foundation/platform/paths.ts";
 import { answerSwitch, makeSandbox, makeVault, harness, statusRow, topRow, whereNow } from "../../../tui-harness.ts";
+import { toLink } from "../../../support/tui/peek-reading.ts";
 
 // The model harness applies the file-local timeout and sandbox policy.
 const sandbox = makeSandbox();
@@ -59,11 +60,11 @@ describe("Elsewhere: no-vault (VV-D3)", () => {
     expect(h.app.loc.mode).toBe("folder");
     expect(h.app.view!.buf.abs).toBe(join(other, "a.md"));
     // Its relative links followed from its folder; one to another folder of Elsewhere's opens here too, never a peek.
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     expect(h.app.view!.buf.abs).toBe(join(other, "b.md"));
     writeFileSync(join(other, "far.md"), `[far](${join(dir, "a.md")})\n`);
     h.app.open(join(other, "far.md"));
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     expect(h.app.floating).toBeNull();
     expect(h.app.view!.buf.abs).toBe(join(dir, "a.md"));
   });
@@ -106,12 +107,13 @@ describe("Elsewhere: no-vault (VV-D3)", () => {
     const root = makeVault();
     writeFileSync(join(root, "out.md"), `# Out\n\n[a](${join(dir, "a.md")})\n`);
     const h = await harness({ root, open: "out.md" });
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     expect(h.app.floating?.kind).toBe("peek");
     expect(h.app.floating!.title).toBe(`Elsewhere › ${join(dir, "a.md")}`);
     expect(h.app.view!.buf.source).toContain("no backlinks in Elsewhere — it has no index");
     // Its relative links are followed from its folder, inside the peek.
-    await h.keys("]", "l", "enter");
+    await toLink(h); // inside the peek
+    await h.keys("enter");
     expect(h.app.view!.buf.abs).toBe(join(dir, "b.md"));
     await h.keys("t");
     expect(h.app.view!.buf.readOnly).toBe("read-only here: Elsewhere's — o goes there, to edit it");

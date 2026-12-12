@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { NoteBuffer } from "../../../../../src/tui/documents/buffers/buffer.ts";
 import type { View } from "../../../../../src/tui/app/runtime/app.ts";
-import { newVimState, takeCount } from "../../../../../src/tui/shell/input/vim/state.ts";
+import { newVimState } from "../../../../../src/tui/shell/input/vim/state.ts";
 import { linesRange, textObject } from "../../../../../src/tui/shell/input/vim/motions.ts";
 
 function view(text: string): View {
@@ -10,13 +10,9 @@ function view(text: string): View {
   return { buf } as View;
 }
 
-test("Vim state instances keep separate registers and consuming a count clears it", () => {
+test("Vim state instances keep separate registers", () => {
   const vim = newVimState();
   const other = newVimState();
-  vim.count = "20000";
-  expect(takeCount({ vim } as never)).toBe(10000);
-  expect(vim.count).toBe("");
-  expect(takeCount({ vim } as never)).toBe(1);
   vim.register = { text: "x", linewise: false };
   expect(other.register).toBeNull();
 });

@@ -542,7 +542,7 @@ describe("pictures (12.x)", () => {
       expect(h.app.view!.cur.row).toBe(first);
       expect(h.app.messages.some((m) => m.text.includes("no picture here"))).toBe(false);
       // z l on it: no picture of a file to scroll, said so (not "it fits the window").
-      await h.keys("z", "l");
+      await h.keys("ctrl+k", "v", "right", "escape");
       expect(h.app.messages.at(-1)!.text).toContain("no picture here");
     });
     test("rasterised once: drawn from the cache after, not rasterised again", async () => {

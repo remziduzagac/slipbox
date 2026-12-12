@@ -829,7 +829,7 @@ describe("the branches (GIT-D9, GIT-D10, GIT-D13)", () => {
     app.pending.length = 0;
   });
 
-  test("Remove…'s question, git answering while a command of the note's waits for its next key (a count, f's character), in visual mode or resizing panes: not asked over it", async () => {
+  test("Remove…'s question, git answering while a command of the note's waits for its next key (a text object's character), a which-key panel is open, or resizing panes: not asked over it", async () => {
     const root = repo();
     worktree(root, "agent/done", "main");
     const { app, frame, keys } = await panel(root);
@@ -837,7 +837,6 @@ describe("the branches (GIT-D9, GIT-D10, GIT-D13)", () => {
     await app.run("view.source");
     const weighed = guarded(app);
     const vim = app.vim;
-    const view = app.view!;
     // Each made by its keys in the note, taken away while Remove… is asked from the panel, put back before git answers.
     const away =
       <T>(get: () => T, set: (v: T) => void, none: T) =>
@@ -848,15 +847,8 @@ describe("the branches (GIT-D9, GIT-D10, GIT-D13)", () => {
       };
     const waits = [
       {
-        make: () => keys("3"),
-        take: away(
-          () => vim.count,
-          (v) => (vim.count = v),
-          "",
-        ),
-      },
-      {
-        make: () => keys("f"),
+        // From the palette, a text object waits for its letter.
+        make: () => app.run("select.inside"),
         take: away(
           () => vim.awaitChar,
           (v) => (vim.awaitChar = v),
@@ -864,10 +856,11 @@ describe("the branches (GIT-D9, GIT-D10, GIT-D13)", () => {
         ),
       },
       {
-        make: () => keys("v"),
+        // FIND open, waiting for its next key: READ's g, z, [ and ] prefixes are its subgroups now (PNL-T6).
+        make: () => keys("ctrl+f"),
         take: away(
-          () => view.visual,
-          (v) => (view.visual = v),
+          () => app.input.panel.def,
+          (v) => (app.input.panel.def = v),
           null,
         ),
       },

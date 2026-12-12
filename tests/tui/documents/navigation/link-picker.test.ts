@@ -19,7 +19,7 @@ describe("vaults in the TUI (17.x)", () => {
     writeFileSync(join(root, "a.md"), "# A\n\nSee here for more.\n");
     const h = await harness({ root, open: "a.md" });
     // Reading: on "here", the link goes after the word — markdown, relative, the note's title its text.
-    await h.keys("j", "j", "w");
+    await h.keys("down", "down", "alt+right");
     await h.find("k", "i");
     expect((h.app.overlay as ListOverlay).title).toBe("Link to…");
     expect((h.app.overlay as ListOverlay).items.map((i) => i.label)).toEqual(["sub/b.md"]); // never the note itself
@@ -32,7 +32,7 @@ describe("vaults in the TUI (17.x)", () => {
     writeFileSync(join(root, "wiki", "d.md"), "# D\n\n");
     const w = await harness({ root: join(root, "wiki"), open: "d.md" });
     await w.app.run("view.source");
-    await w.keys("shift+g", "i");
+    await w.keys("ctrl+end", "i");
     for (const k of ["A", "l", "s", "o", "space"]) await w.keys(k);
     await w.app.run("link.insert");
     await w.keys("enter");

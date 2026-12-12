@@ -7,7 +7,7 @@ export const SAVE_CONFLICTS: Check[] = [
   // --- conflicts: changed outside while yours is unsaved ------------------------------------------
   {
     area: "outside-and-code",
-    name: "conflict: l loads theirs, u brings yours back",
+    name: "conflict: l loads theirs, ctrl+z brings yours back",
     covers: { cases: ["conflict", "watching"] },
     options: { open: MEETING },
     run: async (s) => {
@@ -15,10 +15,10 @@ export const SAVE_CONFLICTS: Check[] = [
       append(s, "theirs one");
       await s.see(CONFLICT, 5000);
       await s.keys("l");
-      await s.message("loaded theirs — u brings yours back");
+      await s.message("loaded theirs — ctrl+z brings yours back");
       await s.see("theirs one");
       await s.notSee("mine one");
-      await s.keys("u");
+      await s.keys("ctrl+z");
       await s.see("mine one");
       await s.notSee("theirs one");
     },
@@ -84,7 +84,7 @@ export const SAVE_CONFLICTS: Check[] = [
       await s.see("typing on lkdm");
       s.expect(s.rowOf(CONFLICT) < 0, "no prompt while typing");
       await s.keys("escape");
-      await s.keys("j");
+      await s.keys("down");
       await s.see(CONFLICT);
       await s.keys("l");
       await s.see("theirs four");

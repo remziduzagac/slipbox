@@ -39,23 +39,23 @@ export const TERMINAL_INPUT: Check[] = [
       s.expect(item > 0, "a list item to paste after");
       await toSource(s);
       await goto(s, item + 1);
-      await s.keys("shift+a");
+      await s.keys("end", "a");
       await s.status("EDIT");
       await s.paste("x\ny");
       await s.keys("escape", "ctrl+s");
       const typed = [...lines.slice(0, item), `${lines[item]}x`, "y", ...lines.slice(item + 1)];
       await s.file(NOTE, (t) => t === typed.join("\n"), "the paste typed as it is");
       // In READ it goes nowhere (KEY-D17); as keys, `a` would have started typing "bc". Then shift+a types at the end.
-      await s.keys("g", "g", "0");
+      await s.keys("ctrl+home", "ctrl+left");
       await s.paste("abc");
       s.expect(!s.statusLine().includes("EDIT"), "still in READ after the paste");
-      await s.keys("shift+a");
+      await s.keys("end", "a");
       await s.type("!");
       await s.keys("escape", "ctrl+s");
       const put = [`${typed[0]!}!`, ...typed.slice(1)];
       await s.file(NOTE, (t) => t === put.join("\n"), "nothing pasted, the ! typed after");
       // One undo step takes the ! back.
-      await s.keys("u", "ctrl+s");
+      await s.keys("ctrl+z", "ctrl+s");
       await s.file(NOTE, (t) => t === typed.join("\n"), "u to take the ! back");
     },
   },
@@ -82,7 +82,7 @@ export const TERMINAL_INPUT: Check[] = [
       const NOTE = listed[1]!;
       const first = s.read(NOTE).split("\n")[0]!;
       await toSource(s);
-      await s.keys("g", "g", "i", "right", "ctrl+enter");
+      await s.keys("ctrl+home", "i", "right", "ctrl+enter");
       await s.type("below");
       await s.keys("ctrl+shift+enter");
       await s.type("above");
@@ -102,7 +102,7 @@ export const TERMINAL_INPUT: Check[] = [
     options: { open: MEETING },
     run: async (s) => {
       await toSource(s);
-      await s.keys("shift+g", "o");
+      await s.keys("ctrl+end", "o");
       await s.type("zebracorn");
       await s.keys("escape");
       await s.status("unsaved");
@@ -121,7 +121,7 @@ export const TERMINAL_INPUT: Check[] = [
     options: { open: "equipment/telescope-comparison.md" },
     run: async (s) => {
       const ROW = "Nothing below is final. Corrections go to Tomasz.";
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type("Nothing below");
       await s.until(() => /\d+\/\d+/.test(findRow(s)), 3000, "the match counted");
       await s.keys("enter", "escape");
@@ -133,14 +133,14 @@ export const TERMINAL_INPUT: Check[] = [
       await s.keys("ctrl+c");
       await s.until(() => s.clipboard() === ROW.slice(0, 7), 3000, `shift+right ×6 to select ${ROW.slice(0, 7)}`);
       // shift+alt+right: a word at a time, to the next word's start; shift+ctrl+right to the row's end (KEY-D6).
-      await s.keys("escape", "0", "shift+alt+right", "ctrl+c");
+      await s.keys("escape", "ctrl+left", "shift+alt+right", "ctrl+c");
       await s.until(() => s.clipboard() === "Nothing b", 3000, "shift+alt+right to select by word");
-      await s.keys("escape", "0", "shift+ctrl+right", "ctrl+c");
+      await s.keys("escape", "ctrl+left", "shift+ctrl+right", "ctrl+c");
       await s.until(() => s.clipboard() === ROW, 3000, "shift+ctrl+right to the row's end");
-      await s.keys("escape", "0", "shift+end", "ctrl+c");
+      await s.keys("escape", "ctrl+left", "shift+end", "ctrl+c");
       await s.until(() => s.clipboard() === ROW, 3000, "shift+end to the row's end");
       // home and end move along the row.
-      await s.keys("escape", "0");
+      await s.keys("escape", "ctrl+left");
       await moveTo(s, ["end"], (_, c) => c === ROW.length, "end to the row's last character");
       await moveTo(s, ["home"], (_, c) => c === 1, "home to the row's start");
     },
@@ -195,7 +195,7 @@ export const TERMINAL_INPUT: Check[] = [
     run: async (s) => {
       s.expect(!s.term.kittyKeys, "a terminal without Kitty's keys");
       // alt+r as escape and r: find's regex toggle, not an escape then r.
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type("Ast.r");
       await s.until(() => findRow(s).includes("no matches"), 3000, "Ast.r, as text, matching nothing");
       await s.keys("alt+r");
@@ -252,7 +252,7 @@ export const TERMINAL_INPUT: Check[] = [
       s.term.write("\x1b\x1b");
       await s.until(() => !s.statusLine().includes("EDIT"), 3000, "typing stopped by the two escapes");
       // Out of typing, shift+a is no text: it starts typing at the line's end, as after one escape.
-      await s.keys("shift+a");
+      await s.keys("end", "a");
       await s.type("!");
       await s.keys("escape", "ctrl+s");
       await s.file(CONTACTS, (t) => t.split("\n")[2] === `${lines[2]}!`, "shift+a typing at the line's end, not typed");
@@ -260,8 +260,11 @@ export const TERMINAL_INPUT: Check[] = [
   },
   {
     area: "navigating",
-    name: "keys: cmd+a, cmd+s and shift+cmd+left as the protocol sends Cmd; ctrl+a the line's start on a Mac's keyboard, select all on a PC's",
-    covers: { cases: ["keys", "selection", "config"], commands: ["edit.select_all", "file.save", "copy.selection"] },
+    name: "keys: cmd+a, cmd+s and shift+cmd+left as the protocol sends Cmd; alt+right to a word's end and ctrl+a the line's start on a Mac's keyboard, select all on a PC's",
+    covers: {
+      cases: ["keys", "selection", "config"],
+      commands: ["edit.select_all", "file.save", "copy.selection", "cursor.word_end"],
+    },
     options: { open: CONTACTS, config: '[input]\nkeyboard = "mac"\n' },
     run: async (s) => {
       const lines = s.read(CONTACTS).split("\n");
@@ -277,6 +280,9 @@ export const TERMINAL_INPUT: Check[] = [
       // Typing, on a Mac's keyboard: ctrl+a is the line's start, as many Mac terminals send Cmd+Left; cmd+s saves.
       await toSource(s);
       await goto(s, 3);
+      // alt+right stops at a word's end on a Mac's keyboard (PNL-D15): "The"'s e, where a PC's goes on to "people".
+      await moveTo(s, ["ctrl+left"], (_, c) => c === 1, "ctrl+left to the line's start");
+      await moveTo(s, ["alt+right"], (_, c) => c === 3, "alt+right to the word's end, on a Mac's keyboard");
       await s.keys("i", "end", "ctrl+a");
       await s.type("^");
       await s.keys("super+s");
@@ -296,8 +302,8 @@ export const TERMINAL_INPUT: Check[] = [
       await s.keys("ctrl+a", "ctrl+c");
       await s.until(() => s.clipboard() === whole(), 3000, "ctrl+a selecting all while typing, on a PC's keyboard");
       // escape lets the selection go, a second goes back to READ (KEY-D19).
-      await s.keys("escape", "escape", "g", "g", "y", "y");
-      await s.until(() => s.clipboard() !== whole(), 3000, "a line yanked");
+      await s.keys("escape", "escape", "ctrl+home", "ctrl+c");
+      await s.until(() => s.clipboard() !== whole(), 3000, "a line copied");
       await s.keys("ctrl+a", "ctrl+c");
       await s.until(() => s.clipboard() === whole(), 3000, "ctrl+a selecting all in READ, on a PC's keyboard");
     },

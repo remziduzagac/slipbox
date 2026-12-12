@@ -15,8 +15,9 @@ describe("vaults in the TUI (17.x)", () => {
     const h = await harness({ root, open: "ctx.md" });
     // An edit not saved yet: a handoff saves it (4.10), so the bundle has what's on screen.
     await h.keys(
-      "shift+g",
-      "shift+a",
+      "ctrl+end",
+      "end",
+      "a",
       ...[..." and [alpha](notes/alpha.md)"].map((c) => (c === " " ? "space" : c)),
       "escape",
     );
@@ -47,7 +48,7 @@ describe("vaults in the TUI (17.x)", () => {
     const root = makeVault();
     writeFileSync(join(root, "ctx.md"), "# Ctx\n");
     const h = await harness({ root, open: "ctx.md" });
-    await h.keys("shift+g", "shift+a", "!", "escape");
+    await h.keys("ctrl+end", "end", "a", "!", "escape");
     expect(h.app.view!.buf.dirty).toBe(true);
     writeFileSync(join(root, "ctx.md"), "# Ctx, rewritten by an agent\n");
     expect(h.app.view!.buf.changedOnDisk()).toBe(true);
@@ -66,7 +67,7 @@ describe("vaults in the TUI (17.x)", () => {
     mkdirSync(join(root, "ro"));
     writeFileSync(join(root, "ro", "a.md"), "# A\n");
     const h = await harness({ root, open: "ro/a.md" });
-    await h.keys("shift+g", "shift+a", "!", "escape");
+    await h.keys("ctrl+end", "end", "a", "!", "escape");
     expect(h.app.view!.buf.dirty).toBe(true);
     chmodSync(join(root, "ro", "a.md"), 0o444);
     chmodSync(join(root, "ro"), 0o555);

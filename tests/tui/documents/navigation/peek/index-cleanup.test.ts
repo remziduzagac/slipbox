@@ -47,7 +47,7 @@ test("a temporary file of the index left by a thread let go of mid-write is swep
   utimesSync(other, hour, hour);
   await onlyRootsUnder(base, async () => {
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     await read(h);
   });
   expect(existsSync(old)).toBe(false);

@@ -35,10 +35,10 @@ were new there). Every action with a panel entry is in a tree of design.md, unde
 The inventory's actions that exist only for vim's way of editing have their work done another way. Those READ has today
 are in design.md § READ's keys: the end of a word (`alt+right` with a Mac keyboard), the first non-blank (`home`), a
 move to a character and its repeat (jump to a label, find), inserting where you last did (stepping back to the last
-change), Visual mode (SELECT), inserting at the line's start or end (`home` or `end`, then `i`). The editing view's are
-in KEY's design (../typing-keys/design.md § Normal mode's editing keys, and where each goes), going with KEY-T7: the
-operators with a move (select, then act), substituting and replacing a character (select, then type), putting (paste),
-and repeating the last change, which has no counterpart.
+change), Visual mode (SELECT), inserting at the line's start or end (`i`, then `home` or `end`). The editing
+view's are in KEY's design (../typing-keys/design.md § Normal mode's editing keys, and where each goes), going with
+KEY-T7: the operators with a move (select, then act), substituting and replacing a character (select, then type),
+putting (paste), and repeating the last change, which has no counterpart.
 
 ## Later
 
@@ -50,6 +50,11 @@ and repeating the last change, which has no counterpart.
 - `q` to close and `escape` to change mode, everywhere: postponed by the maintainer, for a thorough analysis first;
   READ's `q` alone is settled, going with the other vim keys (PNL-D20).
 - Copying as Markdown (`ctrl+l y m`): not in slipbox yet, and this workstream doesn't build it.
+- Open after PNL-T6, settled by the maintainer on 2026-12-09 (PNL-D35): the palette shows a command's path in a panel
+  when it has no key of its own; a peek's `k` and `shift+k` go to the next and previous link, and its `f` finds in it;
+  READ's `ctrl+end` goes to the note's last character.
+- Left open by the maintainer: a text object after a kept whole-row selection is taken by whole rows
+  (`src/tui/documents/editing/objects.ts:49`), and CONTENT's `f` on a CSS file says "no rendered view".
 
 ## Where it meets other work
 

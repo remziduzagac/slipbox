@@ -123,13 +123,14 @@ export class ViewPolicy {
     return this.context.views.layoutFor(view, view.width, this.context.views.gutterWidth(view));
   }
 
-  /** Move the cursor (extending the selection when asked, or in visual mode). */
+  /** Move the cursor, extending the selection when asked; else it's dropped, as typing drops one (PNL-T6): READ has no
+   *  Visual mode, and SELECT extends by asking. */
   moveCursor(view: View, to: Pos, opts: { extend?: boolean; keepGoal?: boolean } = {}): void {
     this.context.outline.pinned = false; // the outline follows the cursor's section again
     const layout = this.context.currentLayout(view);
-    const extend = opts.extend || view.visual !== null;
+    const extend = !!opts.extend;
     if (extend && !view.sel) this.context.views.select(view, { ...view.cur }, view.visual === "line");
-    if (!extend && view.sel && !view.visual) view.sel = null;
+    if (!extend && view.sel) Object.assign(view, { sel: null, visual: null });
     view.cur = clampPos(layout, to);
     view.codeWheeled = false;
     view.curAnchor = this.context.views.cursorAnchorFor(layout, view.cur);

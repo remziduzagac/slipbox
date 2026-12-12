@@ -169,7 +169,7 @@ export async function opened(s: Session, path: string | RegExp): Promise<void> {
 
 /** Follow the link whose text shows `text`: found, the find row closed, enter. */
 export async function follow(s: Session, text: string): Promise<void> {
-  await s.keys("/");
+  await s.keys("ctrl+f", "f");
   await s.type(text);
   await s.keys("enter", "escape", "enter");
 }
@@ -232,13 +232,12 @@ export async function find(s: Session, ...path: string[]): Promise<void> {
   if (/^ (?:(?:RENDER|SOURCE) [│|] )?FIND\b/.test(s.statusLine())) await s.keys("escape");
 }
 
-/** The floating scratch's bottom border, how it closes (#43, D268: q alone): on screen while it's open. */
-export const SCRATCH_FLOATING = " q closes, saved ";
+/** The floating scratch's bottom border, how it closes (`ctrl+w q`, READ's `q` gone with its vim keys, PNL-T6): on
+ *  screen while it's open. */
+export const SCRATCH_FLOATING = " ctrl+w q closes, saved ";
 
 /** What the status line's chip names (draw-status.ts): a window's mode, or what has the keys besides (a panel's). */
-export const MODES = new Set(
-  "READ EDIT VISUAL V-LINE RESIZE JUMP FILES GIT PROBLEMS OUTLINE FOOTNOTES INFO".split(" "),
-);
+export const MODES = new Set("READ EDIT RESIZE JUMP FILES GIT PROBLEMS OUTLINE FOOTNOTES INFO".split(" "));
 
 /** The status line's chip in RENDER or SOURCE view: ` RENDER │ READ `, ` SOURCE │ EDIT ` (KEY-D20). */
 export const CHIP = {
@@ -256,12 +255,12 @@ export const CHIP = {
 
 /**
  * The mode a status line shows (KEY-D20): after the view (` RENDER │ `, ` SOURCE │ `; none without a window), the mode
- * (` READ `, ` EDIT `, ` VISUAL `, ` V-LINE `), or what has the keys when a third segment names it (` FILES `,
- * ` RESIZE `); null while that third is something else — the keys pending (` ␣ `, ` SPC ` in ASCII, as the leader's
- * which-key popup is up; ` F ` waiting for its character), a count — or a prompt is over the line.
+ * (` READ `, ` EDIT `; a selection keeps READ's, PNL-D34), or what has the keys when a third segment names it
+ * (` FILES `, ` RESIZE `); null while that third is something else — the keys pending (` ␣ `, ` SPC ` in ASCII, as the
+ * leader's which-key popup is up), a count — or a prompt (or a which-key panel, ` FIND `) is over the line.
  */
 export function modeOf(statusLine: string): string | null {
-  const chip = /^ (?:(?:RENDER|SOURCE) [│|] )?(READ|EDIT|VISUAL|V-LINE)(?: +(\S+))?/.exec(statusLine);
+  const chip = /^ (?:(?:RENDER|SOURCE) [│|] )?(READ|EDIT)(?: +(\S+))?/.exec(statusLine);
   if (!chip) return null;
   const third = chip[2];
   if (third && third !== "‹" && third !== "<") return MODES.has(third) ? third : null;

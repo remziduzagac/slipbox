@@ -25,7 +25,7 @@ export function selectInRead(app: App, view: View, from: number, to: number, lin
   E.placeAt(app, view, from);
   app.views.select(view, { ...view.cur }, linewise);
   E.placeAt(app, view, Math.max(from, E.prevBoundary(view.buf.source, to)));
-  app.moveCursor(view, view.cur);
+  app.moveCursor(view, view.cur, { extend: true });
   return true;
 }
 

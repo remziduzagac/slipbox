@@ -192,7 +192,7 @@ export const UI_SPECS: CommandSpec[] = [
     id: "scratch.delete_entry",
     title: "Delete the scratch's entry",
     cli: I,
-    desc: "In the scratch: deletes the entry under the cursor and its rule (u brings it back)",
+    desc: "In the scratch: deletes the entry under the cursor and its rule (ctrl+z brings it back)",
   },
   {
     id: "context.copy",

@@ -1,16 +1,4 @@
-// Visual, pane and modal bindings and their allowed actions.
-/** Visual mode, READ's in either view (KEY-D22): these win over the normal keymap; movements extend the selection by
- *  themselves. Nothing here edits: READ types nothing (KEY-D17). */
-export const DEFAULT_VISUAL_KEYS: Record<string, string> = {
-  o: "visual.swap",
-  "!": "shell.filter",
-  y: "visual.yank",
-  escape: "visual.exit",
-  v: "visual.char",
-  "shift+v": "visual.line",
-  "alt+o": "visual.grow",
-  "alt+i": "visual.shrink",
-};
+// Pane and modal bindings and their allowed actions.
 
 /** Keys inside the explorer: key → explorer action. */
 export const DEFAULT_EXPLORER_KEYS: Record<string, string> = {
@@ -229,14 +217,18 @@ export const DEFAULT_RESIZE_KEYS: Record<string, string> = {
   q: "leave",
 };
 
-/** A peek's own keys (VV-D7), over the note's while it's open: commands, as the note's keys are. Back and forward
- *  are `ctrl+f b`'s letters: the panel closes a peek (PNL-D7), so its history keeps keys of its own (PNL-T2). */
+/** A peek's own keys (VV-D7), over the note's while it's open: commands, as the note's keys are. The panel closes a
+ *  peek (PNL-D7), so what it would do inside one has keys of its own, its letters in FIND: back and forward `ctrl+f b`'s
+ *  (PNL-T2), the next and previous link `ctrl+f g k`'s, finding `ctrl+f f`'s (PNL-D35). */
 export const DEFAULT_PEEK_KEYS: Record<string, string> = {
   o: "peek.go",
   t: "peek.tab",
   z: "peek.fill",
   b: "history.back",
   "shift+b": "history.forward",
+  k: "link.next",
+  "shift+k": "link.prev",
+  f: "find.open",
 };
 
 /** The problem window's own keys (EG-D5), over the note's while it's open: commands, as a peek's are. */

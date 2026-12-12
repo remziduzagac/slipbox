@@ -65,7 +65,7 @@ export const TYPING_KEYS: Check[] = [
         3000,
         "ctrl+l l ctrl+l, ctrl+c: the two rows copied",
       );
-      await s.status("V-LINE");
+      await s.status(/^ RENDER [│|] READ .* \d+ words? selected /); // ctrl+c copies and leaves SELECT, the rows kept
     },
   },
 ];

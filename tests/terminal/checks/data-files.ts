@@ -30,7 +30,7 @@ export const DATA_FILES: Check[] = [
     options: { open: TOML },
     run: async (s) => {
       await s.see("bias_frames");
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type("bias_frames");
       await s.keys("enter", "escape");
       await leader(s, "n", "l"); // the lens, typing at the cursor
@@ -56,11 +56,11 @@ export const DATA_FILES: Check[] = [
       // A big CSV: the first 2,000 rows drawn, the rest counted, all of them in source mode.
       await open(s, "photometry-2026.csv");
       await s.see(/│ date\s+│ utc/);
-      await s.keys("G");
+      await s.keys("ctrl+end");
       await s.see("… 600 more rows");
       await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
-      await moveTo(s, ["G"], (l) => l === 2601, "G to the CSV's last line in source mode");
+      await moveTo(s, ["ctrl+end"], (l) => l === 2601, "ctrl+end to the CSV's last line in source mode");
     },
   },
 
@@ -75,7 +75,7 @@ export const DATA_FILES: Check[] = [
       await s.see(/├─ 1\s*$/m);
       await s.see(/│  ├─ env/);
       await s.see(/│  │  ├─ ARCHIVE_ROOT\s+\/srv\/stacks/);
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type("*probe"); // the api's health probe, line 22 (22G would count rows, not lines)
       await moveTo(s, ["enter", "escape"], (l) => l === 22, "find onto the api's health probe");
       await s.see(/containers\s*›\s*1\s*›\s*health/);
@@ -159,15 +159,15 @@ export const DATA_FILES: Check[] = [
       s.expect(!s.text().includes("doesn't parse"), "no parse error said");
       await s.see(/target\s+ES2022/);
       await s.see(/strict\s+true/);
-      // A 3,246-line lock file: G at its end at once.
+      // A 3,246-line lock file: ctrl+end at its end at once.
       await edit(s, "package-lock.json");
       await s.status(/READ/);
-      await moveTo(s, ["G"], (l) => l > 3200, "G to the lock file's end");
+      await moveTo(s, ["ctrl+end"], (l) => l > 3200, "ctrl+end to the lock file's end");
       // A 290 KB JSON on one line (Downloads, a plain folder): a tree, its last route reached.
       await s.restart({ startAt: "home/Downloads/routes-export.min.json" });
       await s.status(/READ/);
       await s.see(/routes/);
-      await s.keys("G");
+      await s.keys("ctrl+end");
       await s.see("Route 399 via the ridge road", 5000);
     },
   },

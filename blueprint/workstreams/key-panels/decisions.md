@@ -5,7 +5,8 @@ of those actions into panels; the three panels' letters in a letter pass the sam
 keys were chosen; PNL-D18 to PNL-D23 on 2026-12-06, the maintainer's answers to the design's open points, each the
 recommended one; PNL-D24 to PNL-D29 on 2026-12-08, while PNL-T2 was built, PNL-D30 and PNL-D31 the same day, while
 PNL-T3 was built, and PNL-D32 the same day, while PNL-T4 was built, each the recommended answer the maintainer's
-standing answer for this build takes. Each says what was
+standing answer for this build takes; PNL-D35 on 2026-12-09, the maintainer's answers to what PNL-T6 left open. Each
+says what was
 chosen and why, and what was offered beside it where that was recorded; the design settles what they leave to it. An
 entry is never rewritten; a dated note goes under it (blueprint/README.md § How things are recorded).
 
@@ -492,3 +493,73 @@ window's cursor; `m j` skipping in the way the last cursor was added.
 
 **Not chosen:** the last cursor added acting (the maintainer chose the first); a rename saving every file it reaches;
 applying a language server's edit to the files that can be changed and skipping the others.
+
+## PNL-D34: PNL-T6's smaller choices (2026-12-08)
+
+**Decision:**
+
+- A selection left in READ, after SELECT's `esc`, a drag, `ctrl+k k` or `shift` with a move, is typing's: a move with
+  `shift` grows it, a move without lets it go. The chip says READ; VISUAL and V-LINE are gone. `view.visual` stays
+  only as the selection's kind (by character or by whole rows), and a move extends a selection only when asked.
+- The commands that went with their keys: `visual.char`, `visual.line`, `visual.exit`, `visual.yank`,
+  `cursor.find_char`, `cursor.find_repeat`, `copy.smart`, `edit.insert_line_start`, `edit.append_line_end` and
+  `edit.insert_last`. A binding or an alias naming one is reported with what does its work now, not as an unknown
+  command.
+- A user's own `[keys]` binding of a removed key is read as before (`j = "cursor.down"` moves down), as
+  configuration.md's `ctrl+o` and PNL-T2's keys are. `[keys.visual]` is reported as no longer read, naming SELECT and
+  `[keys.select]`.
+- Typing's `alt+right` already stops at a word's end with either keyboard, so only READ's changes: with a Mac keyboard,
+  `alt+right`, `alt+f` and `shift+alt+right` go to the word's end (PNL-D15).
+- A which-key panel's count is the panel's alone: READ's count, `f` and `t`'s last character, and the Visual text
+  objects' count go.
+- The floating windows' `q` was READ's `window.close`, so it goes with it: they close on `esc`, and the scratch, which
+  `esc` never closes, on `ctrl+w q`. Their hints say so.
+- The theme role `mode_visual` stays, though nothing draws in it now: removing it would make a user's `[colors]` entry
+  for it warn.
+- A command's description that names the vim key it stands for (`(vim's %)`) keeps the name, as a reference.
+- A which-key panel open, waiting for its next key, has your keys as READ's `f` waiting for its character had them: a
+  question that git or a helper answers later isn't opened over it (`Overlays.keysGo`), now that READ's prefixes are the
+  panels' subgroups.
+- `shift+i` and `shift+a` become `i`, then `home` or `end`, not `home` or `end`, then `i`, as design.md first had it:
+  READ's `end` stops at a wrapped row's end and its cursor is on a character, where typing's `home` and `end` go by the
+  whole line. `g i` becomes `ctrl+f v c`, then `a`: the change list keeps the last character a change put in (a
+  paste's last, not its first).
+- `ctrl+c` on a selection in SOURCE view keeps its text for a paste where the system clipboard can't be read, as Visual
+  mode's `y` did; whole rows (`ctrl+l l`) paste as lines.
+- A prompt opened from a subgroup that stays (`ctrl+l t !`'s `:` line) leaves the panel, as a box does; only a list to
+  pick from returns to the subgroup.
+- The messages and questions that said `u` brings something back (a reload, a discard, theirs loaded in a conflict, an
+  entry deleted from the scratch, a git change undone or reverted) name undo's key as configured, `ctrl+z` by default,
+  as the hint for the next link names its key.
+
+**Why:** Each was the recommended answer while the task was built.
+
+**Not chosen:** a selection in READ that every move extends, as Visual mode's did (a move without `shift` would act
+unlike typing's); reporting a user's binding of a removed key (it's their key now); removing `mode_visual`.
+
+## PNL-D35: PNL-T6b's choices (2026-12-09)
+
+**Decision:**
+
+- The palette shows a command's path in a which-key panel when it has no key of its own, written as a message writes it
+  (`C-f g k`, through `Input.keysFor`); a command with a key of its own still shows that key. This amends PNL-D28,
+  which left the palette to direct keys until the other panels were built.
+- Inside a peek, `k` and `shift+k` go to the next and previous link, `ctrl+f g k`'s and `g shift+k`'s letters, as the
+  peek's `b` is `ctrl+f b`'s (PNL-D24); not `tab`, which doesn't step through links again (PNL-D20). The peek's bottom
+  border names them, `k / S-k links`, when it has room for them with its other keys.
+- Inside a peek, `f` finds in it, `ctrl+f f`'s letter, as `/` did: the find row in the peek, `f3` and `shift+f3` on
+  through its matches.
+- READ's plain `ctrl+end` (and `ctrl+down`, `cmd+down`) goes to the note's last character, in either view, as typing's
+  goes to the note's end: READ takes typing's meanings of its keys. In a rendered note it's the last row's last
+  character, or that row's start where it has none (a picture, a table's border); `shift+ctrl+end` selects to the same
+  place. A line jump by its number from a panel (`ctrl+f 42 l`) still goes to the line's start. `ctrl+home` is
+  unchanged.
+- The terminal checks and tests reach a link inside a peek with its `k` and `shift+k`.
+
+**Why:** The maintainer's answers to the questions PNL-T6 left open (notes.md): the palette's paths and the peek's `f`
+as recommended; the peek's `k` over the recommended `tab`, which PNL-D20 rules out; and READ's `ctrl+end`, which the
+maintainer added, as it stopped on the last row's first character.
+
+**Not chosen:** `tab` and `shift+tab` in a peek (PNL-D20 says by name that `tab` doesn't step through links again);
+FIND acting inside a peek (it would undo PNL-D7's rule that a panel closes one); no find in a peek; the palette's
+panel paths written as configured keys are (`ctrl+f g k`), unlike the messages.

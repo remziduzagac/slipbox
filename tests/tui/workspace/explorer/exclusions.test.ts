@@ -118,7 +118,9 @@ describe("review (tui): the app's floating windows, new paths, roots and repeats
     expect(last(h).text).toBe("exported index.md to drafts/index.docx (Word (.docx))");
     // Captured into the scratch, there.
     h.app.scratch.capture("an idea\n");
-    expect(last(h).text).toBe("added to the scratch (not indexed: walk.exclude); add a note, esc then q closes it");
+    expect(last(h).text).toBe(
+      "added to the scratch (not indexed: walk.exclude); add a note, esc then ctrl+w q closes it",
+    );
     expect(readFileSync(join(root, "drafts", "scratch.md"), "utf8")).toContain("an idea");
     // In a root nested in this one, which indexes it by its own settings: this vault's walk.exclude says nothing.
     h.app.files.createNote("nested-vault/idea", "");

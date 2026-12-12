@@ -251,7 +251,7 @@ describe("what drawing reads, off the screen's thread (SD-T11)", () => {
     let now = 1_000_000;
     const h = await drawing(root, { open: "out.md", now: () => now });
     const status = () => layoutOf(h).links.find((l) => l.text === "the chart")?.status;
-    await h.keys("]", "l", "enter");
+    await h.keys("ctrl+f", "g", "k", "escape", "enter");
     expect(h.app.floating?.kind).toBe("peek");
     await until(() => status() === "unresolved", "the missing file's link drawn broken in the peek");
     await h.app.drawn.settled();

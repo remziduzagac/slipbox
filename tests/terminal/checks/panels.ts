@@ -132,26 +132,27 @@ export const PANELS: Check[] = [
   },
   {
     area: "navigating",
-    name: "status line: the mode's chip, and beside it keys waiting — F for its character, 2 then f — view and mode stay visible",
+    name: "status line: the panel's chip, and beside it what waits — SELECT's count, the mark it asks for — the view stays visible",
     covers: { cases: ["status", "source-mode"], commands: ["view.source"] },
     options: { open: HANDBOOK },
     run: async (s) => {
       await inMode(s, "READ");
       await s.keys("ctrl+k", "k");
       await s.status(CHIP.sourceRead);
+      // READ waits for nothing since its vim keys went (PNL-T6): a which-key panel does.
       for (const [keys, chip] of [
-        [["F"], " F "],
-        [["2", "f"], " 2f "],
+        [["ctrl+l", "2"], /^ SOURCE [│|] SELECT +2 /],
+        // An edit of SELECT's carries the selection into EDIT first (PNL-D21): escape, as often as it takes, to READ.
+        [["ctrl+l", "t", "b"], /^ SOURCE [│|] SELECT +mark to change\? /],
       ] as const) {
         await s.keys(...keys);
-        await s.until(
-          () => s.statusLine().includes(`SOURCE │ READ ${chip}`),
-          undefined,
-          `${chip.trim()} on the status line`,
+        await s.status(chip);
+        await s.retry(
+          () => s.keys("escape"),
+          () => CHIP.sourceRead.test(s.statusLine()),
+          "escape back to READ",
+          300,
         );
-        s.expect(mode(s) === null, `${chip.trim()} waiting, no mode: ${s.statusLine()}`);
-        await s.keys("escape");
-        await s.status(CHIP.sourceRead);
       }
     },
   },

@@ -10,7 +10,7 @@ describe("review cycle 5 (TUI, the session while running)", () => {
     const root = makeVault();
     const h = await harness({ root, open: "notes/alpha.md" });
     await h.app.run("file.open notes/beta.md");
-    await h.keys("j");
+    await h.keys("down");
     const end = Date.now() + 4000;
     const current = () => {
       const s = loadSession(h.app.loc);

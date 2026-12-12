@@ -41,11 +41,11 @@ test("a plain find, worked out at once as ever, counts and steps through every m
   writeFileSync(join(root, "plain.md"), "x\n".repeat(10_005));
   const h = await harness({ root, open: "plain.md" });
   const v = h.app.view!;
-  await h.keys("/", "x", "enter");
+  await h.keys("ctrl+f", "f", "x", "enter");
   expect(v.find!.matches).toHaveLength(10_005);
   expect(v.find!.limited).toBeUndefined();
   // Back from the first, round to the last: the note's last x, past the 10,000th.
-  await h.keys("shift+n");
+  await h.keys("shift+f3");
   const last = v.find!.matches.at(-1)!;
   expect(v.cur).toEqual({ row: last.row, col: last.col });
 });
@@ -113,7 +113,7 @@ test("live regex typing and escape stay responsive while its controlled worker h
     },
   );
   try {
-    const entered = h.keys("/", "alt+r", "t", "e");
+    const entered = h.keys("ctrl+f", "f", "alt+r", "t", "e");
     expect(await Promise.race([entered.then(() => "typed"), Bun.sleep(500).then(() => "blocked")])).toBe("typed");
     expect(h.app.view!.find?.pending).toBe(true);
     expect(await Promise.race([h.keys("escape").then(() => "closed"), Bun.sleep(500).then(() => "blocked")])).toBe(
@@ -172,7 +172,7 @@ test("the replace row's count settles when its replacement is typed while a togg
   const root = makeVault();
   writeFileSync(join(root, "count.md"), "cat cut cot\n");
   const h = await harness({ root, open: "count.md" });
-  await h.keys("/", "c", ".", "t", "tab");
+  await h.keys("ctrl+f", "f", "c", ".", "t", "tab");
   const o = h.app.overlay as PromptOverlay;
   expect(o.replace).toMatchObject({ focus: true, total: 0 }); // a literal dot: nothing
   const gate = gatedWorker();
@@ -202,7 +202,7 @@ test("a recount that settles after its key was drawn asks for a frame: a paste, 
     expect(o().replace?.pending).toBe(false);
     expect([what, frames.at(-1)]).toEqual([what, false]);
   };
-  await h.keys("/", "alt+r", "tab", "shift+tab");
+  await h.keys("ctrl+f", "f", "alt+r", "tab", "shift+tab");
   await settled("the keys");
   frames.length = 0;
   await h.app.input.paste("c.t");
@@ -225,7 +225,7 @@ test("a recount overtaken by the next one is no failure: the find never says it 
   writeFileSync(join(root, "step.md"), "cat cut cot\n");
   const h = await harness({ root, open: "step.md" });
   const v = h.app.view!;
-  await h.keys("/", "alt+r", "tab", "shift+tab");
+  await h.keys("ctrl+f", "f", "alt+r", "tab", "shift+tab");
   const o = h.app.overlay as PromptOverlay;
   // Every failed find the window is given, as it's given.
   const failed: string[] = [];
@@ -258,7 +258,7 @@ test("a find typed while the window is laid out again lands on its match, laid o
   const v = h.app.view!;
   const gate = gatedWorker();
   try {
-    await h.keys("/", "alt+r", ..."target");
+    await h.keys("ctrl+f", "f", "alt+r", ..."target");
     expect(v.find?.pending).toBe(true);
     // Narrower before the worker answers (a resize, a picture arriving): the long line wraps on more rows.
     v.width = 30;
@@ -294,7 +294,7 @@ test("a search that failed is tried again when it's asked for again", async () =
     },
   );
   try {
-    await h.keys("/", "alt+r", ..."c.t");
+    await h.keys("ctrl+f", "f", "alt+r", ..."c.t");
     for (let i = 0; i < 100 && v.find?.pending; i++) await Bun.sleep(10);
     expect(v.find).toMatchObject({ failed: true });
     realWorker();

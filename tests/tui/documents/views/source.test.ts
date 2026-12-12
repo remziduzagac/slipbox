@@ -18,10 +18,10 @@ describe("source mode (ctrl+k k)", () => {
     expect(statusRow(f)).toContain("SOURCE");
     expect(h.app.cursorLine(v)).toBe(line);
     // Everything on the layout works: find lands in the source; the outline has the headings.
-    await h.keys("/", "b", "e", "t", "a", "enter");
+    await h.keys("ctrl+f", "f", "b", "e", "t", "a", "enter");
     expect(v.find!.matches.length).toBeGreaterThan(0);
     expect(h.app.currentLayout(v).headings.map((x) => x.text)).toContain("Section One");
-    await h.keys("escape", "g", "g");
+    await h.keys("escape", "ctrl+home");
     await h.keys(":", "s", "o", "u", "r", "c", "e", "enter"); // the alias
     expect(v.source).toBe(false);
     expect(statusRow(h.frame())).toContain("READ");

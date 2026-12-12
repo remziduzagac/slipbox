@@ -55,14 +55,14 @@ describe("task toggle (ctrl+k t, a click on [ ])", () => {
     const { h, file } = await setup();
     const v = h.app.view!;
     await h.app.run("view.source");
-    await h.keys("g", "g", "j", "j", "j", "j"); // line 5: the child's second line
+    await h.keys("ctrl+home", "down", "down", "down", "down"); // line 5: the child's second line
     await h.keys("ctrl+k", "t");
     expect(readFileSync(file, "utf8")).toBe(note.replace("[x] child", "[ ] child"));
     expect(h.app.transient!.text).toBe("not done");
-    await h.keys("k", "k"); // line 3: the parent's marker
+    await h.keys("up", "up"); // line 3: the parent's marker
     await h.keys("ctrl+k", "t");
     expect(readFileSync(file, "utf8")).toBe(note.replace("[x] child", "[ ] child").replace("[ ] parent", "[x] parent"));
-    await h.keys("shift+g"); // the plain item: none
+    await h.keys("ctrl+end"); // the plain item: none
     const before = readFileSync(file, "utf8");
     await h.keys("ctrl+k", "t");
     expect(readFileSync(file, "utf8")).toBe(before);

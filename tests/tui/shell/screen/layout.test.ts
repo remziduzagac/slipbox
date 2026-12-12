@@ -19,7 +19,7 @@ describe("drawing (3.1, 3.2)", () => {
   });
   test("the cursor is drawn with the cursor role, on a banded row", async () => {
     const h = await harness();
-    await h.keys("j", "j", "j", "j", "j");
+    await h.keys("down", "down", "down", "down", "down");
     const c = h.canvas();
     const pane = h.app.geometry!.panes[0]!;
     const v = h.app.view!;
@@ -47,7 +47,7 @@ describe("drawing (3.1, 3.2)", () => {
     const h = await harness({ width: 9, height: 3 });
     expect(h.frame()).toContain("slipbox");
     const h2 = await harness({ width: 20, height: 6 });
-    await h2.keys("j", "space", "u", "n");
+    await h2.keys("down", "space", "u", "n");
     expect(() => h2.frame()).not.toThrow();
   });
 });

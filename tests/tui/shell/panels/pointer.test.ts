@@ -48,7 +48,7 @@ describe("review round 1", () => {
   });
   test("clicks on an overlaid explorer or outline don't reach what's under it", async () => {
     const h = await harness({ open: "samples/handbook/operations-handbook.md", width: 80, height: 24 });
-    await h.keys("]", "]");
+    await h.keys("ctrl+f", "g", "h", "escape");
     await h.keys("space", "e");
     h.frame();
     const p = h.app.geometry!.sidebarPane!;

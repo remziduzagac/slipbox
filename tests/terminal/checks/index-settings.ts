@@ -52,7 +52,7 @@ export const INDEX_SETTINGS: Check[] = [
     options: { open: "people/kenji-mori.md", size: { cols: 140, rows: 34 } },
     run: async (s) => {
       await toSource(s);
-      await s.keys("shift+g", "o");
+      await s.keys("ctrl+end", "o");
       await s.type("See [the dome refit](../projects/dome-refit.md) and the quokkaline.");
       await s.keys("escape", "ctrl+s");
       await s.file("people/kenji-mori.md", (t) => t.includes("quokkaline"), "the note saved");
@@ -161,7 +161,7 @@ export const INDEX_SETTINGS: Check[] = [
       s.write("home.md", `${s.read("home.md")}\nA line an agent added.\n`);
       await leader(s, "v", "r");
       await s.message(/reindexed \d+ notes/, 5000);
-      await s.keys("shift+g");
+      await s.keys("ctrl+end");
       await s.see("A line an agent added.", 5000);
     },
   },

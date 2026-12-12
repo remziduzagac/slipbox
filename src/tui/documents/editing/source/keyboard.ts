@@ -4,7 +4,7 @@ import type { App, View } from "../../../app/runtime/app.ts";
 import type { Layout } from "../../../../core/rendering/layout/ir.ts";
 import { cells } from "../cursor.ts";
 import { keyChar } from "../../../shell/input/keys/decoding.ts";
-import { autoPair, matchBracket } from "../../../../core/documents/editing/brackets.ts";
+import { autoPair, bracketNear } from "../../../../core/documents/editing/brackets.ts";
 import { deleteTypedSelection, typedSelection } from "./selection.ts";
 import { wrapSelectionTyped } from "../surround.ts";
 import { insertText, nextBoundary, prevBoundary } from "./text.ts";
@@ -370,9 +370,7 @@ function paragraphWhileTyping(app: App, view: View, dir: -1 | 1): void {
  *  before it, as their highlight pairs them; onto it, so the keys go back and forth. */
 function bracketWhileTyping(app: App, view: View): void {
   const text = view.buf.source;
-  const at = offsetOf(app, view);
-  let to = matchBracket(text, at);
-  if (to < 0 && at > 0) to = matchBracket(text, at - 1);
+  const to = bracketNear(text, offsetOf(app, view));
   if (to < 0) return app.message("info", "no bracket at the cursor to match");
   placeAt(app, view, to, true);
 }

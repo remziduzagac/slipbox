@@ -70,7 +70,7 @@ describe("embeds in the TUI (1.11)", () => {
       "space",
       "n",
       "v",
-      "shift+g",
+      "ctrl+end",
       "o",
       ...[..."and a line"].map((c) => (c === " " ? "space" : c)),
       "escape",

@@ -47,6 +47,13 @@ export function withView<T>(a: App, fn: (v: View) => T): T | void {
   return fn(v); // an async command's promise goes back to the dispatcher, which awaits it
 }
 
+/** Before a move that sets the cursor itself (a page, a place in the text): the selection let go, as `moveCursor` lets
+ *  it go for a move without `shift` (PNL-T6). True, to go on with the move. */
+export function letGo(v: View): true {
+  if (v.sel && !v.insert) Object.assign(v, { sel: null, visual: null });
+  return true;
+}
+
 export function lay(a: App, v: View) {
   return a.currentLayout(v);
 }
@@ -139,28 +146,28 @@ export function registerActions(app: App): void {
       if (!v) return;
       const floating = a.floating && v === a.floating.view;
       if (v.sel || v.visual) Object.assign(v, { visual: null, sel: null });
-      // The floating scratch is a window like any (#43): esc in READ never closes it — `q` does, so a press too many
-      // doesn't shut what you're writing in.
+      // The floating scratch is a window like any (#43): esc in READ never closes it — `ctrl+w q` does, so a press too
+      // many doesn't shut what you're writing in.
       else if (floating && a.floating?.kind !== "scratch" && !v.find)
         return a.overlays.leaveFloating(); // the floating editor: closed, written back (3.20); a diff's, back where it was opened
       else if (v.find) v.find = null;
       else if (a.region !== "content") a.region = "content";
     },
-    "copy.smart": (a) =>
-      withView(a, (v) => {
-        if (v.sel) {
-          a.copy(a.views.selectionText(v));
-          Object.assign(v, { visual: null, sel: null });
-          return;
-        }
-        copyRow(a, v);
-      }),
     // ctrl+c (KEY-D6): the selection, kept; with none, the line where the text is editable, as typing copies it, else
     // the row as drawn.
     "copy.selection": (a) =>
       withView(a, (v) => {
         if (several(v)) return copyAtEach(a, v, false); // each cursor's text on its own line (PNL-T4)
-        if (v.sel) return void a.copy(a.views.selectionText(v));
+        if (v.sel) {
+          const text = a.views.selectionText(v);
+          // In SOURCE view the text is the markdown itself: what a paste puts back where the clipboard can't be read,
+          // as Visual mode's `y` kept it (PNL-T6); whole rows (SELECT's `l`) a line-wise paste.
+          if (text && editable(v)) {
+            const rows = v.visual === "line";
+            a.vim.register = { text: rows ? `${text}\n` : text, linewise: rows };
+          }
+          return void a.copy(text);
+        }
         if (editable(v)) return E.copyLine(a, v);
         copyRow(a, v);
       }),

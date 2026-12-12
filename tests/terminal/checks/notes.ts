@@ -16,7 +16,7 @@ export const NOTES: Check[] = [
       const MEETING = "meetings/2026-09-14-weekly.md";
       // :w writes this note.
       await s.keys("ctrl+k", "k");
-      await s.keys("G", "o");
+      await s.keys("ctrl+end", "o");
       await s.type("Saved with :w.");
       await s.keys("escape");
       await s.ex("w");
@@ -29,7 +29,7 @@ export const NOTES: Check[] = [
       await opened(s, "people/kenji-mori.md");
       // The window is in source mode still.
       await s.status("SOURCE");
-      await s.keys("G", "o");
+      await s.keys("ctrl+end", "o");
       await s.type("Saved with :wa, there.");
       await s.keys("escape");
       await s.ex("wa");
@@ -200,7 +200,7 @@ export const NOTES: Check[] = [
       await s.keys("ctrl+k", "p");
       await s.see("Properties — people/kenji-mori.md (YAML)");
       // It opens typing (KEY-D25): escape to READ, then G o under the last line.
-      await s.keys("escape", "shift+g", "o");
+      await s.keys("escape", "ctrl+end", "o");
       await s.type("status: visiting");
       await s.keys("escape", "escape");
       await s.message("properties written");

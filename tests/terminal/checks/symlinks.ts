@@ -240,7 +240,7 @@ export const LINKED: Check[] = [
       // Opened through the link followed, the vault not taking it: typed into, saved — refused, as a note the vault
       // takes through a link is.
       // Typed on a new line at its end, in the lens.
-      await s.keys("G", "o");
+      await s.keys("ctrl+end", "o");
       await s.status(CHIP.lens);
       await s.type("Typed here.");
       // The shelf watched once followed, its files said to have come, this one among them: as it was read, nothing to
@@ -284,7 +284,7 @@ export const LINKED: Check[] = [
       await s.see(asked("~/shelf"));
       await s.keys("l");
       await opened(s, "shelf/tasks.md");
-      await s.keys("shift+g");
+      await s.keys("ctrl+end");
       // Refused by the panel first, with the file's reason (PNL-D7); the panel stays open, as for any entry refused,
       // and escape leaves it.
       await s.keys("ctrl+k", "t", "escape");
@@ -300,7 +300,7 @@ export const LINKED: Check[] = [
       await s.keys("f");
       await opened(s, "shelf/tasks.md");
       // Typed on a new line at its end, in the lens.
-      await s.keys("G", "o");
+      await s.keys("ctrl+end", "o");
       await s.status(CHIP.lens);
       await s.type("Typed here.");
       await s.keys("escape");
@@ -309,7 +309,7 @@ export const LINKED: Check[] = [
       s.write("~/shelf/tasks.md", "# Tasks\n\n- [ ] Shelve it.\n- [ ] Changed out there.\n");
       await sleep(2500);
       s.expect(!s.screen().some((r) => r.includes("you have unsaved changes")), "no conflict asked: theirs not read");
-      await s.keys("k");
+      await s.keys("up");
       // Refused by the panel first again: the link forgotten, the note is read-only until opened again.
       await s.keys("ctrl+k", "t", "escape");
       s.expect((await lastMessage(s, "followed now")).includes("isn't followed now — read-only"), "the toggle refused");
@@ -385,7 +385,7 @@ export const LINKED: Check[] = [
       await s.see("The vault's own now.", 5000);
       await inSwitcher(s, "far-link", "far-link.md");
       await s.keys("escape");
-      await s.keys("G", "o");
+      await s.keys("ctrl+end", "o");
       await s.status(CHIP.lens);
       await s.keys("escape");
     },

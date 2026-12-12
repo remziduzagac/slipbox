@@ -556,7 +556,6 @@ describe("what the checks share (check.ts)", () => {
     expect(modeOf(" SOURCE │ READ  ‹ note.md ›")).toBe("READ");
     expect(modeOf(" RENDER │ EDIT  ‹ note.md ›")).toBe("EDIT");
     expect(modeOf(" RENDER | EDIT  < note.md >")).toBe("EDIT");
-    expect(modeOf(" RENDER │ V-LINE  ‹ note.md ›")).toBe("V-LINE");
     expect(modeOf(" RENDER │ READ  FILES  ‹ note.md ›")).toBe("FILES");
     expect(modeOf(" RENDER │ READ  ␣  ‹ note.md ›")).toBeNull();
     expect(modeOf(" RENDER │ READ  3  ‹ note.md ›")).toBeNull();
@@ -566,7 +565,7 @@ describe("what the checks share (check.ts)", () => {
   });
 
   test("the status line's mode is its chip when it names one, never the keys pending or a prompt", () => {
-    for (const m of ["READ", "EDIT", "V-LINE"]) expect(modeOf(` RENDER │ ${m}  ‹ home.md ›  L1:1`)).toBe(m);
+    for (const m of ["READ", "EDIT"]) expect(modeOf(` RENDER │ ${m}  ‹ home.md ›  L1:1`)).toBe(m);
     // The leader pending (Unicode's ␣, ASCII's SPC), F waiting for its character, a prompt, a file name.
     for (const line of [
       " RENDER │ READ  ␣  ‹ home.md ›",

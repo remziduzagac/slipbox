@@ -67,7 +67,7 @@ describe("lists of places (EG-D2): the preview", () => {
 
   test("a note open with unsaved text is previewed as typed; one not open is read off the keys, `reading…` first", async () => {
     const h = await harness({ open: "notes/alpha.md" });
-    await h.keys("shift+g", "o", ..."unsavedword", "escape");
+    await h.keys("ctrl+end", "o", ..."unsavedword", "escape");
     expect(h.app.view!.buf.dirty).toBe(true);
     await h.keys("ctrl+p", "a", "l", "p", "h", "a");
     expect(rows(h).join("\n")).toContain("unsavedword");

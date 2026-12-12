@@ -22,10 +22,9 @@ export const DIAGRAMS: Check[] = [
       s.write("many-diagrams.md", many);
       await edit(s, "many-diagrams.md");
       await s.see(/│\s+Screen 0\s+│/, 5000);
-      await s.keys("G");
+      await s.keys("ctrl+end");
       await s.see(/│\s+Screen 39\s+│/, 5000);
-      await s.keys("g");
-      await s.keys("g");
+      await s.keys("ctrl+home");
       await s.see(/│\s+Screen 0\s+│/, 5000);
       await edit(s, "home.md");
       await s.see("Halden Ridge Observatory");

@@ -116,11 +116,11 @@ describe("the key map as agreed (vim first, desktop editors' ctrl keys, space fo
     await h.keys("ctrl+w", "v");
     await h.app.run("tab.new");
     expect([h.app.tabs.length, h.app.tab!.views.length]).toEqual([2, 1]);
-    await h.keys("q"); // the tab's only window: the tab
+    await h.keys("ctrl+w", "q"); // the tab's only window: the tab
     expect(h.app.tabs.length).toBe(1);
-    await h.keys("q"); // a split: its window
+    await h.keys("ctrl+w", "q"); // a split: its window
     expect(h.app.tab!.views.length).toBe(1);
-    await h.keys("q"); // the last: never quits on one key
+    await h.keys("ctrl+w", "q"); // the last: never quits on one key
     expect(h.quit.called).toBe(false);
     expect(h.app.messages.at(-1)!.text).toContain("ctrl+q");
     await h.keys(":", "q", "enter");
@@ -130,9 +130,9 @@ describe("the key map as agreed (vim first, desktop editors' ctrl keys, space fo
     const h = await harness();
     await h.keys("ctrl+t", "c", "ctrl+t", "c");
     expect(h.app.tabs.length).toBe(3);
-    await h.keys("g", "t");
+    await h.keys("ctrl+tab");
     expect(h.app.activeTab).toBe(0);
-    await h.keys("g", "shift+t");
+    await h.keys("ctrl+shift+tab");
     expect(h.app.activeTab).toBe(2);
     await h.keys("alt+2");
     expect(h.app.activeTab).toBe(1);

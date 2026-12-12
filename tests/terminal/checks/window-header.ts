@@ -250,7 +250,7 @@ export const WINDOW_HEADER: Check[] = [
       s.expect(said() === 1, `said once in the messages list, not ${said()} times:\n${s.text()}`);
       await s.keys("escape");
       // Undone, it parses again; Render. Then broken on disk, with the breadcrumb hidden: Source, the others disabled.
-      await s.keys("u");
+      await s.keys("ctrl+z");
       await clickMode(s, "Render");
       await s.status(CHIP.read);
       await s.keys(":");
@@ -301,7 +301,7 @@ export const WINDOW_HEADER: Check[] = [
       await s.status("SOURCE");
       s.expect(selectedMode(s, 0).join() === "Render", `the note still Render: ${selectedMode(s, 0)}`);
       s.expect(selectedMode(s, 1).join() === "Source", `the scratch in Source: ${selectedMode(s, 1)}`);
-      await s.keys("escape", "q"); // the scratch opened typing (KEY-D25): to READ, then its window closed
+      await s.keys("escape", "ctrl+w", "q"); // the scratch opened typing (KEY-D25): to READ, then its window closed
       await s.until(() => modeButton(s, "Render", 1) === null, WAIT, "one window again");
       // Stacked: the lower window's header has its own.
       await s.keys("ctrl+w", "s");
@@ -432,7 +432,7 @@ export const WINDOW_HEADER: Check[] = [
       await s.until(() => selectedMode(s).join() === "Source", WAIT, "Source selected: the file doesn't parse");
       const dimmed = modeButton(s, "Render")!.style.fg;
       // READ changes no text (KEY-D17): the first line cut while typing.
-      await s.keys("g", "g", "i", "ctrl+x", "escape");
+      await s.keys("ctrl+home", "i", "ctrl+x", "escape");
       await s.until(() => modeButton(s, "Render")!.style.fg !== dimmed, WAIT, "Render lit once the broken line went");
       await clickMode(s, "Render");
       await s.status(CHIP.read);
@@ -458,7 +458,7 @@ export const WINDOW_HEADER: Check[] = [
       const row = s.screen().find((r) => /\bR {2}L {2}S\b/.test(r))!;
       const narrowLeft = [...row.matchAll(/\bR {2}L {2}S\b/g)].length > 1;
       await clickMode(s, "Render", narrowLeft ? 0 : 1); // its own selected Render: the narrow window focused, nothing else
-      for (const keys of [["g", "g"], ["shift+g"], ["g", "g"]]) {
+      for (const keys of [["ctrl+home"], ["ctrl+end"], ["ctrl+home"]]) {
         await s.keys(...keys);
         await s.settle();
         s.expect(letters(), `the narrow window's buttons changed form after ${keys.join(" ")}`);
@@ -531,7 +531,7 @@ export const WINDOW_HEADER: Check[] = [
       await s.until(() => modeButton(s, "Source", 1) !== null, WAIT, "the lower SOURCE target visible before typing");
       const lower = modeButton(s, "Source", 1)!;
       // At the end of the upper window's last row, a link begun: its popup hangs below, over the lower header.
-      await s.keys("shift+l", "shift+a");
+      await s.keys("ctrl+f", "space", "shift+l", "escape", "end", "a");
       await s.status("EDIT");
       await s.type("[[");
       await s.until(() => modeButton(s, "Source", 1) === null, WAIT, "the popup over the lower header's Source");

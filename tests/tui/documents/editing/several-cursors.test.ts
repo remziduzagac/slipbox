@@ -249,14 +249,14 @@ describe("back to one", () => {
     at(h, "draft");
     await h.keys("ctrl+l", "m", "n", "n", "escape");
     expect(count(h)).toBe(2);
-    await h.keys("g", "g");
+    await h.keys("ctrl+home");
     expect(count(h)).toBe(1);
     await h.keys("escape", "escape");
     at(h, "draft");
     await h.keys("ctrl+l", "m", "n", "n", "escape");
     expect(count(h)).toBe(2);
     h.app.moveCursor(h.app.view!, { row: 0, col: 0 }); // as a click moves it
-    await h.keys("l");
+    await h.keys("right");
     expect(count(h)).toBe(1);
   });
 
@@ -320,7 +320,7 @@ describe("fixed after review", () => {
     at(h, "three");
     await h.keys("ctrl+l", "m", "up", "up", "escape");
     expect(count(h)).toBe(3);
-    await h.keys("g", "g");
+    await h.keys("ctrl+home");
     expect(count(h)).toBe(1);
   });
 

@@ -25,7 +25,6 @@ import {
   DEFAULT_DIFF_KEYS,
   DEFAULT_RESIZE_KEYS,
   DEFAULT_REVIEW_KEYS,
-  DEFAULT_VISUAL_KEYS,
 } from "../src/tui/shell/input/keys.ts";
 import { MOUSE_HELP } from "../src/tui/shell/input/mouse-help.ts";
 import { typingOwns } from "../src/tui/documents/editing/editing.ts";
@@ -211,7 +210,6 @@ const asWritten = (key: string) =>
  *  PNL-T1). */
 const KEY_TABLES = {
   DEFAULT_KEYS,
-  DEFAULT_VISUAL_KEYS,
   DEFAULT_EXPLORER_KEYS,
   DEFAULT_GIT_KEYS,
   DEFAULT_OUTLINE_KEYS,
@@ -252,12 +250,18 @@ const KEY =
  *  binds it). */
 function keysUnbound(text: string): string[] {
   const bound = new Set(Object.values(KEY_TABLES).flatMap((table) => Object.keys(table).map(asWritten)));
+  // A count typed in a which-key panel before its key (`ctrl+f 3 n`) is the panel's: the path without it is the key.
+  const chords = new Set(PANELS.map((p) => p.chord));
+  const uncounted = (k: string) => {
+    const [chord, count, ...rest] = k.split(" ");
+    return chords.has(chord!) && /^\d+$/.test(count ?? "") && rest.length ? [chord, ...rest].join(" ") : k;
+  };
   return [...prose(text).matchAll(/`([^`\n]+)`/g)]
     .map((m) => m[1]!)
     .filter((k) => k !== "space" && k.split(" ").every((t) => t === "space" || KEY.test(t)))
     .filter(
       (k) =>
-        !bound.has(k) &&
+        !bound.has(uncounted(k)) &&
         !TYPING_KEYS.has(k) &&
         !([...k].length > 1 && (["mac", "pc"] as const).some((kb) => typingOwns(k, kb))),
     );
@@ -523,9 +527,18 @@ describe("the user documentation (DOC)", () => {
     expect(keysLeftOut(read(join(DOCS, "manual", "keys.md")))).toEqual([]);
   });
 
-  test("the pages for newcomers name only keys slipbox has", () => {
+  test("the pages for newcomers name only keys slipbox has, but vim's in the table that maps them", () => {
     const pages = ["keys-you-know.md", "quick-start.md", "getting-started.md"];
-    expect(pages.flatMap((f) => keysUnbound(read(join(DOCS, "guides", f))).map((k) => `${f}: ${k}`))).toEqual([]);
+    // "Coming from vim" names vim's keys in its table's first column, which slipbox has no more (PNL-T6): what each
+    // maps from. Its second column, and the rest of the page, are slipbox's.
+    const ours = (text: string) =>
+      text.replace(/^## Coming from vim\n[\s\S]*?(?=^## |(?![\s\S]))/m, (section) =>
+        section.replace(/^\| [^|]+ \|(?= .* \|$)/gm, "| |"),
+      );
+    expect(pages.flatMap((f) => keysUnbound(ours(read(join(DOCS, "guides", f)))).map((k) => `${f}: ${k}`))).toEqual([]);
+    expect(ours("## Coming from vim\n\n| vim | Press here |\n| `j` | `down` |\n\n## Next\n\n| `j` | x |\n")).toBe(
+      "## Coming from vim\n\n| | Press here |\n| | `down` |\n\n## Next\n\n| `j` | x |\n",
+    );
   });
 
   test("the checks catch what they look for", () => {

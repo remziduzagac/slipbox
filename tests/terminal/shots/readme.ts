@@ -19,7 +19,7 @@ export const SHOTS: Shot[] = [
       await s.status("READ");
       await find(s, "f");
       await s.type("Eat before hungry");
-      await s.keys("enter", "escape", "z", "z");
+      await s.keys("enter", "escape", "ctrl+f", "space", "z", "escape"); // the find let go; its line to the middle
       await leader(s, "n", "l");
       await s.status("RENDER │ EDIT");
       await s.notSee("the lens: the markdown", 8000);
@@ -58,10 +58,11 @@ export const SHOTS: Shot[] = [
       await leader(s, "s", "r");
       await s.see("DEFAULT_POLICY");
       await s.keys("ctrl+w", "h");
+      // The new paragraph's last word, on its last row: end goes to a row's end in the render, so the line's end there.
       await find(s, "f");
-      await s.type("behind the");
+      await s.type("forever.");
       await s.keys("enter", "escape");
-      await s.keys("shift+a");
+      await s.keys("end", "a");
       await s.status("RENDER │ EDIT");
       await s.type(" Priya turns it on per device.");
       // The messages fade: the reload's, and the lens's first-use hint.

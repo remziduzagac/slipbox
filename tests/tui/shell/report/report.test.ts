@@ -51,7 +51,7 @@ describe("the report's window (RPT-D1)", () => {
     const frame = await h.keys("space", "r");
     expect(h.app.floating?.kind).toBe("report");
     expect(frame).toContain("Report a problem");
-    expect(frame).toContain("ctrl+s sends it or adds the screen · esc · q leaves it");
+    expect(frame).toContain("ctrl+s sends it or adds the screen · esc leaves it");
     const t = text(h);
     expect(t.startsWith(GUIDE)).toBe(true);
     expect(t).toContain("### What happened");
@@ -136,7 +136,7 @@ describe("the report's window (RPT-D1)", () => {
     expect(text(h).split("\n")[2]).toBe("Crash");
     // Reopened, it isn't typing: it's as it was left.
     expect(h.app.view!.insert).toBe(false);
-    await h.keys("q");
+    await h.keys("ctrl+w", "q");
     expect(h.app.floating).toBeNull();
   });
 
@@ -205,7 +205,7 @@ describe("the screen and where you were (RPT-D2)", () => {
     const typed = text(h);
     await h.app.run("help.report screen");
     expect(SCREEN_INTRO.test(text(h))).toBe(true);
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect(text(h)).toBe(typed);
     await h.app.run("help.report screen");
     expect(SCREEN_INTRO.test(text(h))).toBe(true);
@@ -219,14 +219,14 @@ describe("the screen and where you were (RPT-D2)", () => {
     await h.keys("ctrl+s", "s");
     expect(SCREEN_INTRO.test(text(h))).toBe(true);
     expect(h.app.view!.insert).toBe(false);
-    await h.keys("u");
+    await h.keys("ctrl+z");
     expect(SCREEN_INTRO.test(text(h))).toBe(false);
     expect(text(h).split("\n")[2]).toBe("Crash");
   });
 
   test("where you were: a note's path, line and text, and how it was shown; no file, said", async () => {
     const h = await harness();
-    await h.keys("j", "j");
+    await h.keys("down", "down");
     const line = h.app.cursorLine(h.app.view!);
     const src = h.app.view!.buf.source.split("\n")[line - 1]!;
     await h.app.run("help.report where");
@@ -271,7 +271,7 @@ describe("the screen and where you were (RPT-D2)", () => {
     writeFileSync(outside, "first\n\nsecond line\n");
     const h2 = await harness({ open: outside });
     await answerSwitch(h2);
-    await h2.keys("G");
+    await h2.keys("ctrl+end");
     await h2.app.run("help.report where");
     h2.frame();
     expect(text(h2)).toContain(
@@ -283,16 +283,16 @@ describe("the screen and where you were (RPT-D2)", () => {
     const h = await harness();
     h.app.view!.buf.edit(0, 0, "````md\n```js\nx\n```\n````\n");
     h.frame();
-    await h.keys("g", "g");
+    await h.keys("ctrl+home");
     await h.keys("space", "r");
     await type(h, "T");
     await h.keys("escape");
     await h.app.run("help.report where");
     expect(text(h)).toContain("Where it was:\n\n`````text\n");
     expect(text(h)).toContain("\n````md\n`````");
-    await h.keys("u");
+    await h.keys("ctrl+z");
     // A fence opened in What happened, never closed.
-    await h.keys("G", "o");
+    await h.keys("ctrl+end", "o");
     await type(h, "```");
     await h.keys("escape");
     await h.app.run("help.report screen");
@@ -304,7 +304,7 @@ describe("the screen and where you were (RPT-D2)", () => {
     const h = await harness();
     h.app.view!.buf.edit(0, 0, "The screen, 120×30, as the report opened:\n\n");
     h.frame();
-    await h.keys("g", "g");
+    await h.keys("ctrl+home");
     await h.app.run("help.report where");
     h.frame();
     expect(text(h)).toContain("Where it was:\n\n```text\nindex.md, line 1, rendered\nThe screen, 120×30");
@@ -365,7 +365,7 @@ describe("the screen and where you were (RPT-D2)", () => {
     writeFileSync(file, "one\n");
     const h = await harness({ root, open: "c.md" });
     const v = h.app.view!;
-    await h.keys("g", "g", "shift+a", "!", "escape");
+    await h.keys("ctrl+home", "end", "a", "!", "escape");
     writeFileSync(file, "one#\n");
     const future = Date.now() / 1000 + 5;
     utimesSync(file, future, future);
@@ -381,7 +381,7 @@ describe("the screen and where you were (RPT-D2)", () => {
     expect(v.buf.source).toBe("one!\n");
     expect(v.buf.dirty).toBe(true);
     // Typing stopped: the question again, as for any conflict that comes while typing.
-    await h.keys("escape", "j");
+    await h.keys("escape", "down");
     expect((h.app.overlay as ListOverlay).title).toContain("changed on disk");
     expect(h.app.floating?.kind).toBe("report");
     expect(v.buf.source).toBe("one!\n");
@@ -570,7 +570,7 @@ describe("sending (RPT-D3, RPT-D4)", () => {
     try {
       await h.keys("space", "r");
       await type(h, "Crash");
-      await h.keys("escape", "/");
+      await h.keys("escape", "ctrl+f", "f");
       await type(h, "### What happened");
       await h.keys("enter", "o");
       await type(h, "```");
@@ -705,7 +705,7 @@ describe("gh (RPT-D4)", () => {
     h.app.home = join(dir, "home");
     await report(h, "Crash", "it froze");
     // ctrl+s while typing, g, and typing on: "...yes".
-    await h.keys("A");
+    await h.keys("end", "a");
     const asking = h.app.run("help.report_send gh");
     await Bun.sleep(50);
     await type(h, " yes");
@@ -773,7 +773,7 @@ describe("gh (RPT-D4)", () => {
     await h.app.run("help.report_send gh");
     expect(said(h)).toBe("gh: write a title (the line after the guide) and What happened first");
     // A title alone isn't enough.
-    await h.keys("g", "g", "j", "j");
+    await h.keys("ctrl+home", "down", "down");
     await h.keys("i");
     await type(h, "Crash");
     await h.keys("escape");

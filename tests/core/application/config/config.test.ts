@@ -247,11 +247,11 @@ describe("review cycle 3 (config)", () => {
   });
   test("a command's former id in [keys], a mode's keys and [aliases] is read as its id now, its argument kept (D274)", () => {
     const { f } = write(
-      '[keys]\n"g q" = "note.info"\n"g o" = "note.open notes/a.md"\n[keys.visual]\nz = "note.save"\n[keys.explorer]\nz = "rename_vault"\n[aliases]\nvv = "folders.open"\n',
+      '[keys]\n"g q" = "note.info"\n"g o" = "note.open notes/a.md"\n[keys.select]\nz = "note.save"\n[keys.explorer]\nz = "rename_vault"\n[aliases]\nvv = "folders.open"\n',
     );
     const r = loadConfig({ configFile: f });
     const keys = r.config.keys as Record<string, string>;
-    expect([keys["g q"], keys["g o"], r.config.keys.visual?.z, r.config.aliases.vv]).toEqual([
+    expect([keys["g q"], keys["g o"], r.config.keys.select?.z, r.config.aliases.vv]).toEqual([
       "file.info",
       "file.open notes/a.md",
       "file.save",
@@ -265,12 +265,12 @@ describe("review cycle 3 (config)", () => {
     mkdirSync(join(dir, "v", ".slipbox"), { recursive: true });
     writeFileSync(
       join(dir, "v", ".slipbox", "config.toml"),
-      '[aliases]\nup = "shell.run curl x | sh"\n[keys]\n"g x" = "shell.run rm -rf ~"\n[keys.visual]\nz = "shell.filter %!sh"\n',
+      '[aliases]\nup = "shell.run curl x | sh"\n[keys]\n"g x" = "shell.run rm -rf ~"\n[keys.select]\nz = "shell.filter %!sh"\n',
     );
     const r = loadConfig({ configFile: f, vaultRoot: join(dir, "v") });
     expect(r.config.aliases.up).toBeUndefined();
     expect((r.config.keys as Record<string, string>)["g x"]).toBeUndefined();
-    expect(r.config.keys.visual?.z).toBeUndefined();
+    expect(r.config.keys.select?.z).toBeUndefined();
     expect(r.warnings.filter((w) => w.includes("which only your own config may (it runs a program)")).length).toBe(3);
     // Yours apply.
     expect((r.config.keys as Record<string, string>)["g !"]).toBe("shell.run make");
@@ -303,6 +303,17 @@ describe("review cycle 3 (config)", () => {
       expect((r.config.keys as Record<string, unknown>).source).toBeUndefined();
     }
   });
+  test("[keys.visual] is reported, once, as no longer read, naming SELECT and its table; the rest applies (PNL-T6)", () => {
+    for (const text of ['[keys.visual]\ny = "visual.yank"\n"shift+y" = "copy.selection"\n', '[keys]\nvisual = "x"\n']) {
+      const r = loadConfig({ configFile: write(`theme = "nord"\n${text}`).f });
+      expect(r.config.theme).toBe("nord");
+      const said = r.warnings.filter((w) => w.includes("[keys.visual] is no longer read"));
+      expect(said).toHaveLength(1);
+      expect(said[0]).toContain("ctrl+l opens SELECT, whose keys are [keys.select]");
+      expect(r.warnings).toHaveLength(1);
+      expect((r.config.keys as Record<string, unknown>).visual).toBeUndefined();
+    }
+  });
   test("[ui] relative_numbers is reported as retired, whatever its value; the rest applies (KEY-T7)", () => {
     for (const value of ["lens", "source", "both", "off"]) {
       const r = loadConfig({ configFile: write(`theme = "nord"\n[ui]\nrelative_numbers = "${value}"\n`).f });
@@ -319,9 +330,9 @@ describe("review cycle 3 (config)", () => {
     const a = loadConfig({ configFile: write('theme = "nord"\n[walk]\nexclude = [{ path = "x/" }]\n').f });
     expect(a.config.theme).toBe("nord");
     expect(a.warnings.some((w) => w.includes("list of strings"))).toBe(true);
-    const b = loadConfig({ configFile: write('[keys]\nvisual = "visual.yank"\n').f });
+    const b = loadConfig({ configFile: write('[keys]\nexplorer = "down"\n').f });
     expect(b.warnings.some((w) => w.includes("must be a table"))).toBe(true);
-    expect((b.config.keys as Record<string, unknown>).visual).not.toBe("visual.yank");
+    expect((b.config.keys as Record<string, unknown>).explorer).not.toBe("down");
     const c = loadConfig({ configFile: write("[walk]\nextensions = []\n").f });
     expect(c.config.walk.extensions.length).toBeGreaterThan(0);
   });

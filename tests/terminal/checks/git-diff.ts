@@ -23,7 +23,7 @@ const PACK = (items: string[]) => `# Packing\n\n\`\`\`text\n${items.join("\n")}\
 
 /** `/` to `text` in the diff window, the find closed: the cursor on its first place after the cursor. */
 async function findIn(s: Session, text: string): Promise<void> {
-  await s.keys("/");
+  await s.keys("ctrl+f", "f");
   await s.type(text);
   // esc: the find's highlights gone (a second would close the window).
   await s.keys("enter", "escape");
@@ -60,7 +60,7 @@ export const GIT_DIFF: Check[] = [
       const plain = bgIn(s, "const wp4 = 20;", "wp4");
       s.expect(!TINTS.includes(plain ?? ""), `an unchanged line plain: ${plain}`);
       // At the end, the after frame: the line added on its tint, the lines around it plain.
-      await s.keys("G");
+      await s.keys("ctrl+end");
       await s.see("const summit = 1500; // the top");
       s.expect(bgIn(s, "const summit = 1500;", "summit") === bgOf("diff_add"), "the line added on the tint");
       const after = bgIn(s, "const wp296 = 1480;", "wp296");

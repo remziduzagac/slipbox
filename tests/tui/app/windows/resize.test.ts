@@ -51,7 +51,7 @@ describe("resize mode (ctrl+alt+w, space w r)", () => {
     const h = await harness({ open: "samples/handbook/operations-handbook.md" });
     await h.keys("space", "w", "r");
     expect(h.app.panels.resizeMode).toBe(true);
-    await h.keys("ctrl+d");
+    await h.keys("alt+pagedown");
     expect(h.app.panels.resizeMode).toBe(false);
     expect(h.app.view!.top).toBeGreaterThan(0);
   });

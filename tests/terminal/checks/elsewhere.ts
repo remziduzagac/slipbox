@@ -154,7 +154,7 @@ export const ELSEWHERE: Check[] = [
       await s.keys("f");
       await s.message("following", 5000);
       // Typed on a new line at its end, in the lens.
-      await s.keys("G", "o");
+      await s.keys("ctrl+end", "o");
       await s.status(CHIP.lens);
       await s.type("Typed.");
       await s.keys("escape");

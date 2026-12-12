@@ -195,10 +195,16 @@ ctrl+f  find and go
   outside. On source rows its ends are kept as lines and offsets in the text, so a re-wrap keeps the stretch (PNL-D25).
 - **A peek's history:** a peek goes back and forward with its own `b` and `shift+b`, as it did with `ctrl+o`, which is
   free (PNL-D24).
+- **A peek's other keys:** as FIND closes a peek (PNL-D7), what you'd do with FIND inside one has the peek's own keys,
+  FIND's letters (PNL-D35): `k` and `shift+k` go to the next and previous link (`ctrl+f g k`'s), `f` finds in it
+  (`ctrl+f f`'s), as `/` did. Not `tab`, which doesn't step through links again (PNL-D20). Its bottom border names
+  `k / S-k links` when the border has room, as it names `b`.
 - **With the explorer focused:** the entries act on the note's window, where the focus goes (PNL-D7); the explorer's
   own keys act on its selection, as `space f` and `space d` did with its keys (D274, PNL-D27).
 - **Messages name the path:** a message naming a command's key says its own key, else its path in a panel
-  (`ctrl+f p c`), through `Input.keysFor` (`src/tui/shell/input/input.ts`) (PNL-D28).
+  (`ctrl+f p c`), through `Input.keysFor` (`src/tui/shell/input/input.ts`) (PNL-D28). The palette does too: a command
+  with no key of its own shows its path in a panel, written as a message writes it (`C-f g k`); one with a key, the key
+  (PNL-D35).
 - **Replace's matches:** after the replace row closes, the search is kept (`src/tui/shell/overlays/overlays.ts:254`),
   so `ctrl+f n` and `f3` step through them. With the row open, it steps with `down` / `ctrl+n` and `up` / `ctrl+p`,
   `enter` replaces one, `alt+enter` all (`src/tui/documents/search/controls.ts:44`).
@@ -449,7 +455,12 @@ more than one cursor, the third segment says `3 cursors` outside SELECT too (PNL
 - `ctrl+\` and `ctrl+shift+\` find the matching bracket by typing's rule in every view: the bracket just after the
   cursor, else just before, as VS Code's (PNL-D20). `%` goes, and its rule with it.
 - READ's other moves are typing's that don't edit: the arrows, `home` / `end`, the page keys, `alt` and `ctrl` with
-  them, as KEY gives them (KEY-D6), and reading's (`ctrl+f space`).
+  them, as KEY gives them (KEY-D6), and reading's (`ctrl+f space`). `ctrl+end` goes to the note's last character, in
+  either view, as typing's goes to the note's end, and `shift+ctrl+end` selects to there; a line jump by its number
+  (`ctrl+f 42 l`) still goes to the line's start (PNL-D35).
+- A selection left in READ (SELECT's `esc`, a drag, `ctrl+k k`, `shift` with a move) is typing's: a move with `shift`
+  grows it, one without lets it go; the chip says READ. The selection keeps its kind, by character or by whole rows
+  (`ctrl+l l`, a text object of whole lines); a move extends it only when asked (PNL-D34).
 
 ## MODIFIED design/tui.md § Editing (plans `4.3`, `4.4`, `4.5`)
 
@@ -462,8 +473,8 @@ reflow, unwrap, toggle case, the surrounding marks, moving the line) are SELECT'
 
 (PNL-T5.) `ctrl+k` opens CONTENT, from every view and mode; `ctrl+k k`, or `ctrl+k` twice, switches the view as
 `ctrl+k` does after KEY-T7, keeping the mode, the cursor and the selection. `i`, `a`, `o` and `shift+o` are READ's only
-plain letters (PNL-D12); `shift+i`, `shift+a` and `g i` go: `home` or `end`, then `i`; stepping back to the last
-change (`ctrl+f v c`) does `g i`'s job.
+plain letters (PNL-D12); `shift+i`, `shift+a` and `g i` go: `i`, then `home` or `end`, which go by the whole line
+while you type; stepping back to the last change (`ctrl+f v c`), then `a`, does `g i`'s job.
 
 ## MODIFIED design/tui.md § History (plan `3.6`), § Files in the explorer (plans `18.1`–`18.10`)
 
@@ -508,16 +519,16 @@ for their panels (§ The app's keys); `?`. Where each vim key's work goes:
 | `w` / `b`; `e` | `alt+right` / `alt+left`; `alt+right` with a Mac keyboard (PNL-D15) |
 | `0`, `^`; `$` | `home` (first non-blank, then the line's start); `end` |
 | `{` / `}` | `alt+up` / `alt+down` |
-| `g g` / `shift+g` | `ctrl+home` / `ctrl+end`; `ctrl+f space g` / `shift+g` |
+| `g g` / `shift+g` | `ctrl+home` / `ctrl+end` (the last character); `ctrl+f space g` / `shift+g` |
 | `shift+h` / `shift+m` / `shift+l` | `ctrl+f space shift+h` / `shift+m` / `shift+l` |
 | `z z`, `z t`, `z b` | `ctrl+f space z` |
 | `ctrl+d` / `ctrl+u` | `alt+pagedown` / `alt+pageup`; `ctrl+f space d` / `u` |
 | `f`, `t`, `shift+f`, `shift+t`, `;`, `,`, `s`, `g w` | `ctrl+f j`; `ctrl+f f`, then `ctrl+f n` |
 | `%` | `ctrl+\` |
-| `/`; `n` / `shift+n`; `*` / `#` | `ctrl+f f`; `f3` / `shift+f3`, `ctrl+f n`; `ctrl+f w` / `shift+w` |
+| `/`; `n` / `shift+n`; `*` / `#` | `ctrl+f f` (a peek's `f`); `f3` / `shift+f3`, `ctrl+f n`; `ctrl+f w` / `shift+w` |
 | `[ [` / `] ]` | `ctrl+f g shift+h` / `ctrl+f g h` |
 | `] f`, `] a`, `] o`, `] t` and their `[` | `ctrl+f g m`, `g a`, `g o`, `g t` and their `shift` |
-| `] l`, `] s`, `] d`, `] c` and their `[` | `ctrl+f g k`, `g s`, `g e` (also `f8`), `g g` and their `shift` |
+| `] l`, `] s`, `] d`, `] c` and their `[` | `ctrl+f g k` (a peek's `k`), `g s`, `g e` (also `f8`), `g g`; `shift` |
 | `g ;` / `g ,` | `ctrl+f v c` / `shift+c` |
 | `g d`, `g y`, `g shift+i`, `g r` | `ctrl+f g d` (also `f12`), `g y`, `g i`, `g u` (also `shift+f12`) |
 | `g f`, `g x` | `enter`, `f12`, `ctrl+f k f` |
@@ -530,10 +541,13 @@ for their panels (§ The app's keys); `?`. Where each vim key's work goes:
 | `u` / `shift+u` | `ctrl+z` / `ctrl+y` |
 | `q` | `ctrl+w q` (PNL-D20) |
 | a count | digits in a panel (PNL-D5) |
-| `shift+i`, `shift+a`, `g i` | `home` or `end`, then `i`; `ctrl+f v c` |
+| `shift+i`, `shift+a`, `g i` | `i`, then `home` or `end`; `ctrl+f v c`, then `a` |
 
 `u`, `shift+u`, `g t` and `g shift+t` go because a direct key does each one's work (PNL-D12); `ctrl+d` and `ctrl+u`
-because KEY kept them in the read view for its phase alone (KEY-D6). `q` goes as they do (PNL-D20). `:` stays until
+because KEY kept them in the read view for its phase alone (KEY-D6). `q` goes as they do (PNL-D20), in a floating
+window too: it closes on `esc`, and the scratch, which `esc` never closes, on `ctrl+w q` (PNL-D34). The commands only
+those keys ran go with them, and a binding naming one says what does its work now; a user's own binding of a removed
+key is theirs, and read (PNL-D34). `:` stays until
 running a command has a place of its own, as `?` stays; `tab` doesn't step through links again, `ctrl+f g k` does
 (PNL-D20).
 

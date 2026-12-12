@@ -209,7 +209,7 @@ describe("what follows a switch, once what it opens is in", () => {
       await untilHeld(held);
       // The keys free: the read behind is no key's; one typed meanwhile acts at once.
       expect([h.app.reads.busy, after]).toEqual([false, 0]);
-      if (typed) await press(h, "j");
+      if (typed) await press(h, "down");
       held.release();
       await settled(h);
       expect(h.app.view!.buf.rel).toBe("held/a.md");

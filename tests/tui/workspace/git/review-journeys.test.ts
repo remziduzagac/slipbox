@@ -155,7 +155,7 @@ describe("git's review, merge screen, pull and rebase (GIT-D3, GIT-D5, GIT-D6)",
         // x: b.md's lines back as staged, saved; u in it brings the change back.
         await h.keys("x");
         expect(readFileSync(join(root, "b.md"), "utf8")).toBe("b one\nb two\n");
-        expect(await said(h, "reverted a change of b.md, saved — u in the file brings it back")).toBe(true);
+        expect(await said(h, "reverted a change of b.md, saved — ctrl+z in the file brings it back")).toBe(true);
         const b = h.app.buffers.get("b.md")!;
         b.undo();
         expect(b.source).toBe("b one\nb TWO\n");
@@ -463,15 +463,14 @@ describe("git's review, merge screen, pull and rebase (GIT-D3, GIT-D5, GIT-D6)",
       });
     });
 
-    test("a count before the merge screen's own key: that key's, not the note's move (3 b keeps both, not 3 words back)", async () => {
+    test("the merge screen's own key is its own: b keeps both, it doesn't go a word back", async () => {
       await isolated(async () => {
         const h = await harness({ root: conflicted(), open: "sync.md", width: 120, height: 50 });
         await h.app.git.refreshNow();
         await h.app.run("git.merge_screen");
         expect(h.app.floating?.kind).toBe("merge");
-        await h.keys("3", "b");
+        await h.keys("b");
         expect(floatText(h)).toContain("@@ conflict 1, line 3: both, yours first");
-        expect(h.app.vim.count).toBe("");
       });
     });
 

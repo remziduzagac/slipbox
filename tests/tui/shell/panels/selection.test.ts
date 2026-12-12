@@ -55,7 +55,7 @@ describe("explorer and outline panes", () => {
     expect(h.app.panels.outlineShown).toBe(false);
     expect(h.app.region).toBe("content");
     await h.keys("space", "o", "escape");
-    await h.keys("]", "]", "]", "]");
+    await h.keys("ctrl+f", "g", "h", "escape", "ctrl+f", "g", "h", "escape");
     expect(h.app.outline.selected).toBe(h.app.outlineView.currentSection());
     await h.keys("ctrl+w", "l");
     expect(h.app.region).toBe("outline");

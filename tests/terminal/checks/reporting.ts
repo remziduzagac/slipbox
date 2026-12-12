@@ -19,7 +19,7 @@ const toRead = (s: Session) =>
   );
 
 /** The report's window's frame, on screen while it's open. */
-const WINDOW = "ctrl+s sends it or adds the screen · esc · q leaves it";
+const WINDOW = "ctrl+s sends it or adds the screen · esc leaves it";
 const MENU = "Send the report — nothing has left yet";
 
 /** A program of the check's own, on its PATH: what it's given kept beside it (`<name>.argv`, `<name>.input`). */
@@ -93,15 +93,15 @@ export const REPORTING: Check[] = [
       await s.keys("escape");
       await s.see(WINDOW);
       // The facts at its end: the terminal's, its size.
-      await s.keys("shift+g");
+      await s.keys("ctrl+end");
       await s.see(/TERM xterm-256color, 120×34/);
-      await s.keys("g", "g");
+      await s.keys("ctrl+home");
       await s.keys("escape");
       await s.notSee(WINDOW);
       // Opened again, as it was left; from the palette, and from help.
       await s.ex("report");
       await s.see("It froze on opening");
-      await s.keys("q");
+      await s.keys("ctrl+w", "q");
       await s.notSee(WINDOW);
       await s.keys("?");
       await s.see("Keys — type to filter");
@@ -146,7 +146,7 @@ export const REPORTING: Check[] = [
     options: { size: { cols: 120, rows: 34 }, open: HANDBOOK },
     run: async (s) => {
       await s.see("Operations Handbook");
-      await s.keys("j", "j");
+      await s.keys("down", "down");
       // The palette that ran it is gone from the screen kept: the frame after the command.
       await s.ex("report where");
       await s.see("Where it was:");
@@ -165,7 +165,7 @@ export const REPORTING: Check[] = [
       s.expect(/Operations Handbook/.test(screen), "the handbook as it was on screen");
       s.expect(!screen.includes("report where"), "not the palette's line");
       s.expect(screen.split("\n").length >= 34, "every row of the screen");
-      await s.keys("u");
+      await s.keys("ctrl+z");
       await s.notSee("The screen, 120×34");
       await s.see("Where it was:");
       await s.keys("ctrl+s");
@@ -215,7 +215,7 @@ export const REPORTING: Check[] = [
     },
     run: async (s) => {
       await leader(s, "r");
-      await s.keys("escape", "shift+g");
+      await s.keys("escape", "ctrl+end");
       await s.see(/TERM xterm-256color, 120×34, over SSH/);
       s.expect(!s.text().includes("203.0.113.9"), "SSH said, its address never");
       await s.keys("ctrl+s");
@@ -236,7 +236,7 @@ export const REPORTING: Check[] = [
       await leader(s, "r");
       await s.type("Crash on open");
       // What happened, typed under its heading.
-      await s.keys("escape", "j", "j", "j", "j", "o");
+      await s.keys("escape", "down", "down", "down", "down", "o");
       await s.type("it froze");
       await s.keys("escape", "ctrl+s");
       await s.see("(g) Post it with gh");
@@ -282,7 +282,7 @@ export const REPORTING: Check[] = [
       await leader(s, "r");
       await s.type("Edited draft");
       await toRead(s);
-      await s.keys("/");
+      await s.keys("ctrl+f", "f");
       await s.type("### What happened");
       await s.keys("enter", "o");
       await s.type("it broke");
@@ -396,7 +396,7 @@ export const REPORTING: Check[] = [
     run: async (s) => {
       await leader(s, "r");
       await s.type("Kept on failure");
-      await s.keys("escape", "/");
+      await s.keys("escape", "ctrl+f", "f");
       await s.type("### What happened");
       await s.keys("enter", "o");
       await s.type("it froze");
@@ -407,7 +407,7 @@ export const REPORTING: Check[] = [
       s.expect(!s.text().includes("Anyone can read it."), "no question over the note");
       await leader(s, "r");
       // A key while gh is asked (any: the unit test types on, a y among it): no question opens for it to answer.
-      await s.keys("ctrl+s", "g", "j");
+      await s.keys("ctrl+s", "g", "down");
       await s.message("gh is ready");
       s.expect(!s.text().includes("Anyone can read it."), "no question after a key typed meanwhile");
       await s.keys("ctrl+s", "g");
@@ -469,7 +469,7 @@ export const REPORTING: Check[] = [
     run: async (s) => {
       await leader(s, "r");
       await s.type("Facts hidden");
-      await s.keys("escape", "/");
+      await s.keys("escape", "ctrl+f", "f");
       await s.type("### What happened");
       await s.keys("enter", "o");
       // In a list item: a comment opening there is an HTML block too.
@@ -492,7 +492,7 @@ export const REPORTING: Check[] = [
       // Yours and theirs on the same line: the merge screen, not a clean merge.
       await s.ex("source");
       await s.status("SOURCE");
-      await s.keys("g", "g", "shift+a");
+      await s.keys("ctrl+home", "end", "a");
       await s.status("EDIT");
       await s.type("!");
       await s.keys("escape");
@@ -506,7 +506,7 @@ export const REPORTING: Check[] = [
       await s.type("my loaded draft");
       await s.see(/ 3 {2}my loaded draft/);
       s.expect(!s.text().includes("changed on disk, and you have"), "no question while the title is typed");
-      await s.keys("escape", "j");
+      await s.keys("escape", "down");
       await s.see("changed on disk, and you have unsaved changes");
       // The question's box over the report's title: its text under it.
       s.expect(s.text().includes("### What you expected"), "the report still there under the question");
