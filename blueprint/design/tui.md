@@ -3749,8 +3749,10 @@ ctrl+k  content
   it stays, and a diff's lines only open (PNL-D33). Folding the cells that didn't change acts on the whole note, so it
   stays in `c`.
 - **`h`** finds a link from the text in the editing views too, as following a link does.
-- **Views:** in SOURCE view, `f`, `c` and `v` switch to RENDER first, as SELECT's `m` switches to SOURCE view; in the
-  lens they act on what the lens holds, whose layout has its cells and details.
+- **Views:** in SOURCE view, `f`, `c` and `v` switch to RENDER first, as SELECT's `m` switches to SOURCE view, where the
+  file has one: on a file with no rendered view (CSS, plain text) `f` asks for no switch and says `nothing to fold
+  here`, as `c` asks none of a file with no cells (`foldHere`); in the lens they act on what the lens holds, whose
+  layout has its cells and details.
 - **Pictures:** every `v` entry acts on the picture whose rows hold the cursor.
 - **Leaving:** the entries that open a box, a list or a prompt (rename, what's under the cursor, code actions, insert a
   link, a footnote, the properties, the cell's problems, where its definition is used), and those after which you'll

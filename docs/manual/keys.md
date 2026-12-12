@@ -981,8 +981,8 @@ code alike. The status line's chip says `CONTENT`.
   list or a window opened from one comes back to it when it closes: `ctrl+k e e a`, a fix picked, and `e` is open
   again.
 - **A count** before a step repeats it: `ctrl+k 2 s s` goes to the misspelt word after next. Other keys ignore one.
-- **In SOURCE view**, folding, the code cells' keys and the picture's switch to the rendered view first. In the lens
-  they act on what it shows.
+- **In SOURCE view**, folding, the code cells' keys and the picture's switch to the rendered view first. A file with no
+  rendered view, such as CSS, has nothing to fold, and folding says so. In the lens they act on what it shows.
 - **With several cursors**, its keys act at the first, and the others go.
 
 | What | Keys | Also |

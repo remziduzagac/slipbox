@@ -274,6 +274,15 @@ describe("f: folding here", () => {
     expect(said(h)).toBe("nothing to fold here");
   });
 
+  test("on a file with no rendered view (CSS): nothing to fold, said as anywhere, no switch asked; data that won't parse says why", async () => {
+    const h = await open("body {\n  color: red;\n}\n", { file: "style.css" });
+    await h.keys("ctrl+k", "f");
+    expect([said(h), !!h.app.view!.source]).toEqual(["nothing to fold here", true]);
+    const j = await open('{ "a": ', { file: "bad.json" });
+    await j.keys("ctrl+k", "f");
+    expect([said(j), !!j.app.view!.source]).toEqual([expect.stringContaining("bad.json doesn't parse"), true]);
+  });
+
   test("details stay open or closed across edits, the lines above them changed", async () => {
     const h = await open(DETAILS, { source: false });
     const v = h.app.view!;
