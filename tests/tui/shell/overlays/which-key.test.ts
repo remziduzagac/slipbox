@@ -31,7 +31,7 @@ describe("which-key", () => {
     const left = rows[head]!.indexOf("┌");
     expect(rows[head + 1]!.slice(left + 1, rows[head + 1]!.lastIndexOf("│")).trim()).toBe(""); // a blank row inside, above
     expect(rows[head + 2]!.slice(left)).toMatch(/^│ \S+ +→ \+\w+/);
-    expect(rows[head + 3]).toContain("rename, actions, format"); // +code's explanation (`c`, first), under its name
+    expect(rows[head + 3]).toContain("save, save all"); // +file's explanation (`f`, first), under its name
     const arrows = rows[head + 2]!.split("→").length - 1;
     expect(arrows).toBeLessThanOrEqual(3);
     const foot = rows.findIndex((r, i) => i > head && r.includes("└"));
@@ -59,8 +59,8 @@ describe("which-key", () => {
     expect(f).toContain("q enter escape");
     const short = await harness({ width: 60, height: 14 });
     const s2 = await short.keys("space");
-    expect(s2).toContain("+code");
-    expect(s2).not.toContain("rename, actions, format");
+    expect(s2).toContain("+file");
+    expect(s2).not.toContain("save, save all");
   });
   test("group names and explanations come from [groups]", async () => {
     const h = await harness({ config: (c) => (c.groups = { "leader t": "TABS: everything about tabs" }) });
@@ -73,7 +73,7 @@ describe("which-key", () => {
     const f = await h.keys("space");
     expect(f).toContain("About slipbox");
     expect(f).toContain("Background work");
-    expect(f).toContain("rename, actions, format");
+    expect(f).toContain("save, save all");
     expect(f).not.toContain("more ·");
     const popup = h.app.geometry!.popup!;
     expect(popup.x).toBeGreaterThanOrEqual(0);
@@ -157,7 +157,7 @@ describe("review round 1", () => {
         if (head < 0) continue;
         const left = rows[head]!.indexOf("┌");
         const padded = rows[head + 1]!.slice(left + 1, rows[head + 1]!.lastIndexOf("│")).trim() === "";
-        const described = rows.join("\n").includes("rename, actions, format");
+        const described = rows.join("\n").includes("save, save all");
         if (padded) expect(described).toBe(true);
       }
     },

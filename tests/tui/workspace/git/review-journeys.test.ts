@@ -673,7 +673,7 @@ describe("git's review, merge screen, pull and rebase (GIT-D3, GIT-D5, GIT-D6)",
         const marked = "start\n<<<<<<< HEAD\nmine\n=======\ntheirs\n=======\nmore\n>>>>>>> theirs\nend\n";
         writeFileSync(join(root, "a.md"), marked);
         const h = await harness({ root, open: "a.md", width: 120, height: 50 });
-        await h.keys("ctrl+k"); // from SOURCE · READ: e types there (KEY-D28)
+        await h.keys("ctrl+k", "k"); // from SOURCE · READ: e types there (KEY-D28)
         expect([viewMode(h.app.view!), h.app.view!.insert ?? false]).toEqual(["source", false]);
         await h.app.git.refreshNow();
         await h.app.run("git.merge_screen");

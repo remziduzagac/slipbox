@@ -25,7 +25,7 @@ export const SHOTS: Shot[] = [
     name: "vaults-unsaved-switch",
     options: HOME("notes/index.md"),
     take: async (s) => {
-      await s.keys("ctrl+k", "i");
+      await s.keys("ctrl+k", "k", "i");
       await s.type("A note in progress. ");
       await s.keys("escape", ":");
       await s.type(`e ${s.path("~/work/kestrel/README.md")}`);

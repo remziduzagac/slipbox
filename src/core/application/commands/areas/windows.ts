@@ -169,6 +169,12 @@ export const WINDOW_SPECS: CommandSpec[] = [
     desc: "The select panel: every move extends the selection; rows, all, text objects; copy, cut, paste; copies; changes",
   },
   {
+    id: "panel.content",
+    title: "Content",
+    cli: I,
+    desc: "The content panel: the view's switch, a task, renaming, folding, code actions, problems, spelling, cells, pictures",
+  },
+  {
     id: "find.replace",
     title: "Find and replace",
     cli: "slipbox replace <note> <old> <new>",

@@ -12,6 +12,12 @@ export const UI_SPECS: CommandSpec[] = [
     desc: "Opens or closes the HTML disclosure at the cursor",
   },
   {
+    id: "fold.here",
+    title: "Fold or unfold here",
+    cli: null,
+    desc: "The innermost fold the cursor's line is in, its body too: a code cell, HTML details, the imports, a diff's lines",
+  },
+  {
     id: "picture.copy_path",
     title: "Copy picture path",
     cli: null,
@@ -79,7 +85,7 @@ export const UI_SPECS: CommandSpec[] = [
     id: "ui.spell",
     title: "Spelling",
     cli: "slipbox spell <note>",
-    desc: "Marks the words a note's dictionaries don't know — its front matter's lang, else [spell] languages; ] s goes to the next, z = suggests",
+    desc: "Marks the words a note's dictionaries don't know — its front matter's lang, else [spell] languages; ctrl+k s s goes to the next, s c suggests",
   },
   {
     id: "ui.problems_bar",

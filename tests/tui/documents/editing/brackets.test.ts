@@ -12,7 +12,7 @@ describe("brackets in the editor (25.3)", () => {
     const root = makeVault();
     for (const [rel, text] of Object.entries(files)) writeFileSync(join(root, rel), text);
     const h = await harness({ root, open: file, ...(config ? { config } : {}) });
-    if (!h.app.view!.source) await h.keys("ctrl+k");
+    if (!h.app.view!.source) await h.keys("ctrl+k", "k");
     await h.app.run(`cursor.goto_line ${line}`);
     return h;
   };
@@ -77,7 +77,7 @@ describe("brackets in the editor (25.3)", () => {
         ],
       ],
     ]);
-    await h.keys("escape", "ctrl+k");
+    await h.keys("escape", "ctrl+k", "k");
     expect(h.app.views.bracketMarks(h.app.view!)).toBeNull();
   });
 

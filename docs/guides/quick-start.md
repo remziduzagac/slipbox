@@ -45,7 +45,7 @@ prompt or search display; it also helps you return from a panel to the note.
 Every file opens in READ, so a key pressed while reading never changes your file. [Reading and editing in
 slipbox](lens.md) walks through it in detail.
 
-To inspect the whole file's Markdown, use `ctrl+k`. Press it again to return to rendered reading. Typing, you go on
+To inspect the whole file's Markdown, use `ctrl+k k`. Press it again to return to rendered reading. Typing, you go on
 typing in the other view.
 
 ## Finish

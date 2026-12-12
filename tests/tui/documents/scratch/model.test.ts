@@ -119,7 +119,7 @@ describe("scratch (space s)", () => {
     await h.keys("escape");
     expect([h.app.floating?.kind, h.app.view!.find]).toEqual(["scratch", null]);
     // ctrl+k: its markdown, still floating; esc, with nothing else to leave, leaves it open; q closes it.
-    await h.keys("ctrl+k");
+    await h.keys("ctrl+k", "k");
     expect([h.app.floating?.kind, status()]).toEqual(["scratch", expect.stringMatching(/^ SOURCE │ READ /)]);
     await h.keys("escape");
     expect(h.app.floating?.kind).toBe("scratch");

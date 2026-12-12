@@ -122,10 +122,10 @@ describe("adding and changing footnotes (3.18)", () => {
     throw new Error(`no ${word}`);
   };
 
-  test("space n shift+f in the render: its text asked; [^N] after the word the cursor is on, [^N]: text at the end; one undo step", async () => {
+  test("ctrl+k n in the render: its text asked; [^N] after the word the cursor is on, [^N]: text at the end; one undo step", async () => {
     const { h, read } = await setup();
     onWord(h, "nights", 1, 2); // the second "nights", inside it
-    await h.keys("space", "n", "shift+f");
+    await h.keys("ctrl+k", "n");
     expect(prompt(h).label).toBe("Add a footnote — its text:");
     await type(h, "Counted by hand");
     await h.keys("enter");
@@ -138,7 +138,7 @@ describe("adding and changing footnotes (3.18)", () => {
     expect(h.app.view!.buf.source).toBe(NOTE); // both edits, one step
     // On a link's word: after the link, never inside its brackets.
     onWord(h, "alpha");
-    await h.keys("space", "n", "shift+f");
+    await h.keys("ctrl+k", "n");
     await type(h, "Linked");
     await h.keys("enter");
     expect(read()).toContain("see [alpha](notes/alpha.md)[^1] here.");

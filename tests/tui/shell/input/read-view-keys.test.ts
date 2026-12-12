@@ -158,7 +158,7 @@ describe("the read view's keys that changed (KEY-D6), and the other way each old
     expect(h.app.tabs.length).toBe(tabs + 1);
   });
 
-  test("ctrl+l l selects the row, then the next too, no longer ticking a task: space n t does", async () => {
+  test("ctrl+l l selects the row, then the next too, no longer ticking a task: ctrl+k t does", async () => {
     const { h, v, onRow, ran } = await reading();
     await onRow("a task");
     const row = v.cur.row;
@@ -170,7 +170,7 @@ describe("the read view's keys that changed (KEY-D6), and the other way each old
     expect(v.cur.row).toBe(row + 1);
     await h.keys("escape", "escape", "escape");
     await onRow("a task");
-    await h.keys("space", "n", "t");
+    await h.keys("ctrl+k", "t");
     expect(ran.at(-1)).toBe("task.toggle");
     expect(v.buf.source).toContain("- [x] a task");
   });
@@ -311,7 +311,7 @@ describe("what the read view gains (KEY-D6)", () => {
 describe("the editing view's Normal mode gives the changed keys typing's meanings, until it goes (KEY-T7)", () => {
   test("ctrl+\\ and ctrl+shift+\\ the matching bracket; ctrl+c with nothing selected the line; ctrl+l the line, then the next", async () => {
     const { h, v } = await reading();
-    await h.keys("ctrl+k"); // SOURCE view, Normal mode
+    await h.keys("ctrl+k", "k"); // SOURCE view, Normal mode
     expect(v.source).toBe(true);
     const src = v.buf.source;
     await h.keys("shift+g");

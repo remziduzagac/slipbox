@@ -70,7 +70,7 @@ describe("a branch switch as one event (5.9)", () => {
     h.app.feed.checkHead();
     expect(shown(h)).toEqual(["b.md"]);
     // Unsaved: what's open stays open.
-    await h.keys("space", "n", "v", "shift+a", "!", "escape");
+    await h.keys("ctrl+k", "k", "shift+a", "!", "escape");
     expect(h.app.view!.buf.dirty).toBe(true);
     git(root, "checkout", "-q", "main");
     h.app.feed.checkHead();

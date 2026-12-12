@@ -25,7 +25,7 @@ describe("review cycle 2 (TUI)", () => {
       },
     });
     const v = h.app.view!;
-    if (mode === "source") await h.keys("space", "n", "v");
+    if (mode === "source") await h.keys("ctrl+k", "k");
     const goto = (text: string) => {
       const rows = h.app.currentLayout(v).lines.map((l) => l.spans.map((x) => x.text).join(""));
       h.app.moveCursor(v, { row: rows.findIndex((t) => t.includes(text)), col: 0 });

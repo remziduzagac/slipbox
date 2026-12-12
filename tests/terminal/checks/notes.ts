@@ -15,7 +15,7 @@ export const NOTES: Check[] = [
     run: async (s) => {
       const MEETING = "meetings/2026-09-14-weekly.md";
       // :w writes this note.
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.keys("G", "o");
       await s.type("Saved with :w.");
       await s.keys("escape");
@@ -197,7 +197,7 @@ export const NOTES: Check[] = [
       await leader(s, "v", "i");
       await s.see(s.vault);
       await s.keys("escape");
-      await leader(s, "n", "shift+p");
+      await s.keys("ctrl+k", "p");
       await s.see("Properties — people/kenji-mori.md (YAML)");
       // It opens typing (KEY-D25): escape to READ, then G o under the last line.
       await s.keys("escape", "shift+g", "o");

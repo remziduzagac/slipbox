@@ -77,20 +77,20 @@ describe("switching the view keeps the mode (KEY-D21)", () => {
   test("ctrl+k: READ stays READ both ways; the lens goes to SOURCE · EDIT at the same place, and comes back typing", async () => {
     const h = await files((c) => (c.editor.edit_in = "live"));
     const v = h.app.view!;
-    await h.keys("ctrl+k");
+    await h.keys("ctrl+k", "k");
     expect(mode(v)).toEqual(["source", false]);
-    await h.keys("ctrl+k");
+    await h.keys("ctrl+k", "k");
     expect(mode(v)).toEqual(["rendered", false]);
     // Typing in the lens, mid-word: SOURCE · EDIT at that place, typing on; back, the lens on the cursor's block.
     onRow(h, v, "Some text");
     await h.keys("w", "i", "Q");
     const at = offsetOf(h.app, v);
     expect([...mode(v), v.buf.source.slice(at - 1, at + 4)]).toEqual(["live", true, "Qtext"]);
-    await h.keys("ctrl+k");
+    await h.keys("ctrl+k", "k");
     expect([...mode(v), offsetOf(h.app, v)]).toEqual(["source", true, at]);
     await h.keys("R");
     expect(v.buf.source).toContain("Some QRtext here.");
-    await h.keys("ctrl+k");
+    await h.keys("ctrl+k", "k");
     expect([...mode(v), offsetOf(h.app, v)]).toEqual(["live", true, at + 1]);
     await h.keys("S");
     expect(v.buf.source).toContain("Some QRStext here.");
@@ -168,7 +168,7 @@ describe("a drag by mode (KEY-D16)", () => {
     const v = h.app.view!;
     drag(h, v, "Some", 4);
     expect([...mode(v), h.copied.at(-1)]).toEqual(["rendered", false, "Some"]);
-    await h.keys("escape", "ctrl+k");
+    await h.keys("escape", "ctrl+k", "k");
     drag(h, v, "text", 4);
     expect([...mode(v), h.copied.at(-1)]).toEqual(["source", false, "text"]);
     // SOURCE · EDIT: selected, nothing copied, typing on.
@@ -185,7 +185,7 @@ describe("a drag by mode (KEY-D16)", () => {
       const h = await files((c) => (c.editor.edit_in = lens ? "live" : "source"));
       const v = h.app.view!;
       onRow(h, v, "Some text");
-      await h.keys(...(lens ? ["i"] : ["ctrl+k", "i"]));
+      await h.keys(...(lens ? ["i"] : ["ctrl+k", "k", "i"]));
       expect(mode(v)).toEqual([lens ? "live" : "source", true]);
       drag(h, v, "here", 30); // from "here" into the blank space past "here."
       await h.keys("ctrl+c");

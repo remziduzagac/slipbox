@@ -2,6 +2,7 @@
 // the code view's cells (24.13), and folding.
 
 import { placeAt } from "../editing/editing.ts";
+import { foldLayout } from "../editing/content.ts";
 import { formatEntry } from "../../../core/workspace/mutations/capture.ts";
 import { gitSigns } from "../../../core/workspace/git/gitsigns.ts";
 import { type Layout, scrolledCol, srcAt, unscrolledCol } from "../../../core/rendering/layout/ir.ts";
@@ -91,7 +92,8 @@ export class Code {
 
   /** The code view's cell (24.13) holding line `line` — the innermost (a method's, not its class's) — or starting there. */
   cellAt(view: View, line: number): NonNullable<Layout["cells"]>[number] | null {
-    const cells = this.app.currentLayout(view).cells ?? [];
+    // In the lens, what it holds, laid out with its cells (PNL-T5).
+    const cells = foldLayout(this.app, view).cells ?? [];
     return (
       cells.filter((c) => line >= c.from && line <= c.to).sort((a, b) => a.to - a.from - (b.to - b.from))[0] ?? null
     );
@@ -99,9 +101,10 @@ export class Code {
 
   /**
    * A cell's action (24.13), from its header's button or the key on the cursor's cell: fold it to its header, edit it (the
-   * lens on its lines), copy its code, where its definition is used, its problems, or add it to the scratch.
+   * lens on its lines), copy its code, where its definition is used, its problems, or add it to the scratch. Done when
+   * what it opens is open: where its definition is used waits for the server's list, so a panel leaves after it.
    */
-  cellAction(action: string, from?: number): void {
+  cellAction(action: string, from?: number): void | Promise<void> {
     const v = this.app.view;
     if (!v || !this.app.isCodeDocument(v.buf) || v.source)
       return this.app.message("info", "a cell is the code view's: a file of a language it maps, as a document");
@@ -120,8 +123,9 @@ export class Code {
       case "fold":
         if (!v.buf.codeFolded.delete(cell.from)) v.buf.codeFolded.add(cell.from);
         for (const x of this.app.allViews()) if (x.buf === v.buf) x.layoutKey = "";
-        // The cursor stays with the cell: on its header, folded (its one row), or its first row, open.
-        if (from === undefined) {
+        // The cursor stays with the cell: on its header, folded (its one row), or its first row, open; in the lens, on
+        // its line, which the lens shows as text.
+        if (from === undefined && !v.live) {
           const rows = this.app.currentLayout(v).lines;
           const row = rows.findIndex((l) => !l.decor && l.src >= cell.from && l.src <= cell.to);
           if (row >= 0 && rows[row]!.srcMap) this.app.placeAtLine(v, rows[row]!.src);
@@ -141,8 +145,7 @@ export class Code {
       case "references":
         if (!cell.name) return this.app.message("info", `${cell.title}: no definition to look for`);
         placeAt(this.app, v, (v.buf.lineStarts()[cell.name.line - 1] ?? 0) + cell.name.column);
-        void this.app.run("lsp.references");
-        return;
+        return this.app.run("lsp.references");
       case "problems": {
         this.app.problems.open("file");
         const list = this.app.problems.fileRows();

@@ -130,7 +130,7 @@ your saved change is visible when you open the file in another editor. The file 
 
 ## Tick a task
 
-Move the reading cursor onto Buy filter papers and press `space n t`. The checkbox changes.
+Move the reading cursor onto Buy filter papers and press `ctrl+k t`. The checkbox changes.
 On a saved note, this toggle writes to disk immediately; when the note already has unsaved edits, it joins those
 edits instead. `ctrl+s` saves them. `ctrl+z` undoes a change if you want to restore it; save again after undoing.
 

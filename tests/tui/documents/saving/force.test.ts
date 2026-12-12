@@ -19,7 +19,7 @@ describe("review cycle 5 (TUI, behaviour no test had pinned)", () => {
     writeFileSync(file, "one\n");
     const h = await harness({ root, open: "e.md" });
     const v = h.app.view!;
-    await h.keys("space", "n", "v", "shift+a", "X", "escape");
+    await h.keys("ctrl+k", "k", "shift+a", "X", "escape");
     await ex(h, "e!");
     expect(v.buf.source).toBe("one\n");
     expect(v.buf.dirty).toBe(false);

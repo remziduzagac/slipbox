@@ -12,8 +12,8 @@ On the page:
 - code is highlighted
 - pictures, diagrams and maths are drawn where the terminal allows
 
-The Markdown itself is always one key away. `ctrl+k` shows the note as source, and pressing it again brings the page
-back; so do the Read and Source buttons on the window's header. Changing the Markdown is [Editing](editing.md). The
+The Markdown itself is always one chord away. `ctrl+k k` shows the note as source, and pressing it again brings the
+page back; so do the Read and Source buttons on the window's header. Changing the Markdown is [Editing](editing.md). The
 parts of the screen around the note are in [The screen](screen.md).
 
 ## Moving through a note
@@ -69,7 +69,7 @@ The cursor sits on a character of the note's text wherever the page draws it: in
 text or a line of code. It stays on that character when the window changes width, and when the note changes on disk only
 above it or only below it. A change on disk on both sides of it, or in its own text, leaves it at its place counted from
 the heading above it: as many lines below the heading, as far into the line. `i` and `a` open the lens with its cursor
-on it, and `ctrl+k` opens SOURCE view on it ([Editing](editing.md)). Coming back, the cursor is on the character you
+on it, and `ctrl+k k` opens SOURCE view on it ([Editing](editing.md)). Coming back, the cursor is on the character you
 left. On something slipbox draws itself, such as a bullet, a table's border, a picture or the column names beside a
 table drawn as records, these keys go by the cursor's line instead.
 
@@ -224,7 +224,7 @@ How links resolve, and what each kind does when followed, is [Links and backlink
 
 A task shows a box, `☐` or `☑`. In a numbered list, the box comes after the number. A done task's text is dimmed.
 
-To tick a task, click its box, or press `space n t` on its row. See [Editing](editing.md).
+To tick a task, click its box, or press `ctrl+k t` on its row. See [Editing](editing.md).
 
 ```text
 ☑ Buy a kettle with a thermometer
@@ -358,7 +358,7 @@ the top:
 Front matter that doesn't parse is shown as written, with the error under it, so you can see what to fix.
 
 The Info view lists the properties too ([The screen](screen.md#the-info-view)). The properties editor
-(`space n shift+p`) edits them ([Editing](editing.md)).
+(`ctrl+k p`) edits them ([Editing](editing.md)).
 
 ### HTML in a note
 
@@ -570,7 +570,7 @@ slipbox opens data files as well as notes, and draws them as pages too:
 - CSV and TSV
 
 Their sections and keys make the outline and the breadcrumb, and find works in them. A link can lead into one. For
-example, `[editor](config.toml#editor)` opens at that section. `ctrl+k` shows the file as text.
+example, `[editor](config.toml#editor)` opens at that section. `ctrl+k k` shows the file as text.
 
 Nothing is ever rewritten. When you edit a data file, you edit its text, so its comments, order and layout stay as they
 were ([Editing](editing.md)).
@@ -581,7 +581,7 @@ were ([Editing](editing.md)).
   stays on one line. A file of several YAML documents shows each as `document 1`, `document 2`.
 - **Records**: a list of two or more objects with plain values, in YAML or JSON, is drawn as a table, a row for each.
   So are TOML's `[[name]]` entries.
-- **CSV and TSV**: one table, its first row the header. Past 2,000 rows, the rest are counted. `ctrl+k` shows them all.
+- **CSV and TSV**: one table, its first row the header. Past 2,000 rows, the rest are counted. `ctrl+k k` shows them all.
 - **Values** are coloured by kind: numbers and dates, true, false and null, and text. A comment on the line above a
   key is drawn after its value, dimmed. Longer comments are rows of their own.
 
@@ -590,7 +590,7 @@ file, such as `$ref`, `$schema`, `extends`, `include` and `import`, are links to
 reach nothing. [Links and backlinks](links-and-vaults.md) has how such links count.
 
 A data file that doesn't parse can't be drawn. It opens as text, with the error in a message. Once it parses again,
-`ctrl+k`, or the window header's Read, draws it.
+`ctrl+k k`, or the window header's Read, draws it.
 
 ## Other files
 
@@ -727,6 +727,9 @@ Supported elements:
 | details, summary | Collapsible section, respecting open initially |
 
 On a summary, Enter runs **Toggle HTML details**. That command is also in the palette and can have a custom binding.
+`ctrl+k f` opens or closes the details the cursor is in, from the summary or anywhere in the body, in the lens too;
+from SOURCE view it renders the note first. Folding from the body puts the cursor on the summary. Opened or closed,
+details stay so as you edit.
 Following a fragment or choosing a heading reveals enclosing collapsed sections. The command line always prints
 the body, since printed output has no disclosure interaction.
 

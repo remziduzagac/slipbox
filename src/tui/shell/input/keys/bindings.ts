@@ -175,7 +175,6 @@ export const DEFAULT_KEYS: Record<string, string> = {
   // F3 and shift+F3, as a desktop editor's (KEY-D6).
   f3: "find.next",
   "shift+f3": "find.prev",
-  "leader n t": "task.toggle",
   // scrolling the cursor's line to the middle, top or bottom (vim's z commands)
   "z z": "scroll.center",
   "z t": "scroll.top",
@@ -198,11 +197,8 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "g y": "lsp.type_definition",
   "g shift+i": "lsp.implementation",
   "g r": "lsp.references",
-  // What the code's language server changes (19.15), as LazyVim has them.
-  "leader c r": "lsp.rename",
-  "leader c a": "lsp.code_action",
-  "leader c f": "lsp.format",
-  // The same as a desktop editor has them (KEY-D6): F12, shift+F12, F2, ctrl+. and alt+., alt+shift+f.
+  // What the code's language server changes (19.15): ctrl+k r, a and shift+f (PNL-D10), and as a desktop editor has
+  // them (KEY-D6): F12, shift+F12, F2, ctrl+. and alt+., alt+shift+f.
   f12: "lsp.definition",
   "shift+f12": "lsp.references",
   f2: "lsp.rename",
@@ -214,7 +210,6 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "[ d": "problem.prev",
   f8: "problem.next",
   "shift+f8": "problem.prev",
-  "leader c d": "problem.show",
   // editing (source mode; from the render they switch the window to source first)
   i: "edit.insert",
   a: "edit.append",
@@ -260,22 +255,13 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "leader u z": "ui.zen",
   "leader u l": "ui.cursorline",
   "leader u n": "ui.line_numbers",
-  "leader u s": "ui.spell",
   "leader u w": "ui.wrap",
   "alt+z": "ui.wrap",
   "leader u m": "ui.mouse",
   "leader u d": "ui.problems_bar",
   "leader u shift+d": "ui.problem_marks",
-  "leader u c": "ui.code_cells",
-  // The code view's cell at the cursor (24.13), as its header's buttons; `z a` folds it, as vim folds.
-  "leader k f": "cell.fold",
+  // The code view's cell at the cursor folded, as vim folds (24.13); its other actions are ctrl+k c's (PNL-D10).
   "z a": "cell.fold",
-  "leader k e": "cell.edit",
-  "leader k y": "cell.copy",
-  "leader k r": "cell.references",
-  "leader k p": "cell.problems",
-  "leader k s": "cell.scratch",
-  "leader k d": "cell.fold_unchanged",
   // scratch
   "leader s s": "scratch.open",
   "leader s r": "scratch.open_right",
@@ -291,14 +277,11 @@ export const DEFAULT_KEYS: Record<string, string> = {
   "leader g enter": "git.change_preview",
   "leader g l": "git.log",
   "leader g w": "git.web_open",
-  // The note (D274): what only a note has — its tasks, headings, footnotes and properties, its views.
-  "leader n v": "view.source",
-  "ctrl+k": "view.source",
+  // ctrl+k: the content panel (PNL-D10), the note's parts among its entries; its k, or ctrl+k again, switches the view.
+  "ctrl+k": "panel.content",
+  // The note (D274): the lens and the footnotes pane, until their panels (PNL-D13).
   "leader n l": "view.live",
-  "leader n h": "heading.rename",
   "leader n f": "footnotes.cycle",
-  "leader n shift+f": "footnote.add",
-  "leader n shift+p": "note.properties",
   // Any file (D274): saving, and its problems.
   "leader f w": "file.save",
   "leader f shift+w": "file.save_all",

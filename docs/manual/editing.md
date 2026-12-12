@@ -54,7 +54,7 @@ The chip at the left of the status line says the view and the mode: `RENDER │ 
 | Replace the selection | Type, or paste |
 | Delete the selection | `backspace` or `delete` |
 | Copy / cut / paste | `ctrl+c` / `ctrl+x` / `ctrl+v` |
-| See the whole note as Markdown, and back | `ctrl+k` (SOURCE view) |
+| See the whole note as Markdown, and back | `ctrl+k k` (SOURCE view) |
 
 A few things work differently from a desktop editor:
 
@@ -78,12 +78,13 @@ lens ([The window header](screen.md#read-lens-and-source)).
 
 ### SOURCE view
 
-Press `ctrl+k` to see the window's note as its Markdown. `space n v` and `:source` do the same. Press it again to see
-the note rendered.
+Press `ctrl+k k` to see the window's note as its Markdown. `ctrl+k` twice and `:source` do the same. Press it again to
+see the note rendered.
 
 The chip reads `SOURCE`. SOURCE view opens in READ, as every view does: the cursor is a block, and nothing you press
 types. `i`, `a` or `o` types at the cursor, its cursor a bar, and `esc` goes back to READ, still in SOURCE view. The
-cursor keeps its place across a switch, and so does the mode: typing in the lens, `ctrl+k` goes on typing here. The
+cursor keeps its place across a switch, and so do the mode and the selection: typing in the lens, `ctrl+k k` goes on
+typing here. The
 current line is highlighted, and the gutter carries line numbers, git changes and problem marks.
 
 Everything else works as in the rendered note:
@@ -175,14 +176,14 @@ where `editor.edit_in` says ([Configuration](configuration.md)):
 
 `esc` goes back to READ in the view you are in: from the lens, the rendered note; from SOURCE view, SOURCE view.
 
-Either way, `ctrl+k` switches the view and you go on typing. `space n l` and the window header's Lens open the lens.
+Either way, `ctrl+k k` switches the view and you go on typing. `space n l` and the window header's Lens open the lens.
 
 ### Files beyond notes
 
 Data files (JSON, YAML, TOML, INI, CSV and the like) open rendered. The lens edits them one card at a time: a key and
 the values under it, or a few rows of a table.
 
-If a data file stops parsing while you edit it, it switches to SOURCE view when you stop typing. `space n v`, or the
+If a data file stops parsing while you edit it, it switches to SOURCE view when you stop typing. `ctrl+k k`, or the
 window header's Render, renders it again once it parses.
 
 Other text files open in SOURCE view, in READ, since they have no rendered view. Code has a view of its own ([Code](code.md)).
@@ -229,7 +230,7 @@ While you type, the chip reads `EDIT` and most keys put text in. These keys don'
 | `esc`, `ctrl+[` | Closes a list or lets a selection go, else stops typing: READ, on the last character typed |
 
 Any other key with `ctrl`, `alt` or `cmd`, and the `f` keys, do what they do while you read, and you go on typing:
-`ctrl+w h` goes to the window on the left, `ctrl+p` opens the switcher, `ctrl+k` switches the view, `f12` goes to a
+`ctrl+w h` goes to the window on the left, `ctrl+p` opens the switcher, `ctrl+k k` switches the view, `f12` goes to a
 definition. Typing stops only when the key takes you to another window. `ctrl+w >` and the other resizing keys resize
 a step, without resize mode.
 
@@ -598,7 +599,7 @@ that it knows, a running slipbox keeps a list of the notes you have unsaved. Eve
 
 ## Tasks
 
-Press `space n t` to tick or untick the task at the cursor: `- [ ]` becomes `- [x]`, and back. A click on the box does
+Press `ctrl+k t` to tick or untick the task at the cursor: `- [ ]` becomes `- [x]`, and back. A click on the box does
 the same.
 
 In a list of tasks inside tasks, it ticks the innermost one, from any of its rows.
@@ -637,7 +638,7 @@ first blank. `tab` and `shift+tab` go to the next and previous blank ([Code](cod
 
 ## Spelling
 
-Spelling is off until you ask. `space u s` turns it on or off. `spell.enabled = true` makes it on from the start.
+Spelling is off until you ask. `ctrl+k s o` turns it on or off. `spell.enabled = true` makes it on from the start.
 
 With it on, slipbox marks the words of a note's prose that its dictionaries don't know. Code, addresses, tags, maths
 and front matter aren't checked.
@@ -787,10 +788,10 @@ The selection stays on the text inside, so typing `*` twice makes it bold.
 
 ## Footnotes and properties
 
-`space n shift+f` adds a footnote at the cursor, asking its text. The footnotes view (`space n f`) edits, renames and
+`ctrl+k n` adds a footnote at the cursor, asking its text. The footnotes view (`space n f`) edits, renames and
 deletes them. [Footnotes](finding.md#footnotes) has both.
 
-`space n shift+p` opens the note's properties, its front matter (YAML or TOML), in a floating editor, typing at its
+`ctrl+k p` opens the note's properties, its front matter (YAML or TOML), in a floating editor, typing at its
 top.
 
 - `esc` stops typing; then `esc`, `q` or `:q` closes it.

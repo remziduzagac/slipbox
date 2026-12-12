@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { leader, moveTo } from "../check.ts";
+import { moveTo } from "../check.ts";
 import type { Session } from "../session.ts";
 
 /** One window's breadcrumb each: how many windows the tab shows. */
@@ -31,7 +31,7 @@ export function lineOf(s: Session, rel: string, start: string): number {
 
 /** The window in source mode: view.source toggles, so pressed only when it isn't (a session may bring it back so). */
 export async function toSource(s: Session): Promise<void> {
-  if (!/\bSOURCE\b/.test(s.statusLine())) await leader(s, "n", "v");
+  if (!/\bSOURCE\b/.test(s.statusLine())) await s.keys("ctrl+k", "k");
   await s.status("SOURCE");
 }
 

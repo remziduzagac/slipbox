@@ -188,8 +188,9 @@ export function openDiff(app: App, d: DiffRequest): void {
   app.region = "content";
 }
 
-/** `enter` in a diff window: a fold opens; a line goes where it is (or back). False when the window isn't a diff. */
-export function diffEnter(app: App, view: View): boolean {
+/** A diff window's fold of unchanged lines under the cursor opened (`enter`, `ctrl+k f`): its lines, or its blocks, in
+ *  its place, the cursor on its row, now their first. False off a fold, or in no diff window. */
+export function diffFold(app: App, view: View): boolean {
   const f = app.floating;
   if (f?.kind !== "diff" || f.view !== view) return false;
   const w = f.diff;
@@ -198,20 +199,26 @@ export function diffEnter(app: App, view: View): boolean {
   const at = (row ? srcAt(row, view.cur.col) : 0) - 1;
   if (w.blocks?.on) {
     const fold = blocksOf(w).items.find((i) => i.kind === "fold" && i.unit === at);
-    if (fold?.kind === "fold") {
-      // Its blocks in its place; the cursor stays on its row, now their first.
-      w.blocks.open.add(fold.own);
-      w.blocks.diff = blockDiff(w.before, w.now, w.blocks.open, { unseen: w.unseen });
-      view.buf.loadText(textOf(w));
-      return true;
-    }
-  } else if (w.rows[at]?.kind === "fold") {
-    // Its lines in its place; the cursor stays on its row, now the first of them.
+    if (fold?.kind !== "fold") return false;
+    w.blocks.open.add(fold.own);
+    w.blocks.diff = blockDiff(w.before, w.now, w.blocks.open, { unseen: w.unseen });
+  } else {
+    if (w.rows[at]?.kind !== "fold") return false;
     w.open.add(w.rows[at]!.own);
     w.rows = diffView(w.before, w.now, w.open, undefined, w.unseen);
-    view.buf.loadText(textOf(w));
-    return true;
   }
+  view.buf.loadText(textOf(w));
+  return true;
+}
+
+/** `enter` in a diff window: a fold opens; a line goes where it is (or back). False when the window isn't a diff. */
+export function diffEnter(app: App, view: View): boolean {
+  const f = app.floating;
+  if (f?.kind !== "diff" || f.view !== view) return false;
+  const w = f.diff;
+  if (diffFold(app, view)) return true;
+  const row = app.currentLayout(view).lines[view.cur.row];
+  const at = (row ? srcAt(row, view.cur.col) : 0) - 1;
   const line = linesOf(w)[at];
   if (line === undefined) return true;
   if (!w.go) {

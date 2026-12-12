@@ -4,13 +4,13 @@ import { makeSandbox, harness, statusRow, rowStarting } from "../../../tui-harne
 // The model harness applies the file-local timeout and sandbox policy.
 makeSandbox();
 
-describe("source mode (space n v)", () => {
+describe("source mode (ctrl+k k)", () => {
   test("the window shows the raw markdown, the cursor on the same source line; back again", async () => {
     const h = await harness({ open: "notes/alpha.md", width: 100, height: 30 });
     const v = h.app.view!;
     h.app.moveCursor(v, { row: rowStarting(h, "Back to"), col: 0 });
     const line = h.app.cursorLine(v);
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     expect(v.source).toBe(true);
     const f = h.frame();
     expect(f).toContain("# Alpha"); // the markdown itself

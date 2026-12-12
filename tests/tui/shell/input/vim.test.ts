@@ -11,7 +11,7 @@ describe("READ in SOURCE view: vim's moves, find and replace (KEY-D17)", () => {
     const root = makeVault();
     writeFileSync(join(root, "v.md"), text);
     const h = await harness({ root, open: "v.md", width: 100, height: 30 });
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     const v = h.app.view!;
     const keys = async (...ks: string[]) => {
       for (const k of ks) {
@@ -101,7 +101,7 @@ describe("READ in SOURCE view: vim's moves, find and replace (KEY-D17)", () => {
     const h = await harness({ root, open: "s.md", width: 100, height: 30 });
     const v = h.app.view!;
     const ex = (cmd: string) => h.keys(":", ...[...cmd], "enter");
-    await h.keys("ctrl+k"); // SOURCE · READ (from RENDER · READ :s stays there: replace.test.ts)
+    await h.keys("ctrl+k", "k"); // SOURCE · READ (from RENDER · READ :s stays there: replace.test.ts)
     await ex("s/cat/dog/"); // the cursor's line, its first match
     expect(v.buf.source).toBe("one dog cat\n\ntwo cat\n\nthree cat cat\n");
     expect([v.source, v.insert ?? false]).toEqual([true, false]); // on the markdown, in READ
@@ -141,7 +141,7 @@ describe("READ in SOURCE view: vim's moves, find and replace (KEY-D17)", () => {
     const root = makeVault();
     writeFileSync(join(root, "v.md"), "# Vim\n\nthe quick brown fox\njumps over the lazy dog\n");
     const h = await harness({ root, open: "v.md", width: 100, height: 30 });
-    await h.keys("space", "n", "v", "j", "j", "w");
+    await h.keys("ctrl+k", "k", "j", "j", "w");
     // Both at once, not awaiting the first: as a terminal delivers "ji" typed fast.
     await Promise.all([h.app.input.handleKey("j"), h.app.input.handleKey("i")]);
     await h.keys("shift+z");
@@ -164,7 +164,7 @@ describe("READ in SOURCE view: vim's moves, find and replace (KEY-D17)", () => {
     expect(v.cur.col).toBe(5);
     expect(text()).toBe("call(a, b, c) done\n"); // READ types nothing
     // In the render too.
-    await keys("space", "n", "v", "0", "f", "d");
+    await keys("ctrl+k", "k", "0", "f", "d");
     expect(h.app.view!.source).toBe(false);
     expect(
       h.app

@@ -196,7 +196,7 @@ describe("the diff window (GIT-D2)", () => {
     const text = f.buf.source;
     await h.keys("i");
     expect(h.app.messages.at(-1)?.text).toStartWith("the floating window is read-only");
-    await h.keys("ctrl+k");
+    await h.keys("ctrl+k", "k");
     expect([f.source ?? false, f.buf.source, h.app.messages.at(-1)?.text]).toEqual([
       false,
       text,

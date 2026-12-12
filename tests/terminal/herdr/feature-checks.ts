@@ -24,7 +24,7 @@ export const FEATURE_CHECKS: Scenario[] = [
       setup: (s) => s.write("live-structure.md", "# Structure\n\nalpha beta gamma.\n"),
     },
     run: async (s) => {
-      await s.keys("ctrl+k");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await s.ex("3");
       await s.status("L3:1");

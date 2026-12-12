@@ -1,4 +1,4 @@
-import { CHIP, type Check, find, HANDBOOK, leader, moveTo, pos } from "../check.ts";
+import { CHIP, type Check, find, HANDBOOK, moveTo, pos } from "../check.ts";
 import { findRow } from "../support/navigation.ts";
 
 export const FINDING: Check[] = [
@@ -49,7 +49,7 @@ export const FINDING: Check[] = [
     covers: { cases: ["find", "cursor"], commands: ["find.in_selection", "cursor.home", "view.source"] },
     options: { open: HANDBOOK },
     run: async (s) => {
-      await leader(s, "n", "v");
+      await s.keys("ctrl+k", "k");
       await s.status(CHIP.sourceRead);
       // Lines 118 to 126 selected: "hardware" counted there alone, not in the whole note.
       const lines = s.read(HANDBOOK).split("\n");

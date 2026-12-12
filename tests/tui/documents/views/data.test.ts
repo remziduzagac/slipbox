@@ -30,7 +30,7 @@ describe("data files render as documents (16.11–16.14)", () => {
     expect(f).toMatch(/autosave_ms\s+30000/);
     const row = layout.lines.find((l) => l.spans.some((s) => s.text.includes("the default")))!;
     expect(row.spans.find((s) => s.text.includes("the default"))!.role).toBe("syn_comment");
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     expect(v.source).toBe(true); // source mode is a key away
     expect(h.frame()).toContain('theme = "nord"');
   });
@@ -63,9 +63,9 @@ describe("data files render as documents (16.11–16.14)", () => {
     await h.keys("escape");
     expect([v.source, v.live, v.insert]).toEqual([true, false, false]);
     expect(h.app.messages.some((m) => m.text.includes("doesn't parse"))).toBe(true);
-    await h.keys("space", "n", "v"); // still broken: refused, with the error
+    await h.keys("ctrl+k", "k"); // still broken: refused, with the error
     expect(v.source).toBe(true);
-    await h.keys("u", "space", "n", "v"); // undone: it renders again
+    await h.keys("u", "ctrl+k", "k"); // undone: it renders again
     expect(v.source).toBeFalsy();
   });
 });

@@ -13,7 +13,7 @@ describe("review cycle 1 (TUI)", () => {
     const file = join(root, "r.md");
     writeFileSync(file, text);
     const h = await harness({ root, open: "r.md", width, height, config });
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     const v = h.app.view!;
     const at = (row: number, col: number) => h.app.moveCursor(v, { row, col });
     const ex = (cmd: string) => h.keys(":", ...[...cmd].map((ch) => (ch === " " ? "space" : ch)), "enter");
@@ -34,7 +34,7 @@ describe("lists and commands no test had run (the TUI model)", () => {
     const root = makeVault();
     writeFileSync(join(root, "v.md"), "first\nlast");
     const h = await harness({ root, open: "v.md" });
-    await h.keys("space", "n", "v");
+    await h.keys("ctrl+k", "k");
     const v = h.app.view!;
     await h.keys("j", "i", "ctrl+c", "ctrl+home", "ctrl+v");
     expect(v.buf.source).toBe("last\nfirst\nlast");

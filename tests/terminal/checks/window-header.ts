@@ -93,7 +93,7 @@ export const WINDOW_HEADER: Check[] = [
       await ready(s);
       await s.until(() => selectedMode(s).join() === "Render", WAIT, "Render selected on opening");
       // The keys move the selection.
-      await s.keys("ctrl+k");
+      await s.keys("ctrl+k", "k");
       await s.status(CHIP.sourceRead);
       await s.until(() => selectedMode(s).join() === "Source", WAIT, "Source selected after ctrl+k");
       // Source to Lens in one click, never through Render: the lens, typing (KEY-D23); the chip agrees.
@@ -508,7 +508,7 @@ export const WINDOW_HEADER: Check[] = [
       // Its source has no headings where its rendered view has the parse's: the room the breadcrumb keeps is its own
       // (HDR-D8), so the letters stay.
       for (const mode of ["SOURCE", "RENDER"]) {
-        await s.keys("ctrl+k");
+        await s.keys("ctrl+k", "k");
         await s.status(mode);
         await s.settle();
         s.expect(letters(), `the narrow window's buttons changed form in ${mode}`);

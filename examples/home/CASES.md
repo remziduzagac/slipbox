@@ -804,9 +804,9 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 
 ### data-modes
 
-- Data file rendered view and source mode toggle (space n v), and the lens edits a card —
+- Data file rendered view and source mode toggle (ctrl+k k), and the lens edits a card —
   `work/kestrel/config/feature-flags.json`, `work/kestrel/kestrel.toml` (tui.md Data files open rendered)
-- File that stops parsing during edit switches to source mode when insert ends; space n v renders it again after fixing
+- File that stops parsing during edit switches to source mode when insert ends; ctrl+k k renders it again after fixing
   — `work/kestrel/config/app.toml`, `work/kestrel/config/base.yaml`, `work/kestrel/config/feature-flags.json` (tui.md
   'one that stops parsing while edited', 16.14)
 - Data file that doesn't parse opens in source mode with the error each time it opens (link, :e, history) —
@@ -1026,7 +1026,7 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
   tree-sitter)
 - Server edits: rename symbol, format, code action through App.writeBuffer with preview —
   `work/kestrel/api/kestrel_api/sync.py`, `work/kestrel/src/routes/share.ts`, `work/kestrel/src/routes/sign.ts`,
-  `work/kestrel/src/sync/retry.ts` (plan 19.15; test 'space c r' 'space c f' 'space c a')
+  `work/kestrel/src/sync/retry.ts` (plan 19.15; test 'ctrl+k r' 'ctrl+k shift+f' 'ctrl+k a')
 - Completion and signature help in insert mode in code — `work/kestrel/api/kestrel_api/sync.py`,
   `work/kestrel/src/sync/queue.ts` (plan 19.16, 19.12)
 - insert/append/open/insert\_line\_start/append\_line\_end on lists, tasks, quotes, indentation, empty lines —
@@ -1068,8 +1068,8 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 
 ### yaml-frontmatter
 
-- YAML inside markdown frontmatter vs a standalone yaml file differ; space n shift+p edits note YAML in a float —
-  `notes/people/aiko-tanaka.md`, `notes/people/aiko-tanaka.yaml` (test 'space n shift+p: the YAML in a floating
+- YAML inside markdown frontmatter vs a standalone yaml file differ; ctrl+k p edits note YAML in a float —
+  `notes/people/aiko-tanaka.md`, `notes/people/aiko-tanaka.yaml` (test 'ctrl+k p: the YAML in a floating
   editor'; parse.ts MAX\_YAML 64 KB)
 
 ### mixed-roots
@@ -1242,7 +1242,7 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 
 ### window-header
 
-- the mode's buttons, Read · Lens · Source, one selected (the window's mode), following ctrl+k, space n l, esc and
+- the mode's buttons, Read · Lens · Source, one selected (the window's mode), following ctrl+k k, space n l, esc and
   typing; a click switches straight there (Lens from Source), the chip agreeing; the selected one changes nothing;
   a click while typing ends it, the unsaved text kept — `notes/meetings/all-hands-archive.md`,
   `work/kestrel/docs/qa/render-torture.md` (tui.md The window header, HDR-D2; tests 'the window header's mode buttons')
@@ -1493,7 +1493,7 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 ### problems
 
 - code as a document: definitions in the margin, doc comments as prose with their tags, imports folded (enter), long
-  lines broken at their structure, guides; space n v to source — `work/kestrel/src/routes/RouteMap.tsx` (code-view.md
+  lines broken at their structure, guides; ctrl+k k to source — `work/kestrel/src/routes/RouteMap.tsx` (code-view.md
   24.x; tests)
 - code as a document in Python: docstrings above their definitions, comments as prose, notes in the margin —
   `work/kestrel/api/kestrel_api/app.py` (code-view.md 24.11-12; tests)
@@ -1508,7 +1508,7 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
   default; space u shift+d cycles), status line, severity threshold — `work/kestrel/src/routes/RouteMap.tsx`,
   `work/product/drafts/notes-from-offsite.md` (Problems where they are 19.8-11)
 - problems one by one: ] d / [ d through the file's problems at the severity shown, round the ends, onto a link's
-  problem as drawn; the cursor's problem said on the status line in its colour, worst first, +n; space c d shows them
+  problem as drawn; the cursor's problem said on the status line in its colour, worst first, +n; ctrl+k e d shows them
   whole, y copies, s adds to the scratch — `notes/meetings/2026-09-05-feedback-synthesis.md`,
   `work/product/drafts/notes-from-offsite.md` (code.md Going from one problem to the next; at-cursor.test)
 - problems lists broken, ambiguous links and orphans; a path is never ambiguous —
@@ -1558,7 +1558,7 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 - note rename/move preview: list of every changed line in every vault, git dirty trees noted, links skipped, open notes
   follow, history follows, unsaved refused — `notes/projects/kestrel-v2-3.md`, `work/kestrel/docs/architecture.md`
   (Renames 17.15)
-- heading rename (space n h, outline r): every link to #heading rewritten — `notes/projects/kestrel-v2-3.md`,
+- heading rename (ctrl+k r, outline r): every link to #heading rewritten — `notes/projects/kestrel-v2-3.md`,
   `work/kestrel/docs/runbooks/sync-queue.md` (heading.rename 11.9)
 - naming a folder (slipbox name, space v n): its .slipbox/ name changed, the old kept, pointers by it still found;
   undo last rename (space v shift+u) refused when a file changed — `hobbies/photography/.slipbox/config.toml`,
@@ -1641,7 +1641,7 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 
 ### ui
 
-- spelling (space u s, on in the kitchen sink): a Turkish and English note's deliberate typo (kitpa) marked, not
+- spelling (ctrl+k s o, on in the kitchen sink): a Turkish and English note's deliberate typo (kitpa) marked, not
   in its code span; ] s, z = (kitap), z g; an English note's names; while its dictionaries load, keys answered and
   ] s says so (a check holds the spell checker's thread); a dictionary that won't load said once, the note's other
   languages still checking (a check's own dictionary and note) — `notes/reading/okuma-notlari.md`,
@@ -3073,6 +3073,7 @@ The same notes, one per tab.
 - `panel.find` — Find and go — `notes/meetings/all-hands-archive.md`, `work/kestrel/api/kestrel_api/sync.py`
   (catalog.ts)
 - `panel.select` — Select — `work/product/drafts/2.3-retro.md`, `notes/weekly/2026-W39.md` (catalog.ts)
+- `panel.content` — Content — `notes/research/document-html.md`, `work/kestrel/src/routes/RouteMap.tsx` (catalog.ts)
 
 ### select
 
@@ -3223,6 +3224,8 @@ Wide tables and code blocks to edit in place.
   (catalog.ts)
 - `problems.open` — Problems: open, focus, close — `notes/research/link-styles.md`, `notes/index.md` (catalog.ts)
 - `cell.fold` — Fold or unfold the cell — `work/kestrel/src/routes/RouteMap.tsx`, `notes/index.md` (catalog.ts)
+- `fold.here` — Fold or unfold here — `notes/research/document-html.md`, `work/kestrel/src/routes/RouteMap.tsx`
+  (catalog.ts; the innermost cell, import run or details holding the cursor)
 - `cell.edit` — Edit the cell — `work/kestrel/src/routes/RouteMap.tsx`, `notes/index.md` (catalog.ts)
 - `cell.copy` — Copy the cell — `work/kestrel/api/kestrel_api/app.py`, `notes/index.md` (catalog.ts)
 - `cell.references` — Where the cell's definition is used — `work/kestrel/src/routes/RouteMap.tsx`, `notes/index.md`

@@ -43,7 +43,7 @@ describe("reflow in the editor (EG-D12)", () => {
       writeFileSync(join(root, rel), text);
     }
     const h = await harness({ root, open: file, config });
-    if (!h.app.view!.source) await h.keys("ctrl+k");
+    if (!h.app.view!.source) await h.keys("ctrl+k", "k");
     await h.app.run(`cursor.goto_line ${line}`);
     return h;
   };
@@ -57,7 +57,7 @@ describe("reflow in the editor (EG-D12)", () => {
     return [n + 1, offset - at[n]!];
   };
   const source = async (h: Harness) => {
-    if (!h.app.view!.source) await h.keys("ctrl+k");
+    if (!h.app.view!.source) await h.keys("ctrl+k", "k");
   };
   const width40 = (c: Config) => {
     c.editor.text_width = 40;

@@ -34,7 +34,8 @@ export function selectInRead(app: App, view: View, from: number, to: number, lin
  * none. On a cell of the read view that maps to nothing, its block.
  */
 export async function selectObject(app: App, view: View, kind: "i" | "a", ch: string, count = 1): Promise<void> {
-  if (!selectsObjects(app, view)) return app.message("info", `${kind}${ch} goes by the text: in SOURCE view (ctrl+k)`);
+  if (!selectsObjects(app, view))
+    return app.message("info", `${kind}${ch} goes by the text: in SOURCE view (ctrl+k k)`);
   // A rendered note: from the character the cursor's cell draws; on a cell that maps to nothing, its block (KEY-D5).
   const read = readsByPlace(app, view);
   const at = read ? offsetOfCell(app, view) : E.offsetOf(app, view);

@@ -218,7 +218,7 @@ describe("source control (26.2)", () => {
     expect(h.app.view!.buf.rel).toBe("a.md");
     expect(h.app.region).toBe("content");
     // At its change: line 3.
-    if (!h.app.view!.source) await h.keys("ctrl+k");
+    if (!h.app.view!.source) await h.keys("ctrl+k", "k");
     expect(await until(() => lineOf(h.app.view!, offsetOf(h.app, h.app.view!)) === 3)).toBe(true);
     // Unsaved: a discard refused.
     h.app.view!.buf.edit(0, 0, "x");

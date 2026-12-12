@@ -44,7 +44,7 @@ export const SURROUND: Check[] = [
       /** The note with the first `n` steps made. */
       const after = (n: number) => steps.slice(0, n).reduce((t, [was, now]) => t.replace(was, now), before);
       await ready(s);
-      await s.keys("ctrl+k");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE │ READ");
       /** From READ: the palette (f1), the command picked; it starts typing at the cursor, then asks for the mark. */
       const pick = async (name: string) => {
@@ -91,7 +91,7 @@ export const SURROUND: Check[] = [
       const was = "(Priya: later, if the cap is not enough)";
       s.expect(before.includes(was), `the week has "${was}"`);
       await ready(s);
-      await s.keys("ctrl+k");
+      await s.keys("ctrl+k", "k");
       await s.status("SOURCE");
       await findText(s, "Priya");
       await s.keys("i");
