@@ -302,8 +302,9 @@ Without the which-key panel, `shift` with a move selects, in every view and mode
 | … by page | `shift+pageup` / `shift+pagedown` |
 | clear the selection, or else close the floating editor, clear find, or go back to the note | `esc` |
 
-A selection works the same in READ as while you type: a move with `shift` grows it, and a move without lets it go.
-`ctrl+l` carries it on, every move selecting, and so does a drag with the mouse.
+A selection works the same in READ as while you type: a move with `shift` grows it, and a move without lets it go,
+`left` and `right` going to its start and end. `ctrl+l` carries it on, every move selecting, and so does a drag with the
+mouse.
 
 ### Copy, cut and paste
 

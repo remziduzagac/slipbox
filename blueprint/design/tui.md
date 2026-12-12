@@ -419,9 +419,10 @@ entry (PNL-D5).
 **Selection.** A selection is an anchor plus the cursor. It's made by `shift`+movement, in every view and mode, by
 SELECT (`ctrl+l`; § Which-key panels), or by a drag; SELECT's `s` swaps the ends, and `esc` clears it. A selection left
 in READ (SELECT's `esc`, a drag, `ctrl+k k`, `shift` with a move) is typing's: a move with `shift` grows it, one without
-lets it go; the chip says READ. The selection keeps its kind, by character or by whole rows (`ctrl+l l`, a text object
-of whole lines); a move extends it only when asked (PNL-D34). Copied text is the rendered text, which is what you saw. A
-double-click on a link follows it once: the second click, landing in the note it opened, is swallowed.
+lets it go, `left` and `right` at its start and end (a selection by whole rows, its first row's start and its last row's
+end; `selectionEdge`); the chip says READ. The selection keeps its kind, by character or by whole rows (`ctrl+l l`, a
+text object of whole lines); a move extends it only when asked (PNL-D34). Copied text is the rendered text, which is
+what you saw. A double-click on a link follows it once: the second click, landing in the note it opened, is swallowed.
 
 **Into the lens and SOURCE view:** a switch of view from a rendered row keeps the cursor's place, as a row of the file's
 text keeps its character: `i`, `a`, `o`, `shift+o`, `ctrl+k k` and `space n l` open the lens or SOURCE view

@@ -489,3 +489,42 @@ describe("a selection by its range in the file (KEY-D14)", () => {
     void v;
   });
 });
+
+describe("left and right on a selection in READ, as typing's (§ Selection)", () => {
+  test("left goes to its start and right to its end, by characters either way, letting it go; shift still grows it", async () => {
+    const { h, v } = await open();
+    const start = NOTE.indexOf("Second paragraph");
+    onText(h, "Second paragraph");
+    await h.keys("shift+right", "shift+right", "shift+right");
+    const end = { ...v.cur };
+    await h.keys("left");
+    expect([at(h), v.sel]).toEqual([start, null]);
+    onText(h, "Second paragraph");
+    await h.keys("shift+right", "shift+right", "shift+right", "right");
+    expect([v.cur, v.sel]).toEqual([end, null]);
+    // Made backwards: right goes to where it was anchored, its end.
+    onText(h, "one two three");
+    await h.keys("shift+left", "shift+left", "right");
+    expect([at(h), v.sel]).toEqual([NOTE.indexOf("one two three"), null]);
+    // With shift, a move grows or shrinks it still: READ's takes the cursor's cell.
+    onText(h, "one two three");
+    await h.keys("shift+right", "shift+right");
+    expect(selected(h)).toBe("one");
+    await h.keys("shift+left");
+    expect(selected(h)).toBe("on");
+  });
+
+  test("a selection by whole rows: left to its first row's start, right to its last row's end", async () => {
+    const { h, v } = await open();
+    const rows = h.app.currentLayout(v).lines.map(lineText);
+    const first = rows.findIndex((t) => t.includes("item one"));
+    onText(h, "one with words");
+    await h.keys("ctrl+l", "l", "down", "escape");
+    expect(selected(h)).toBe("• item one with words\n• item two");
+    await h.keys("left");
+    expect([v.cur, v.sel]).toEqual([{ row: first, col: 0 }, null]);
+    onText(h, "one with words");
+    await h.keys("ctrl+l", "l", "down", "escape", "right");
+    expect([v.cur.row, rows[first + 1]!.trimEnd().length - 1, v.sel]).toEqual([first + 1, v.cur.col, null]);
+  });
+});

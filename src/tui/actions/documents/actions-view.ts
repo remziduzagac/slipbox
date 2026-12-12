@@ -25,8 +25,8 @@ const cycled = new WeakMap<View, { i: number; top: number; row: number }>();
 export function viewActions(): Record<string, Run> {
   return {
     // cursor
-    "cursor.left": motion((a, v) => C.left(lay(a, v), v.cur)),
-    "cursor.right": motion((a, v) => C.right(lay(a, v), v.cur)),
+    "cursor.left": motion((a, v, extend) => (!extend && selectionEdge(a, v, "start")) || C.left(lay(a, v), v.cur)),
+    "cursor.right": motion((a, v, extend) => (!extend && selectionEdge(a, v, "end")) || C.right(lay(a, v), v.cur)),
     "cursor.up": motion((a, v) => C.vertical(lay(a, v), v.cur, -1, v.goal, goalAt(a, v)), { keepGoal: true }),
     "cursor.down": motion((a, v) => C.vertical(lay(a, v), v.cur, 1, v.goal, goalAt(a, v)), { keepGoal: true }),
     "cursor.word_prev": motion((a, v) => C.wordPrev(lay(a, v), v.cur)),
@@ -221,11 +221,20 @@ function selectBy(a: App, v: View, kind: "i" | "a", arg?: string): Promise<void>
 }
 
 /** A cursor command: compute the target from the layout, then move (extending when asked). */
-function motion(target: (a: App, v: View) => C.Pos, opts: { keepGoal?: boolean } = {}): Run {
+function motion(target: (a: App, v: View, extend: boolean) => C.Pos, opts: { keepGoal?: boolean } = {}): Run {
   return (a, arg) =>
     withView(a, (v) => {
-      extendOrMove(a, v, target(a, v), arg === "extend", opts.keepGoal);
+      extendOrMove(a, v, target(a, v, arg === "extend"), arg === "extend", opts.keepGoal);
     });
+}
+
+/** Where `left` / `right` go with a selection they don't grow: its start or its end, as typing's do (§ Selection); a
+ *  selection by whole rows, its first row's start or its last row's end. The move lets it go. */
+function selectionEdge(a: App, v: View, edge: "start" | "end"): C.Pos | null {
+  if (!v.sel) return null;
+  const [first, last] = C.ordered(v.sel.anchor, v.cur);
+  if (v.visual === "line") return edge === "start" ? C.lineStart(lay(a, v), first) : C.lineEnd(lay(a, v), last);
+  return edge === "start" ? first : last;
 }
 
 /** The cursor moved, the selection extended when asked (`shift` with a move, SELECT's moves); else dropped, as

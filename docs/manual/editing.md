@@ -357,7 +357,7 @@ text, so they work while you type.
   ([Select](keys.md#select-ctrll)).
 - Dragging with the mouse extends a selection too.
 - A double click selects a word, and a triple click the row.
-- A move without `shift` lets the selection go, and so does `esc`.
+- A move without `shift` lets the selection go, and so does `esc`. `left` and `right` go to its start and end.
 
 In READ as while you type, `shift` selects as a desktop editor does. While you type, what you type replaces the
 selection ([Selecting while you type](#selecting-while-you-type)).
