@@ -1,9 +1,11 @@
-# Decisions: typing as in a desktop editor, vim keys in the read view only
+# Decisions: typing as in a desktop editor; READ and EDIT in both views
 
 Settled with the maintainer on 2026-12-01, item by item, each with a recommendation and its alternatives; KEY-D14 on
-2026-12-02, from KEY-T4's research. Each says what
-was chosen, what was offered beside it, and why; the design settles what they leave to it. An entry is never rewritten;
-a dated note goes under it (blueprint/README.md § How things are recorded).
+2026-12-02, from KEY-T4's research; KEY-D15 and KEY-D16 on 2026-12-04, for KEY-T7; KEY-D17 to KEY-D22 on 2026-12-06, the
+maintainer's model of views and modes, which KEY-T7 builds; KEY-D23 to KEY-D26 the same day, the maintainer's answers to
+the design's open points for KEY-T7, each the recommended one. Each says what was chosen, what was offered beside it,
+and why; the design settles what they leave to it. An entry is never rewritten; a dated note goes under it
+(blueprint/README.md § How things are recorded).
 
 ## KEY-D1: Two phases; this is the first (2026-12-01)
 
@@ -20,6 +22,11 @@ changes.
 
 ## KEY-D2: The lens and SOURCE view type every key (2026-12-01)
 
+> **Superseded in part by KEY-D17 to KEY-D19 (2026-12-06):** SOURCE view has two modes, READ and EDIT, as the
+> rendered view does, and opens in READ, typing nothing; EDIT types every key, with no mode inside it. `escape` with
+> nothing open goes back to READ: in the lens that closes it, and in SOURCE view it leaves EDIT but never the view. A
+> file with no rendered view opens in SOURCE · READ, not typing.
+
 **Decision:** The editing view has no Normal or Visual mode. In the lens and SOURCE view every key types, or does what
 typing's keys do (DF-D15, and the keys KEY-D6 adds): moving, selecting with `shift`, deleting, copying, cutting,
 pasting, undoing. `escape` closes what opened while typing (the completion list, find, a snippet's stops); with nothing
@@ -32,6 +39,10 @@ everything, Normal mode's own content is single letters, and the editing view is
 **Not chosen:** Normal mode kept in the editing view beside the new typing keys: two ways to do each thing, in one view.
 
 ## KEY-D3: The read view keeps vim's keys and its modes; an editing key opens the lens and types (2026-12-01)
+
+> **Amended by KEY-D19 and KEY-D22 (2026-12-06):** these keys are READ's, in both views: in SOURCE · READ they start
+> EDIT in one press too, at the cursor's character. READ keeps the read view's vim keys in both views until the panels
+> (PNL), which keep `i`, `a`, `o` and `shift+o` alone.
 
 **Decision:** The read view keeps Normal and Visual mode and the vim keys it has: its moves, `f` and `t`, find, links,
 `space`. `i`, `a`, `shift+i`, `shift+a`, `o` and `shift+o` open the lens (or SOURCE view, with `edit_in = "source"`) and
@@ -80,6 +91,10 @@ whole is useful.
 > / `ctrl+down`, `cmd+up` / `cmd+down` and their selecting forms, in the read view, in Normal mode and after an
 > operator. `4 ctrl+end` went to the fourth line while `4 ctrl+home` went to the top: only `g g` and `shift+g` read a
 > count as a line.
+>
+> **Superseded in the second phase by PNL-D12 (2026-12-06):** READ keeps no vim keys there. Counts are typed in a
+> panel (PNL-D5), growing and shrinking and the text objects are SELECT's (`ctrl+l g`, `ctrl+l i`, `ctrl+l o`), and
+> `ctrl+\` finds the bracket by one rule.
 
 ## KEY-D6: The agreed typing keys go in, and the read view takes their meanings (2026-12-01)
 
@@ -133,6 +148,10 @@ across a lens's every opening.
 
 ## KEY-D7: While typing, a key typing doesn't use goes on to the normal keys (2026-12-01)
 
+> **Amended by KEY-D19 (2026-12-06):** the read view's letter keys are a key away in both views: `escape` goes back
+> from EDIT to READ, in the lens and in SOURCE view alike, where READ keeps them (KEY-D22); `ctrl+k` from SOURCE view
+> keeps EDIT (KEY-D21).
+
 **Decision:** Typing owns printable characters and its own keys (DF-D15 and KEY-D6's); every other key goes on to the
 normal keymap, as it would in the read view. So `ctrl+w` opens the window keys and `ctrl+t` the tab keys while typing,
 the F-keys act, and `ctrl+q`, `ctrl+shift+f`, `ctrl+tab` and the rest reach their commands. The read view's letter keys
@@ -148,6 +167,12 @@ palette.
 
 ## KEY-D8: `ctrl+k` is no prefix in this phase; it switches the view everywhere (2026-12-01)
 
+> **Amended by KEY-D21 (2026-12-06):** the switch keeps the mode: READ stays READ, the lens goes to SOURCE · EDIT at
+> the same place, and SOURCE · EDIT comes back to the lens on the cursor's block.
+>
+> **Superseded in part by PNL-D10 (2026-12-06):** in the second phase `ctrl+k` opens the CONTENT panel, and `ctrl+k k`
+> switches the view; VS Code's `ctrl+k` chords aren't taken. What's under the cursor is `ctrl+k h` there.
+
 **Decision:** `ctrl+k` keeps switching between SOURCE view and the rendered view, in every view, typing included. Its
 chords as VS Code's prefix (`ctrl+k ctrl+i` and the like) come with the panels. What's under the cursor is `shift+k` in
 the read view and the palette while typing.
@@ -158,6 +183,10 @@ the read view and the palette while typing.
 terminal or takes a chord the panels need.
 
 ## KEY-D9: The `space` commands while typing: the palette, until the panels (2026-12-01)
+
+> **Amended by KEY-D19 and KEY-D22 (2026-12-06):** from SOURCE view too, `escape` goes back to READ, where `space`
+> works: the same presses as from the lens. The palette stays the other way; `ctrl+k` no longer is one, since it keeps
+> EDIT (KEY-D21).
 
 **Decision:** `space` types in the lens and SOURCE view. From the lens, `escape` goes back to the read view, where
 `space` works: the same presses as today's `escape` then `space`. From SOURCE view the commands are in the palette
@@ -266,3 +295,170 @@ what it covers.
 over five times today's memory and up to about twice the layout time. A lookup on demand, laying the block under the
 cursor out again: no cost in the layout, but up to 9 ms a lookup, and a second path that must lay a block out exactly as
 the note does. A selection drawn by rows and columns, as today: wrong inside a table's cell.
+
+## KEY-D15: The lens's counters go with Normal mode, and SOURCE view's relative line numbers with them (2026-12-04)
+
+**Decision:** Counts leave the lens and EDIT, so the lens's column of distances goes, and SOURCE view's relative line
+numbers with it; a `relative_numbers` line in a config is reported as no longer read. This settles design.md's **Open**
+on the counters.
+
+**Why:** They are vim's counts' ruler (`5j`, `d3k`), and the counts they serve go with Normal mode. The maintainer took
+the recommended answer.
+
+**Not chosen:** the counters kept as a ruler for the read view's counts.
+
+> **Note (2026-12-06):** KEY-D17 gives SOURCE view a READ mode, which keeps the read view's counts until the panels
+> (KEY-D22). SOURCE view's relative line numbers go all the same, with the lens's counters: the maintainer's answer to
+> the design's open point on them.
+
+## KEY-D16: A drag copies only in the read view (2026-12-04)
+
+**Decision:** In the lens and SOURCE view a drag, a double click or a triple click only selects, and `ctrl+c` copies,
+so dragging over text and pasting over it works. The read view keeps copying what a drag selects. Built with KEY-T7.
+
+**Why:** So dragging over text and pasting on it works. The maintainer took the recommended answer.
+
+**Not chosen:** a drag copying on release in every view, as today.
+
+> **Amended (2026-12-06), with KEY-T7's open points:** by mode, no longer by view, since KEY-D17 gave SOURCE view a READ
+> mode: a drag, a double click or a triple click copies in READ, in either view, and only selects in EDIT, the lens and
+> SOURCE · EDIT, where `ctrl+c` copies.
+
+## KEY-D17: Two views, RENDER and SOURCE, each with two modes, READ and EDIT (2026-12-06)
+
+**Decision:** A window shows its file in one of two views, RENDER (until now the read view) or SOURCE, and in either
+view it is in one of two modes: READ, the default, which types nothing, and EDIT, which types, with no mode inside it
+(KEY-D2's typing). EDIT in RENDER is the lens; EDIT in SOURCE types in the whole file; READ in SOURCE shows the
+coloured source. Both views behave alike, the lens the one difference. In the second phase the panels are modes too:
+FIND, SELECT and CONTENT (PNL). READ now names the mode, so the view becomes RENDER wherever users see its name: the
+status chip, the header's button, the docs, the commands' titles. The commands' ids stay (`view.mode_read`), since
+users' key settings name them. Editing straight in the rendered view may come later, with an editor built for it.
+
+**Why:** The maintainer's model, settled after trying the first two tracks' keys on `dev`: both views behave alike,
+the lens the one difference.
+
+**Not chosen:** SOURCE view typing every key from the moment it opens, `escape` never leaving typing there (KEY-D2, from
+the model of 2026-11-30).
+
+**Changes:** KEY-D2 in part (its note). Of the root's: VB-D1, whose views were READ and SOURCE with the lens a toggle
+inside READ, and whose modes were vim's NORMAL, INSERT and VISUAL: the views keep their pair, renamed, the modes are
+READ and EDIT, and the lens is EDIT in RENDER; HDR-D2, whose Read button is named Render.
+
+## KEY-D18: Every file opens in READ; a new note opens in EDIT (2026-12-06)
+
+**Decision:** A file opens in READ, in the view it opens in today: RENDER, or SOURCE where VB-D2's `[render]` default
+for its kind is off; a file with no rendered view opens in SOURCE · READ, its Render button disabled as the Read button
+is today. A new note opens in EDIT, as today it's typed into at once: the lens, or SOURCE · EDIT with
+`edit_in = "source"`.
+
+**Why:** The maintainer's model (KEY-D17), READ its default mode.
+
+**Not chosen:** a file with no rendered view opening typing at once (KEY-D2).
+
+**Changes:** KEY-D2 in part (its note).
+
+> **Amended by KEY-D25 (2026-12-06):** the floating editors open in EDIT; a note reached from the lens opens in READ.
+
+## KEY-D19: One press into EDIT, `escape` back to READ; the lens has one look (2026-12-06)
+
+**Decision:** `i`, `a`, `o` and `shift+o` go from READ to EDIT in one press, in both views: `i` before the cursor's
+character, `a` after it, `o` and `shift+o` on a new line below or above; in this phase KEY-D3's `shift+i` and `shift+a`,
+and `g i`, do too (KEY-D22). `escape` in EDIT closes what opened in it first (the completion list, find), then the
+selection, then goes back to READ: from the lens to RENDER · READ, closing it; from SOURCE · EDIT to SOURCE · READ, so
+SOURCE view is never left by `escape`. The lens has one look, its typing one, since it is always typing; `space n l`
+(`:live`) and the header's Lens button open it in EDIT.
+
+**Why:** The maintainer's model (KEY-D17).
+
+**Not chosen:** the lens opened in Normal mode by an editing key's first press and closed by `escape` from it (D147,
+D224), as it is until KEY-T7; SOURCE view typing from the start (KEY-D2).
+
+**Changes:** KEY-D2 in part, KEY-D3, KEY-D7 and KEY-D9 (their notes). Of the root's: D147 and D224, already reopened
+by KEY-D2 and KEY-D3 (notes.md § The decisions it reopens), now in this form: the lens opens in EDIT and `escape` closes
+it from there.
+
+> **Note (2026-12-06):** the viewing look's theme roles, `lens` and `lens_band`, and the chip's `view_lens` stay
+> readable in a theme, unused, so no theme fails to load: the maintainer's answer to the design's open point on them.
+
+## KEY-D20: The status bar's chips: the view, the mode, and a third when it has something to say (2026-12-06)
+
+**Decision:** The status line's chip has three parts: the view (`RENDER`, `SOURCE`), the mode (`READ`, `EDIT`, and in
+the second phase `FIND`, `SELECT`, `CONTENT`), and a third as today, shown only when it has something to say: a count
+typed in a panel, `RESIZE`, `JUMP`, the focused pane's name (`FILES`, `GIT`, `OUTLINE`…). The lens is `RENDER · EDIT`.
+
+**Why:** The maintainer's model (KEY-D17): the chip names the view and the mode, as VB-D1 has it, in the new terms.
+
+**Not chosen:** the chip showing the view alone while typing (`LENS`, `SOURCE`), as design.md had it before this.
+
+**Changes:** of the root's, VB-D1's chip: `READ`, `READ·LENS` or `SOURCE` beside `NORMAL`, `INSERT`, `VISUAL` or
+`V-LINE`.
+
+## KEY-D21: Switching the view keeps the mode; `edit_in = "source"` stays (2026-12-06)
+
+**Decision:** `ctrl+k` switches the view and keeps the mode: READ stays
+READ; the lens goes to SOURCE · EDIT at the same place; SOURCE · EDIT comes back to the lens, opened on the cursor's
+block. `[editor] edit_in = "source"` stays: an editing key in RENDER · READ then opens SOURCE · EDIT.
+
+**Why:** The maintainer's model (KEY-D17).
+
+**Not chosen:** a switch that ends typing, as today's from the lens does.
+
+**Changes:** KEY-D8 (its note). Of the root's: D224 and VB-D2 keep `edit_in`.
+
+## KEY-D22: Until the panels, READ keeps the read view's vim keys, in both views; built first, with KEY-T7 (2026-12-06)
+
+**Decision:** In this phase READ has the read view's keys in both views: its vim keys, Visual mode, the counts, `%`,
+growing and shrinking and text objects (KEY-D3, KEY-D5), the keys KEY-D6 gives it, and `space`. SOURCE · READ takes
+them on the source's layout, as SOURCE view's Normal mode takes them today; the keys that edit go from it with Normal
+mode (KEY-T7). The modes and the chips are built with KEY-T7, before any panel; the panels come after, in their own
+workstream (PNL), which takes the vim keys out of READ.
+
+**Why:** The maintainer's order.
+
+**Changes:** KEY-D3 (its note), which kept the vim keys in the read view alone.
+
+## KEY-D23: The header's buttons switch the view as `ctrl+k` does (2026-12-06)
+
+**Decision:** Render and Source switch the view as `ctrl+k` does, keeping the mode (KEY-D21), so Render from SOURCE ·
+EDIT opens the lens. Lens opens the lens in EDIT from either view. Render clicked in the lens closes it to RENDER ·
+READ, as the Read button does today.
+
+**Why:** The maintainer took the recommended answer.
+
+**Changes:** of the root's, VB-D1's buttons, Render and Source a radio pair and Lens a toggle, and HDR-D2's Read button,
+named Render (KEY-D17).
+
+## KEY-D24: The chips short of room, without a window, and in Visual mode (2026-12-06)
+
+**Decision:** Short of room, the view shortens to `R` or `S`, then the mode to its first letter (`R`, `E`; in the second
+phase `F`, `S`, `C`), the two segments told apart by their place and colours. With no window the mode chip says `READ`.
+While READ keeps vim's Visual mode (KEY-D22), the mode segment reads `VISUAL` or `V-LINE`, in its role `mode_visual`,
+until SELECT takes its place.
+
+**Why:** The maintainer took the recommended answers.
+
+**Changes:** of the root's, VB-D1's compact chip (`R`, `R·L` or `S`, then `N`, `I`, `V` or `V-L`) and its `NORMAL`
+without a window.
+
+## KEY-D25: The floating editors open in EDIT; a note reached from the lens opens in READ (2026-12-06)
+
+**Decision:** The scratch and the properties editor, the floating editors, open in EDIT, typed into as they open today.
+A note reached from the lens, by following a link or by back and forward, opens in READ, as every file does (KEY-D18),
+so the lens doesn't stay open on it.
+
+**Why:** The maintainer took the recommended answers.
+
+**Changes:** KEY-D18 (its note). Of the root's design, "Another note in the window" (design/tui.md § The lens: live
+preview), which keeps the lens open on the new note's cursor block.
+
+## KEY-D26: An undo step without insert sessions; a palette command is a step of its own (2026-12-06)
+
+**Decision:** An undo step closes when the cursor moves other than by typing, when a command runs, or at `escape`, as
+`ctrl+z` closes one now. A palette command run while typing is its own undo step, apart from the typing around it.
+
+**Why:** The maintainer took the recommended answer.
+
+**Not chosen:** today's: a palette command run while typing undoing together with what was typed before it, what's typed
+after it one new step, and toggling case never ending typing's step.
+
+**Changes:** of the root's design, an undo step as an insert session (design/tui.md § Editing).
