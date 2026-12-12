@@ -420,8 +420,11 @@ their own: `tests/fixtures/walk/`, which holds a stat or a read only once its te
 thread's slow disks, the seam's and the walk's, and a test sees what it sleeps by recording the sleep, never by timing
 it. A unit test that says what goes on while a folder is read holds one named `held` until it lets it go (`Hold`, a
 listing, a stat or a read alike, on every thread that takes it at once): what went on is told by what's still held,
-never by a clock, which a busy machine stretches (#75). What a terminal check says comes at once is timed by the check
-itself, against a bound short of the slow folder's time: `Session.until` waits at least `SLIPBOX_TERMINAL_WAIT`,
+never by a clock, which a busy machine stretches (#75). A test that shortens the disk threads' deadlines (`holding`'s
+`deadline`) shortens them for the reads it means to give up alone: a read it expects to answer goes to a disk thread
+that may be starting, which can take longer than 300 ms on a slow machine, so it keeps its own deadline (a key's, or
+the threads' own again once the step that gave up is done). What a terminal check says comes at once is timed by the
+check itself, against a bound short of the slow folder's time: `Session.until` waits at least `SLIPBOX_TERMINAL_WAIT`,
 whatever it's asked.
 
 `check:boundary` keeps the files whose reads a slow disk would hold up to the seam (SD-D12): those that read through it

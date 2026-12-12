@@ -15,6 +15,7 @@ import { openGraph } from "../../../../src/core/workspace/graph/graph.ts";
 import { catchUp, SearchIndex } from "../../../../src/core/workspace/search/search.ts";
 import { loadSession, saveSession, type SessionTab } from "../../../../src/core/workspace/session/position.ts";
 import { configFilesFor, locateVault, rootAt } from "../../../../src/core/workspace/vaults/vault.ts";
+import { DISK_DEADLINES, type DiskThreads, diskThreads } from "../../../../src/core/workspace/walk/walk-thread.ts";
 import { setFolderReader } from "../../../../src/core/workspace/walk/walk.ts";
 import { cameBack, type CameBack } from "../../../../src/tui/app/distribution/updates.ts";
 import { App } from "../../../../src/tui/app/runtime/app.ts";
@@ -93,6 +94,14 @@ function holdWalks(deadline?: number): Hold {
   live.held = held;
   setFolderReader(slowFolders);
   return held;
+}
+
+/** After `holdWalks`: a key's reads given a key's deadline again (a minute), every other asker's kept shortened. A read
+ *  the test means to answer goes to a disk thread started for it, and a thread's start alone can take longer than 300 ms
+ *  on a slow machine. */
+function keysKeepTheirDeadline(): void {
+  const threads: { deadlines: DiskThreads["deadlines"] } = diskThreads();
+  threads.deadlines = { ...threads.deadlines, key: DISK_DEADLINES.key };
 }
 
 /** Awaited till `done` holds: said and thrown by HELD_MS. */
@@ -188,6 +197,8 @@ describe("the start takes the screen first, then reads the vault (SD-T10)", () =
   test("held past a shortened deadline: said, the note shown as its text, its links drawn as resolved; read again, the note drawn again once the vault is in", async () => {
     const root = write(makeVault(), { "held/a.md": "# A\n" });
     const held = holdWalks(300);
+    // The vault's read given up past the deadline, never the note's own: index.md isn't held, and its read answers.
+    keysKeepTheirDeadline();
     const s = await started([join(root, "index.md")]);
     s.app.watch.builds.againMs = 0;
     await s.app.watch.builds.built;
