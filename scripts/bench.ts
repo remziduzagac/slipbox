@@ -172,7 +172,7 @@ for (const note of ["k1.md", "k20.md"]) {
     for (let k = 0; k < 20; k++) xs.push(await time(() => key("x")));
     return xs;
   });
-  await bench(`leave insert in the lens, ${note}`, async () => {
+  await bench(`leave EDIT in the lens, ${note}`, async () => {
     const { key } = await makeApp(note);
     await key("space");
     await key("n");
