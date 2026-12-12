@@ -11,6 +11,8 @@ import { listThemes, loadTheme } from "../../core/rendering/theme/index.ts";
 import type { App, ListItem, UiState, View } from "../app/runtime/app.ts";
 import * as C from "../documents/editing/cursor.ts";
 import * as E from "../documents/editing/editing.ts";
+import { several } from "../documents/editing/cursors.ts";
+import { copyAtEach } from "../documents/editing/cursor-keys.ts";
 import { shellFilter, shellRun, shellStop } from "../documents/editing/shellrun.ts";
 import { parseBang } from "../../core/foundation/platform/shell.ts";
 import { editable } from "../documents/editing/editable.ts";
@@ -156,6 +158,7 @@ export function registerActions(app: App): void {
     // the row as drawn.
     "copy.selection": (a) =>
       withView(a, (v) => {
+        if (several(v)) return copyAtEach(a, v, false); // each cursor's text on its own line (PNL-T4)
         if (v.sel) return void a.copy(a.views.selectionText(v));
         if (editable(v)) return E.copyLine(a, v);
         copyRow(a, v);

@@ -11,6 +11,7 @@ import * as E from "../../documents/editing/editing.ts";
 import * as V from "../../shell/input/vim.ts";
 import { cellOfOffset, offsetOfCell, readsByPlace, selectText } from "../../documents/editing/reading-text.ts";
 import { selectObject } from "../../documents/editing/objects.ts";
+import * as M from "../../documents/editing/cursor-entries.ts";
 import type { ViewMode } from "../../documents/editing/lens.ts";
 import type { Layout } from "../../../core/rendering/layout/ir.ts";
 import { rowPlaces } from "../../../core/rendering/layout/places.ts";
@@ -168,6 +169,16 @@ export function viewActions(): Record<string, Run> {
     // the palette, the next key is the mark.
     "select.inside": (a, arg) => withView(a, (v) => selectBy(a, v, "i", arg)),
     "select.around": (a, arg) => withView(a, (v) => selectBy(a, v, "a", arg)),
+    // Several cursors (PNL-T4).
+    "select.add_next": (a) => withView(a, (v) => M.addMatch(a, v, 1)),
+    "select.add_previous": (a) => withView(a, (v) => M.addMatch(a, v, -1)),
+    "select.skip_match": (a) => withView(a, (v) => M.addMatch(a, v, 1, true)),
+    "select.remove_cursor": (a) => withView(a, (v) => M.removeCursor(a, v)),
+    "select.add_above": (a) => withView(a, (v) => M.addRow(a, v, -1)),
+    "select.add_below": (a) => withView(a, (v) => M.addRow(a, v, 1)),
+    "select.row_ends": (a) => withView(a, (v) => M.rowEnds(a, v)),
+    "select.every_match": (a) => withView(a, (v) => M.everyMatch(a, v)),
+    "select.search_matches": (a) => withView(a, (v) => M.searchMatches(a, v)),
     // Growing the selection by syntax and back (EG-D7; structure.ts).
     "visual.grow": (a) => withView(a, (v) => a.structure.grow(v)),
     "visual.shrink": (a) => withView(a, (v) => a.structure.shrink(v)),

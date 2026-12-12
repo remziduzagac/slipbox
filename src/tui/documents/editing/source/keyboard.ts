@@ -29,10 +29,9 @@ import { copyLine, cutLine, openLine, pasteLine } from "./line-actions.ts";
  */
 export async function insertKey(app: App, view: View, key: string): Promise<void> {
   const move = selectingMove(key);
-  const moving = move ?? key;
-  // A move closes typing's undo step (KEY-D26): what's typed after it is a step of its own. The selection's growing and
-  // shrinking moves too; an escape that typing goes on after closes it without moving.
-  const moves = MOVING.has(moving) || !!WORD_KEYS[moving] || BRACKET_KEYS.has(moving) || GROWING.has(key);
+  // A move closes typing's undo step (KEY-D26): what's typed after it is a step of its own. An escape that typing goes
+  // on after closes it without moving.
+  const moves = typingMoves(key);
   const closes = moves || key === "escape" || key === "ctrl+[";
   const from = closes ? offsetOf(app, view) : 0;
   await typingKey(app, view, key, move);
@@ -52,6 +51,12 @@ export function restartStep(app: App, view: View, from: number, moved = false): 
 
 /** The selection grown or shrunk by the text's structure (EG-D7). */
 const GROWING = new Set(["alt+o", "alt+i"]);
+
+/** Whether a key moves while typing, its `shift` form too, the selection's growing and shrinking among them. */
+export function typingMoves(key: string): boolean {
+  const moving = selectingMove(key) ?? key;
+  return MOVING.has(moving) || !!WORD_KEYS[moving] || BRACKET_KEYS.has(moving) || GROWING.has(key);
+}
 
 async function typingKey(app: App, view: View, key: string, move: string | null): Promise<void> {
   if (key === "ctrl+v") {

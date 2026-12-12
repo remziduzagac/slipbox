@@ -1,7 +1,8 @@
 // SELECT, `ctrl+l` (PNL-T3): its which-key panel on the reference set's retro and incident week — moves extending a
 // selection, a copy leaving; a paragraph reflowed by `i p t w`; a row cut from READ, in EDIT after; a mark changed by
 // `t b`, `t` open after; brackets and what's in them deleted by `o (` and `d`; opened while typing, `escape` back to it
-// with the selection, typed over.
+// with the selection, typed over; several cursors (PNL-T4), `m n` putting one on each match, typing at the three, one
+// undo.
 
 import { type Check, CHIP } from "../check.ts";
 import type { Session } from "../session.ts";
@@ -111,6 +112,126 @@ export const SELECT_CHECKS: Check[] = [
         after(1).replace('(Malik, correctly: "a coin flip on a schedule")', "").replace("sixty", "60"),
         "sixty typed over",
       );
+    },
+  },
+  {
+    area: "editing",
+    name: "select: several cursors — from EDIT, ctrl+l m n n n on each release, the chip says 3; escape, typing changes the three; one undo takes them back",
+    covers: { cases: ["editing"], commands: ["panel.select", "select.add_next"] },
+    options: at(WEEK),
+    run: async (s) => {
+      const before = s.read(WEEK);
+      s.expect(before.split("release").length === 4, "the week says release three times");
+      await ready(s);
+      await s.keys("ctrl+k");
+      await s.status(CHIP.sourceRead);
+      await findText(s, "release");
+      await s.keys("i");
+      await s.status(CHIP.sourceEdit);
+      // m n takes the word, then the next two; the panel stays open in m, its chip counting them.
+      await s.keys("ctrl+l", "m", "n", "n", "n");
+      await s.status(/^ SOURCE [│|] SELECT · 3 cursors /);
+      // escape: back to EDIT, the three selected, the third segment saying so; typing changes each.
+      await s.keys("escape");
+      await s.status(/^ SOURCE [│|] EDIT +3 cursors /);
+      await s.type("launch");
+      await saved(s, WEEK, before.replaceAll("release", "launch"), "launch typed at the three");
+      await s.keys("ctrl+z");
+      await saved(s, WEEK, before, "one undo: the three back as they were");
+    },
+  },
+  {
+    area: "editing",
+    name: "select: several cursors on rows — m down and m up add them, m u takes one away, typing at two; ctrl+l l l m r, typing at the rows' ends",
+    covers: {
+      cases: ["editing"],
+      commands: ["select.add_below", "select.add_above", "select.remove_cursor", "select.row_ends"],
+    },
+    options: at(RETRO),
+    run: async (s) => {
+      const before = s.read(RETRO);
+      const [write, jo] = ["- [ ] Write up the retry budget", "- [ ] Jo: the expiry"];
+      s.expect(before.includes(`${write}`) && before.includes(jo), "the retro has its two items");
+      await ready(s);
+      await s.keys("ctrl+k");
+      await s.status(CHIP.sourceRead);
+      // A cursor on the row below, one on the row above, that one taken away: two, typed at.
+      await findText(s, "Write up");
+      await s.keys("i", "ctrl+l", "m", "down", "up");
+      await s.status(/^ SOURCE [│|] SELECT · 3 cursors /);
+      await s.keys("u", "escape");
+      await s.status(/^ SOURCE [│|] EDIT +2 cursors /);
+      await s.type("NB ");
+      const typed = before.replace(write, "- [ ] NB Write up the retry budget").replace(jo, "- [ ] NB Jo: the expiry");
+      await saved(s, RETRO, typed, "NB typed at the two items");
+      // escape leaves the first; a second, READ. The two rows selected, a cursor at each one's end, typing.
+      await s.keys("escape", "escape");
+      await s.status(CHIP.sourceRead);
+      await findText(s, "NB Write");
+      await s.keys("ctrl+l", "l", "l", "m", "r");
+      await s.status(/^ SOURCE [│|] EDIT +2 cursors /);
+      await s.type(" (2.4)");
+      const ended = typed.replace("settled on\n", "settled on (2.4)\n").replace("softer\n", "softer (2.4)\n");
+      await saved(s, RETRO, ended, "(2.4) typed at the two rows' ends");
+    },
+  },
+  {
+    area: "editing",
+    name: "select: several cursors on matches — m * on a word, the find box's ctrl+l, ctrl+f f then m f; m shift+n and m j",
+    covers: {
+      cases: ["editing"],
+      commands: ["select.every_match", "select.search_matches", "select.add_previous", "select.skip_match"],
+    },
+    options: at(RETRO),
+    run: async (s) => {
+      const before = s.read(RETRO);
+      const count = (word: string) => before.split(word).length - 1;
+      s.expect(
+        count("banner") === 2 && count("retry") === 3 && count("copy") === 2 && count("before") === 5,
+        "the retro's words, as many times as the check takes them",
+      );
+      await ready(s);
+      await s.keys("ctrl+k");
+      await s.status(CHIP.sourceRead);
+      // m * from READ: every banner, into EDIT, typed over.
+      await findText(s, "banner");
+      await s.keys("ctrl+l", "m", "*");
+      await s.status(/^ SOURCE [│|] EDIT +2 cursors /);
+      await s.type("notice");
+      let want = before.replaceAll("banner", "notice");
+      await saved(s, RETRO, want, "m *: both banners changed");
+      // The find box's ctrl+l: a cursor on every retry, the box closed, typing.
+      await s.keys("escape", "escape");
+      await s.status(CHIP.sourceRead);
+      await s.keys("ctrl+f", "f");
+      await s.type("retry");
+      await s.keys("ctrl+l");
+      await s.status(/^ SOURCE [│|] EDIT +3 cursors /);
+      await s.type("RETRY");
+      want = want.replaceAll("retry", "RETRY");
+      await saved(s, RETRO, want, "the find box's ctrl+l: every retry changed");
+      // A search, then m f: every copy. (escape leaves the first cursor, a second the search's highlights, the third
+      // goes to READ.)
+      await s.keys("escape", "escape", "escape");
+      await s.status(CHIP.sourceRead);
+      await s.keys("ctrl+f", "f");
+      await s.type("copy");
+      await s.keys("enter");
+      await s.keys("ctrl+l", "m", "f");
+      await s.status(/^ SOURCE [│|] EDIT +2 cursors /);
+      await s.type("text");
+      want = want.replaceAll("copy", "text");
+      await saved(s, RETRO, want, "m f: every copy changed");
+      // From the third before: the previous added, then skipped for the next; the third and fourth typed over.
+      await s.keys("escape", "escape", "escape");
+      await s.status(CHIP.sourceRead);
+      await findText(s, "before any rider");
+      await s.keys("i", "ctrl+l", "m", "n", "shift+n", "j", "escape");
+      await s.status(/^ SOURCE [│|] EDIT +2 cursors /);
+      await s.type("ahead of");
+      const parts = want.split("before");
+      want = parts.map((p, i) => (i === 0 ? p : `${i === 3 || i === 4 ? "ahead of" : "before"}${p}`)).join("");
+      await saved(s, RETRO, want, "m n, shift+n, j: the third and fourth before changed");
     },
   },
 ];
