@@ -439,29 +439,30 @@ previous one, on the nearest line that has one when its own line has none that w
 **Selecting by the text:** `alt+o` / `alt+i` grow and shrink a selection by the text's structure (`visual.grow`, EG-D7),
 its ends taken to cells as above. Each step grows past any node that draws no more than is selected (a list item draws
 what its paragraph does: its bullet maps to nothing). Text objects, SELECT's `i` and `o`, select by the text
-(`structure.ts`), those taken by whole lines in SOURCE view (a section, a list item, a fenced block, a function) by
-whole rows. On a cell mapping to nothing, a text object and `alt+o` select the whole rows of the top-level block whose
-lines hold it (a list, a table, a picture, a diagram); `alt+i` from there is the cursor alone again. Selecting to the
-note's top or bottom (`ctrl+shift+home` / `ctrl+shift+end`, `alt+shift+home` / `alt+shift+end`, `ctrl+shift+up` /
-`ctrl+shift+down`, `shift+cmd+up` / `shift+cmd+down`) goes onto the first or last row, on its first or last character
-with a place (past a heading's bar), where `ctrl+f space g` and `ctrl+f space shift+g` go to its first non-blank: the
-selection starts or ends on the text. Where that row has none (a picture, a table's border), the cursor goes onto it as
-`ctrl+f space g` or `ctrl+f space shift+g` does, the view showing it, and the selection's range starts or ends on the
-text all the same: a selection so made (`Selection.inward`) takes an end on a cell that maps to nothing as the nearest
-character inside it that has a place. In SELECT the note's other top and bottom keys (`ctrl+home` / `ctrl+end`,
-`ctrl+up` / `ctrl+down`, `cmd+up` / `cmd+down`) select as their `shift` forms do. A selection is drawn and copied by its
-range in the file (KEY-D14): every visible cell whose place falls between its ends, so one between two places in a
-wrapped table cell or a records table takes in that cell's text alone, not the other columns' text read in between.
-Copying gives those cells' drawn text: row by row, each row's trailing blanks dropped, the rows joined by line breaks,
-an empty row between two that have selected cells kept as an empty line, and a row of decoration (a code block's frame)
-left out, as is a row drawn empty for a line with text (a picture's own rows, a code block's closing frame). Empty rows
-on both sides of rows left out (a picture, a diagram, a code block's frame) make one gap, as many empty lines as their
-longest run: paragraph, diagram, paragraph copies as the first, one empty line, the second. Empty rows with nothing left
-out between them, such as two in a code block, stay as they are. A cell slipbox draws between two selected cells of its
-row (a wikilink's ` › `, a table's padding and inner border) is selected with them; one before the first or after the
-last on its row (a bullet, a table's outer border) isn't. A selection with an end on a cell that maps to nothing, but
-for one made by selecting to the note's top or bottom (above), and a line-wise one (`ctrl+l l`), go by their rows and
-columns.
+(`structure.ts`), those taken by whole lines in SOURCE view (a section, a list item, a fenced block, a function, a
+paragraph, brackets' inside on lines of their own) by whole rows, by the object's own kind (`selectObject`), the others
+by characters, whatever was selected before: a word after whole rows is the word, as vim's `iw` after `V` is. On a cell
+mapping to nothing, a text object and `alt+o` select the whole rows of the top-level block whose lines hold it (a list,
+a table, a picture, a diagram); `alt+i` from there is the cursor alone again. Selecting to the note's top or bottom
+(`ctrl+shift+home` / `ctrl+shift+end`, `alt+shift+home` / `alt+shift+end`, `ctrl+shift+up` / `ctrl+shift+down`,
+`shift+cmd+up` / `shift+cmd+down`) goes onto the first or last row, on its first or last character with a place (past a
+heading's bar), where `ctrl+f space g` and `ctrl+f space shift+g` go to its first non-blank: the selection starts or
+ends on the text. Where that row has none (a picture, a table's border), the cursor goes onto it as `ctrl+f space g` or
+`ctrl+f space shift+g` does, the view showing it, and the selection's range starts or ends on the text all the same: a
+selection so made (`Selection.inward`) takes an end on a cell that maps to nothing as the nearest character inside it
+that has a place. In SELECT the note's other top and bottom keys (`ctrl+home` / `ctrl+end`, `ctrl+up` / `ctrl+down`,
+`cmd+up` / `cmd+down`) select as their `shift` forms do. A selection is drawn and copied by its range in the file
+(KEY-D14): every visible cell whose place falls between its ends, so one between two places in a wrapped table cell or a
+records table takes in that cell's text alone, not the other columns' text read in between. Copying gives those cells'
+drawn text: row by row, each row's trailing blanks dropped, the rows joined by line breaks, an empty row between two
+that have selected cells kept as an empty line, and a row of decoration (a code block's frame) left out, as is a row
+drawn empty for a line with text (a picture's own rows, a code block's closing frame). Empty rows on both sides of rows
+left out (a picture, a diagram, a code block's frame) make one gap, as many empty lines as their longest run: paragraph,
+diagram, paragraph copies as the first, one empty line, the second. Empty rows with nothing left out between them, such
+as two in a code block, stay as they are. A cell slipbox draws between two selected cells of its row (a wikilink's ` ›
+`, a table's padding and inner border) is selected with them; one before the first or after the last on its row (a
+bullet, a table's outer border) isn't. A selection with an end on a cell that maps to nothing, but for one made by
+selecting to the note's top or bottom (above), and a line-wise one (`ctrl+l l`), go by their rows and columns.
 
 **A drag** (KEY-D16, amended) goes by mode: in EDIT, the lens and SOURCE · EDIT, a drag, a double click or a triple
 click only selects, and `ctrl+c` copies it, a drag past a row's end taking its last character, as a desktop editor's

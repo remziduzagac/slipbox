@@ -46,7 +46,9 @@ export async function selectObject(app: App, view: View, kind: "i" | "a", ch: st
   const structure = STRUCTURE_OBJECTS.has(ch);
   const r = structure ? await app.structure.object(view, at, kind, ch, count) : textObject(view, at, kind, ch, count);
   if (!r) return app.message("info", `no ${kind}${ch} here`);
-  const linewise = view.visual === "line" || (structure && r.linewise);
+  // By its own kind, whatever was selected before: a word after whole rows is the word, as vim's `iw` after `V`; a
+  // paragraph, or brackets' inside on lines of their own, whole rows, as a list item is.
+  const linewise = !!r.linewise;
   // While typing: from its first character to after its last, a section's or a block's lines whole as they're taken.
   if (view.insert) return E.selectTyped(app, view, r.from, r.to);
   // In a rendered note, its ends onto the cells drawing them, snapped inward from what isn't drawn (KEY-D14).

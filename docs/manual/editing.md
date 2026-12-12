@@ -449,8 +449,10 @@ Inside a note's fenced block, `f`, `c` and `a` are the code's, by the block's la
 For example, `ctrl+l o h` selects a section, `ctrl+l i o` a fenced block's code, and `ctrl+l o f` the function the
 cursor is in. `c` then copies what it selected.
 
-An object of whole lines selects whole rows, as `ctrl+l l` does. Off a link, `k` takes the next one on the line, as vim
-does with quotes. A count takes the one around it: `ctrl+l 2 o h` selects the section the cursor's section is in.
+An object of whole lines (a paragraph, a section, a list item, a fenced block, the inside of brackets on lines of their
+own) selects whole rows, as `ctrl+l l` does, and copies as whole lines; the others select by characters, even after
+whole rows. Off a link, `k` takes the next one on the line, as vim does with quotes. A count takes the one around it:
+`ctrl+l 2 o h` selects the section the cursor's section is in.
 
 **Jumps by structure** go to the next or previous function (`ctrl+f g m` / `ctrl+f g shift+m`), argument (`ctrl+f g a`
 / `ctrl+f g shift+a`) and block (`ctrl+f g o` / `ctrl+f g shift+o`). In a note, `ctrl+f g o` goes to the next fenced
