@@ -14,7 +14,15 @@ import {
 import { join, relative } from "node:path";
 import { type Config, DEFAULT_CONFIG } from "../../../../src/core/application/config/config.ts";
 import { type ListOverlay, App } from "../../../../src/tui/app/runtime/app.ts";
-import { answerSwitch, makeSandbox, makeVault, harness, stepToEnd, type Harness } from "../../../tui-harness.ts";
+import {
+  answerSwitch,
+  makeSandbox,
+  makeVault,
+  harness,
+  quitAtTestEnd,
+  stepToEnd,
+  type Harness,
+} from "../../../tui-harness.ts";
 
 // The model harness applies the file-local timeout and sandbox policy.
 const sandbox = makeSandbox();
@@ -822,7 +830,9 @@ describe("the background auto-index in the TUI (20.9)", () => {
       // As slipbox starts: `prepare`, then the screen, which builds the graph.
       const start = prepare([join(home, "notes")]);
       if (typeof start === "number") throw new Error(`exit ${start}`);
-      const app = new App({ ...start, host: { requestRender() {}, osc52: () => true, quit() {} }, watch: false });
+      const app = quitAtTestEnd(
+        new App({ ...start, host: { requestRender() {}, osc52: () => true, quit() {} }, watch: false }),
+      );
       expect(build).toHaveBeenCalledTimes(1);
       expect(app.graph.home?.asked?.folders.toSorted()).toEqual(["notes", "other"]);
       expect(app.tabs.map((t) => t.views[t.active]!.buf.rel)).toEqual(["notes/inbox.md", "other/p.md"]);
@@ -843,7 +853,9 @@ describe("the background auto-index in the TUI (20.9)", () => {
       const start = prepare([home]);
       if (typeof start === "number") throw new Error(`exit ${start}`);
       expect(build).toHaveBeenCalledTimes(0);
-      const app = new App({ ...start, host: { requestRender() {}, osc52: () => true, quit() {} }, watch: false });
+      const app = quitAtTestEnd(
+        new App({ ...start, host: { requestRender() {}, osc52: () => true, quit() {} }, watch: false }),
+      );
       expect(build).toHaveBeenCalledTimes(1);
       expect(app.view!.buf.rel).toBe("README.md");
     } finally {
@@ -863,7 +875,9 @@ describe("the background auto-index in the TUI (20.9)", () => {
       // Not built before the screen is taken (SD-D9): a long build never holds a blank screen; the screen builds it.
       expect(build).toHaveBeenCalledTimes(0);
       expect(start.graph.builds).toBe(0);
-      const app = new App({ ...start, host: { requestRender() {}, osc52: () => true, quit() {} }, watch: false });
+      const app = quitAtTestEnd(
+        new App({ ...start, host: { requestRender() {}, osc52: () => true, quit() {} }, watch: false }),
+      );
       expect(build).toHaveBeenCalledTimes(1);
       expect(app.view!.buf.rel).toBe("index.md");
       expect(app.graph.notes.size).toBeGreaterThan(1);

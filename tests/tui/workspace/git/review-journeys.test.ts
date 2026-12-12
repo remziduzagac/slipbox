@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { type ListOverlay, App } from "../../../../src/tui/app/runtime/app.ts";
 import { stringWidth } from "../../../../src/core/foundation/text/width.ts";
 import { viewMode } from "../../../../src/tui/shell/input/modes.ts";
-import { makeSandbox, harness, topRow, type Harness } from "../../../tui-harness.ts";
+import { makeSandbox, harness, quitAtTestEnd, topRow, type Harness } from "../../../tui-harness.ts";
 
 // The model harness applies the file-local timeout and sandbox policy.
 const sandbox = makeSandbox();
@@ -119,7 +119,9 @@ describe("git's review, merge screen, pull and rebase (GIT-D3, GIT-D5, GIT-D6)",
       if (typeof start === "number") throw new Error(`exit ${start}`);
       expect(start.notes).toEqual(["fix-retry is compared against origin/main now"]);
       expect(keptBases(checkoutOf(root)!)).toEqual({ "fix-retry": "origin/main" });
-      const app = new App({ ...start, watch: false, host: { requestRender() {}, osc52: () => true, quit: () => {} } });
+      const app = quitAtTestEnd(
+        new App({ ...start, watch: false, host: { requestRender() {}, osc52: () => true, quit: () => {} } }),
+      );
       expect(app.messages.map((m) => [m.level, m.text])).toContainEqual([
         "info",
         "fix-retry is compared against origin/main now",

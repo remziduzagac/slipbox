@@ -9,6 +9,7 @@ import {
   makeVault,
   harness,
   onlyRootsUnder,
+  quitAtTestEnd,
   statusRow,
   topRow,
 } from "../../../tui-harness.ts";
@@ -655,7 +656,9 @@ describe("git worktrees in the TUI (17.19)", () => {
       const start = prepare([join(moved, "n.md")]);
       if (typeof start === "number") throw new Error(`exit ${start}`);
       expect(start.recorded?.carriedFrom).toBe(dir);
-      const app = new App({ ...start, watch: false, host: { requestRender() {}, osc52: () => true, quit: () => {} } });
+      const app = quitAtTestEnd(
+        new App({ ...start, watch: false, host: { requestRender() {}, osc52: () => true, quit: () => {} } }),
+      );
       expect(app.messages.some((m) => m.text.startsWith(`${tag} moved here from `))).toBe(true);
     });
   });

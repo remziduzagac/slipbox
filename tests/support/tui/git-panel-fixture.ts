@@ -11,6 +11,7 @@ import { openGraph } from "../../../src/core/workspace/graph/graph.ts";
 import { locateVault } from "../../../src/core/workspace/vaults/vault.ts";
 import { App } from "../../../src/tui/app/runtime/app.ts";
 import { TextCanvas } from "../../../src/tui/shell/terminal/canvas.ts";
+import { quitAtTestEnd } from "../../tui-harness.ts";
 
 /** The original Git-panel fixture, registered for the calling test file alone. */
 export function makeGitPanelFixture() {
@@ -77,14 +78,16 @@ export function makeGitPanelFixture() {
     config.render.glyphs = "unicode";
     config.ui.sidebar_width = 44;
     const loc = locateVault({ root });
-    const app = new App({
-      loc,
-      config,
-      graph: openGraph(loc, config, false),
-      host: { requestRender() {}, osc52: () => true, quit: () => {}, fetch: () => Promise.reject(new Error("no")) },
-      open,
-      watch: false,
-    });
+    const app = quitAtTestEnd(
+      new App({
+        loc,
+        config,
+        graph: openGraph(loc, config, false),
+        host: { requestRender() {}, osc52: () => true, quit: () => {}, fetch: () => Promise.reject(new Error("no")) },
+        open,
+        watch: false,
+      }),
+    );
     const frame = () => {
       const c = new TextCanvas(width, 40);
       app.draw(c);

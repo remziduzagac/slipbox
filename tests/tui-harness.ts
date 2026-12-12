@@ -42,6 +42,17 @@ export function makeVault(): string {
   return dir;
 }
 
+/** `app`, quit as its test ends: every App a test makes, the harness's and one made by hand. Left running, it ticks on
+ *  into later tests, watching or not — the session's save a second after what's open changes, an unsaved note's
+ *  autosave; watching, its watcher, its polls, the background index's look each quarter second at whether anyone's
+ *  working — and reads, and writes, what isn't its own: the state folder their environment names, on their thread,
+ *  where a held test holds it (`look.test.ts`, `opening-read.test.ts`). Made in a test alone: outside one this throws,
+ *  and in `beforeAll` the App would be quit as the hook ends. */
+export function quitAtTestEnd(app: App): App {
+  onTestFinished(() => app.quit());
+  return app;
+}
+
 export interface Harness {
   app: App;
   copied: string[];
@@ -113,24 +124,22 @@ export async function harness(opts: Opts = {}): Promise<Harness> {
     ...(opts.images ? { images: opts.images } : {}),
     fetch: opts.fetch ?? (async (url) => Promise.reject(new Error(`no network in a test (${url})`))),
   };
-  const app = new App({
-    loc,
-    config,
-    graph,
-    host,
-    open: opts.open === undefined ? "index.md" : opts.open,
-    watch: opts.watch ?? false,
-    configFile: opts.configFile,
-    themeName: opts.themeName,
-    folder: opts.folder,
-    now: opts.now,
-    restarted: opts.restarted,
-    listOffThread: opts.listOffThread,
-  });
-  // Watching, it ticks on until it's quit — its watcher, its polls, the background index's look each quarter second at
-  // whether anyone's working — into later tests, reading what isn't its own: the activity file in the state folder
-  // their environment names, on their thread (a held one holds it: `look.test.ts`). Quit as its test ends.
-  if (opts.watch) onTestFinished(() => app.quit());
+  const app = quitAtTestEnd(
+    new App({
+      loc,
+      config,
+      graph,
+      host,
+      open: opts.open === undefined ? "index.md" : opts.open,
+      watch: opts.watch ?? false,
+      configFile: opts.configFile,
+      themeName: opts.themeName,
+      folder: opts.folder,
+      now: opts.now,
+      restarted: opts.restarted,
+      listOffThread: opts.listOffThread,
+    }),
+  );
   // Never the machine's own nvims.
   app.handoff.nvimDiscovery = () => [];
   app.handoff.nvimProbe = () => null;

@@ -5,7 +5,7 @@ import { locateVault } from "../../../../src/core/workspace/vaults/vault.ts";
 import { App } from "../../../../src/tui/app/runtime/app.ts";
 import { keyName } from "../../../../src/tui/shell/input/keys.ts";
 import type { CellStyle } from "../../../../src/core/rendering/layout/style.ts";
-import { makeSandbox, makeVault } from "../../../tui-harness.ts";
+import { makeSandbox, makeVault, quitAtTestEnd } from "../../../tui-harness.ts";
 
 // The model harness applies the file-local timeout and sandbox policy.
 makeSandbox();
@@ -21,14 +21,16 @@ describe("OpenTUI end to end", () => {
     config.lint.enabled = "off";
     config.render.glyphs = "unicode";
     const loc = locateVault({ root });
-    const app = new App({
-      loc,
-      config,
-      graph: openGraph(loc, config, false),
-      host: { requestRender: () => renderer.requestRender(), osc52: () => true, quit() {} },
-      open: "index.md",
-      watch: false,
-    });
+    const app = quitAtTestEnd(
+      new App({
+        loc,
+        config,
+        graph: openGraph(loc, config, false),
+        host: { requestRender: () => renderer.requestRender(), osc52: () => true, quit() {} },
+        open: "index.md",
+        watch: false,
+      }),
+    );
     renderer.root.add(new AppRenderable(renderer, (c) => app.draw(c)));
     renderer.keyInput.on("keypress", (k) => void app.input.handleKey(keyName(k)));
     await renderOnce();

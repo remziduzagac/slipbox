@@ -221,7 +221,10 @@ inherited-cache regression exercises the cold-load case twice against the same f
 the tests before it in its file: it makes the state it needs (a vault opened first, a state folder), so it passes alone,
 filtered or in order. The vaults a file's tests open stay on the machine's list, hundreds by its end: a test whose work
 reads them all (a link's target offered from every vault) runs with only its own listed (`onlyRootsUnder` in
-`tests/tui-harness.ts`), or it slows with each test added before it.
+`tests/tui-harness.ts`), or it slows with each test added before it. Every App a test makes is quit as its test ends
+(`quitAtTestEnd` in `tests/tui-harness.ts`, which the harness and the Git panel's fixture call): one left running goes
+on into later files' tests, its session's save, an unsaved note's autosave and a watching App's polls reading and
+writing the state folder their environment names, on their thread, where a held test counts the read against itself.
 
 **Flaky tests are fixed, or quarantined by name; never retried.** No test is retried, by the runner or by itself: one
 that fails at random has a cause, in the code or in the test. It is fixed, the failure shown before the fix (in the bad
