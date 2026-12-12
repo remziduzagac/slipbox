@@ -21,7 +21,7 @@ import { tildePath } from "../../../../src/core/workspace/vaults/names.ts";
 import { probe, setLinkAnswer } from "../../../../src/core/workspace/vaults/symlinks.ts";
 import { homeAt, locateVault } from "../../../../src/core/workspace/vaults/vault.ts";
 import { listFolder } from "../../../../src/core/workspace/walk/listing.ts";
-import { DiskThreads, walkThread } from "../../../../src/core/workspace/walk/walk-thread.ts";
+import { DiskThreads, setWalkWorker, walkThread } from "../../../../src/core/workspace/walk/walk-thread.ts";
 import { setFolderReader } from "../../../../src/core/workspace/walk/walk.ts";
 import { caughtUp } from "../../../../src/tui/documents/navigation/peek/synchronization.ts";
 import type { TreeRow } from "../../../../src/tui/workspace/explorer/explorer.ts";
@@ -415,7 +415,10 @@ describe("the explorer's own tree listed off the screen's thread (SD-T7)", () =>
       if (performance.now() > end) throw new Error(`never said: ${names(h).join(", ")}`);
       await Bun.sleep(5);
     }
+    // The link's listing answers, on a disk thread started afresh (the one given up let go of), which can take longer
+    // than 300 ms on a slow machine: the disk threads' own deadlines again.
     hold.release();
+    setWalkWorker(null);
     ex.expanded.add("held/lnk");
     await listed(h);
     // Its listing read for its rows' marks, the walk's rows kept.
@@ -473,7 +476,11 @@ describe("the explorer's own tree listed off the screen's thread (SD-T7)", () =>
     await h.app.reads.settled();
     expect(ex.top).toBe(hid);
     expect(said(h).at(-1)).toBe(`${tildePath(join(R, "held"))} didn't answer: not zoomed into`);
+    // The shortened deadline was that step's alone. The reads after it answer, each on a disk thread started afresh for
+    // it (the one given up let go of), which can take longer than 300 ms on a slow machine: the disk threads' own
+    // deadlines again.
     late.release();
+    setWalkWorker(null);
     // Answered that it can't be read: that said, nothing after it (root reads anything: nothing to refuse).
     if (process.getuid?.() !== 0) {
       chmodSync(join(R, "held"), 0o000);

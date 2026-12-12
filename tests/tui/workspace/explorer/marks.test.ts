@@ -17,6 +17,7 @@ import { stringWidth } from "../../../../src/core/foundation/text/width.ts";
 import { App, type Host } from "../../../../src/tui/app/runtime/app.ts";
 import { TextCanvas } from "../../../../src/tui/shell/terminal/canvas.ts";
 import { roleStyle } from "../../../../src/tui/shell/screen/style.ts";
+import { quitAtTestEnd } from "../../../tui-harness.ts";
 
 const sandbox = realpathSync(mkdtempSync(join(tmpdir(), "slipbox-marks-")));
 process.env.XDG_STATE_HOME = join(sandbox, "state");
@@ -112,7 +113,9 @@ async function harness(
     quit: () => {},
     fetch: async (url) => Promise.reject(new Error(`no network in a test (${url})`)),
   };
-  const app = new App({ loc, config, graph: openGraph(loc, config, false), host, open: null, watch: false });
+  const app = quitAtTestEnd(
+    new App({ loc, config, graph: openGraph(loc, config, false), host, open: null, watch: false }),
+  );
   app.handoff.nvimDiscovery = () => [];
   app.handoff.nvimProbe = () => null;
   app.panels.showSidebar(true);

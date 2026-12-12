@@ -20,6 +20,7 @@ import { App } from "../src/tui/app/runtime/app.ts";
 import { TextCanvas } from "../src/tui/shell/terminal/canvas.ts";
 import { importsOf } from "../scripts/check-boundary.ts";
 import { computeFind } from "../src/tui/workspace/search/search.ts";
+import { quitAtTestEnd } from "./tui-harness.ts";
 import { watcherState } from "./support/watcher-access.ts";
 import { untimed } from "./support/scratch-entries.ts";
 import { selectedText } from "../src/tui/documents/views/views.ts";
@@ -77,14 +78,16 @@ async function emptyThemePreview(): Promise<void> {
     const config = structuredClone(DEFAULT_CONFIG);
     config.ui.restore_session = false;
     const loc = locateVault({ root: dir });
-    const app = new App({
-      loc,
-      config,
-      graph: openGraph(loc, config, false),
-      host: { requestRender() {}, osc52: () => true, quit() {} },
-      open: "a.md",
-      watch: false,
-    });
+    const app = quitAtTestEnd(
+      new App({
+        loc,
+        config,
+        graph: openGraph(loc, config, false),
+        host: { requestRender() {}, osc52: () => true, quit() {} },
+        open: "a.md",
+        watch: false,
+      }),
+    );
     for (const k of ["space", "u", "t", "s", "o", "l", "z", "z", "z", "enter"]) await app.input.handleKey(k);
     expect(app.messages.some((m) => m.text.includes("not bound"))).toBe(false);
     expect(app.theme.name).toBe("tokyo-night");
@@ -131,14 +134,16 @@ describe("medium", () => {
     const config = structuredClone(DEFAULT_CONFIG);
     config.ui.restore_session = false;
     const loc = locateVault({ root: dir });
-    const app = new App({
-      loc,
-      config,
-      graph: openGraph(loc, config, false),
-      host: { requestRender() {}, osc52: () => true, quit() {} },
-      open: "b.md",
-      watch: false,
-    });
+    const app = quitAtTestEnd(
+      new App({
+        loc,
+        config,
+        graph: openGraph(loc, config, false),
+        host: { requestRender() {}, osc52: () => true, quit() {} },
+        open: "b.md",
+        watch: false,
+      }),
+    );
     app.draw(new TextCanvas(80, 20));
     await app.run("file.open a.md");
     rmSync(join(dir, "b.md"));
@@ -155,14 +160,16 @@ describe("medium", () => {
     const config = structuredClone(DEFAULT_CONFIG);
     config.ui.restore_session = false;
     const loc = locateVault({ root: dir });
-    const app = new App({
-      loc,
-      config,
-      graph: openGraph(loc, config, false),
-      host: { requestRender() {}, osc52: () => true, quit() {} },
-      open: "a.md",
-      watch: false,
-    });
+    const app = quitAtTestEnd(
+      new App({
+        loc,
+        config,
+        graph: openGraph(loc, config, false),
+        host: { requestRender() {}, osc52: () => true, quit() {} },
+        open: "a.md",
+        watch: false,
+      }),
+    );
     app.view!.back.push({ key: "gone.md", anchor: { heading: null, headingIndex: 0, offset: 0, line: 1 } });
     await app.run("history.back");
     expect(app.view!.buf.key).toBe("a.md");
@@ -279,14 +286,16 @@ describe("medium", () => {
     const config = structuredClone(DEFAULT_CONFIG);
     config.ui.restore_session = false;
     const loc = locateVault({ root: dir });
-    const app = new App({
-      loc,
-      config,
-      graph: openGraph(loc, config, false),
-      host: { requestRender() {}, osc52: () => true, quit() {} },
-      open: "a.md",
-      watch: false,
-    });
+    const app = quitAtTestEnd(
+      new App({
+        loc,
+        config,
+        graph: openGraph(loc, config, false),
+        host: { requestRender() {}, osc52: () => true, quit() {} },
+        open: "a.md",
+        watch: false,
+      }),
+    );
     writeFileSync(join(dir, "a.md"), "# two, longer\n");
     app.watch.applyChanges({ changes: [], rescan: true });
     expect(app.view!.buf.source).toBe("# two, longer\n");
@@ -404,13 +413,15 @@ describe("low", () => {
     expect(s.tabs[0]!.panes).toHaveLength(1);
     const config = structuredClone(DEFAULT_CONFIG);
     const loc = locateVault({ root: dir });
-    const app = new App({
-      loc,
-      config,
-      graph: openGraph(loc, config, false),
-      host: { requestRender() {}, osc52: () => true, quit() {} },
-      watch: false,
-    });
+    const app = quitAtTestEnd(
+      new App({
+        loc,
+        config,
+        graph: openGraph(loc, config, false),
+        host: { requestRender() {}, osc52: () => true, quit() {} },
+        watch: false,
+      }),
+    );
     expect(app.view!.buf.key).toBe("a.md");
     app.draw(new TextCanvas(80, 20));
   });
@@ -476,14 +487,16 @@ describe("found in hands-on review", () => {
     const config = structuredClone(DEFAULT_CONFIG);
     config.ui.restore_session = false;
     const loc = locateVault({ root: dir });
-    const app = new App({
-      loc,
-      config,
-      graph: openGraph(loc, config, false),
-      host: { requestRender() {}, osc52: () => true, quit() {} },
-      open: "n.md",
-      watch: false,
-    });
+    const app = quitAtTestEnd(
+      new App({
+        loc,
+        config,
+        graph: openGraph(loc, config, false),
+        host: { requestRender() {}, osc52: () => true, quit() {} },
+        open: "n.md",
+        watch: false,
+      }),
+    );
     const canvas = () => app.draw(new TextCanvas(100, 20));
     canvas();
     await app.input.handleKey("ctrl+f");
