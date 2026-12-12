@@ -326,7 +326,7 @@ An action a pane doesn't have is reported.
 default alias.
 
 `[groups]` names a prefix in the which-key popup, as `"name"` or `"name: what's under it"`. The explanation shows under
-the name. For a prefix of one key, such as `z`, it shows in its popup's title instead
+the name. For a prefix of one key, such as `ctrl+w`, it shows in its popup's title instead
 ([The which-key popup](screen.md#the-which-key-popup)).
 
 ## Commands in settings

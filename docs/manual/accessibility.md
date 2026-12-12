@@ -6,7 +6,7 @@ assuming a full-screen terminal is accessible by default.
 
 ## Reading and input choices
 
-Use arrows and familiar editor shortcuts, the mouse, or vim-style keys. `space` shows action groups and `?` lists
+Use the arrows and familiar editor shortcuts, or the mouse. `space` shows action groups and `?` lists
 bindings. The [shortcut reference](keys.md) covers the available controls. Some combinations depend on what the
 terminal sends; [Troubleshooting](troubleshooting.md#keys-that-dont-arrive) explains how to diagnose a missing key.
 

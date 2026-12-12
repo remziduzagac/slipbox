@@ -541,8 +541,8 @@ columns to keep explanations visible. Short screens drop explanations when they 
 `ctrl+f` opens a which-key panel instead: its list stays open while you press its keys, until `esc`
 ([Find and go](keys.md#find-and-go-ctrlf)).
 
-After any other key that starts a sequence (`g`, `z`, `y`, `[`, `]`, `ctrl+w`, `ctrl+t`), the popup appears if you
-pause for half a second. So a sequence you know never flashes it.
+After `ctrl+w` or `ctrl+t`, or a key of your own that starts a sequence, the popup appears if you pause for half a
+second. So a sequence you know never flashes it.
 
 | Key or click | Does |
 | --- | --- |
@@ -552,8 +552,8 @@ pause for half a second. So a sequence you know never flashes it.
 
 The popup's title is the keys pressed and the group's name, such as `␣ n › note`.
 
-A group's explanation is under its name in the popup that lists it. A group that no popup lists, such as `z` or `[`,
-has its explanation in its own title. For example: `z › scroll: the cursor's line to the middle (z), top (t), …`.
+A group's explanation is under its name in the popup that lists it. A group that no popup lists, such as `ctrl+w`, has
+its explanation in its own title: `C-w › window: split, focus, move, resize`.
 
 ![The which-key popup after space: the leader's groups, each with what it holds](../images/screen-which-key.png)
 

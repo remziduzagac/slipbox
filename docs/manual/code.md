@@ -228,7 +228,7 @@ Editing works as in a rendered note. [Editing](editing.md) has the lens and SOUR
 | The editing keys (`i`, `a`, `o`…) | Open the lens on the cursor's cell. Then the key types there |
 | `space n l` | Opens the lens too |
 | `✎`, the palette's **Edit the cell** | Opens the lens on a whole cell, however tall |
-| `esc esc` | Closes the lens. The cell is drawn again |
+| `esc` | Closes the lens. The cell is drawn again |
 
 The lens shows the cell's lines as written, highlighted, with the code view around it.
 
