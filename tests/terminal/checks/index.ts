@@ -24,6 +24,7 @@ import { GIT_KEYS } from "./git-keys.ts";
 import { GIT_STEADY } from "./git-steady.ts";
 import { GIT } from "./git.ts";
 import { HELP } from "./help.ts";
+import { KEY_PANELS } from "./key-panels.ts";
 import { UNWALKED_HOME } from "./home-watching.ts";
 import { HOME } from "./home.ts";
 import { HTML } from "./html.ts";
@@ -133,6 +134,8 @@ export const CHECK_FILES: Record<string, Check[]> = {
   help: HELP,
   "index-settings": INDEX_SETTINGS,
   "which-key": WHICH_KEY,
+  // The which-key panels' layer (PNL-T1), on the test panel: the navigating area's, in a file of its own.
+  "key-panels": KEY_PANELS,
   quitting: QUITTING,
   links: LINKS,
   roots: ROOTS,

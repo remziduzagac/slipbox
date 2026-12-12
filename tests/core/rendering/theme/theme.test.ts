@@ -20,6 +20,18 @@ describe("themes (2.6)", () => {
       for (const r of ROLES) expect(theme.roles[r]).toBeDefined();
     }
   });
+  test("the which-key panels' roles (PNL-D23): a colour of each theme's own, ANSI in sixteen colours, bold in none", () => {
+    const panels = ["panel_find", "panel_select", "panel_content"] as const;
+    const { theme: terminal } = loadTheme("terminal");
+    expect(panels.map((r) => terminal.roles[r].bg)).toEqual(["ansi:3", "ansi:5", "ansi:6"]);
+    expect(panels.map((r) => loadTheme("mono").theme.roles[r])).toEqual(panels.map(() => ({ bold: true })));
+    for (const t of listThemes()) {
+      const roles = loadTheme(t.name).theme.roles;
+      // Each apart from the others and from READ's and EDIT's chips, where it takes their place.
+      const colours = [...panels, "mode_normal" as const, "mode_insert" as const].map((r) => roles[r].bg);
+      if (t.name !== "mono") expect([t.name, new Set(colours).size]).toEqual([t.name, 5]);
+    }
+  });
   test("the gutter's shade is between the page's and the breadcrumb row's in every colour theme, a quieter frame", () => {
     for (const t of listThemes()) {
       const { theme } = loadTheme(t.name);

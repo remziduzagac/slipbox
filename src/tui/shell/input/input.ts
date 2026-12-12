@@ -12,6 +12,7 @@ import {
 } from "../../documents/editing/editing.ts";
 import { countKey, PASTE, visualKey } from "./vim.ts";
 import { pasteOutsideTyping } from "./paste.ts";
+import { KeyPanel } from "./key-panel.ts";
 import type { Keymap } from "../../../core/application/commands/registry.ts";
 import { afterSnippetKey, snippetKey } from "../../documents/editing/snippets.ts";
 import { afterInsertKey, afterPaste, completionKey, openSuggestions } from "../../documents/editing/completion.ts";
@@ -37,7 +38,11 @@ const QUITS = new Set(["q", "ctrl+c", "ctrl+q"]);
 
 /** Keys and pastes: dispatch, sequences, the which-key popup. */
 export class Input {
-  constructor(readonly app: App) {}
+  /** A which-key panel open (PNL-T1): its keys are its own, after a character awaited and the jump labels. */
+  readonly panel: KeyPanel;
+  constructor(readonly app: App) {
+    this.panel = new KeyPanel(app);
+  }
 
   private pendingTimer: ReturnType<typeof setTimeout> | null = null;
   /** The which-key popup is showing for `pending`. */
@@ -54,8 +59,9 @@ export class Input {
   // typing) → jump labels (labels.ts) → in EDIT, typing's own keys (the completion popup's and a snippet's first; with no
   // sequence pending), a key typing doesn't own going on to resize mode, a pending sequence and the keymaps → in READ,
   // in either view: visual mode's text objects and counts, else a count before a move (vim.ts) → resize mode → pending
-  // sequence → the focused pane's keys → visual mode's → the normal keymap. The which-key popup shows while a sequence
-  // is pending.
+  // sequence → the focused pane's keys → visual mode's → the normal keymap. A which-key panel open (PNL-T1) takes every
+  // key after the jump labels, and a paste. The which-key popup shows while a sequence is pending, and while a panel is
+  // open.
 
   /**
    * Pasted text (bracketed paste): into the text in EDIT, into the open list's filter or prompt (first line only,
@@ -69,6 +75,8 @@ export class Input {
   private async pasteNow(text: string): Promise<void> {
     const o = this.app.overlay;
     const iv = this.app.view;
+    // A which-key panel open: SELECT's paste, or the panel's line (PNL-D18).
+    if (!o && this.panel.active) return this.panel.paste(text);
     if (!o && this.app.region === "content" && iv?.insert) {
       // Into the text, its line breaks the note's own (over a selection made while typing).
       this.ownKey = true;
@@ -212,6 +220,7 @@ export class Input {
 
   /** which-key entries one level below the pending prefix, across the active keymaps. */
   whichKeyEntries(): { key: string; label: string; desc: string; group: boolean }[] {
+    if (this.panel.active && !this.app.pending.length) return mergeSameAction(this.panel.entries());
     if (this.app.panels.resizeMode && !this.app.pending.length) {
       return mergeSameAction(
         this.app.resizeKeys.children("").map((c) => {
@@ -290,7 +299,10 @@ export class Input {
 
   private async dispatchKey(key: string, at: number): Promise<void> {
     if (key.startsWith(PASTE)) return this.pasteNow(key.slice(PASTE.length));
-    if (this.app.overlay) return this.app.overlays.key(this.app.overlay, key, at);
+    if (this.app.overlay) {
+      await this.app.overlays.key(this.app.overlay, key, at);
+      return this.panel.afterOverlayKey(key);
+    }
     if (
       this.app.region === "sidebar" &&
       this.app.panels.sidebarShown &&
@@ -336,6 +348,9 @@ export class Input {
     // Jump labels showing (EG-D3): the key is the labels', in every view and mode — run from the palette while typing,
     // the lens's rows among them, a label isn't text.
     if (this.app.labels.shown) return this.app.labels.key(key);
+    // A which-key panel open (PNL-T1): every key is its own, or said and ignored.
+    if (this.panel.active) return this.panel.key(key);
+    if (!this.app.pending.length && this.panel.testChord(key)) return;
     // Typing: keys are text, or typing's own (editing.ts); a key it doesn't own goes on to the keymaps (KEY-D7).
     if (this.app.region === "content" && iv?.insert) {
       if (this.typingTakes(key)) {

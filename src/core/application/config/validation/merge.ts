@@ -27,8 +27,12 @@ const OLD_VALUES: Record<string, Record<string, string>> = {
   "keys.explorer": { rename_vault: "rename_root", make_vault: "make_root", unmake_vault: "unmake_root" },
 };
 
-/** The tables whose values name commands: a command renamed is read by its id now there (D274). */
-const COMMAND_TABLES = new Set(["keys", "keys.visual", "aliases"]);
+/** The tables whose values name commands: a command renamed is read by its id now there (D274). The which-key panels'
+ *  among them (PNL-D23). */
+const COMMAND_TABLES = new Set(["keys", "keys.visual", "keys.find", "keys.select", "keys.content", "aliases"]);
+
+/** `[keys]`'s sub-tables: a mode's, a pane's or a which-key panel's own keys. */
+const KEY_TABLES = ["visual", "explorer", "git", "outline", "footnotes", "info", "resize", "find", "select", "content"];
 
 /** The word that took an old one's place where `path` takes it, else the value as given. */
 function renewed(path: string, value: string): string {
@@ -228,10 +232,9 @@ export function merge<T>(base: T, over: Record<string, unknown>, file: string, p
       prefix === "aliases" ||
       prefix === "groups" ||
       prefix === "spell.dictionaries" ||
-      /^keys\.(visual|explorer|git|outline|footnotes|info|resize)$/.test(prefix)
+      /^keys\.(visual|explorer|git|outline|footnotes|info|resize|find|select|content)$/.test(prefix)
     ) {
-      const table =
-        prefix === "keys" && ["visual", "explorer", "git", "outline", "footnotes", "info", "resize"].includes(key);
+      const table = prefix === "keys" && KEY_TABLES.includes(key);
       if (table && !isPlainObject(value))
         warnings.push(`config: ${file}: ${path} must be a table of key = "command" (a mode's own keys)`);
       else if (typeof value === "string") out[key] = renewed(prefix, value);

@@ -210,7 +210,12 @@ function drawFrame(app: App, c: Canvas): Geometry {
   if (float && app.toasts.length) drawToasts(app, c, mainY, mainY + mainH, geo);
   // What was drawn of them begins its time (#40): the boxes, or the newest over the status line.
   app.toastsDrawn(float ? app.toasts : !(prompt && !dialog) && app.transient ? [app.transient] : []);
-  if (((app.input.whichKey && app.pending.length) || (app.panels.resizeMode && !app.pending.length)) && !app.overlay)
+  // A which-key panel's list while it shows (PNL-D6): shrunk to the chip after the first action, `?` shows it again.
+  const panelList = app.input.panel.active && app.input.panel.shown && !app.pending.length;
+  if (
+    ((app.input.whichKey && app.pending.length) || (app.panels.resizeMode && !app.pending.length) || panelList) &&
+    !app.overlay
+  )
     drawWhichKey(app, c, mainY, mainY + mainH, geo);
   // Completion's popup and the signature being typed (19.16), from the cursor, over the text.
   if (geo.cursor && app.view?.insert && !app.overlay) {

@@ -25,45 +25,70 @@ export function drawStatus(app: App, c: Canvas, band: Band, geo: Geometry): void
   const view = app.view;
   const vim = app.vim;
   // The third segment, only when it has something to say (KEY-D20): keys typed so far, a count or f / t waiting for its
-  // character (vim's showcmd), RESIZE, JUMP, or the focused pane's name.
+  // character (vim's showcmd) — a which-key panel's count as it's typed (PNL-T1) — RESIZE, JUMP, or the focused pane's
+  // name.
+  const panel = app.input.panel.active ? app.input.panel : null;
   const third = app.pending.length
     ? ` ${app.pending.map((k) => keyText(app, k)).join(" ")} `
-    : vim.count || vim.awaitChar
-      ? ` ${vim.awaitChar ? (vim.awaitKey ?? "") : vim.count} `
-      : app.panels.resizeMode
-        ? " RESIZE "
-        : app.labels.shown // jump labels showing (EG-D3): the keys are theirs
-          ? " JUMP "
-          : app.region === "sidebar"
-            ? app.leftView === "git"
-              ? " GIT "
-              : " FILES "
-            : app.region === "problems"
-              ? " PROBLEMS "
-              : app.region === "outline"
-                ? app.rightView === "footnotes"
-                  ? " FOOTNOTES "
-                  : app.rightView === "info"
-                    ? " INFO "
-                    : " OUTLINE "
-                : "";
+    : panel?.count && !vim.awaitChar
+      ? ` ${panel.count} `
+      : vim.count || vim.awaitChar
+        ? ` ${vim.awaitChar ? (vim.awaitKey ?? "") : vim.count} `
+        : app.panels.resizeMode
+          ? " RESIZE "
+          : app.labels.shown // jump labels showing (EG-D3): the keys are theirs
+            ? " JUMP "
+            : app.region === "sidebar"
+              ? app.leftView === "git"
+                ? " GIT "
+                : " FILES "
+              : app.region === "problems"
+                ? " PROBLEMS "
+                : app.region === "outline"
+                  ? app.rightView === "footnotes"
+                    ? " FOOTNOTES "
+                    : app.rightView === "info"
+                      ? " INFO "
+                      : " OUTLINE "
+                  : "";
   // The view and the mode (KEY-D17, KEY-D20): RENDER or SOURCE — the lens is RENDER in EDIT — then READ or EDIT, or
-  // VISUAL / V-LINE while READ keeps vim's Visual mode (KEY-D24); with no window, READ alone.
+  // VISUAL / V-LINE while READ keeps vim's Visual mode (KEY-D24), or the which-key panel open (PNL-T1); with no window,
+  // READ alone.
   let x = 0;
   let label = view ? (view.source ? " SOURCE " : " RENDER ") : "";
-  let mode = view?.visual === "line" ? " V-LINE " : view?.visual ? " VISUAL " : view?.insert ? " EDIT " : " READ ";
+  let mode = panel?.def
+    ? ` ${panel.def.name} `
+    : view?.visual === "line"
+      ? " V-LINE "
+      : view?.visual
+        ? " VISUAL "
+        : view?.insert
+          ? " EDIT "
+          : " READ ";
   const reserve = view ? Math.min(16, stringWidth(app.displayName(view.buf))) + 24 : 0;
   // Short of room: the view's first letter, then the mode's.
   if (view && stringWidth(label + mode) + 1 + reserve > c.width) label = view.source ? " S " : " R ";
   if (view && stringWidth(label + mode) + 1 + reserve > c.width)
-    mode = view.visual === "line" ? " V-L " : view.visual ? " V " : view.insert ? " E " : " R ";
+    mode = panel?.def
+      ? ` ${panel.def.name[0]} `
+      : view.visual === "line"
+        ? " V-L "
+        : view.visual
+          ? " V "
+          : view.insert
+            ? " E "
+            : " R ";
   if (view) {
     const style = roleStyle(theme, view.source ? "view_source" : "view_read", st.bg);
     c.fill(0, band.y, stringWidth(label), band.h, style.bg ?? st.bg);
     x += drawText(c, x, y, label, style);
     x += drawText(c, x, y, app.glyphs.groupSeparator, roleStyle(theme, "status_dim", st.bg));
   }
-  const modeSt = roleStyle(theme, view?.visual ? "mode_visual" : view?.insert ? "mode_insert" : "mode_normal", page);
+  const modeSt = roleStyle(
+    theme,
+    panel?.def?.role ?? (view?.visual ? "mode_visual" : view?.insert ? "mode_insert" : "mode_normal"),
+    page,
+  );
   c.fill(x, band.y, stringWidth(mode), band.h, modeSt.bg ?? null);
   x += drawText(c, x, y, mode, modeSt);
   if (third) x += drawText(c, x, y, third, roleStyle(theme, "status_accent", st.bg));
