@@ -95,7 +95,7 @@ close either. There is no need to memorize the full keymap.
 
 1. Click the coffee link, or move to it with `] l` and press `enter`.
 2. Check that `coffee.md` is open and its Brewing and Beans headings are rendered.
-3. Press `ctrl+o` to return to the place you left in Inbox.
+3. Press `ctrl+f b` to return to the place you left in Inbox.
 
 This is reading history, rather than undo. It brings you back after following a link or opening a search result.
 
@@ -108,12 +108,12 @@ selected. Search stays within this practice vault unless you explicitly widen it
 ![The switcher, Open note, with coffee typed and ideas/coffee.md listed beside its title, Coffee; beside the list, a
 preview of the note](../images/getting-started-switcher.png)
 
-To find a word in that note, press `ctrl+f`, type `Washed`, and press `enter`. To search the vault's files instead,
-press `space / s` and type `coffee`. `esc` leaves the results without opening one.
+To find a word in that note, press `ctrl+f f`, type `Washed`, and press `enter`. To search the vault's files instead,
+press `ctrl+f s` and type `coffee`. `esc` leaves the results without opening one.
 
 ## Make a small edit
 
-Return to `inbox.md` with `ctrl+p`. Find `Try the new` with `ctrl+f` and press `enter`.
+Return to `inbox.md` with `ctrl+p`. Find `Try the new` with `ctrl+f f` and press `enter`.
 
 1. Press `o` to start typing on a new line below the task. The lens opens around it, showing its Markdown, and the
    status says `RENDER │ EDIT`: you are typing.

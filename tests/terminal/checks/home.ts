@@ -15,7 +15,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { type Check, explorerOpen, explorerRow, goInto, inSwitcher, leader, open, opened } from "../check.ts";
+import { type Check, explorerOpen, explorerRow, goInto, inSwitcher, leader, open, opened, find } from "../check.ts";
 import { CheckFailed, Skipped, sleep } from "../session.ts";
 import { crumbs, lastMessage, listed, messagesSaying } from "../support/links.ts";
 import {
@@ -168,13 +168,13 @@ export const HOME: Check[] = [
       await inSwitcher(s, "new-quote", "household/new-quote.md");
       await s.keys("escape");
       // Searched too: a note of it never opened.
-      await leader(s, "/", "s");
+      await find(s, "s");
       await s.type("renewal");
       await s.see("household/archive/2025-policy.md:", 5000);
       await s.keys("escape");
       // The tab's note links to home's todo.md: a backlink there.
       await open(s, "todo");
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see("Linking to");
       await s.see("household/bike-insurance.md");
     },
@@ -249,7 +249,7 @@ export const HOME: Check[] = [
       await s.see(tab(1, "bike-insurance.md"));
       await inSwitcher(s, "2025-policy", "household/archive/2025-policy.md");
       await s.keys("escape");
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see("Linking to");
       await s.see("household/bike-insurance.md");
     },
@@ -307,12 +307,12 @@ export const HOME: Check[] = [
       s.expect(said === 1, `the open note read again once, not ${said} times`);
       await inSwitcher(s, "seeds", "garden/seeds.md");
       await s.keys("escape");
-      await leader(s, "/", "s");
+      await find(s, "s");
       await s.type("sow");
       await s.see("garden/seeds.md:", 5000);
       await s.keys("escape");
       await open(s, "bike-insurance");
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see("Linking to");
       await s.see("household/2026/quote.md");
     },
@@ -366,14 +366,14 @@ export const HOME: Check[] = [
       // garden's plan, opened and gone back from: forward in README's window's history.
       await s.ex("e garden/plan.md");
       await opened(s, "garden/plan.md");
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "README.md");
       await quits(s);
       // Started again, home walked once nobody has worked for 3 s: forward to the plan, garden not walked yet.
       const config = join(s.dir, "config", "slipbox", "config.toml");
       s.write(config, s.read(config).replace("idle_seconds = 86400", "idle_seconds = 3"));
       await s.restart({ startAt: "home" });
-      await leader(s, "h", "n");
+      await find(s, "shift+b");
       await opened(s, "garden/plan.md");
       // Changed elsewhere: read again.
       s.write("~/garden/plan.md", "# Garden plan\n\nBeds by the fence; the herbs moved to the window.\n");
@@ -383,7 +383,7 @@ export const HOME: Check[] = [
       await s.retry(
         async () => {
           if (s.rowOf("Linking to") >= 0) await s.keys("escape");
-          await leader(s, "l", "b");
+          await find(s, "k", "b");
         },
         () => s.rowOf("Linking to plan.md (1)") >= 0,
         "plan.md's backlink, from seeds.md, once home is walked",
@@ -412,14 +412,14 @@ export const HOME: Check[] = [
     run: async (s) => {
       await s.ex("e garden/plan.md");
       await opened(s, "garden/plan.md");
-      await s.keys("ctrl+o");
+      await find(s, "b");
       await opened(s, "README.md");
       await quits(s);
       // Started again, home walked once nobody has worked for 3 s; forward to the plan, garden not walked yet.
       const config = join(s.dir, "config", "slipbox", "config.toml");
       s.write(config, s.read(config).replace("idle_seconds = 86400", "idle_seconds = 3"));
       await s.restart({ startAt: "home" });
-      await leader(s, "h", "n");
+      await find(s, "shift+b");
       await opened(s, "garden/plan.md");
       // Typed in, unsaved; rewritten by an agent: asked which to keep.
       await s.keys("i");
@@ -434,7 +434,7 @@ export const HOME: Check[] = [
       await s.retry(
         async () => {
           if (s.rowOf("Linking to") >= 0) await s.keys("escape");
-          await leader(s, "l", "b");
+          await find(s, "k", "b");
         },
         () => s.rowOf("Linking to plan.md (1)") >= 0,
         "plan.md's backlink, from seeds.md",

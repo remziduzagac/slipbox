@@ -92,7 +92,7 @@ export const FILE_SPECS: CommandSpec[] = [
     id: "file.send_pick",
     title: "Choose the editor to send to",
     cli: "slipbox send <note> --server <socket>",
-    desc: "Lists the running nvims to pick the one space f s sends to, then sends the file there",
+    desc: "Lists the running nvims to pick the one ctrl+f p s sends to, then sends the file there",
     formerly: ["note.send_pick"],
   },
   {
@@ -169,14 +169,14 @@ export const FILE_SPECS: CommandSpec[] = [
     id: "file.yank",
     title: "Copy the file, to paste",
     cli: "slipbox cp <note> <new-path>",
-    desc: "space d p (p in the explorer) pastes a copy of it (the explorer's selected file, when it has focus) in a folder",
+    desc: "ctrl+f p f p (p in the explorer) pastes a copy of it (the explorer's selected file, when it has focus) in a folder",
     formerly: ["note.yank"],
   },
   {
     id: "file.cut",
     title: "Cut the file, to paste",
     cli: "slipbox mv <note> <new-path>",
-    desc: "space d p (p in the explorer) moves it (the explorer's selected file, when it has focus) to a folder, links fixed",
+    desc: "ctrl+f p f p (p in the explorer) moves it (the explorer's selected file, when it has focus) to a folder, links fixed",
     formerly: ["note.cut"],
   },
   {
@@ -201,13 +201,13 @@ export const FILE_SPECS: CommandSpec[] = [
     id: "folder.yank",
     title: "Copy the folder, to paste",
     cli: "slipbox cp <folder> <new-path>",
-    desc: "The explorer's selected folder (or this note's): space d p pastes a copy of it",
+    desc: "The explorer's selected folder (or this note's): ctrl+f p f p pastes a copy of it",
   },
   {
     id: "folder.cut",
     title: "Cut the folder, to paste",
     cli: "slipbox mv <folder> <new-path>",
-    desc: "The explorer's selected folder (or this note's): space d p moves it there, links fixed",
+    desc: "The explorer's selected folder (or this note's): ctrl+f p f p moves it there, links fixed",
   },
   {
     id: "folder.paste",
@@ -219,7 +219,7 @@ export const FILE_SPECS: CommandSpec[] = [
     id: "trash.restore",
     title: "Restore the last deleted",
     cli: "slipbox trash restore <item>",
-    desc: "Puts back what was deleted last (the trash, space v t, has the rest)",
+    desc: "Puts back what was deleted last (the trash, ctrl+f p t, has the rest)",
   },
   {
     id: "vault.unmake",

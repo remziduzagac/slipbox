@@ -656,7 +656,7 @@ not merged; `✓` when it's merged. Short of room, the base's name goes first.
 its name.
 
 - **Open**, or `o`, goes into the worktree, a vault of its own. You land at the same note when it's there, else at its
-  top folder. `ctrl+o` comes back.
+  top folder. `ctrl+f b` comes back.
 - **Check out here** checks the branch out in this checkout.
 - **Open in a worktree** makes a worktree for the branch, in the folder `git.worktrees` names, and asks to go into it.
   If you've opened a question or started typing by the time git is done, it stays where you are, and `o` goes into it.
@@ -795,7 +795,7 @@ come back to, or a filter's first match.
 
 - `enter`, or a click, opens a repository up in place: its checkouts, the main one `●` and each worktree `⎇` by its
   branch, and their uncommitted files. A file shows its diff against its last commit.
-- `o` goes into a repository, or into the checkout selected, a vault of its own. `ctrl+o` comes back.
+- `o` goes into a repository, or into the checkout selected, a vault of its own. `ctrl+f b` comes back.
 
 slipbox looks for repositories three folders down from the view, not in hidden folders, nor in busy ones such as
 `node_modules`.
@@ -1043,7 +1043,7 @@ If git moved files between the old commit and the new one, slipbox takes those m
 Each link broken by one of those moves then says where its file went. It says so in the Problems panel (`space v p`),
 and when you follow the link.
 
-- `space l r` rewrites a note's broken links to where their files are now.
+- `ctrl+f k r` rewrites a note's broken links to where their files are now.
 - `slipbox relink` does it for every note.
 
 [Links and backlinks](links-and-vaults.md#repairs) covers relinking.

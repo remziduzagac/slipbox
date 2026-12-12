@@ -20,7 +20,7 @@ import { openGraph } from "../../../src/core/workspace/graph/graph.ts";
 import { vaultKey } from "../../../src/core/foundation/platform/paths.ts";
 import { setLinkAnswer } from "../../../src/core/workspace/vaults/symlinks.ts";
 import { configFilesFor, initVault, recordLocation, rootAt } from "../../../src/core/workspace/vaults/vault.ts";
-import { type Check, explorerOpen, follow, inSwitcher, leader, opened } from "../check.ts";
+import { type Check, explorerOpen, follow, inSwitcher, opened, find } from "../check.ts";
 import { type Session, sleep } from "../session.ts";
 import { ARCHITECTURE } from "../support/links.ts";
 import { markOf } from "../support/vaults.ts";
@@ -147,7 +147,7 @@ export const PEEK_BACKLINKS: Check[] = [
   },
   {
     area: "links-and-files",
-    name: "peek backlinks: ctrl+o back to a row of the list — the list there at once, the cursor on its row (#10)",
+    name: "peek backlinks: b back to a row of the list — the list there at once, the cursor on its row (#10)",
     covers: { cases: ["links/backlinks"], commands: ["link.follow"] },
     options: { home: true, startAt: "home/notes/index.md" },
     run: async (s) => {
@@ -161,7 +161,7 @@ export const PEEK_BACKLINKS: Check[] = [
       const row = line(s);
       await s.keys("enter");
       await s.see("kestrel › mkdocs.yml", 5000);
-      await s.keys("ctrl+o");
+      await s.keys("b");
       await s.see(TITLE, 2000);
       // At once: the list it showed here, no line saying it's coming, the cursor on the row it left.
       s.expect(!s.text().includes("reading kestrel"), "the list there at once, not a line saying it's coming");
@@ -658,7 +658,7 @@ export const PEEK_BACKLINKS: Check[] = [
       await s.keys("escape"); // the keys back to the note
       // The backlinks of the index: the nested vault found, its index built on the thread — its row in the explorer
       // says so once the thread has written it, however long the thread takes (VV-D9).
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see("Linking to index.md");
       await s.keys("escape");
       await s.until(() => markOf(s, "nest") === "●", SLOW, "nest, its index built on the thread: ●");
@@ -667,7 +667,7 @@ export const PEEK_BACKLINKS: Check[] = [
       await s.retry(
         async () => {
           if (s.rowOf("Linking to") >= 0) await s.keys("escape");
-          await leader(s, "l", "b");
+          await find(s, "k", "b");
         },
         () => s.rowOf("nest/n.md") >= 0,
         "the nested vault's link among the backlinks",
@@ -692,7 +692,7 @@ export const PEEK_BACKLINKS: Check[] = [
     },
     run: async (s) => {
       const index = indexOf(s, join(s.home, "work", "kestrel"));
-      await leader(s, "f", "i");
+      await find(s, "p", "i");
       await s.status("INFO");
       s.expect((await infoCount(s)) === 1, "kestrel's index still lists the note gone, its link here counted");
       await s.keys("escape");
@@ -720,7 +720,7 @@ export const PEEK_BACKLINKS: Check[] = [
     },
     run: async (s) => {
       const lab = join(s.home, "work", "kestrel", "lab");
-      await leader(s, "f", "i");
+      await find(s, "p", "i");
       await s.status("INFO");
       const before = await infoCount(s);
       await s.keys("escape");
@@ -756,7 +756,7 @@ export const PEEK_BACKLINKS: Check[] = [
       // is the thread's answer's.
       await sleep(3000);
       // The index's backlinks: the nested vault found, its index built on the thread.
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       // The list's preview hidden: the list alone, in the middle, the explorer's rows beside it.
       await s.see("Linking to index.md");
       await s.keys("ctrl+t");
@@ -809,7 +809,7 @@ export const PEEK_BACKLINKS: Check[] = [
     },
     run: async (s) => {
       // The search widened to every vault this machine knows: lantern opened from the machine's list.
-      await leader(s, "/", "s");
+      await find(s, "s");
       await s.type("wick");
       await s.keys("ctrl+a");
       await s.see("and the folders linked to it");

@@ -9,7 +9,7 @@
 import { chmodSync, copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { placeholderCell } from "../../../src/tui/shell/terminal/placeholders.ts";
-import { type Check, explorerOpen, explorerRow, follow, goInto, leader, open, switcherListed } from "../check.ts";
+import { type Check, explorerOpen, explorerRow, follow, goInto, leader, open, switcherListed, find } from "../check.ts";
 import type { Session } from "../session.ts";
 import { crumbs, git, lastMessage, listed } from "../support/links.ts";
 import { exits } from "../support/navigation.ts";
@@ -57,12 +57,12 @@ async function keysAnswered(s: Session, done: () => boolean, within = 60_000): P
   s.expect(Math.max(...waits) < 1000, `every key answered within a second meanwhile: ${waits.join(", ")} ms`);
 }
 
-/** The backlinks of the note open (`space l b`), asked until `row` is among them. */
+/** The backlinks of the note open (`ctrl+f k b`), asked until `row` is among them. */
 async function backlinkFrom(s: Session, row: RegExp): Promise<void> {
   await s.retry(
     async () => {
       if (s.rowOf("Linking to") >= 0) await s.keys("escape");
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
     },
     () => s.rowOf(row) >= 0,
     `the backlink from ${row.source}`,
@@ -603,7 +603,7 @@ export const SLOW_DISK: Check[] = [
       await goInto(s);
       await s.where(/^~\/notes(?: │|$)/, /index\.md/, 30_000);
       // The Vaults window drawn as it's asked for, its list read meanwhile: the other vault, gone into.
-      await leader(s, "v", "v");
+      await find(s, "p", "shift+v");
       await s.see("Vaults —", 1000);
       await s.see("~/other", 30_000);
       await s.type("/other");
@@ -642,7 +642,7 @@ export const SLOW_DISK: Check[] = [
       await s.see("reading the vault…", 2500);
       await s.keys("escape");
       await s.notSee("Background work");
-      await leader(s, "l", "b");
+      await find(s, "k", "b");
       await s.see(/Linking to/);
       s.expect(s.rowOf(/near\.md/) >= 0 && s.rowOf(/added\.md/) < 0, "the backlinks as they were while it's read");
       await s.keys("escape");

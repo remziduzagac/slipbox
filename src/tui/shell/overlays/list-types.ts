@@ -77,6 +77,6 @@ export interface ListOverlay {
   fold?: (item: ListItem, open: boolean) => boolean;
   /** `ctrl+a`: widen what the list covers (search: more vaults, 20.16); `source` then gives it again. */
   widen?: () => void;
-  /** A list of places (EG-D2), by its kind (`switcher`, `search`…): its rows previewed, `space '` opens it again. */
+  /** A list of places (EG-D2), by its kind (`switcher`, `search`…): its rows previewed, `ctrl+f v '` opens it again. */
   places?: string;
 }

@@ -150,7 +150,7 @@ describe("the Problems panel (1.7)", () => {
     expect(tabs()).toEqual(["a/twin.md", "other.md", "index.md"]);
     expect(h.app.activeTab).toBe(1);
     expect(line()).toBe(3);
-    await h.keys("ctrl+o"); // back: where it was in that tab
+    await h.find("b"); // back: where it was in that tab
     expect(line()).toBe(1);
     // The keys as the explorer's: o in this window, s in the split's other.
     await h.app.run("tab.close_others");

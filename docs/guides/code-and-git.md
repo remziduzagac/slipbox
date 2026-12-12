@@ -113,7 +113,7 @@ The review goes through the uncommitted changes one at a time. They're in the ag
 
 1. On the agent's branch, click `[Open]`, or press `o`. You're in its worktree, a vault of its own, at the note you were
    on if the branch has it. The git panel is the worktree's now: the agent's uncommitted files are under Changes and
-   Untracked. `ctrl+o` takes you back to your checkout.
+   Untracked. `ctrl+f b` takes you back to your checkout.
 2. Press `v` in the git panel, or click Review. The first change opens in a floating window, drawn as its diff, with a
    few of the file's lines around it. Above it are the file, where the change is
    (`line 9 · change 1 of 2 here, 1 of 3 in all`), and the keys.
@@ -195,7 +195,7 @@ being replayed. The screen says so. [The merge screen](../manual/git.md#the-merg
 
 ### Merge it
 
-Back in your checkout (`ctrl+o`), check what the merge would do to your links before you make it:
+Back in your checkout (`ctrl+f b`), check what the merge would do to your links before you make it:
 
 1. Click `[Merge…]` on the agent's branch, or press `m` on it, and pick "The links it would break". slipbox asks git
    what the merge would give, without touching your files. It lists each link the merge would break, by note and
@@ -212,7 +212,7 @@ Back in your checkout (`ctrl+o`), check what the merge would do to your links be
    files.
 
 After a merge or a pull, git's renames may still break links. If they do, each broken link says where its file went.
-You see this in the Problems panel (`space v p`), and when you follow the link. `space l r` rewrites a note's links to
+You see this in the Problems panel (`space v p`), and when you follow the link. `ctrl+f k r` rewrites a note's links to
 match.
 
 Each branch is measured against its own base: the branch slipbox made it from, else the nearest of `git.bases` (`main`

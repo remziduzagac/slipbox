@@ -211,7 +211,7 @@ describe("vaults in the TUI (17.x)", () => {
     // Another target on the same line too, the cursor gone there at a jump (end).
     await h.keys("escape", "escape", "o"); // the list, then READ (KEY-D19)
     for (const k of "[[to") await h.keys(k);
-    await h.keys("home");
+    await h.keys("home", "home"); // the first non-blank, then the line's start (PNL-D8)
     expect(h.app.completion).toBeNull();
     for (const k of "[[z~") await h.keys(k);
     const first = h.app.completion;

@@ -13,6 +13,6 @@ describe("review (tui): vim and editing edges", () => {
     const h = await harness({ root, open: "p.md" });
     await h.app.run("link.follow");
     const said = h.app.messages.at(-1)!.text;
-    expect(said).toBe("no link here · ] l or ␣ l n goes to the next one");
+    expect(said).toBe("no link here · ] l goes to the next one");
   });
 });

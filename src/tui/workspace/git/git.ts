@@ -426,7 +426,7 @@ export class Git {
       if (n)
         this.app.message(
           "info",
-          `${name(now)} moved on: git moved ${n} file${n === 1 ? "" : "s"} — links to ${n === 1 ? "it" : "them"} say where (space v p); space l r relinks a note's`,
+          `${name(now)} moved on: git moved ${n} file${n === 1 ? "" : "s"} — links to ${n === 1 ? "it" : "them"} say where (space v p); ctrl+f k r relinks a note's`,
         );
       return;
     }

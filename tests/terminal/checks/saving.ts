@@ -1,5 +1,5 @@
 import { rmSync, writeFileSync } from "node:fs";
-import { type Check, leader } from "../check.ts";
+import { type Check, leader, find } from "../check.ts";
 import { sleep } from "../session.ts";
 import { messagesSaying } from "../support/links.ts";
 import { KENJI, typedAtEnd } from "../support/outside-and-code.ts";
@@ -74,7 +74,7 @@ export const SAVING: Check[] = [
       await s.see("second desk by the window");
       await typedAtEnd(s, "- Typed before the hand-off.");
       await s.status("• unsaved");
-      await leader(s, "n", "e");
+      await find(s, "p", "shift+e");
       await s.see("Added in the editor.", 5000);
       s.expect(
         s.read(KENJI).includes("- Typed before the hand-off.\nAdded in the editor."),

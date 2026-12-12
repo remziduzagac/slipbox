@@ -1,6 +1,6 @@
 // Additional language outlines and code cell actions.
 
-import { CHIP, type Check, type LeftOut, leader, pos, SCRATCH_FLOATING, signed, TSC } from "../check.ts";
+import { CHIP, type Check, type LeftOut, leader, pos, SCRATCH_FLOATING, signed, TSC, find } from "../check.ts";
 import { line, outlinePicker } from "../support/reading.ts";
 
 export const CODE_CELLS: Check[] = [
@@ -12,7 +12,7 @@ export const CODE_CELLS: Check[] = [
     run: async (s) => {
       await s.status("SOURCE");
       await s.see("public class GpxParser {");
-      await leader(s, "/", "o");
+      await find(s, "h");
       await s.see(/no headings/);
       await s.restart({ startAt: "home/work/kestrel/Dockerfile" });
       await s.see("FROM rust:latest AS engine");

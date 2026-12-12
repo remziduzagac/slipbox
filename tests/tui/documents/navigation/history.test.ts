@@ -7,7 +7,7 @@ import { makeSandbox, makeVault, harness, statusRow, rowStarting } from "../../.
 makeSandbox();
 
 describe("links and history", () => {
-  test("tab puts the cursor on a link (] l too); enter, gf follow; ctrl+o back, space h n forward; alt+arrows by words", async () => {
+  test("tab puts the cursor on a link (] l too); enter, gf follow; ctrl+f b back, ctrl+f shift+b forward; alt+arrows by words", async () => {
     const h = await harness();
     await h.keys("]", "l");
     expect(statusRow(h.frame())).toContain("→ notes/alpha.md (resolved)");
@@ -15,11 +15,11 @@ describe("links and history", () => {
     expect(statusRow(h.frame())).toContain("→ notes/alpha.md (resolved)");
     await h.keys("enter");
     expect(h.app.view!.buf.rel).toBe("notes/alpha.md");
-    await h.keys("ctrl+o");
+    await h.find("b");
     expect(h.app.view!.buf.rel).toBe("index.md");
-    await h.keys("space", "h", "n");
+    await h.find("shift+b");
     expect(h.app.view!.buf.rel).toBe("notes/alpha.md");
-    await h.keys("ctrl+o");
+    await h.find("b");
     expect(h.app.view!.buf.rel).toBe("index.md");
     // alt+← / alt+→ move by words, as macOS's option+arrows — and alt+b / alt+f, what its terminals send for them
     // (meta-b, meta-f) — never through history.
@@ -37,25 +37,26 @@ describe("links and history", () => {
     await h.keys("g", "g", "]", "l", "g", "f");
     expect(h.app.view!.buf.rel).toBe("notes/alpha.md");
   });
-  test("enter off a link follows the row's first link; space l t into a new tab, as a browser's ctrl+click", async () => {
+  test("enter off a link follows the row's first link; ctrl+f k t into a new tab, as a browser's ctrl+click", async () => {
     const h = await harness();
     h.app.moveCursor(h.app.view!, { row: rowStarting(h, "Links:"), col: 0 });
     await h.keys("enter");
     expect(h.app.view!.buf.rel).toBe("notes/alpha.md");
-    await h.keys("ctrl+o");
+    await h.find("b");
     h.app.moveCursor(h.app.view!, { row: rowStarting(h, "Links:"), col: 0 });
-    await h.keys("space", "l", "t");
+    await h.find("k", "t");
     expect(h.app.tabs.map((t) => t.views.map((v) => v.buf.rel))).toEqual([["index.md"], ["notes/alpha.md"]]);
     expect(h.app.activeTab).toBe(1);
     h.app.activeTab = 0;
     h.app.moveCursor(h.app.view!, { row: rowStarting(h, "Links:"), col: 0 });
-    await h.keys("space", "l", "t");
+    await h.find("k", "t");
     expect(h.app.tabs).toHaveLength(3);
     expect(h.app.view!.buf.rel).toBe("notes/alpha.md");
   });
   test("a new tab from a split (ctrl+t c): the window moves out into a tab of its own, its place and history with it; the split gone", async () => {
     const h = await harness();
-    await h.keys("]", "l", "space", "l", "s"); // index.md's first link into the split
+    await h.keys("]", "l");
+    await h.find("k", "s"); // index.md's first link into the split
     expect(h.app.tab!.views).toHaveLength(2);
     await h.keys("]", "l", "enter"); // on from there, for a back to come with the window
     const first = h.app.view!.buf.rel;
@@ -71,25 +72,26 @@ describe("links and history", () => {
     expect(h.app.tabs[2]!.views[0]!.buf.rel).toBe(first);
   });
 
-  test("space l: n y s b l", async () => {
+  test("the links' entries: ctrl+f g k, then k y, k s, k b, k l", async () => {
     const h = await harness();
-    await h.keys("space", "l", "n");
+    await h.find("g", "k");
     expect(h.app.linking.linkUnderCursor()).toBeGreaterThanOrEqual(0);
-    await h.keys("space", "l", "y");
+    await h.find("k", "y");
     expect(h.copied.at(-1)).toEndWith("/notes/alpha.md");
-    await h.keys("space", "l", "s");
+    await h.find("k", "s");
     expect(h.app.tab!.views).toHaveLength(2);
     expect(h.app.view!.buf.rel).toBe("notes/alpha.md");
-    await h.keys("space", "l", "b");
+    await h.find("k", "b");
     expect(h.frame()).toContain("Linking to alpha.md");
-    await h.keys("escape", "space", "l", "l");
+    await h.keys("escape");
+    await h.find("k", "l");
     expect(h.frame()).toContain("Links from alpha.md");
   });
   test("history list jumps anywhere in the timeline", async () => {
     const h = await harness();
     await h.app.run("file.open notes/alpha.md");
     await h.app.run("file.open notes/beta.md");
-    await h.keys("space", "h", "h");
+    await h.find("v", "v");
     expect(h.frame()).toContain("History");
     // In the left panel, not a popup: focused, the current place selected and marked.
     expect(h.app.overlay).toBeNull();
@@ -100,14 +102,14 @@ describe("links and history", () => {
     expect(h.frame()).toContain("here");
     await h.keys("down", "down", "enter");
     expect(h.app.view!.buf.rel).toBe("index.md");
-    await h.keys("space", "h", "n");
+    await h.find("shift+b");
     expect(h.app.view!.buf.rel).toBe("notes/alpha.md");
   });
   test("history: a click selects an entry, a double-click jumps there", async () => {
     const h = await harness();
     await h.app.run("file.open notes/alpha.md");
     await h.app.run("file.open notes/beta.md");
-    await h.keys("space", "h", "h");
+    await h.find("v", "v");
     h.frame();
     const sb = h.app.geometry!.sidebar!;
     const rows = h.app.history.rows();
@@ -158,7 +160,7 @@ describe("links and history", () => {
     await h.keys("enter");
     expect(h.app.view!.buf.rel).toBe("cites.md");
     expect(h.app.overlay).toBeNull();
-    expect(h.app.messages.at(-1)?.text).toBe("broken link: plan.md — moved to moved/plan.md: space l r relinks it");
+    expect(h.app.messages.at(-1)?.text).toBe("broken link: plan.md — moved to moved/plan.md: ctrl+f k r relinks it");
   });
   test("clicking a link follows it", async () => {
     const h = await harness();

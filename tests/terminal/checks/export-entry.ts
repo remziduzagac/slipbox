@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Check, leader } from "../check.ts";
+import { type Check, leader, find } from "../check.ts";
 import { format, HOLD, hold } from "../support/export.ts";
 
 export const EXPORT_ENTRY: Check[] = [
@@ -35,13 +35,13 @@ export const EXPORT_ENTRY: Check[] = [
     name: "Info export: x and the Export row run the existing note export",
     covers: { cases: ["info"], commands: ["file.info", "note.export"] },
     run: async (s) => {
-      await leader(s, "f", "i");
+      await find(s, "p", "i");
       await s.status("INFO");
       await s.keys("x");
       await s.see("Export home.md as");
       await s.see("Word (.docx)");
       await s.keys("escape");
-      await leader(s, "f", "i");
+      await find(s, "p", "i");
       await s.keys("shift+g", "enter");
       await s.see("Export home.md as");
     },

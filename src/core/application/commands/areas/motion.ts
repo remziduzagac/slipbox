@@ -14,6 +14,12 @@ export const MOTION_SPECS: CommandSpec[] = [
   { id: "cursor.word_next", title: "Next word", cli: I, desc: "Moves to the start of the next word" },
   { id: "cursor.word_end", title: "End of word", cli: I, desc: "Moves to the end of this word, or the next" },
   { id: "cursor.line_start", title: "Start of row", cli: I, desc: "Moves the cursor to the start of the row" },
+  {
+    id: "cursor.home",
+    title: "First non-blank, then start of row",
+    cli: I,
+    desc: "Moves the cursor to the row's first non-blank character, or, there already, to the row's start (as VS Code's home)",
+  },
   { id: "cursor.line_end", title: "End of row", cli: I, desc: "Moves the cursor to the end of the row" },
   {
     id: "cursor.first_nonblank",
@@ -133,6 +139,12 @@ export const MOTION_SPECS: CommandSpec[] = [
     title: "Cursor's line to the bottom",
     cli: I,
     desc: "Scrolls so the cursor's line is the last on screen (vim's zb)",
+  },
+  {
+    id: "scroll.cycle",
+    title: "Cursor's line to the middle, top, bottom",
+    cli: I,
+    desc: "Scrolls the cursor's line to the middle of the window; pressed again, to the top, then the bottom, and round",
   },
   {
     id: "picture.size",
@@ -268,7 +280,7 @@ export const MOTION_SPECS: CommandSpec[] = [
     id: "peek.go",
     title: "Go there",
     cli: I,
-    desc: "In a peek: into its file's vault, the tabs becoming its own (ctrl+o comes back); outside every vault, opened beside",
+    desc: "In a peek: into its file's vault, the tabs becoming its own (ctrl+f b comes back); outside every vault, opened beside",
   },
   {
     id: "peek.tab",

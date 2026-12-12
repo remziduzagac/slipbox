@@ -438,7 +438,14 @@ function insertKeyNow(app: App, view: View, key: string): void {
       const end = (view.buf.lineStarts()[src - 1] ?? 0) + lineText(view, src).length;
       return placeAt(app, view, at < end ? nextBoundary(view.buf.source, at) : at, true);
     }
-    case "home":
+    case "home": {
+      // The line's first non-blank character, or, there already, its start, as VS Code's (PNL-D8).
+      const at = offsetOf(app, view);
+      const line = lineOf(view, at);
+      const start = view.buf.lineStarts()[line - 1] ?? 0;
+      const first = start + (/^[ \t]*/.exec(lineText(view, line))?.[0].length ?? 0);
+      return placeAt(app, view, at === first ? start : first, true);
+    }
     case "cmd+left":
     case "ctrl+a":
     case "ctrl+left": {

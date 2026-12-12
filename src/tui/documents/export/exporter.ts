@@ -53,7 +53,7 @@ export class Exporter {
    * where asked: beside it, its name, unless you say otherwise.
    */
   exportNote(name?: string): void {
-    const t = this.app.explorer.fileTarget("note"); // space n o's: only a note is exported
+    const t = this.app.explorer.fileTarget("note"); // ctrl+f p w's: only a note is exported
     if (!t) return;
     if (!this.app.graph.notes.has(t.rel))
       return this.app.message("info", `export: ${t.rel} isn't a note — a note is exported`);
@@ -63,7 +63,7 @@ export class Exporter {
   /**
    * Export notes as one document (10.9), a chapter each: picked from the root's notes in the order wanted — the one on
    * screen (or the explorer's) first — each pick numbered, a pick again taken out; then "Export…", first in the list
-   * whatever's typed, asks the format and where, as `space n o` does.
+   * whatever's typed, asks the format and where, as `ctrl+f p w` does.
    */
   compose(picked?: string[], input = "", selected?: number): void {
     if (!picked) {

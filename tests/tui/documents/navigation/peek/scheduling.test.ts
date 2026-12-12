@@ -733,7 +733,7 @@ test("back at a place whose list its thread now can't give: its old rows not kep
       expect(h.app.view!.buf.abs).toBe(join(app, "plan.md"));
       reply(sent.length - 1);
       await read(h);
-      await h.keys("ctrl+o");
+      await h.keys("b");
       expect(peekOf(h.app)!.rows).toHaveLength(1); // shown again at once
       reply(sent.length - 1, { indexed: false });
       await read(h);

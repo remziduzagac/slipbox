@@ -57,7 +57,7 @@ describe("UI settings (space u)", () => {
     const f = h.frame();
     expect(f).not.toContain("READ");
     expect(f).not.toContain("▸ notes");
-    await h.keys("space", "u", "r");
+    await h.find("k", "u");
     expect(h.app.ui.urls).toBe(true);
     expect(h.frame()).toContain("<https://example.invalid>");
   });

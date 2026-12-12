@@ -139,7 +139,7 @@ describe("the read view's keys that changed (KEY-D6), and the other way each old
     }
   });
 
-  test("tab / shift+tab and ctrl+enter do nothing now; links keep ] l / [ l, space l t opens one in a tab", async () => {
+  test("tab / shift+tab and ctrl+enter do nothing now; links keep ] l / [ l, ctrl+f k t opens one in a tab", async () => {
     const { h, v, ran, onRow, said } = await reading();
     await onRow("para one line");
     const at = { ...v.cur };
@@ -154,7 +154,7 @@ describe("the read view's keys that changed (KEY-D6), and the other way each old
     expect(ran.at(-1)).toBe("link.next");
     expect(h.app.linking.linkUnderCursor(v)).toBeGreaterThanOrEqual(0);
     const tabs = h.app.tabs.length;
-    await h.keys("space", "l", "t");
+    await h.find("k", "t");
     expect(h.app.tabs.length).toBe(tabs + 1);
   });
 
@@ -175,14 +175,14 @@ describe("the read view's keys that changed (KEY-D6), and the other way each old
     expect(v.buf.source).toContain("- [x] a task");
   });
 
-  test("ctrl+n makes no note now, space f n does; ctrl+r finds and replaces, redo keeps shift+u and ctrl+y; ctrl+h and ctrl+backspace do nothing, space / r replaces", async () => {
+  test("ctrl+n makes no note now, ctrl+f p n does; ctrl+r finds and replaces, redo keeps shift+u and ctrl+y; ctrl+h and ctrl+backspace do nothing, ctrl+f r replaces", async () => {
     const { h, ran, said } = await reading();
     ran.length = 0;
     await h.keys("ctrl+n");
     expect(ran).toEqual([]);
     expect(said()).toContain("is not bound");
-    await h.keys("space", "f", "n");
-    expect(ran).toEqual(["file.create"]);
+    await h.find("p", "n");
+    expect(ran).toEqual(["panel.find", "file.create"]);
     await h.keys("escape");
     await h.keys("ctrl+r");
     expect(ran.at(-2) ?? ran.at(-1)).toBe("find.replace");
@@ -196,8 +196,8 @@ describe("the read view's keys that changed (KEY-D6), and the other way each old
       expect(said()).toContain("is not bound");
     }
     expect(ran).toEqual([]);
-    await h.keys("space", "/", "r");
-    expect(ran[0]).toBe("find.replace");
+    await h.find("r");
+    expect(ran.slice(0, 2)).toEqual(["panel.find", "find.replace"]);
   });
 
   test("ctrl+\\ no longer splits: it goes to the matching bracket, as the read view's keys have it (KEY-T6); ctrl+w v splits", async () => {

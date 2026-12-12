@@ -56,7 +56,7 @@ export const COMMAND_GROUPS: { title: string; ids: RegExp }[] = [
   { title: "Outline", ids: /^(outline\.(cycle|toggle)$|footnotes?\.)/ },
   {
     title: "Find",
-    ids: /^(find\.|list\.|search\.|tag\.list$|type\.|outline\.pick$|breadcrumb\.path$)/,
+    ids: /^(find\.|list\.|search\.|tag\.list$|type\.|outline\.pick$|breadcrumb\.path$|panel\.find$)/,
   },
   {
     title: "Editing",

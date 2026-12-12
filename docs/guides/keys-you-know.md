@@ -100,7 +100,7 @@ A changed note saves itself after 30 seconds without a key pressed.
 
 | To | Press |
 | --- | --- |
-| Find in this note | `ctrl+f` |
+| Find in this note | `ctrl+f f` |
 | Find and replace in this note | `ctrl+r` |
 | The next / previous match | `f3` / `shift+f3` |
 | Find text in every note | `ctrl+shift+f` |
@@ -108,15 +108,18 @@ A changed note saves itself after 30 seconds without a key pressed.
 | Open a note by its name | `ctrl+p` |
 | Run a command by its name | `ctrl+shift+p`, `f1` |
 
+`ctrl+f` opens the find-and-go keys: finding, going to a place, links, history and files, each on a plain key after it,
+and a list of them while you choose. `ctrl+f f` finds in this note; `esc` leaves the keys.
+
 ## Links, tabs and windows
 
 | To | Press |
 | --- | --- |
 | Go to the next / previous link | `] l` / `[ l` |
 | Follow the link at the cursor | `enter`, or a click |
-| Follow it in a new tab | `space l t` |
-| Go back | `ctrl+o` |
-| Make a note / a folder | `space f n` / `ctrl+shift+n` |
+| Follow it in a new tab | `ctrl+f k t` |
+| Go back | `ctrl+f b` |
+| Make a note / a folder | `ctrl+f p n` / `ctrl+f p f n` |
 | Go to the next / previous tab | `ctrl+tab` / `ctrl+shift+tab`, or `ctrl+pagedown` / `ctrl+pageup` |
 | Go to tab 1 to 9 | `alt+1` to `alt+9` |
 | Split the window | `ctrl+w v` |
@@ -136,8 +139,8 @@ A few keys do something else here than in a desktop editor.
 - **`tab` doesn't step through links.** While you type it indents; `] l` goes to the next link.
 - **A click ends typing.** The cursor goes where you clicked. Press `i` to type there.
 - **`q` closes, and never quits.** While you type, it's a letter like any other.
-- **Your terminal may take a `ctrl` key first.** zellij, for one, takes `ctrl+p` and `ctrl+o`. Every `ctrl` key has
-  another way under `space`. For example, `space f f` opens a note by its name.
+- **Your terminal may take a `ctrl` key first.** zellij, for one, takes `ctrl+p`. Every `ctrl` key has
+  another way: `ctrl+f o` opens a note by its name, and `:` runs any command by its name.
 
 ## Next
 

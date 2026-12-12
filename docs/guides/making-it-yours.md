@@ -85,7 +85,7 @@ override a choice made in the TUI.
 
 ## Your editor
 
-For a change better suited to your editor, use `space n e`. Configure it in your own settings, following
+For a change better suited to your editor, use `ctrl+f p shift+e`. Configure it in your own settings, following
 [Handing a note to another editor](../manual/editing.md#handing-a-note-to-another-editor). A vault cannot select a
 program for you. Do not copy a tool command into a config until you know what it runs.
 

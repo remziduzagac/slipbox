@@ -1,16 +1,16 @@
 import { chmodSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Check, exported, leader } from "../check.ts";
+import { type Check, exported, find } from "../check.ts";
 import { cancelExport, format, HOLD, hold } from "../support/export.ts";
 
 export const EXPORT: Check[] = [
   // --- export -------------------------------------------------------------------------------------
   {
     area: "outside-and-code",
-    name: "export: space n o, Word, enter — the Save As window beside the note, its name filled in; written",
+    name: "export: ctrl+f p w, Word, enter — the Save As window beside the note, its name filled in; written",
     covers: { commands: ["note.export"] },
     run: async (s) => {
-      await leader(s, "n", "o");
+      await find(s, "p", "w");
       await s.see("Export home.md as");
       await s.see("Word (.docx)");
       await s.see("Markdown (.md)");
@@ -362,10 +362,10 @@ export const EXPORT: Check[] = [
   },
   {
     area: "outside-and-code",
-    name: "export: space n shift+o — two notes picked in order, this one first; Markdown, both chapters in that order",
+    name: "export: ctrl+f p shift+w — two notes picked in order, this one first; Markdown, both chapters in that order",
     covers: { commands: ["note.export_many"] },
     run: async (s) => {
-      await leader(s, "n", "shift+o");
+      await find(s, "p", "shift+w");
       await s.see("Notes to export, in order — 1 picked");
       await s.see("Export home.md…");
       // Typed: the notes filtered, "Export…" still first; the note picked second.

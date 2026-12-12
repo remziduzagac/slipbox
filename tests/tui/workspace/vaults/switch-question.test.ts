@@ -206,10 +206,10 @@ describe("going into another vault asks first (D270)", () => {
     expect(h.app.view!.buf.rel).toBe("design.md");
   });
 
-  test("space v v and ctrl+o back ask as well", async () => {
+  test("ctrl+f p shift+v and ctrl+f b back ask as well", async () => {
     const { notes, app, n } = place();
     const h = await harness({ root: notes, open: "index.md" });
-    await h.keys("space", "v", "v");
+    await h.find("p", "shift+v");
     const list = h.app.overlay as ListOverlay;
     list.selected = list.items.findIndex((i) => i.label.includes(`qapp${n}`));
     expect(list.selected).toBeGreaterThanOrEqual(0);
@@ -218,10 +218,10 @@ describe("going into another vault asks first (D270)", () => {
     await answerSwitch(h, "g");
     expect(h.app.loc.root).toBe(app);
     // Back to the vault before: asked, and staying keeps the way back.
-    await h.keys("ctrl+o");
+    await h.find("b");
     await answerSwitch(h, "c");
     expect(h.app.loc.root).toBe(app);
-    await h.keys("ctrl+o");
+    await h.find("b");
     await answerSwitch(h, "g");
     expect(h.app.loc.root).toBe(notes);
     expect(h.app.view!.buf.rel).toBe("index.md");

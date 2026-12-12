@@ -341,9 +341,9 @@ for (const mode of ["source", "lens"] as const) {
       expect(src()).toBe("# T\n\noxne\n");
     });
 
-    test("ctrl+f finds, ctrl+r finds and replaces, f3 / shift+f3 the next and previous match, typing going on", async () => {
+    test("ctrl+f f finds, ctrl+r finds and replaces, f3 / shift+f3 the next and previous match, typing going on", async () => {
       const { h, ran, at, src, v } = await typing(mode);
-      await h.keys("ctrl+f");
+      await h.find("f");
       expect(h.app.overlay?.kind).toBe("prompt");
       for (const k of "para") await h.keys(k);
       await h.keys("enter");
@@ -357,7 +357,7 @@ for (const mode of ["source", "lens"] as const) {
       await h.keys("ctrl+r");
       expect(h.app.overlay?.kind).toBe("prompt");
       expect(h.app.overlay && "replace" in h.app.overlay && h.app.overlay.replace).toBeTruthy();
-      expect(ran.slice(0, 4)).toEqual(["find.open", "find.next", "find.prev", "find.replace"]);
+      expect(ran.slice(0, 5)).toEqual(["panel.find", "find.open", "find.next", "find.prev", "find.replace"]);
       expect(src()).toBe(NOTE); // nothing typed
     });
 
@@ -453,7 +453,6 @@ describe("keys typing doesn't own go on to the keymaps (KEY-D7)", () => {
       ["alt+shift+f", "lsp.format"],
       ["f8", "problem.next"],
       ["shift+f8", "problem.prev"],
-      ["ctrl+o", "history.back"],
     ];
     for (const [key, spec] of cases) {
       ran.length = 0;
@@ -490,7 +489,7 @@ describe("keys typing doesn't own go on to the keymaps (KEY-D7)", () => {
   // What a key passed on did to typing is settled once it has acted, wherever it acted from.
   test("a key passed on that moves the cursor closes the popup: enter after it is a line break, nothing accepted", async () => {
     const { h, src } = await typing("source", "# T\n\nalpha alps alto\n\n");
-    await h.keys("ctrl+f");
+    await h.find("f");
     for (const k of "alps") await h.keys(k);
     await h.keys("enter", "ctrl+end", "a", "l", "ctrl+n");
     expect(h.app.completion?.shown.length).toBe(3);
@@ -504,7 +503,7 @@ describe("keys typing doesn't own go on to the keymaps (KEY-D7)", () => {
     const { h, src, to } = await typing("source");
     to("(para");
     await h.keys("right", "left", "z", "z"); // typed after `second `
-    await h.keys("ctrl+f");
+    await h.find("f");
     for (const k of "here") await h.keys(k);
     await h.keys("enter", "ctrl+u");
     expect(src()).toBe(NOTE.replace("second (para [x]) here", "here"));

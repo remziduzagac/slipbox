@@ -166,7 +166,9 @@ export const TERMINAL_INPUT: Check[] = [
       await s.keys("tab", "shift+tab", "tab"); // two spaces in, out, in again
       await s.keys("end");
       await s.type("!");
-      await s.keys("home");
+      await s.keys("home"); // the first character that isn't a space
+      await s.type("<");
+      await s.keys("home", "home"); // there again, then the line's start
       await s.type(">");
       await s.keys("down", "home");
       await s.type("+");
@@ -178,7 +180,7 @@ export const TERMINAL_INPUT: Check[] = [
       // The exact text those keys leave: a terminal's encodings of them changed nothing on the way.
       const want = [
         ...lines.slice(0, at),
-        `>  ${a}-${b}!`,
+        `>  <${a}-${b}!`,
         `^+${c.slice(0, 1)}|${c.slice(1)}`,
         ...lines.slice(at + 3),
       ].join("\n");

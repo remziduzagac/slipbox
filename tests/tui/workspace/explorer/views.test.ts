@@ -164,7 +164,7 @@ describe("the left panel's views and filter", () => {
     // Each opened in a tab of its own, as the explorer and ctrl+p do: this window's timeline is short.
     h.app.openInNewTab("notes/alpha.md");
     h.app.openInNewTab("notes/beta.md");
-    await h.keys("space", "h", "h");
+    await h.find("v", "v");
     const rows = h.app.history.rows();
     expect(rows.map((r) => (r.heading ? "--" : r.label))).toEqual(["beta.md", "--", "alpha.md", "index.md"]);
     expect(rows[2]!.hint).toBe("tab 2"); // open in another tab: which
@@ -188,7 +188,8 @@ describe("the left panel's views and filter", () => {
     const h = await harness();
     await h.app.run("file.open notes/alpha.md");
     await h.app.run("file.open notes/beta.md");
-    await h.keys("space", "h", "h", "/", ...[..."index"]);
+    await h.find("v", "v");
+    await h.keys("/", ...[..."index"]);
     const rows = h.app.history.rows();
     const i = rows.findIndex((r) => r.path === "index.md");
     expect(i).toBe(0); // unfiltered, row 0 is beta.md, here
@@ -203,7 +204,8 @@ describe("the left panel's views and filter", () => {
     const h = await harness();
     h.app.openInNewTab("notes/alpha.md");
     h.app.openInNewTab("notes/beta.md"); // this window: beta.md alone; alpha.md and index.md are recent
-    await h.keys("space", "h", "h", "/", ...[..."alpha"]);
+    await h.find("v", "v");
+    await h.keys("/", ...[..."alpha"]);
     const rows = h.app.history.rows();
     expect(rows.map((r) => (r.heading ? "--" : r.label))).toEqual(["--", "alpha.md"]);
     expect(h.app.sidebar.selected).toBe(1); // on the note, not the heading
@@ -223,7 +225,7 @@ describe("the left panel's views and filter", () => {
     for (const f of files) ps.set(f, top);
     ps.save();
     const later = await harness({ root });
-    await later.keys("space", "h", "h");
+    await later.find("v", "v");
     const recent = later.app.history.rows().filter((r) => r.recent);
     expect(recent.map((r) => r.path).sort()).toEqual([...files].sort());
     expect(recent.every((r) => /^\d\d:\d\d$/.test(r.hint))).toBe(true);
@@ -232,7 +234,7 @@ describe("the left panel's views and filter", () => {
     ps.set("a-rather-long-note-name-here.md", top);
     ps.save();
     const narrow = await harness({ root, config: (c) => (c.ui.sidebar_width = 26) });
-    await narrow.keys("space", "h", "h");
+    await narrow.find("v", "v");
     const row = narrow
       .frame()
       .split("\n")
@@ -240,11 +242,11 @@ describe("the left panel's views and filter", () => {
     expect(row).toMatch(/a-rather-long-\S*…\s+\d\d:\d\d/);
     // As many as ui.history_limit says: 3, then none.
     const three = await harness({ root, config: (c) => (c.ui.history_limit = 3) });
-    await three.keys("space", "h", "h");
+    await three.find("v", "v");
     expect(three.app.history.rows().filter((r) => r.recent)).toHaveLength(3);
     const none = await harness({ root, config: (c) => (c.ui.history_limit = 0) });
     await none.app.run("file.open notes/alpha.md");
-    await none.keys("space", "h", "h");
+    await none.find("v", "v");
     expect(none.app.history.rows().some((r) => r.heading || r.recent)).toBe(false);
     // Out of range: said, and the default kept.
     const { loadConfig } = await import("../../../../src/core/application/config/config.ts");
@@ -258,7 +260,8 @@ describe("the left panel's views and filter", () => {
     const h = await harness();
     await h.app.run("file.open notes/alpha.md");
     await h.app.run("file.open notes/beta.md");
-    await h.keys("space", "h", "h", "/", "a", "l", "p");
+    await h.find("v", "v");
+    await h.keys("/", "a", "l", "p");
     const rows = h.app.history.rows();
     expect(rows.map((r) => r.label)).toEqual([expect.stringContaining("alpha")]);
     await h.keys("enter");

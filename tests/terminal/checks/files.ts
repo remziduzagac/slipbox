@@ -2,7 +2,7 @@
 
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import { type Check, follow, goInto, leader, open, opened } from "../check.ts";
+import { type Check, follow, goInto, leader, open, opened, find } from "../check.ts";
 
 const FILES: Check[] = [
   {
@@ -11,8 +11,8 @@ const FILES: Check[] = [
     covers: { cases: ["copy-move", "trash", "rename"], commands: ["file.copy", "file.delete", "trash.open"] },
     options: { open: "people/contacts.md" },
     run: async (s) => {
-      // The explorer on contacts.md (space E reveals it).
-      await leader(s, "E");
+      // The explorer on contacts.md (ctrl+f p v reveals it).
+      await find(s, "p", "v");
       await s.status("FILES");
       // The row's menu (its … button; . by key): the entries with their keys; r there renames.
       await s.keys(".");
@@ -52,15 +52,15 @@ const FILES: Check[] = [
       await s.message("copied handbook/");
       s.expect(s.exists("handbook/people-contacts-copy.md"), "the copy made");
       // The trash is listed, empty now.
-      await leader(s, "v", "t");
+      await find(s, "p", "t");
       await s.message("the trash is empty");
-      // The current note: duplicated (the palette), opened; then that copy deleted (space f d).
+      // The current note: duplicated (the palette), opened; then that copy deleted (ctrl+f p d).
       await s.keys("escape");
       await s.keys(":");
       await s.type("Duplicate the file");
       await s.keys("enter");
       await s.status("people-contacts-copy-2.md");
-      await leader(s, "f", "d");
+      await find(s, "p", "d");
       await s.see(/Delete handbook\/people-contacts-copy-2\.md\?/);
       await s.type("y");
       await s.message("deleted handbook/");
@@ -76,8 +76,8 @@ const FILES: Check[] = [
     },
     options: { open: "people/contacts.md" },
     run: async (s) => {
-      // space f shift+m: a folder picked from the tree; links fixed after a preview.
-      await leader(s, "f", "shift+m");
+      // ctrl+f p m: a folder picked from the tree; links fixed after a preview.
+      await find(s, "p", "m");
       await s.see("Move people/contacts.md to…");
       await s.type("handbo");
       await s.keys("enter");
@@ -86,34 +86,34 @@ const FILES: Check[] = [
       await s.file("handbook/contacts.md", (t) => t.includes("# Contacts"), "moved into handbook/");
       await opened(s, "handbook/contacts.md");
       s.expect(s.read("home.md").includes("(handbook/contacts.md)"), "home's link follows it");
-      // space f y, then space d p: a copy pasted in this note's folder, beside it.
-      await leader(s, "f", "y");
+      // ctrl+f p y, then ctrl+f p f p: a copy pasted in this note's folder, beside it.
+      await find(s, "p", "y");
       await s.message("copied handbook/contacts.md");
-      await leader(s, "d", "p");
+      await find(s, "p", "f", "p");
       await s.file("handbook/contacts-copy.md", (t) => t.includes("# Contacts"), "a copy beside it");
-      // space f x, then space d p where it already is: nothing to move.
-      await leader(s, "f", "x");
+      // ctrl+f p x, then ctrl+f p f p where it already is: nothing to move.
+      await find(s, "p", "x");
       await s.message("cut handbook/contacts.md");
-      await leader(s, "d", "p");
+      await find(s, "p", "f", "p");
       await s.message("already in handbook");
-      // space f d: to the trash, asked first; space v u: back.
-      await leader(s, "f", "d");
+      // ctrl+f p d: to the trash, asked first; ctrl+f p u: back.
+      await find(s, "p", "d");
       await s.see(/Delete handbook\/contacts\.md\?/);
       await s.type("y");
       await s.message("deleted handbook/contacts.md");
       s.expect(!s.exists("handbook/contacts.md"), "gone to the trash");
-      await leader(s, "v", "u");
+      await find(s, "p", "u");
       await s.message("restored handbook/contacts.md");
       s.expect(s.exists("handbook/contacts.md"), "back");
-      // space f shift+y: duplicated beside it, the copy opened.
-      await leader(s, "f", "shift+y");
+      // ctrl+f p shift+y: duplicated beside it, the copy opened.
+      await find(s, "p", "shift+y");
       await opened(s, "handbook/contacts-copy-2.md");
       s.expect(s.exists("handbook/contacts-copy-2.md"), "the duplicate written");
     },
   },
   {
     area: "links-and-files",
-    name: "files: space d — this note's folder copied and pasted, renamed, moved, cut, deleted and restored",
+    name: "files: ctrl+f p f — this note's folder copied and pasted, renamed, moved, cut, deleted and restored",
     covers: {
       cases: ["copy-move", "trash", "rename"],
       commands: ["folder.yank", "folder.paste", "folder.rename", "folder.move", "folder.cut", "folder.delete"],
@@ -121,17 +121,17 @@ const FILES: Check[] = [
     options: { open: "people/contacts.md" },
     run: async (s) => {
       // Copied, then pasted into itself: refused; pasted at the top (home's folder): a copy beside it.
-      await leader(s, "d", "y");
+      await find(s, "p", "f", "y");
       await s.message("copied people/");
-      await leader(s, "d", "p");
+      await find(s, "p", "f", "p");
       await s.message("people can't be copied into itself");
       await open(s, "home");
-      await leader(s, "d", "p");
+      await find(s, "p", "f", "p");
       await s.until(() => s.exists("people-copy/contacts.md"), 3000, "people/ copied beside itself");
       await open(s, "kenji-mori");
       await opened(s, "people/kenji-mori.md");
       // Renamed in place, its links fixed after a preview; the note open follows it.
-      await leader(s, "d", "r");
+      await find(s, "p", "f", "r");
       await s.see("rename people/ to:");
       await s.keys("ctrl+u");
       await s.type("folk");
@@ -142,7 +142,7 @@ const FILES: Check[] = [
       await opened(s, "folk/kenji-mori.md");
       s.expect(s.read("home.md").includes("(folk/kenji-mori.md)"), "home's link into it follows");
       // Moved into handbook/, picked from the tree.
-      await leader(s, "d", "m");
+      await find(s, "p", "f", "m");
       await s.see("Move folk/ to…");
       await s.type("handbo");
       await s.keys("enter");
@@ -151,16 +151,16 @@ const FILES: Check[] = [
       await s.message("moved folk/ → handbook/folk/");
       await opened(s, "handbook/folk/kenji-mori.md");
       // Cut: said, waiting for a paste.
-      await leader(s, "d", "x");
+      await find(s, "p", "f", "x");
       await s.message("cut handbook/folk/");
       // Deleted, asked first with what breaks; restored.
-      await leader(s, "d", "d");
+      await find(s, "p", "f", "d");
       await s.see(/Delete handbook\/folk\/ and everything in it\?/);
       await s.type("y");
       await s.message("deleted handbook/folk to the trash");
       s.expect(!s.exists("handbook/folk"), "gone to the trash");
       await s.status("deleted on disk");
-      await leader(s, "v", "u");
+      await find(s, "p", "u");
       await s.message("restored handbook/folk");
       s.expect(s.exists("handbook/folk/kenji-mori.md"), "back");
     },
@@ -209,7 +209,7 @@ const FILES: Check[] = [
       await s.type("Typed before the move");
       await s.keys("escape");
       await s.status("unsaved");
-      await leader(s, "d", "r");
+      await find(s, "p", "f", "r");
       await s.see("rename people/ to:");
       await s.keys("ctrl+u");
       await s.type("folk");
@@ -221,7 +221,7 @@ const FILES: Check[] = [
       // Saved, the same rename goes ahead: previewed, carried out, the note open from folk/ with its text.
       await s.keys("ctrl+s");
       await s.file("people/contacts.md", (t) => t.includes("Typed before the move"), "the edit saved where it was");
-      await leader(s, "d", "r");
+      await find(s, "p", "f", "r");
       await s.see("rename people/ to:");
       await s.keys("ctrl+u");
       await s.type("folk");
@@ -240,7 +240,7 @@ const FILES: Check[] = [
   },
   {
     area: "links-and-files",
-    name: "trash: two notes deleted, space v t lists them and ends with Empty the trash…; enter, y, gone for good (DF-D14)",
+    name: "trash: two notes deleted, ctrl+f p t lists them and ends with Empty the trash…; enter, y, gone for good (DF-D14)",
     covers: { cases: ["trash"], commands: ["file.delete", "trash.open", "trash.empty"] },
     run: async (s) => {
       for (const [name, path] of [
@@ -248,14 +248,14 @@ const FILES: Check[] = [
         ["broken-frontmatter", "scratch/broken-frontmatter.md"],
       ] as const) {
         await open(s, name);
-        await leader(s, "f", "d");
+        await find(s, "p", "d");
         await s.see(`Delete ${path}?`);
         await s.type("y");
         await s.message(`deleted ${path}`);
         s.expect(!s.exists(path), `${path} gone to the trash`);
       }
       // The trash's list: newest first, a blank row, then the last row, which empties it.
-      await leader(s, "v", "t");
+      await find(s, "p", "t");
       await s.see("Trash (2) — enter restores");
       await s.see("Empty the trash…");
       // Each item's row with when it was deleted (not the boxes saying so, which may still show).
@@ -289,7 +289,7 @@ const FILES: Check[] = [
         !!trash && readdirSync(join(state, trash)).join(" ") === "trash.json",
         `nothing left in the trash but its list: ${trash && readdirSync(join(state, trash))}`,
       );
-      await leader(s, "v", "t");
+      await find(s, "p", "t");
       await s.message("the trash is empty");
       s.expect(!s.exists("scratch/wrap-probe.md") && !s.exists("scratch/broken-frontmatter.md"), "neither note back");
     },
@@ -299,11 +299,11 @@ const FILES: Check[] = [
 const RENAMES: Check[] = [
   {
     area: "links-and-files",
-    name: "rename: space f m previews every change, enter renames; each link follows, nothing else written into the note",
+    name: "rename: ctrl+f p r previews every change, enter renames; each link follows, nothing else written into the note",
     covers: { cases: ["rename", "links/conventions", "links/moves"], commands: ["file.rename"] },
     run: async (s) => {
       await open(s, "kenji-mori");
-      await leader(s, "f", "m");
+      await find(s, "p", "r");
       await s.see("rename or move people/kenji-mori.md to:");
       await s.keys("ctrl+u");
       await s.type("people/kenji");
@@ -347,7 +347,7 @@ const RENAMES: Check[] = [
     },
     run: async (s) => {
       await open(s, "kenji-mori");
-      await leader(s, "f", "m");
+      await find(s, "p", "r");
       await s.see("rename or move people/kenji-mori.md to:");
       await s.keys("ctrl+u");
       await s.type("people/kenji");
@@ -358,12 +358,12 @@ const RENAMES: Check[] = [
       await s.ex("e late-note.md");
       await opened(s, "late-note.md");
       await s.see("Ask Kenji about Aster.");
-      await leader(s, "l", "r");
+      await find(s, "k", "r");
       await s.see("relink: 1 change in 1 file");
       await s.keys("enter");
       await s.file("late-note.md", (t) => t.includes("Ask [Kenji](people/kenji.md) about Aster."), "the link relinked");
       // Undo (7.4), newest first, each previewed: the relink, then the rename — every file as it was.
-      await leader(s, "v", "shift+u");
+      await find(s, "p", "shift+u");
       await s.see("undo: relink: 1 change in 1 file");
       await s.keys("enter");
       await s.file(
@@ -371,7 +371,7 @@ const RENAMES: Check[] = [
         (t) => t.includes("Ask [Kenji](people/kenji-mori.md) about Aster."),
         "the relink undone",
       );
-      await leader(s, "v", "shift+u");
+      await find(s, "p", "shift+u");
       await s.see(/undo: people\/kenji\.md → people\/kenji-mori\.md: \d+ changes/);
       await s.keys("enter");
       await s.message("renamed people/kenji.md back to"); // the toast wraps the rest
@@ -406,12 +406,12 @@ const RENAMES: Check[] = [
   },
   {
     area: "links-and-files",
-    name: "rename: space f m into a folder — named, the note's name kept; or ending in /, the folder made (DF-D4)",
+    name: "rename: ctrl+f p r into a folder — named, the note's name kept; or ending in /, the folder made (DF-D4)",
     covers: { cases: ["rename", "copy-move"], commands: ["file.rename"] },
     run: async (s) => {
-      // space f m with an existing folder's name: into it, the note's own name kept.
+      // ctrl+f p r with an existing folder's name: into it, the note's own name kept.
       await open(s, "kenji-mori");
-      await leader(s, "f", "m");
+      await find(s, "p", "r");
       await s.see("rename or move people/kenji-mori.md to:");
       await s.keys("ctrl+u");
       await s.type("projects");
@@ -426,7 +426,7 @@ const RENAMES: Check[] = [
       await opened(s, "projects/kenji-mori.md");
       s.expect(s.read("home.md").includes("(projects/kenji-mori.md)"), "home's link follows it");
       // A name ending in /, a folder not there yet: made, the note in it.
-      await leader(s, "f", "m");
+      await find(s, "p", "r");
       await s.see("rename or move projects/kenji-mori.md to:");
       await s.keys("ctrl+u");
       await s.type("visitors/");

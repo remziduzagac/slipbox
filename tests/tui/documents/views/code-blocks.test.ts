@@ -317,7 +317,7 @@ describe("code blocks that scroll sideways ([render] code_wrap)", () => {
     h.app.mouse.handle({ type: "scroll", x: pane.textX + 10, y: pane.y + three, button: 0, scroll });
     expect(block(h, three).off).toBe(6);
     h.app.open("notes/alpha.md");
-    await h.keys("ctrl+o");
+    await h.find("b");
     expect(h.app.view!.buf.key).toBe("tree.md");
     expect(block(h, three).off).toBe(0);
   });

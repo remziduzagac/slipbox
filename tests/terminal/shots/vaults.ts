@@ -1,7 +1,7 @@
 // docs/guides/vaults.md: the explorer zoomed out past the vault you're in, its breadcrumb and its rows' marks; a peek
 // into another vault; a folder's symlinks as the explorer shows them, and the question one leading out asks.
 
-import { explorerOpen, follow, goInto, leader } from "../check.ts";
+import { explorerOpen, follow, goInto, find } from "../check.ts";
 import { HOME, quiet, type Shot } from "../shot.ts";
 
 /** A wider explorer, so a row's marks and what describes it (a branch, where a link leads) fit beside its name. */
@@ -17,7 +17,7 @@ export const SHOTS: Shot[] = [
     take: async (s) => {
       s.cliIn("~/work/kestrel", "ls");
       s.cliIn("~/work/kestrel-agent-sync-retry", "ls");
-      await leader(s, "v", "v");
+      await find(s, "p", "shift+v");
       await s.see("Vaults — enter goes into one; / filters");
     },
   },

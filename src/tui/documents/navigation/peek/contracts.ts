@@ -5,7 +5,7 @@ import type { Anchor, CursorAnchor } from "../../../../core/workspace/session/po
 import type { Reach } from "../../../../core/workspace/links/reach.ts";
 import type { VaultLocation } from "../../../../core/workspace/vaults/vault.ts";
 
-/** A place a peek showed, for `ctrl+o` inside it: with the backlinks it listed, shown again at once when it's back. */
+/** A place a peek showed, for `b` inside it: with the backlinks it listed, shown again at once when it's back. */
 export interface Place {
   abs: string;
   loc: VaultLocation;
@@ -21,7 +21,7 @@ export interface Peek {
   loc: VaultLocation;
   /** How its vault is named: its name, else its path; outside every vault, `Elsewhere`. */
   label: string;
-  /** Where links inside it moved it from, and back again: `ctrl+o`, and forward. */
+  /** Where links inside it moved it from, and back again: `b`, and `shift+b` forward. */
   back: Place[];
   fwd: Place[];
   /** `z`: the whole screen, not most of it. */

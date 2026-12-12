@@ -474,7 +474,7 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 - link follow in source mode and lens reads link from raw text — `hobbies/cooking/Home.md`,
   `notes/projects/kestrel-v2-3.md` (tui.md Following links para 3; test 'enter follows a link in source mode and in the
   lens')
-- links list (space l l) with status resolved/unresolved/ambiguous/external/attachment — `notes/reading/bookmarks.md`,
+- links list (ctrl+f k l) with status resolved/unresolved/ambiguous/external/attachment — `notes/reading/bookmarks.md`,
   `notes/research/link-styles.md` (links.open; test 'unresolved, external and attachment links')
 - backlinks list incl. from another vault shown as 'name: path' — `notes/projects/kestrel-v2-3.md`,
   `work/kestrel/docs/architecture.md` (backlinks.open; tests 'backlinks from another vault are listed in its vault
@@ -1174,7 +1174,7 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
   `notes/meetings/standup-log.md` (cursor.find\_char/find\_repeat; test 'f F t T and ; , — as motions, with counts')
 - half/full page scrolling, scrolloff and H M L, zz zt zb — `hobbies/cycling/202601010900-training-log-2026.md`,
   `notes/meetings/all-hands-archive.md` (cursor.half\_\*/page\_\*/screen\_\*; scroll.\*; ui.scrolloff)
-- goto line by prompt (ctrl+g, :42, space / l) and a line inside a wrapped paragraph or a joined row —
+- goto line by prompt (ctrl+g, :42, ctrl+f l) and a line inside a wrapped paragraph or a joined row —
   `notes/daily/2026-09-08.md`, `work/kestrel/src/generated/routes-big.ts` (cursor.goto\_line; 'goto a line whose
   paragraph joins it with others on one row')
 - positions survive resize: top-of-view and cursor anchors in wrapped paragraph and table rows —
@@ -1278,7 +1278,7 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 
 - outline with many heading levels, folds, follows cursor, filter, rename heading —
   `notes/meetings/all-hands-archive.md`, `notes/meetings/standup-log.md` (outline.\*; tests outline)
-- outline pick (space / o) and breadcrumb borrowed in source mode — `notes/meetings/all-hands-archive.md`,
+- outline pick (ctrl+f h) and breadcrumb borrowed in source mode — `notes/meetings/all-hands-archive.md`,
   `work/kestrel/docs/runbooks/sync-queue.md` (outline.pick; 'unsaved ... source mode's outline comes from a quick
   scan')
 - outline lists headings with source lines — `notes/meetings/all-hands-archive.md`,
@@ -1361,9 +1361,9 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 
 - quick switcher: recent first, previous on top, filter words in any order, # for headings/symbols — `notes/index.md`,
   `work/kestrel/README.md` (switcher.open; tests 'ctrl+p lists recent...')
-- a file by its path: space f e asks for one, ~ home, its folders and files completed as typed (tab completes, enter
+- a file by its path: ctrl+f p e asks for one, ~ home, its folders and files completed as typed (tab completes, enter
   goes into a folder, ctrl+w back), opened as :e opens it, another vault's asked first; the switcher takes one starting
-  /, ~/, ./ or ../ — `notes/index.md`, `work/kestrel/README.md` (file.open_path, switcher.open; tests 'space f e: a
+  /, ~/, ./ or ../ — `notes/index.md`, `work/kestrel/README.md` (file.open_path, switcher.open; tests 'ctrl+f p e: a
   file by its path')
 
 ### palette
@@ -1906,7 +1906,7 @@ build (`scripts/build-home.ts`), not kept as they are. Each file's purpose and t
 - mv of a folder moves everything, including files the walk doesn't list, links rewritten from where each linking file
   will be — `.build/kestrel.toml`, `work/product/README.md` (cli.md A folder (18.3); cli.test cp rm trash mv folder)
 - mv into a folder: a new path that is a folder already, or ends in /, keeps the name — `mv inbox.md archive/` makes
-  `archive/inbox.md`; space f m likewise — `notes/inbox.md`, `notes/projects/` (cli.md mv; files.md)
+  `archive/inbox.md`; ctrl+f p r likewise — `notes/inbox.md`, `notes/projects/` (cli.md mv; files.md)
 - mv a nested vault's folder: links into it by path rewritten across vaults, recorded at new place —
   `notes/research/route-engine-spike/README.md`, `work/product/handbook/how-we-write.md` (cli.md A nested vault's
   folder (18.7))
@@ -2521,6 +2521,8 @@ A long note: headings, paragraphs, pages to move through; the daily note has the
   (catalog.ts)
 - `cursor.line_start` — Start of row — `notes/meetings/all-hands-archive.md`, `notes/daily/2026-10-05.md`
   (catalog.ts)
+- `cursor.home` — First non-blank, then start of row — `notes/meetings/all-hands-archive.md`,
+  `notes/daily/2026-10-05.md` (catalog.ts)
 - `cursor.line_end` — End of row — `notes/meetings/all-hands-archive.md`, `notes/daily/2026-10-05.md` (catalog.ts)
 - `cursor.first_nonblank` — First non-blank of row — `notes/meetings/all-hands-archive.md`, `notes/daily/2026-10-05.md`
   (catalog.ts)
@@ -2574,6 +2576,7 @@ A long note: headings, paragraphs, pages to move through; the daily note has the
 - `scroll.center` — Cursor's line to the middle — `notes/meetings/all-hands-archive.md` (catalog.ts)
 - `scroll.top` — Cursor's line to the top — `notes/meetings/all-hands-archive.md` (catalog.ts)
 - `scroll.bottom` — Cursor's line to the bottom — `notes/meetings/all-hands-archive.md` (catalog.ts)
+- `scroll.cycle` — Cursor's line to the middle, top, bottom — `notes/meetings/all-hands-archive.md` (catalog.ts)
 
 ### picture
 
@@ -2856,9 +2859,10 @@ The same notes, one per tab.
   (catalog.ts)
 - `find.replace` — Find and replace — `notes/meetings/all-hands-archive.md`, `work/kestrel/api/kestrel_api/sync.py`
   (catalog.ts)
-- `find.vault` — Find in every note — `notes/meetings/all-hands-archive.md`, `work/kestrel/api/kestrel_api/sync.py`
+- `find.in_selection` — Find inside the selection — `notes/meetings/all-hands-archive.md` (catalog.ts)
+- `find.vault` — Find in all files — `notes/meetings/all-hands-archive.md`, `work/kestrel/api/kestrel_api/sync.py`
   (catalog.ts)
-- `find.replace_vault` — Replace in every note — `notes/meetings/all-hands-archive.md`,
+- `find.replace_vault` — Replace in all files — `notes/meetings/all-hands-archive.md`,
   `work/kestrel/api/kestrel_api/sync.py` (catalog.ts)
 
 ### git changes
@@ -3062,6 +3066,11 @@ The same notes, one per tab.
 ### palette
 
 - `palette.open` — Command palette — `notes/index.md` (catalog.ts)
+
+### panel
+
+- `panel.find` — Find and go — `notes/meetings/all-hands-archive.md`, `work/kestrel/api/kestrel_api/sync.py`
+  (catalog.ts)
 
 ### ui
 
