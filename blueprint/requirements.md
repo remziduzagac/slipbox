@@ -160,8 +160,9 @@ How: design/tui.md § Screen layout, § Following links, § The peek, § Side pa
 - Each view, RENDER and SOURCE, has two modes: READ, the default, and EDIT, which types; EDIT has no mode inside it, its
   keys a desktop editor's (KEY-D2, KEY-D17); READ has no vim keys (PNL-D12): Visual mode's work goes to SELECT, several
   cursors with it, and `shift` with a move still selects in every view and mode (PNL-D9). Every file opens in READ, a
-  new note in EDIT (KEY-D18). SOURCE view is another layout of the note, and the lens edits the block under the cursor
-  in place within the rendered note; undo survives a reload from disk (D146, D147).
+  new note in EDIT (KEY-D18). SOURCE view is another layout of the note, showing its inline styles as the render reads
+  them, their markers kept and dimmed, nothing hidden (SIS-D1, SIS-D4); the lens edits the block under the cursor in
+  place within the rendered note; undo survives a reload from disk (D146, D147).
 - Agents write while you read: a note without unsaved changes reloads silently; an outside change to one with unsaved
   changes is said when it lands, and prompts (Load, Keep, Diff, Merge); nothing is resolved automatically. Autosave
   runs after a long idle delay, and quitting with unsaved notes names them (D137–D140). A branch switch is one change

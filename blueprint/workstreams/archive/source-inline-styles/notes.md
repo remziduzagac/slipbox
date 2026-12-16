@@ -4,7 +4,7 @@
 
 Issue #103 asked for research first, then four points to decide: the markers dim or in their style's colour, a
 switch and its default, the theme roles, and speed on a long note. The research
-([research/source-inline-styles.md](../../research/source-inline-styles.md)) was done first; each point was then
+([research/source-inline-styles.md](../../../research/source-inline-styles.md)) was done first; each point was then
 decided with the answer recommended (decisions.md), by the maintainer's instruction to take the recommended answer,
 and built in one pull request (SIS-T1).
 

@@ -2208,15 +2208,48 @@ READ's editing keys go into it in one press at the cursor's character, and `esca
 SOURCE view (KEY-D19). A file with no rendered view opens here in READ, its Render button disabled (KEY-D18).
 
 A source line is a row, wrapped at the last space that fits (wrapping on) or kept whole (off); the text column is the
-window's full width, readable width aside. Highlighting is light and per line: frontmatter, headings, rules, quote bars,
-list markers and task boxes, fenced code, inline code and links. Fenced code uses its declared language's syntax colours
-over code-block shading, retaining comment and string context across lines. Unknown languages retain code-block shading
-(#81). The gutter keeps git and problem signs; The line numbers are the source lines' own: `[ui] relative_numbers` is no
-longer read, a file setting it told so (KEY-D15). The current line uses `cursor_line`; READ draws a block cursor, EDIT
-uses the terminal's bar cursor, hidden on leaving EDIT or covering it with an overlay. Every row records, for each cell
-drawn, the offset in its source line it shows — a tab is spaces up to the next stop, all mapping to the tab; a wide
-character is one cell two columns wide; a control character shows as `�` and never reaches the terminal; a CRLF's CR
-isn't shown — so a cursor column maps to an exact place in the text, which editing (next) builds on.
+window's full width, readable width aside. Highlighting is per line for what a line says alone: frontmatter, headings,
+rules, quote bars, list markers and task boxes, fenced code. Over it, a note's **inline styles** are drawn as the render
+draws them, their markers kept (SIS-D1, SIS-D2; `core/rendering/layout/code/source-styles.ts`): the text between `**`
+in the `strong` role and bold, between `*` or `_` in `emphasis` and italic, between `~~` in `strike` and struck — in a
+heading, the heading's colour with the attribute added and its band behind — `==highlighted==` text in `highlight` on
+its band, inline code, a link's text in `link` and its address in `url`, a wiki link's target as an address and its
+alias as `wikilink` (`embed` or `image` for `![[…]]`), a footnote mark, a tag, maths, inline HTML's tags, a table's
+pipes and delimiter row in `table_border`. The markers — `**`, `_`, `~~`, `==`, `$`, a link's brackets and parentheses,
+`[[`, `|`, `]]`, `[^`, an escape's backslash, an Obsidian comment whole — are in `markup`, dimmer than the text (the
+theme's comment colour; `mono`, dim), keeping the style's attributes. Only colours and attributes change: the text, the
+rows and their offsets are those of the layout without them, so the cursor, a selection and find work as before.
+
+The styles are the render's parse's (SIS-D4): the note cut at every place it can be cut with the same parse as whole
+(`chunkStarts` at a size of one line: a block, or the few that must go together), each piece parsed by the render's
+processor, a piece using a label another defines parsed again with a stand-in definition, as `parseMarkdown` does. So
+emphasis spans a paragraph's lines and a quote's (past each line's `>`), `snake_case_words` and a `*` in a code span
+stay plain, an unclosed `**` stays as typed, and `2*3*4` reads as the render reads it. A piece's styles are kept by its
+text in the layout's cache (`SourceCache.styles`): a keystroke parses the piece it changed, and a line added above moves
+no cut below it. A piece the buffer's parse holds already (`ParseCache`, the render's chunks, each a run of pieces) is
+read from it, never parsed again. Each line's styles are part of its row's signature in the row cache, so a row is made
+again only when its styles change.
+
+Off the screen's thread for a big note (SIS-D5): when more than `BACKGROUND_PARSE` (128 KiB) of the note isn't in
+either cache, stand-in parses counted, nothing is parsed for the layout; the pieces not styled yet keep the light
+highlighting (code spans and links by pattern), the note's parse goes to the parse workers (`parseAhead`), and the
+window is drawn again when it lands — the layout made meanwhile kept under a key of its own, gone with the parse. The
+workers parse the note's chunks, then those using a definition another chunk holds, with their stand-ins (SIS-D7); a
+piece's stand-in parse is read from the render's chunk holding it. What's still missing past the budget once the
+workers are done (a piece's stand-ins its render's chunk didn't need) is parsed here. Text the workers failed on keeps
+the light highlighting until it changes; a virtual buffer, which isn't sent to them, is parsed here.
+
+`[render] source_styles = false` (SIS-D3) turns the styles off: the light highlighting of before, its code spans and
+links by pattern, a line at a time.
+
+Fenced code uses its declared language's syntax colours over code-block shading, retaining comment and string context
+across lines. Unknown languages retain code-block shading (#81). The gutter keeps git and problem signs; The line
+numbers are the source lines' own: `[ui] relative_numbers` is no longer read, a file setting it told so (KEY-D15). The
+current line uses `cursor_line`; READ draws a block cursor, EDIT uses the terminal's bar cursor, hidden on leaving EDIT
+or covering it with an overlay. Every row records, for each cell drawn, the offset in its source line it shows — a tab
+is spaces up to the next stop, all mapping to the tab; a wide character is one cell two columns wide; a control
+character shows as `�` and never reaches the terminal; a CRLF's CR isn't shown — so a cursor column maps to an exact
+place in the text, which editing (next) builds on.
 
 ## The lens: live preview (plan `4.14`)
 
@@ -2290,11 +2323,12 @@ the drawing, clicks, drags and scrolling map screen rows around them (`Lens.scre
 
 **How it's drawn.** It is composed, not re-rendered (`core/rendering/layout/markdown/live.ts`): the render with the
 lens's rows swapped for source rows (which carry `srcMap`, so everything in [Editing](#editing-plans-43-44-45) works in
-it) and its rules as frame rows (`decor`: the cursor steps over them, find ignores them, they map to no text). While
-it's being typed into, the render around it is reused — the rows after it renumbered by the lines added or taken away —
-so a keystroke never re-parses the note (plan `15.1`'s per-block re-layout, for the lens; D120). Closing it, or an edit
-reaching outside it, lays the note out afresh — re-parsing only the chunks the edits touched and re-rendering only their
-blocks.
+it) and its rules as frame rows (`decor`: the cursor steps over them, find ignores them, they map to no text). The source
+rows carry a note's inline styles as SOURCE view draws them (SIS-D6), the lens's blocks parsed alone: a reference or
+footnote whose definition is outside them shows plain there. While it's being typed into, the render around it is reused
+— the rows after it renumbered by the lines added or taken away — so a keystroke never re-parses the note (plan `15.1`'s
+per-block re-layout, for the lens; D120). Closing it, or an edit reaching outside it, lays the note out afresh —
+re-parsing only the chunks the edits touched and re-rendering only their blocks.
 
 **Another note in the window.** A note reached from the lens, by following a link or by back and forward, opens in READ,
 so the lens doesn't stay open on it (KEY-D25).
@@ -3071,10 +3105,13 @@ way, in the floating window, as wide as the screen less its margins.
   are one.
 - **Drawn** (`layoutDiff`): a row a line, its sign and a space before it (`-` in `diff_del`, `+` in `diff_add`), its
   text highlighted as SOURCE view highlights it — a note's Markdown over the whole text, so a fence's or the front
-  matter's lines read as theirs; code a line at a time, only the lines shown. A changed row is on its sign's tint (the
-  row's `fill`, each span's `bg`), its changed words on `diff_del_word` or `diff_add_word` — found cell by cell, by
-  the offset each of the highlighted row's cells shows (`srcMap`), so a tab and a combining mark after it shift no
-  mark; an unchanged row isn't
+  matter's lines read as theirs, its inline styles (SIS-D6) parsed only in the pieces holding a line shown, a
+  definition in a piece not shown found by its line's pattern, within SOURCE view's budget (`styledSource`): each
+  text's parse and layout cache kept by the app between layouts (`DiffStyles`), a big text's parse sent to the parse
+  workers and the diff laid out again when it lands; code a line at a time, only the lines shown. A changed row is on
+  its sign's tint (the row's `fill`, each span's `bg`), its changed words on `diff_del_word` or `diff_add_word` — found
+  cell by cell, by the offset each of the highlighted row's cells shows (`srcMap`), so a tab and a combining mark after
+  it shift no mark; an unchanged row isn't
   tinted. Each group — hunks whose context meets, or leaves a line between, are one — is under `@@ line N`
   (`diff_head`), with up to three unchanged lines around it. The unchanged stretches between groups, before the first
   and after the last fold to `▸ N unchanged lines` (`dim`); a stretch of one line is shown instead. `enter` on a fold

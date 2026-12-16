@@ -15,7 +15,7 @@ Obsidian comment whole — in a new theme role, `markup`: the palette's comment 
 it; its colour is always `markup`'s.
 
 **Why:** The issue asks for the markers visible and dim. Of the editors researched
-([research/source-inline-styles.md](../../research/source-inline-styles.md)), Emacs's markdown-mode dims them by
+([research/source-inline-styles.md](../../../research/source-inline-styles.md)), Emacs's markdown-mode dims them by
 default, and Obsidian's users who find them loud dim them with CSS; with the text styled, a marker in the text's own
 look reads as part of the word. One role lets a theme or `[colors]` change them all at once.
 

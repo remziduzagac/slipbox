@@ -560,6 +560,9 @@ behind black, and `mono` reverses it, `inverse` carried to a span's style and th
 overridden from config, for every theme or one (`[colors]`, [configuration.md](../../docs/manual/configuration.md) §
 Colours).
 
+`markup` is a Markdown marker kept on screen, in SOURCE view, the lens and a note's diff (SIS-D1): the palette's comment
+colour, so it reads dimmer than the text it marks; `mono` draws it dim.
+
 | Kind | Themes |
 | --- | --- |
 | upstream colours | `tokyo-night` (Night, default), `tokyo-night-storm`, `tokyo-night-moon`, `tokyo-night-day` (D254) |
@@ -633,14 +636,14 @@ language each line is in (`languageAt`; D122). See [tui.md](tui.md) § Files bey
 ## Diffs
 
 A diff has layouts of its own beside the note's, which they leave unchanged (GIT-D2, GIT-D7): its lines
-(`core/rendering/layout/diff/diff.ts`), a row a line, highlighted as SOURCE view highlights the file, its changed words
-tinted more strongly than their line; a note's **before and after** (`core/rendering/layout/diff/blockdiff.ts`), each
-changed block laid out twice, lightly formatted (headings, emphasis, links as they read, a list's marker, a table's
-cells, a quote's bar), in a `before` and an `after` frame, the removed words marked in the first and the added in the
-second (a block too big to diff by words, its changed lines and their words), a block added or removed whole laid out
-once, marked, the unchanged stretches folded; and a code file's **side by side**
-(`core/rendering/layout/diff/splitdiff.ts`), its two texts scrolling sideways by one offset, as a code block does
-(D233). Each says in a dim row what changed that no line shows, the line endings or the final newline (D245). The
+(`core/rendering/layout/diff/diff.ts`), a row a line, highlighted as SOURCE view highlights the file, a note's inline
+styles included (SIS-D6), its changed words tinted more strongly than their line; a note's **before and after**
+(`core/rendering/layout/diff/blockdiff.ts`), each changed block laid out twice, lightly formatted (headings, emphasis,
+links as they read, a list's marker, a table's cells, a quote's bar), in a `before` and an `after` frame, the removed
+words marked in the first and the added in the second (a block too big to diff by words, its changed lines and their
+words), a block added or removed whole laid out once, marked, the unchanged stretches folded; and a code file's **side
+by side** (`core/rendering/layout/diff/splitdiff.ts`), its two texts scrolling sideways by one offset, as a code block
+does (D233). Each says in a dim row what changed that no line shows, the line endings or the final newline (D245). The
 layout's other users never see the marks. How each is found and drawn, its roles and its window: [tui.md](tui.md) § Git.
 
 ## The ANSI writer
@@ -664,13 +667,16 @@ alone; its worker is terminated and started afresh for the requests behind it. C
 held or waiting, and stops the worker if it had it. Disposal and shutdown settle every request.
 
 A big note's chunks go in contiguous batches of at most 256 KiB (one block bigger alone), at least one a worker, so each
-deadline covers a bounded piece of work whatever the note's size or the machine's cores. Answers have no size cap: a
-tree's size follows its text, which the batch bounds. A failed batch records why in the note's parse cache
-(`backgroundFailure`), and whether the worker was at fault (`transient`: a deadline, a crash, threads that can't start,
-the pool stopped) or the note was (the worker's own error answer). The batches that parsed are kept. The buffer then
-reads as its source, and the app says why once. Opening the note again retries a transient failure, and an edit always
-parses again. A newer parse sharing a cache supersedes the older. An edit, a reload and leaving the vault cancel a
-buffer's parse.
+deadline covers a bounded piece of work whatever the note's size or the machine's cores. Once they're in, the chunks
+that use a label another chunk defines go too, with their stand-in definitions, in a second round (`standInChunks`,
+SIS-D7): taken into the note's parse cache with the stand-ins taken out (`adoptStandIns`), so the parse that follows on
+the screen's thread parses nothing. What's left to parse (`unparsed`) counts them once the chunks are in. Answers have
+no size cap: a tree's size follows its text, which the batch bounds. A failed batch records why in the note's parse
+cache (`backgroundFailure`), and whether the worker was at fault (`transient`: a deadline, a crash, threads that can't
+start, the pool stopped) or the note was (the worker's own error answer). The batches that parsed are kept. The buffer
+then reads as its source, and the app says why once. Opening the note again retries a transient failure, and an edit
+always parses again. A newer parse sharing a cache supersedes the older. An edit, a reload and leaving the vault cancel
+a buffer's parse.
 
 The background index's parses aren't cancelled. A result for a file that changed meanwhile is dropped, and the new
 text goes to the threads. A note whose parse failed is parsed on the main thread, as before the threads; its entry is

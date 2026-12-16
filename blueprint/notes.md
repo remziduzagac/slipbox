@@ -612,12 +612,13 @@ dates. Each says what was asked, decided, built and found, and cites the decisio
   other editors show them: [research/source-inline-styles.md](research/source-inline-styles.md). Of seven editors,
   only Emacs's markdown-mode dims the markers by default; VS Code, Zed and Obsidian's Source mode draw them in their
   span's look; Obsidian's Live Preview and Typora hide them.
-- Opened and built as a workstream, [SIS](workstreams/source-inline-styles/README.md), its four open points decided with
-  the answer recommended, by the maintainer's instruction: the markers dimmed in a new `markup` role, the text in the
-  render's roles, a switch on by default, the render's own parse cut at every place it can be (SIS-D1 to SIS-D6).
+- Opened and built as a workstream, [SIS](workstreams/archive/source-inline-styles/README.md), its four open points
+  decided with the answer recommended, by the maintainer's instruction: the markers dimmed in a new `markup` role, the
+  text in the render's roles, a switch on by default, the render's own parse cut at every place it can be (SIS-D1 to
+  SIS-D6).
 - The render's chunks were tried first and measured: a line added at the top of a 1 MB note parsed all of it again,
   in 1.6 s. Cut at every block instead, a keystroke parses its paragraph; the workstream's notes have the numbers.
-  Consolidation waits for the maintainer.
+  Consolidated on 2026-12-16 (below).
 - Its pull request's review found three things, fixed in it: a note's diff held to the same budget as SOURCE view, the
   stand-in parses counted against it and made on the parse workers with the rest of a big note (SIS-D7), and a piece
   not styled yet keeping the light highlighting.
@@ -685,3 +686,16 @@ dates. Each says what was asked, decided, built and found, and cites the decisio
   now, checked against the panels' tables.
 - Its decisions stay in the workstream. D106, D99, D105, D136 and D274 carry a dated note naming the PNL decisions that
   changed them, and so does DF-D31 in its archived workstream.
+
+## Inline styles in SOURCE view: the workstream closed (2026-12-16)
+
+- The maintainer approved SIS's consolidation on 2026-12-16, and SIS-T2 did it: design.md's changes applied to
+  design/tui.md (§ SOURCE view, § The lens, § Git), rendering.md (§ Background parsing and spelling limits, § Themes,
+  § Diffs), requirements.md's change to the root's Editing requirement, and the folder archived
+  ([SIS](workstreams/archive/source-inline-styles/README.md)).
+- Its decisions stay in the workstream, as every archived workstream's do. D93, D120, D146 and D147 carry a dated note
+  naming the SIS decisions that changed or detailed them.
+- Written in 2026-11 words, SIS's text was carried into the root in today's: two views, RENDER and SOURCE, each in READ
+  or EDIT, with no Normal mode, replacing "vim-shaped" and "the read view". What its design says of behaviour was
+  checked against the code (`source-styles.ts`, the layout's `source.ts`, `diff-styles.ts`, the theme's `markup`
+  role): none of it disagreed.

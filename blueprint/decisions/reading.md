@@ -61,6 +61,9 @@ both.
 
 ## D93: Semantic roles, bound by a theme through one palette (2.6, 2026-09-25)
 
+> **Detailed by SIS-D1 (2026-11-10):** a role `markup` for the Markdown markers SOURCE view, the lens and a note's diff
+> keep on screen: the palette's comment colour, `dim` in `mono`.
+
 **Decision:** Rendering code never holds a hex value: it names semantic roles, for the document, syntax and the
 chrome, and a theme binds them. Every theme reduces to one palette, mapped to the roles by one function
 (design/rendering.md § Themes). Syntax highlighting's colours are roles too, from the same palette, not the syntax
@@ -479,6 +482,11 @@ feed, an outside engine will hear of the same changes, moves too, which a watche
 
 ## D120: A big note costs what changes; its first parse runs on threads (15.1, 2026-10-01)
 
+> **Detailed by SIS-D5 and SIS-D7 (2026-11-10):** SOURCE view's inline styles and a note's diff are held to the same
+> 128 KB: past it nothing is parsed on the screen's thread for them; the note's parse goes to the workers, which parse
+> the chunks using another chunk's definition with their stand-ins too, and the note keeps its light highlighting until
+> it lands.
+>
 > **Detailed by D232 (2026-10-14):** the workers' scripts are entry points of the build. Until then the compiled binary
 > had none, so a released slipbox parsed big notes on the main thread.
 
