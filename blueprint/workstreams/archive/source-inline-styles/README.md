@@ -1,5 +1,5 @@
 ---
-status: active
+status: consolidated
 created: "2026-11-10"
 ---
 
@@ -9,17 +9,21 @@ Issue #103. SOURCE view showed a note's Markdown as typed, which is right, but s
 text, its markers to be parsed by eye. This workstream shows each inline style as the render draws it, its markers
 kept in a dimmer colour of their own: only colours change, so nothing is hidden or moved.
 
-**Built on 2026-11-10 (SIS-T1).** Its decisions were taken with the answer recommended in each, by the maintainer's
-instruction to take the recommended answer; the pull request lists them for review. Consolidating it into the root's
-requirements and design (SIS-T2) waits for the maintainer's approval.
+**Built on 2026-11-10 (SIS-T1), consolidated on 2026-12-16 (SIS-T2).** Its decisions were taken with the answer
+recommended in each, by the maintainer's instruction to take the recommended answer; the pull request listed them for
+review. The maintainer approved the consolidation on 2026-12-16: design.md's changes are in the root (design/tui.md §
+SOURCE view, § The lens and § Git; design/rendering.md § Background parsing and spelling limits, § Themes and §
+Diffs), requirements.md's in the root's requirements (Editing), the roadmap's item is ticked and the folder archived.
+Its decisions stay here under their SIS IDs; each root decision one of them changed has a dated note naming it (D93,
+D120, D146 and D147). The text below is the workstream's as it was built: the root's design is what holds now.
 
 - [requirements.md](requirements.md): its goals, what it builds on, its acceptance criteria, its change to the root's
   requirements.
-- [design.md](design.md): its changes to the root's design.
+- [design.md](design.md): its changes to the root's design, applied at consolidation.
 - [decisions.md](decisions.md): SIS-D1 to SIS-D7.
-- [tasks/](tasks/README.md): SIS-T1, built; SIS-T2, the consolidation, `todo`.
+- [tasks/](tasks/README.md): SIS-T1 and SIS-T2, both `done`.
 - [notes.md](notes.md): how it was drafted, what was measured, and its known limits.
-- The research: [../../research/source-inline-styles.md](../../research/source-inline-styles.md), how seven editors
+- The research: [../../../research/source-inline-styles.md](../../../research/source-inline-styles.md), how seven editors
   show these styles, with provenance.
 
 ## Goal

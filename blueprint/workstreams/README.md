@@ -12,8 +12,8 @@ dropped and superseded ones in `archive/`. The roadmap gives their order.
   being built.
 - Consolidated 2026-11-10: [SD](archive/slow-disk/README.md), issue #46: what read a slow disk on the screen's thread
   moved off it, onto the disk threads; what still holds the screen there is in design/tui.md § Known limits.
-- Active: [SIS](source-inline-styles/README.md), issue #103: Markdown's inline styles in SOURCE view, the markers kept
-  and dimmed; built on 2026-11-10, its consolidation waiting for the maintainer.
+- Consolidated 2026-12-16: [SIS](archive/source-inline-styles/README.md), issue #103: Markdown's inline styles in SOURCE
+  view, the markers kept and dimmed; built on 2026-11-10.
 - Active: [OUT](outside-files/README.md), a file outside the vault opened where you are, editable when you named or
   picked it; settled item by item on 2026-11-25, not built yet.
 - Consolidated 2026-12-09: [KEY](archive/typing-keys/README.md), typing as in a desktop editor: two views, RENDER and

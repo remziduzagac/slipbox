@@ -200,6 +200,10 @@ from disk, like everything an agent reads (D17).
 
 > **Amended by KEY-D2 (2026-12-01):** SOURCE view stays another layout of the note; editing on it is typing alone, no
 > longer a vim-shaped layer.
+>
+> **Amended in part by SIS-D1, SIS-D2, SIS-D3 and SIS-D4 (2026-11-10):** the layout is no longer only lightly
+> highlighted: a note's inline styles are drawn as the render draws them, their markers kept in a dimmer `markup` role,
+> by the render's own parse; `[render] source_styles = false` brings the light highlighting back.
 
 **Decision:** Source mode is another layout of the same note, not another editor: the raw markdown, a source line per
 row, lightly highlighted, every row recording the source offset of each cell. Editing is a thin layer that maps the
@@ -219,6 +223,9 @@ Editing).
 > **Amended by KEY-D2, KEY-D3, KEY-D17 and KEY-D19 (2026-12-06):** the lens still opens with the editing keys and closes
 > on `escape`, but types at once: no Normal mode in it, no second press. It is EDIT in RENDER, and `escape` from it goes
 > back to READ.
+>
+> **Detailed by SIS-D6 (2026-11-10):** the lens's source rows carry a note's inline styles as SOURCE view draws them,
+> its blocks parsed alone.
 >
 > **Detailed by D224 (2026-10-13):** the editing keys open it by default; `edit_in = "source"` keeps source mode.
 

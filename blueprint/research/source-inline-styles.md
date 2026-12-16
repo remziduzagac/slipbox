@@ -7,8 +7,8 @@ created: "2026-11-10"
 
 How seven editors draw `**bold**`, `*italic*` and `~~struck~~` while the markers are on screen: the markers dimmed, in
 the style's own look, or hidden; the text's look; an unclosed marker and emphasis across lines; and what users ask to
-switch off. Issue #103 asked for it before [SIS](../workstreams/source-inline-styles/README.md) decided how SOURCE view
-shows them (SIS-D1, SIS-D2).
+switch off. Issue #103 asked for it before [SIS](../workstreams/archive/source-inline-styles/README.md) decided how
+SOURCE view shows them (SIS-D1, SIS-D2).
 
 Provenance: every page was fetched on 2026-11-10 through a tool that summarises it and quotes at most a short passage,
 so *summary* marks what that summary said, a quoted rule included, never the whole file read; *search* marks what only

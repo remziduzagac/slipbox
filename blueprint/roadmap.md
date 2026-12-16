@@ -758,11 +758,12 @@ Items 5 and 7 are consolidated as CIW. The remaining work is tracked in the root
 
 ## Inline styles in SOURCE view (#103)
 
-*Not a phase. Opened and built 2026-11-10 (SIS-T1); its consolidation (SIS-T2) waits for the maintainer.*
+*Not a phase. Opened and built 2026-11-10 (SIS-T1); consolidated 2026-12-16 into design/tui.md, design/rendering.md
+and requirements.md (SIS-T2).*
 
-- [ ] **[Markdown's inline styles in SOURCE view](workstreams/source-inline-styles/README.md)** (SIS): bold, italic,
-  struck and highlighted text, links, wiki links, footnote marks, tags and maths as the render draws them, the markers
-  kept in a dimmer `markup` role, by the render's own parse; the lens and a note's diff the same;
+- [x] **[Markdown's inline styles in SOURCE view](workstreams/archive/source-inline-styles/README.md)** (SIS): bold,
+  italic, struck and highlighted text, links, wiki links, footnote marks, tags and maths as the render draws them, the
+  markers kept in a dimmer `markup` role, by the render's own parse; the lens and a note's diff the same;
   `[render] source_styles` to turn it off.
 
 ## A file outside the vault, opened where you are
