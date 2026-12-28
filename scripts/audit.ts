@@ -70,6 +70,31 @@ export const ACCEPTED: Accepted[] = [
       "is published (3.0.3 is the latest, 2026-10-13).",
     until: "2027-01-12",
   },
+  {
+    package: "css-what@7.0.0",
+    advisories: ["GHSA-4x64-245j-54h4", "GHSA-2xp8-p559-r942", "GHSA-9j36-46c5-8qff"],
+    why:
+      "the docs site's, through astro, svgo and css-select: 8.1.0 fixes them, but svgo 4.1.0, the latest " +
+      "(2026-12-28), takes css-what ^7 and css-select ^6. Astro loads svgo only for its opt-in SVG optimizer " +
+      "(`svgoOptimizer` from astro/config), which site/astro.config.mjs doesn't use, so the site's build never runs " +
+      "it (Astro 7.4.12's dist/assets/svg/svgo.js, checked 2026-12-28). It isn't in the binary.",
+    until: "2027-01-28",
+  },
+  {
+    package: "domutils@3.2.2",
+    advisories: [
+      "GHSA-42h4-gpjh-8xhf",
+      "GHSA-qx47-vpjg-465w",
+      "GHSA-f3vc-4w2g-4762",
+      "GHSA-5pwf-qwq7-cwxj",
+      "GHSA-pvqx-4ghw-x6gp",
+      "GHSA-67qx-9g9r-35qr",
+    ],
+    why:
+      "the docs site's, through astro, svgo and css-select 6 (^3): 4.1.0 fixes them, and only css-select 7 takes " +
+      "it. Never loaded by the site's build, for the reason css-what@7.0.0's entry gives.",
+    until: "2027-01-28",
+  },
 ];
 
 /** The `--ignore` arguments for the advisories accepted on `today`; those past their date are `expired`. */
